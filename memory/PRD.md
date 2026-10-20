@@ -17,7 +17,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - Dashboard, Comune/Catasto, APE, Varie, Contabilità, Spese, Planner, Rubrica, Parametri, Login
 
 ## What's been implemented
-- 2026-10-20: Sidebar: brand "Andrea Zuccaro" / "Geometra"; voci "Pratiche comunali e catastali" e "Rubrica"
+- 2026-10-20: Sidebar: brand "Andrea Zucaro" / "Geometra" con logo AZ (public/logo-az.png, fornito dal cliente); voci "Pratiche comunali e catastali" e "Rubrica"
 - 2026-10-20: Tema monocromatico bianco/nero/grigi (signal, topo, info e blue di Tailwind rimappati su grigi; dark mode con pulsanti chiari); menu: "Comune e Catasto", "Attestati di Prestazione Energetica"; committente non in grassetto in Comune/Catasto e Varie
 - 2026-10-20: Restyling professionale: palette blu istituzionale + neutri slate (light/dark), font Manrope/IBM Plex caricati, sidebar con brand "Studio Tecnico" e sezioni Pratiche/Amministrazione/Configurazione, voci menu e titoli rinominati, login in card, favicon, avatar con iniziale, title HTML in italiano
 - 2026-10-20: Eseguita migrazione mail2 su Supabase (comune_catasto, ape, varie)

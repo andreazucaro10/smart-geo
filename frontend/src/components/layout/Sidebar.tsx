@@ -139,14 +139,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
         {/* Logo */}
         <div className="flex items-center justify-between h-16 px-4 border-b border-white/10">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-white flex items-center justify-center shadow-sm">
-              <svg className="w-5 h-5 text-ink-900" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2L2 22h20L12 2zm0 4l7 14H5l7-14z"/>
-                <circle cx="12" cy="14" r="2"/>
-              </svg>
-            </div>
+            <img src="/logo-az.png" alt="Logo Andrea Zucaro" className="h-9 w-auto object-contain" data-testid="sidebar-logo" />
             <div className="leading-tight" data-testid="sidebar-brand">
-              <div className="font-display text-base font-bold text-white tracking-tight">Andrea Zuccaro</div>
+              <div className="font-display text-base font-bold text-white tracking-tight">Andrea Zucaro</div>
               <div className="text-[11px] font-medium text-ink-400 uppercase tracking-[0.14em]">Geometra</div>
             </div>
           </div>
