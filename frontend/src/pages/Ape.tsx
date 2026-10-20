@@ -394,6 +394,17 @@ export const ApePage: React.FC = () => {
       return;
     }
 
+    const campiMancanti = [
+      !formData.proprieta?.trim() && 'Proprietà',
+      !formData.indirizzo?.trim() && 'Indirizzo',
+      !formData.citta?.trim() && 'Città',
+      !formData.registrazione && 'Stato Registrazione',
+    ].filter(Boolean);
+    if (campiMancanti.length > 0) {
+      toast.error(`Campi obbligatori mancanti: ${campiMancanti.join(', ')}`);
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -1621,7 +1632,7 @@ export const ApePage: React.FC = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-ink-700 mb-1">
-                      Proprietà
+                      Proprietà *
                     </label>
                     <RubricaAutocomplete
                       value={formData.proprieta}
@@ -1654,11 +1665,13 @@ export const ApePage: React.FC = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-ink-700 mb-1">
-                      Indirizzo
+                      Indirizzo *
                     </label>
                     <input
                       type="text"
                       name="indirizzo"
+                      required
+                      data-testid="ape-indirizzo-input"
                       value={formData.indirizzo}
                       onChange={handleInputChange}
                       className="input w-full"
@@ -1668,11 +1681,13 @@ export const ApePage: React.FC = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-ink-700 mb-1">
-                      Città
+                      Città *
                     </label>
                     <input
                       type="text"
                       name="citta"
+                      required
+                      data-testid="ape-citta-input"
                       value={formData.citta}
                       onChange={handleInputChange}
                       className="input w-full"
@@ -1786,13 +1801,15 @@ export const ApePage: React.FC = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-ink-700 mb-1">
-                      Stato Registrazione
+                      Stato Registrazione *
                     </label>
                     <div className="relative">
                       <select
                         name="registrazione"
                         value={formData.registrazione || ''}
                         onChange={handleInputChange}
+                        required
+                        data-testid="ape-registrazione-select"
                         className="input w-full pr-8 appearance-none"
                       >
                         <option value="">-- Seleziona stato --</option>
