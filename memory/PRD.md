@@ -17,6 +17,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - Dashboard, Comune/Catasto, APE, Varie, Contabilità, Spese, Planner, Rubrica, Parametri, Login
 
 ## What's been implemented
+- 2026-10-20: Form pratiche (Comune/Catasto, APE, Varie): riquadro "Proprietari e contatti" con Proprietario 1/Telefono 1/Email 1 e Proprietario 2/Telefono 2/Email 2 (nuovo campo mail2, autocomplete rubrica su entrambi). Richiede SQL add_mail2.sql su Supabase; mail2 inviato solo se valorizzato
 - 2026-10-20: Varie: Proprietario, Indirizzo, Città, Stato, Tipo Incarico resi obbligatori
 - 2026-10-20: Salvataggio pratica (Comune/Catasto, APE, Varie) sincronizza in rubrica Proprietario->telefono/mail e Proprietario 2->telefono2; contatti esistenti: completati solo i campi vuoti
 - 2026-10-20: APE: Proprietà, Indirizzo, Città, Stato Registrazione resi obbligatori

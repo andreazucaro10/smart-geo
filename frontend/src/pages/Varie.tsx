@@ -2,10 +2,11 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
-import { RubricaAutocomplete } from '../components/RubricaAutocomplete';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
+import { conMail2, mail2Opzionale } from '../utils/mail2';
+import { ContattiPratica } from '../components/ContattiPratica';
 import { ContextMenu } from '../components/ContextMenu';
-import type { Varie, StatoVarie, TipoIncarico, Rubrica } from '../types';
+import type { Varie, StatoVarie, TipoIncarico } from '../types';
 import toast from 'react-hot-toast';
 
 const TriStateFilter = ({ value, onChange }: {
@@ -109,6 +110,7 @@ const [columnFilters, setColumnFilters] = useState<{
     telefono: '',
     telefono2: '',
     mail: '',
+    mail2: '',
     registrazione: '',
     tipo_incarico: '',
     acconto: false,
@@ -729,7 +731,7 @@ const [columnFilters, setColumnFilters] = useState<{
     }
 
     const campiMancanti = [
-      !formData.proprieta?.trim() && 'Proprietario',
+      !formData.proprieta?.trim() && 'Proprietario 1',
       !formData.indirizzo?.trim() && 'Indirizzo',
       !formData.citta?.trim() && 'Città',
       !formData.registrazione && 'Stato',
@@ -742,14 +744,14 @@ const [columnFilters, setColumnFilters] = useState<{
 
     setSubmitting(true);
     try {
-      const dataToSave = {
+      const dataToSave = conMail2({
         ...formData,
         registrazione: formData.registrazione ? parseInt(formData.registrazione) : null,
         tipo_incarico: formData.tipo_incarico.trim() || null,
         proprieta2: formData.proprieta2.trim() || null,
         telefono2: formData.telefono2.trim() || null,
         user_id: user?.id
-      };
+      }, editingVaria?.mail2);
 
       if (editingVaria) {
         const { error } = await supabase
@@ -796,6 +798,7 @@ const [columnFilters, setColumnFilters] = useState<{
                   mail: formData.mail.trim() || null,
                   telefono: formData.telefono.trim() || null,
                   telefono2: formData.telefono2.trim() || null,
+                  ...mail2Opzionale(formData.mail2),
                   note: formData.note.trim() || null,
                   registrazione: 1,
                   progressivo: '',
@@ -822,7 +825,8 @@ const [columnFilters, setColumnFilters] = useState<{
         formData.mail,
         formData.committente,
         formData.proprieta2,
-        formData.telefono2
+        formData.telefono2,
+        formData.mail2
       );
 
       closeModal();
@@ -847,6 +851,7 @@ const [columnFilters, setColumnFilters] = useState<{
         telefono: varia.telefono || '',
         telefono2: varia.telefono2 || '',
         mail: varia.mail || '',
+        mail2: varia.mail2 || '',
         registrazione: varia.registrazione?.toString() || '',
         tipo_incarico: varia.tipo_incarico || '',
         acconto: varia.acconto,
@@ -865,6 +870,7 @@ const [columnFilters, setColumnFilters] = useState<{
         telefono: '',
         telefono2: '',
         mail: '',
+        mail2: '',
         registrazione: '',
         tipo_incarico: '',
         acconto: false,
@@ -888,6 +894,7 @@ const [columnFilters, setColumnFilters] = useState<{
       telefono: '',
       telefono2: '',
       mail: '',
+      mail2: '',
       registrazione: '',
       tipo_incarico: '',
       acconto: false,
@@ -1388,6 +1395,12 @@ const [columnFilters, setColumnFilters] = useState<{
             </div>
 
             <form onSubmit={handleSubmit} className="p-6">
+              <ContattiPratica
+                className="mb-6"
+                valori={formData}
+                onInputChange={handleInputChange}
+                onPatch={(patch) => setFormData(prev => ({ ...prev, ...patch }))}
+              />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div>
@@ -1402,39 +1415,6 @@ const [columnFilters, setColumnFilters] = useState<{
                       placeholder="Nome committente"
                       className="input w-full"
                       required
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Proprietario *
-                    </label>
-                    <RubricaAutocomplete
-                      value={formData.proprieta}
-                      onChange={(val) => setFormData(prev => ({ ...prev, proprieta: val }))}
-                      onSelect={(contatto: Rubrica) => {
-                        setFormData(prev => ({
-                          ...prev,
-                          proprieta: contatto.nominativo,
-                          telefono: contatto.telefono || '',
-                          mail: contatto.email || ''
-                        }));
-                      }}
-                      placeholder="Nome proprietario"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Proprietario 2
-                    </label>
-                    <input
-                      type="text"
-                      name="proprieta2"
-                      value={formData.proprieta2}
-                      onChange={handleInputChange}
-                      placeholder="Nome secondo proprietario"
-                      className="input w-full"
                     />
                   </div>
 
@@ -1487,48 +1467,6 @@ const [columnFilters, setColumnFilters] = useState<{
                 </div>
 
                 <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Telefono
-                    </label>
-                    <input
-                      type="tel"
-                      name="telefono"
-                      value={formData.telefono}
-                      onChange={handleInputChange}
-                      placeholder="XXX XXX XXXX"
-                      className="input w-full"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Telefono 2
-                    </label>
-                    <input
-                      type="tel"
-                      name="telefono2"
-                      value={formData.telefono2}
-                      onChange={handleInputChange}
-                      placeholder="XXX XXX XXXX"
-                      className="input w-full"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      name="mail"
-                      value={formData.mail}
-                      onChange={handleInputChange}
-                      placeholder="Indirizzo email"
-                      className="input w-full"
-                    />
-                  </div>
-
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Stato *

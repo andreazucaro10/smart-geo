@@ -23,10 +23,17 @@ const leggiTutto = async (tabella: string, campi: string, userId?: string) => {
 export const sincronizzaRubricaDaPratiche = async (): Promise<{ aggiunti: number; aggiornati: number }> => {
   const { data: { user } } = await supabase.auth.getUser();
   const campi = 'proprieta, proprieta2, telefono, telefono2, mail, committente';
+  const leggiPratiche = async (tabella: string) => {
+    try {
+      return await leggiTutto(tabella, `${campi}, mail2`, user?.id);
+    } catch {
+      return await leggiTutto(tabella, campi, user?.id);
+    }
+  };
   const pratiche = [
-    ...(await leggiTutto('comune_catasto', campi, user?.id)),
-    ...(await leggiTutto('ape', campi, user?.id)),
-    ...(await leggiTutto('varie', campi, user?.id)),
+    ...(await leggiPratiche('comune_catasto')),
+    ...(await leggiPratiche('ape')),
+    ...(await leggiPratiche('varie')),
   ];
 
   const daPratiche = new Map<string, ContattoPratica>();
@@ -46,7 +53,7 @@ export const sincronizzaRubricaDaPratiche = async (): Promise<{ aggiunti: number
 
   pratiche.forEach((p) => {
     aggiungi(p.proprieta, pulisci(p.telefono), pulisci(p.mail), pulisci(p.committente));
-    aggiungi(p.proprieta2, pulisci(p.telefono2), null, pulisci(p.committente));
+    aggiungi(p.proprieta2, pulisci(p.telefono2), pulisci(p.mail2), pulisci(p.committente));
   });
 
   const rubrica = await leggiTutto('rubrica', 'id, nominativo, telefono, email, riferimento');
@@ -128,15 +135,16 @@ const syncContatto = async (
   }
 };
 
-// Proprietario -> telefono/mail, Proprietario 2 -> telefono2
+// Proprietario 1 -> telefono/mail, Proprietario 2 -> telefono2/mail2
 export const syncRubricaFromPratica = async (
   proprieta: string | null | undefined,
   telefono: string | null | undefined,
   mail: string | null | undefined,
   committente: string | null | undefined,
   proprieta2?: string | null,
-  telefono2?: string | null
+  telefono2?: string | null,
+  mail2?: string | null
 ): Promise<void> => {
   await syncContatto(proprieta, telefono, mail, committente);
-  await syncContatto(proprieta2, telefono2, null, committente);
+  await syncContatto(proprieta2, telefono2, mail2, committente);
 };

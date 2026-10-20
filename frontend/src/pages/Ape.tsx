@@ -2,10 +2,11 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Save, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
-import { RubricaAutocomplete } from '../components/RubricaAutocomplete';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
+import { conMail2 } from '../utils/mail2';
+import { ContattiPratica } from '../components/ContattiPratica';
 import { ContextMenu } from '../components/ContextMenu';
-import type { Ape, StatoApe, Rubrica } from '../types';
+import type { Ape, StatoApe } from '../types';
 import toast from 'react-hot-toast';
 
 const TriStateFilter = ({ value, onChange }: {
@@ -56,6 +57,7 @@ interface ApeFormData {
   indirizzo: string;
   citta: string;
   mail: string;
+  mail2: string;
   telefono: string;
   telefono2: string;
   note: string;
@@ -124,6 +126,7 @@ export const ApePage: React.FC = () => {
     indirizzo: '',
     citta: '',
     mail: '',
+    mail2: '',
     telefono: '',
     telefono2: '',
     note: '',
@@ -202,6 +205,7 @@ export const ApePage: React.FC = () => {
       indirizzo: '',
       citta: '',
       mail: '',
+      mail2: '',
       telefono: '',
       telefono2: '',
       note: '',
@@ -227,6 +231,7 @@ export const ApePage: React.FC = () => {
       indirizzo: pratica.indirizzo || '',
       citta: pratica.citta || '',
       mail: pratica.mail || '',
+      mail2: pratica.mail2 || '',
       telefono: pratica.telefono || '',
       telefono2: pratica.telefono2 || '',
       note: pratica.note || '',
@@ -395,7 +400,7 @@ export const ApePage: React.FC = () => {
     }
 
     const campiMancanti = [
-      !formData.proprieta?.trim() && 'Proprietà',
+      !formData.proprieta?.trim() && 'Proprietario 1',
       !formData.indirizzo?.trim() && 'Indirizzo',
       !formData.citta?.trim() && 'Città',
       !formData.registrazione && 'Stato Registrazione',
@@ -418,7 +423,8 @@ export const ApePage: React.FC = () => {
         progressivoFinale = await generaProgressivoAutomatico(formData.registrazione);
       }
 
-      const dataToSubmit = {
+      const dataToSubmit = conMail2({
+        mail2: formData.mail2,
         committente: formData.committente.trim(),
         proprieta: formData.proprieta.trim() || null,
         proprieta2: formData.proprieta2.trim() || null,
@@ -434,7 +440,7 @@ export const ApePage: React.FC = () => {
         omaggio: formData.omaggio,
         created_at: formData.created_at,
         user_id: user?.id
-      };
+      }, editingPratica?.mail2);
 
       console.log('Data to submit:', dataToSubmit);
 
@@ -501,7 +507,8 @@ export const ApePage: React.FC = () => {
         formData.mail,
         formData.committente,
         formData.proprieta2,
-        formData.telefono2
+        formData.telefono2,
+        formData.mail2
       );
 
       closeModal();
@@ -1615,6 +1622,11 @@ export const ApePage: React.FC = () => {
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="p-6 space-y-6">
+              <ContattiPratica
+                valori={formData}
+                onInputChange={handleInputChange}
+                onPatch={(patch) => setFormData(prev => ({ ...prev, ...patch }))}
+              />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div>
@@ -1629,39 +1641,6 @@ export const ApePage: React.FC = () => {
                       onChange={handleInputChange}
                       className="input w-full"
                       placeholder="Nome del committente"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-ink-700 mb-1">
-                      Proprietà *
-                    </label>
-                    <RubricaAutocomplete
-                      value={formData.proprieta}
-                      onChange={(val) => setFormData(prev => ({ ...prev, proprieta: val }))}
-                      onSelect={(contatto: Rubrica) => {
-                        setFormData(prev => ({
-                          ...prev,
-                          proprieta: contatto.nominativo,
-                          telefono: contatto.telefono || '',
-                          mail: contatto.email || ''
-                        }));
-                      }}
-                      placeholder="Nome del proprietario"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-ink-700 mb-1">
-                      Proprietà 2
-                    </label>
-                    <input
-                      type="text"
-                      name="proprieta2"
-                      value={formData.proprieta2}
-                      onChange={handleInputChange}
-                      className="input w-full"
-                      placeholder="Nome secondo proprietario"
                     />
                   </div>
 
@@ -1759,48 +1738,6 @@ export const ApePage: React.FC = () => {
                 </div>
 
                 <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-ink-700 mb-1">
-                      Telefono
-                    </label>
-                    <input
-                      type="tel"
-                      name="telefono"
-                      value={formData.telefono}
-                      onChange={handleInputChange}
-                      className="input w-full"
-                      placeholder="XXX XXX XXXX"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-ink-700 mb-1">
-                      Telefono 2
-                    </label>
-                    <input
-                      type="tel"
-                      name="telefono2"
-                      value={formData.telefono2}
-                      onChange={handleInputChange}
-                      className="input w-full"
-                      placeholder="XXX XXX XXXX"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-ink-700 mb-1">
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      name="mail"
-                      value={formData.mail}
-                      onChange={handleInputChange}
-                      className="input w-full"
-                      placeholder="email@esempio.com"
-                    />
-                  </div>
-
                   <div>
                     <label className="block text-sm font-medium text-ink-700 mb-1">
                       Stato Registrazione *

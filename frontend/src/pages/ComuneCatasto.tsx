@@ -3,10 +3,11 @@ import { useSearchParams } from 'react-router-dom';
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
-import { RubricaAutocomplete } from '../components/RubricaAutocomplete';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
+import { conMail2, mail2Opzionale } from '../utils/mail2';
+import { ContattiPratica } from '../components/ContattiPratica';
 import { ContextMenu } from '../components/ContextMenu';
-import type { ComuneCatasto, StatoGenerale, TipoIncarico, TipoPratica, Rubrica } from '../types';
+import type { ComuneCatasto, StatoGenerale, TipoIncarico, TipoPratica } from '../types';
 import toast from 'react-hot-toast';
 
 const TriStateFilter = ({ value, onChange }: {
@@ -122,6 +123,7 @@ export const ComuneCatastoPage: React.FC = () => {
     telefono: '',
     telefono2: '',
     mail: '',
+    mail2: '',
     tipo_incarico: '',
     tipo_pratica: '',
     comune: false,
@@ -874,7 +876,7 @@ export const ComuneCatastoPage: React.FC = () => {
 
     const campiMancanti = [
       !formData.stato && 'Stato',
-      !formData.proprieta?.trim() && 'Proprietà',
+      !formData.proprieta?.trim() && 'Proprietario 1',
       !formData.indirizzo?.trim() && 'Indirizzo',
       !formData.citta?.trim() && 'Città',
       !formData.tipo_incarico && 'Tipo Incarico',
@@ -887,13 +889,13 @@ export const ComuneCatastoPage: React.FC = () => {
 
     setSubmitting(true);
     try {
-      const dataToSave = {
+      const dataToSave = conMail2({
         ...formData,
         stato: formData.stato ? parseInt(formData.stato) : null,
         tipo_incarico: formData.tipo_incarico ? parseInt(formData.tipo_incarico) : null,
         tipo_pratica: formData.tipo_pratica ? parseInt(formData.tipo_pratica) : null,
         user_id: user?.id
-      };
+      }, editingPratica?.mail2);
 
       const tipoPraticaSelezionata = dataToSave.tipo_pratica
         ? tipiPratica.find(t => t.id === dataToSave.tipo_pratica)
@@ -1027,6 +1029,7 @@ export const ComuneCatastoPage: React.FC = () => {
                 mail: formData.mail.trim() || null,
                 telefono: formData.telefono.trim() || null,
                 telefono2: formData.telefono2.trim() || null,
+                ...mail2Opzionale(formData.mail2),
                 note: formData.note.trim() || null,
                 registrazione: 1,
                 progressivo: '',
@@ -1051,7 +1054,8 @@ export const ComuneCatastoPage: React.FC = () => {
         formData.mail,
         formData.committente,
         formData.proprieta2,
-        formData.telefono2
+        formData.telefono2,
+        formData.mail2
       );
 
       closeModal();
@@ -1077,6 +1081,7 @@ export const ComuneCatastoPage: React.FC = () => {
         telefono: pratica.telefono || '',
         telefono2: pratica.telefono2 || '',
         mail: pratica.mail || '',
+        mail2: pratica.mail2 || '',
         tipo_incarico: pratica.tipo_incarico?.toString() || '',
         tipo_pratica: pratica.tipo_pratica?.toString() || '',
         comune: pratica.comune,
@@ -1101,6 +1106,7 @@ export const ComuneCatastoPage: React.FC = () => {
         telefono: '',
         telefono2: '',
         mail: '',
+        mail2: '',
         tipo_incarico: '',
         tipo_pratica: '',
         comune: false,
@@ -1131,6 +1137,7 @@ export const ComuneCatastoPage: React.FC = () => {
       telefono: '',
       telefono2: '',
       mail: '',
+      mail2: '',
       tipo_incarico: '',
       tipo_pratica: '',
       comune: false,
@@ -1876,6 +1883,12 @@ export const ComuneCatastoPage: React.FC = () => {
               </div>
 
               <form onSubmit={handleSubmit} className="modal-body">
+                <ContattiPratica
+                  className="mb-6"
+                  valori={formData}
+                  onInputChange={handleInputChange}
+                  onPatch={(patch) => setFormData(prev => ({ ...prev, ...patch }))}
+                />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Prima colonna */}
                   <div className="space-y-4">
@@ -1920,39 +1933,6 @@ export const ComuneCatastoPage: React.FC = () => {
 
                     <div>
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Proprietà *
-                      </label>
-                      <RubricaAutocomplete
-                        value={formData.proprieta}
-                        onChange={(val) => setFormData(prev => ({ ...prev, proprieta: val }))}
-                        onSelect={(contatto: Rubrica) => {
-                          setFormData(prev => ({
-                            ...prev,
-                            proprieta: contatto.nominativo,
-                            telefono: contatto.telefono || '',
-                            mail: contatto.email || ''
-                          }));
-                        }}
-                        placeholder="Nome proprietà"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Proprietà 2
-                      </label>
-                      <input
-                        type="text"
-                        name="proprieta2"
-                        value={formData.proprieta2}
-                        onChange={handleInputChange}
-                        placeholder="Nome secondo proprietario"
-                        className="input w-full"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
                         Indirizzo *
                       </label>
                       <input
@@ -1986,48 +1966,6 @@ export const ComuneCatastoPage: React.FC = () => {
 
                   {/* Seconda colonna */}
                   <div className="space-y-4">
-                    <div>
-                      <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Telefono
-                      </label>
-                      <input
-                        type="tel"
-                        name="telefono"
-                        value={formData.telefono}
-                        onChange={handleInputChange}
-                        placeholder="XXX XXX XXXX"
-                        className="input w-full"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Telefono 2
-                      </label>
-                      <input
-                        type="tel"
-                        name="telefono2"
-                        value={formData.telefono2}
-                        onChange={handleInputChange}
-                        placeholder="XXX XXX XXXX"
-                        className="input w-full"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Email
-                      </label>
-                      <input
-                        type="email"
-                        name="mail"
-                        value={formData.mail}
-                        onChange={handleInputChange}
-                        placeholder="Indirizzo email"
-                        className="input w-full"
-                      />
-                    </div>
-
                     <div>
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
                         Tipo Incarico *

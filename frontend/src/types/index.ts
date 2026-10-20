@@ -82,6 +82,7 @@ export interface ComuneCatasto {
   proprieta?: string;
   proprieta2?: string;
   mail?: string;
+  mail2?: string;
   telefono?: string;
   telefono2?: string;
   note?: string;
@@ -111,6 +112,7 @@ export interface Ape {
   indirizzo?: string;
   citta?: string;
   mail?: string;
+  mail2?: string;
   telefono?: string;
   telefono2?: string;
   note?: string;
@@ -132,6 +134,7 @@ export interface Varie {
   indirizzo?: string;
   citta?: string;
   mail?: string;
+  mail2?: string;
   telefono?: string;
   telefono2?: string;
   note?: string;
