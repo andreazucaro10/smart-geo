@@ -41,7 +41,7 @@ const menuItems: MenuItem[] = [
     category: 'pratiche'
   },
   {
-    label: 'Comune e Catasto',
+    label: 'Pratiche comunali e catastali',
     icon: Building2,
     path: '/comune-catasto',
     category: 'pratiche'
@@ -72,7 +72,7 @@ const menuItems: MenuItem[] = [
     category: 'amministrazione'
   },
   {
-    label: 'Rubrica contatti',
+    label: 'Rubrica',
     icon: Users,
     path: '/rubrica',
     category: 'amministrazione'
@@ -146,8 +146,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
               </svg>
             </div>
             <div className="leading-tight" data-testid="sidebar-brand">
-              <div className="font-display text-base font-bold text-white tracking-tight">Smart-Geo</div>
-              <div className="text-[11px] font-medium text-ink-400 uppercase tracking-[0.14em]">Studio Tecnico</div>
+              <div className="font-display text-base font-bold text-white tracking-tight">Andrea Zuccaro</div>
+              <div className="text-[11px] font-medium text-ink-400 uppercase tracking-[0.14em]">Geometra</div>
             </div>
           </div>
           <button

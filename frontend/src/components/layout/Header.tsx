@@ -12,12 +12,12 @@ interface HeaderProps {
 const pageTitles: Record<string, string> = {
   '/': 'Dashboard',
   '/planner': 'Agenda settimanale',
-  '/comune-catasto': 'Comune e Catasto',
+  '/comune-catasto': 'Pratiche comunali e catastali',
   '/ape': 'Attestati di Prestazione Energetica',
   '/varie': 'Pratiche varie',
   '/contabilita': 'Contabilità',
   '/spese': 'Spese',
-  '/rubrica': 'Rubrica contatti',
+  '/rubrica': 'Rubrica',
   '/parametri': 'Parametri di sistema',
   '/user-settings': 'Impostazioni',
 };
