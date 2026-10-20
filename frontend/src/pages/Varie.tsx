@@ -728,6 +728,18 @@ const [columnFilters, setColumnFilters] = useState<{
       return;
     }
 
+    const campiMancanti = [
+      !formData.proprieta?.trim() && 'Proprietario',
+      !formData.indirizzo?.trim() && 'Indirizzo',
+      !formData.citta?.trim() && 'Città',
+      !formData.registrazione && 'Stato',
+      !formData.tipo_incarico?.trim() && 'Tipo Incarico',
+    ].filter(Boolean);
+    if (campiMancanti.length > 0) {
+      toast.error(`Campi obbligatori mancanti: ${campiMancanti.join(', ')}`);
+      return;
+    }
+
     setSubmitting(true);
     try {
       const dataToSave = {
@@ -1395,7 +1407,7 @@ const [columnFilters, setColumnFilters] = useState<{
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Proprietario
+                      Proprietario *
                     </label>
                     <RubricaAutocomplete
                       value={formData.proprieta}
@@ -1428,11 +1440,13 @@ const [columnFilters, setColumnFilters] = useState<{
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Indirizzo
+                      Indirizzo *
                     </label>
                     <input
                       type="text"
                       name="indirizzo"
+                      required
+                      data-testid="varie-indirizzo-input"
                       value={formData.indirizzo}
                       onChange={handleInputChange}
                       placeholder="Indirizzo"
@@ -1442,11 +1456,13 @@ const [columnFilters, setColumnFilters] = useState<{
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Città
+                      Città *
                     </label>
                     <input
                       type="text"
                       name="citta"
+                      required
+                      data-testid="varie-citta-input"
                       value={formData.citta}
                       onChange={handleInputChange}
                       placeholder="Città"
@@ -1515,13 +1531,15 @@ const [columnFilters, setColumnFilters] = useState<{
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Stato
+                      Stato *
                     </label>
                     <div className="relative">
                       <select
                         name="registrazione"
                         value={formData.registrazione}
                         onChange={handleInputChange}
+                        required
+                        data-testid="varie-stato-select"
                         className="input w-full pr-8 appearance-none"
                       >
                         <option value="">-- Seleziona stato --</option>
@@ -1537,11 +1555,13 @@ const [columnFilters, setColumnFilters] = useState<{
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Tipo Incarico
+                      Tipo Incarico *
                     </label>
                     <input
                       type="text"
                       name="tipo_incarico"
+                      required
+                      data-testid="varie-tipo-incarico-input"
                       value={formData.tipo_incarico}
                       onChange={handleInputChange}
                       placeholder="Tipo di incarico"
