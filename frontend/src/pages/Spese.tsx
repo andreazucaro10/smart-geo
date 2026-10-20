@@ -4,6 +4,7 @@ import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
 import type { Scadenza } from '../types';
 import toast from 'react-hot-toast';
+import { sincronizzaTasseInSpese, isSpesaTasseAutomatica } from '../utils/tasseSync';
 
 export const Spese: React.FC = () => {
   const [spese, setSpese] = useState<Scadenza[]>([]);
@@ -31,6 +32,9 @@ export const Spese: React.FC = () => {
   const fetchSpese = async () => {
     try {
       setLoading(true);
+      if (user?.id) {
+        await sincronizzaTasseInSpese(user.id).catch((err) => console.error('Errore sync tasse:', err));
+      }
       let query = supabase
         .from('scadenze')
         .select('*')
@@ -550,6 +554,11 @@ export const Spese: React.FC = () => {
                     </td>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900 dark:text-gray-100">
                       {spesa.descrizione}
+                      {isSpesaTasseAutomatica(spesa.descrizione) && (
+                        <span className="ml-2 inline-flex items-center rounded-full border border-ink-300 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-500" data-testid={`spesa-tasse-auto-${spesa.id}`}>
+                          Automatica
+                        </span>
+                      )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900 dark:text-gray-100">
                       {formatCurrency(spesa.spese)}
@@ -666,8 +675,12 @@ export const Spese: React.FC = () => {
                   onChange={handleInputChange}
                   placeholder="Descrizione della scadenza"
                   className="input w-full"
+                  disabled={isSpesaTasseAutomatica(editingSpesa?.descrizione)}
                   required
                 />
+                {isSpesaTasseAutomatica(editingSpesa?.descrizione) && (
+                  <p className="mt-1 text-xs text-ink-500">Importo calcolato automaticamente dal totale tasse in Contabilità.</p>
+                )}
               </div>
 
               {/* Spese */}
@@ -685,6 +698,7 @@ export const Spese: React.FC = () => {
                     placeholder="Importo spese"
                     step="0.01"
                     min="0"
+                    disabled={isSpesaTasseAutomatica(editingSpesa?.descrizione)}
                     className="input w-full pl-8"
                   />
                 </div>

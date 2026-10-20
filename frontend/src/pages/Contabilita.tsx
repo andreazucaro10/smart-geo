@@ -5,6 +5,7 @@ import { useAuthStore } from '../store/authStore';
 import { ContextMenu } from '../components/ContextMenu';
 import type { Fattura } from '../types';
 import toast from 'react-hot-toast';
+import { sincronizzaTasseInSpese } from '../utils/tasseSync';
 
 export const Contabilita: React.FC = () => {
  const [fatture, setFatture] = useState<Fattura[]>([]);
@@ -170,6 +171,10 @@ export const Contabilita: React.FC = () => {
  fatturato: totaleFatturato,
  guadagnoNetto: totaleGuadagnoNetto
  });
+
+ if (user?.id) {
+ sincronizzaTasseInSpese(user.id).catch((err) => console.error('Errore sync tasse in spese:', err));
+ }
 
  } catch (error) {
  console.error('Errore:', error);
