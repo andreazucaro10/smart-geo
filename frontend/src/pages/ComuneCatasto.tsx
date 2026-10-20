@@ -872,8 +872,15 @@ export const ComuneCatastoPage: React.FC = () => {
       return;
     }
 
-    if (!formData.tipo_pratica) {
-      toast.error('Il campo tipo pratica è obbligatorio');
+    const campiMancanti = [
+      !formData.proprieta?.trim() && 'Proprietà',
+      !formData.indirizzo?.trim() && 'Indirizzo',
+      !formData.citta?.trim() && 'Città',
+      !formData.tipo_incarico && 'Tipo Incarico',
+      !formData.tipo_pratica && 'Tipo Pratica',
+    ].filter(Boolean);
+    if (campiMancanti.length > 0) {
+      toast.error(`Campi obbligatori mancanti: ${campiMancanti.join(', ')}`);
       return;
     }
 
@@ -1908,7 +1915,7 @@ export const ComuneCatastoPage: React.FC = () => {
 
                     <div>
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Proprietà
+                        Proprietà *
                       </label>
                       <RubricaAutocomplete
                         value={formData.proprieta}
@@ -1941,11 +1948,13 @@ export const ComuneCatastoPage: React.FC = () => {
 
                     <div>
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Indirizzo
+                        Indirizzo *
                       </label>
                       <input
                         type="text"
                         name="indirizzo"
+                        required
+                        data-testid="pratica-indirizzo-input"
                         value={formData.indirizzo}
                         onChange={handleInputChange}
                         placeholder="Indirizzo"
@@ -1955,11 +1964,13 @@ export const ComuneCatastoPage: React.FC = () => {
 
                     <div>
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Città
+                        Città *
                       </label>
                       <input
                         type="text"
                         name="citta"
+                        required
+                        data-testid="pratica-citta-input"
                         value={formData.citta}
                         onChange={handleInputChange}
                         placeholder="Città"
@@ -2014,13 +2025,15 @@ export const ComuneCatastoPage: React.FC = () => {
 
                     <div>
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Tipo Incarico
+                        Tipo Incarico *
                       </label>
                       <div className="relative">
                         <select
                           name="tipo_incarico"
                           value={formData.tipo_incarico}
                           onChange={handleTipoIncaricoChange}
+                          required
+                          data-testid="pratica-tipo-incarico-select"
                           className="input w-full pr-8 appearance-none"
                         >
                           <option value="">-- Seleziona tipo incarico --</option>
