@@ -1,0 +1,27 @@
+# Smart-Geo – PRD
+
+## Original problem statement
+"ho già un gestionale e lo voglio importare qui per usare quello come base e modificarlo"
+Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
+
+## Architecture
+- Frontend: React 18 + TypeScript + Vite + Tailwind + Zustand, in /app/frontend (servito da supervisor con `yarn start` -> vite su 0.0.0.0:3000)
+- Backend/DB: Supabase esterno dell'utente (Postgres + Auth + Realtime), configurato via VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY in /app/frontend/.env
+- /app/backend (FastAPI) non usato dal gestionale
+- Node 20: yarn usa --ignore-engines (.yarnrc) per @supabase/supabase-js
+
+## User personas
+- Geometra / studio di geometri che gestisce pratiche, APE, contabilità, scadenze, rubrica
+
+## Core requirements (static)
+- Dashboard, Comune/Catasto, APE, Varie, Contabilità, Spese, Planner, Rubrica, Parametri, Login
+
+## What's been implemented
+- 2026-10-20: Import del repo GitHub in /app/frontend, adattato vite (porta 3000, allowedHosts, HMR 443), typecheck OK, pagina login renderizza su preview
+
+## Prioritized backlog
+- P0: modifiche richieste dall'utente (da definire)
+- P1: spostare chiavi Supabase fuori dal repo pubblico
+
+## Next tasks
+- Raccogliere le modifiche desiderate dall'utente
