@@ -1,5 +1,85 @@
 import { supabase } from '../services/supabase';
 
+type ContattoPratica = { nominativo: string; telefono: string | null; email: string | null; riferimento: string | null };
+
+const normalizza = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase();
+const pulisci = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);
+
+const leggiTutto = async (tabella: string, campi: string, userId?: string) => {
+  const righe: any[] = [];
+  const pagina = 1000;
+  for (let da = 0; ; da += pagina) {
+    let query = supabase.from(tabella).select(campi).range(da, da + pagina - 1);
+    if (userId) query = query.eq('user_id', userId);
+    const { data, error } = await query;
+    if (error) throw error;
+    righe.push(...(data || []));
+    if (!data || data.length < pagina) break;
+  }
+  return righe;
+};
+
+// Allinea la rubrica con i contatti inseriti in Comune/Catasto, APE e Varie
+export const sincronizzaRubricaDaPratiche = async (): Promise<{ aggiunti: number; aggiornati: number }> => {
+  const { data: { user } } = await supabase.auth.getUser();
+  const campi = 'proprieta, proprieta2, telefono, telefono2, mail, committente';
+  const pratiche = [
+    ...(await leggiTutto('comune_catasto', campi, user?.id)),
+    ...(await leggiTutto('ape', campi, user?.id)),
+    ...(await leggiTutto('varie', campi, user?.id)),
+  ];
+
+  const daPratiche = new Map<string, ContattoPratica>();
+  const aggiungi = (nome: string | null | undefined, telefono: string | null, email: string | null, riferimento: string | null) => {
+    const nominativo = pulisci(nome);
+    if (!nominativo) return;
+    const chiave = normalizza(nominativo);
+    const esistente = daPratiche.get(chiave);
+    if (!esistente) {
+      daPratiche.set(chiave, { nominativo: nominativo.replace(/\s+/g, ' '), telefono, email, riferimento });
+      return;
+    }
+    esistente.telefono = esistente.telefono || telefono;
+    esistente.email = esistente.email || email;
+    esistente.riferimento = esistente.riferimento || riferimento;
+  };
+
+  pratiche.forEach((p) => {
+    aggiungi(p.proprieta, pulisci(p.telefono), pulisci(p.mail), pulisci(p.committente));
+    aggiungi(p.proprieta2, pulisci(p.telefono2), null, pulisci(p.committente));
+  });
+
+  const rubrica = await leggiTutto('rubrica', 'id, nominativo, telefono, email, riferimento');
+  const inRubrica = new Map<string, any>();
+  rubrica.forEach((c) => c.nominativo && inRubrica.set(normalizza(c.nominativo), c));
+
+  const nuovi: ContattoPratica[] = [];
+  let aggiornati = 0;
+  for (const [chiave, contatto] of daPratiche) {
+    const esistente = inRubrica.get(chiave);
+    if (!esistente) {
+      nuovi.push(contatto);
+      continue;
+    }
+    const update: Record<string, string> = {};
+    if (!pulisci(esistente.telefono) && contatto.telefono) update.telefono = contatto.telefono;
+    if (!pulisci(esistente.email) && contatto.email) update.email = contatto.email;
+    if (!pulisci(esistente.riferimento) && contatto.riferimento) update.riferimento = contatto.riferimento;
+    if (Object.keys(update).length === 0) continue;
+    const { error } = await supabase.from('rubrica').update(update).eq('id', esistente.id);
+    if (error) throw error;
+    aggiornati++;
+  }
+
+  for (let i = 0; i < nuovi.length; i += 200) {
+    const blocco = nuovi.slice(i, i + 200).map((c) => ({ ...c, disattivato: false }));
+    const { error } = await supabase.from('rubrica').insert(blocco);
+    if (error) throw error;
+  }
+
+  return { aggiunti: nuovi.length, aggiornati };
+};
+
 export const syncRubricaFromPratica = async (
   proprieta: string | null | undefined,
   telefono: string | null | undefined,

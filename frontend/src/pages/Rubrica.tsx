@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Search, X, Phone, Mail, Edit, Trash2, User } from 'lucide-react';
+import { Plus, Search, X, Phone, Mail, Edit, Trash2, User, RefreshCw } from 'lucide-react';
 import { supabase } from '../services/supabase';
+import { sincronizzaRubricaDaPratiche } from '../utils/rubricaSync';
 import type { Rubrica as RubricaType } from '../types';
 import toast from 'react-hot-toast';
 
@@ -19,6 +20,21 @@ export const Rubrica: React.FC = () => {
     disattivato: false
   });
   const [submitting, setSubmitting] = useState(false);
+  const [sincronizzando, setSincronizzando] = useState(false);
+
+  const handleSincronizza = async () => {
+    setSincronizzando(true);
+    try {
+      const { aggiunti, aggiornati } = await sincronizzaRubricaDaPratiche();
+      toast.success(`Sincronizzazione completata: ${aggiunti} contatti aggiunti, ${aggiornati} aggiornati`);
+      fetchContatti();
+    } catch (error) {
+      console.error('Errore sincronizzazione rubrica:', error);
+      toast.error('Errore durante la sincronizzazione della rubrica');
+    } finally {
+      setSincronizzando(false);
+    }
+  };
 
   const fetchContatti = async () => {
     try {
@@ -239,13 +255,26 @@ export const Rubrica: React.FC = () => {
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Rubrica</h1>
           <p className="text-gray-600 dark:text-gray-300">Gestione contatti</p>
         </div>
-        <button
-          onClick={() => setShowModal(true)}
-          className="btn btn-primary flex items-center gap-2"
-        >
-          <Plus className="w-4 h-4" />
-          Nuovo Contatto
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleSincronizza}
+            disabled={sincronizzando}
+            className="btn btn-secondary flex items-center gap-2"
+            data-testid="rubrica-sincronizza-btn"
+            title="Aggiunge in rubrica i contatti presenti in Comune/Catasto, APE e Varie"
+          >
+            <RefreshCw className={`w-4 h-4 ${sincronizzando ? 'animate-spin' : ''}`} />
+            {sincronizzando ? 'Sincronizzazione...' : 'Sincronizza dalle pratiche'}
+          </button>
+          <button
+            onClick={() => setShowModal(true)}
+            className="btn btn-primary flex items-center gap-2"
+            data-testid="rubrica-nuovo-contatto-btn"
+          >
+            <Plus className="w-4 h-4" />
+            Nuovo Contatto
+          </button>
+        </div>
       </div>
 
       {/* Filtri */}

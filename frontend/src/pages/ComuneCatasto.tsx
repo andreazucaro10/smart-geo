@@ -588,6 +588,10 @@ export const ComuneCatastoPage: React.FC = () => {
           updateData.acconto = true;
         }
       }
+      if (field === 'omaggio' && newValue) {
+        updateData.acconto = false;
+        updateData.saldo = false;
+      }
 
       const praticaAggiornata = { ...pratica, ...updateData };
       const statoCompletata = await verificaEAggiornaStatoCompletata(praticaAggiornata);
@@ -692,8 +696,9 @@ export const ComuneCatastoPage: React.FC = () => {
       case 'fine_lavori':
         return pratica.comune === true && !pratica.tipo_pratica_info?.blocco_fine_lavori;
       case 'acconto':
-        return pratica.saldo !== true; // Disabilita acconto se saldo è flaggato
+        return !pratica.omaggio && pratica.saldo !== true; // Disabilita acconto se saldo o omaggio
       case 'saldo':
+        return !pratica.omaggio;
       case 'omaggio':
         return true;
       default:
@@ -1150,8 +1155,9 @@ export const ComuneCatastoPage: React.FC = () => {
       case 'fine_lavori':
         return formData.comune === true && !tipoPraticaSelezionata?.blocco_fine_lavori;
       case 'acconto':
-        return formData.saldo !== true; // Disabilita acconto se saldo è flaggato
+        return !formData.omaggio && formData.saldo !== true; // Disabilita acconto se saldo o omaggio
       case 'saldo':
+        return !formData.omaggio;
       case 'omaggio':
         return true;
       default:
@@ -1211,6 +1217,17 @@ export const ComuneCatastoPage: React.FC = () => {
       ...prev,
       saldo: nuovoSaldo,
       acconto: nuovoSaldo ? true : prev.acconto
+    }));
+  };
+
+  const handleOmaggioChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const nuovoOmaggio = e.target.checked;
+
+    setFormData(prev => ({
+      ...prev,
+      omaggio: nuovoOmaggio,
+      acconto: nuovoOmaggio ? false : prev.acconto,
+      saldo: nuovoOmaggio ? false : prev.saldo
     }));
   };
 
@@ -1379,6 +1396,9 @@ export const ComuneCatastoPage: React.FC = () => {
                   </th>
                   <th className="table-cell text-center">
                     Saldo
+                  </th>
+                  <th className="table-cell text-center">
+                    Omaggio
                   </th>
                 </tr>
                 {/* Riga filtri inline */}
@@ -1589,12 +1609,13 @@ export const ComuneCatastoPage: React.FC = () => {
                       onChange={(v) => handleApplyFilter({ saldo: v })}
                     />
                   </td>
+                  <td className="px-2 py-1.5"></td>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-ink-100">
                 {loading ? (
                   <tr>
-                    <td colSpan={13} className="px-6 py-8 text-center text-ink-500">
+                    <td colSpan={14} className="px-6 py-8 text-center text-ink-500">
                       <div className="flex items-center justify-center">
                         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-signal-500"></div>
                         <span className="ml-2">Caricamento...</span>
@@ -1603,7 +1624,7 @@ export const ComuneCatastoPage: React.FC = () => {
                   </tr>
                 ) : pratiche.length === 0 ? (
                   <tr>
-                    <td colSpan={13} className="px-6 py-8 text-center text-ink-500">
+                    <td colSpan={14} className="px-6 py-8 text-center text-ink-500">
                       Nessuna pratica trovata
                     </td>
                   </tr>
@@ -1695,19 +1716,33 @@ export const ComuneCatastoPage: React.FC = () => {
                       <td className="table-cell text-center">
                         <button
                           onClick={() => handleToggleField(pratica, 'acconto')}
-                          className="transition-colors cursor-pointer"
-                          title="Clicca per cambiare stato"
+                          disabled={!isFlagAbilitatoInTabella(pratica, 'acconto')}
+                          className={`transition-colors ${isFlagAbilitatoInTabella(pratica, 'acconto') ? 'cursor-pointer' : 'cursor-not-allowed'}`}
+                          title={pratica.omaggio ? 'Non selezionabile: pratica in omaggio' : 'Clicca per cambiare stato'}
+                          data-testid={`toggle-acconto-${pratica.id}`}
                         >
-                          {renderToggleButton(pratica.acconto, pratica.saldo !== true)}
+                          {renderToggleButton(pratica.acconto, isFlagAbilitatoInTabella(pratica, 'acconto'))}
                         </button>
                       </td>
                       <td className="table-cell text-center">
                         <button
                           onClick={() => handleToggleField(pratica, 'saldo')}
+                          disabled={!isFlagAbilitatoInTabella(pratica, 'saldo')}
+                          className={`transition-colors ${isFlagAbilitatoInTabella(pratica, 'saldo') ? 'cursor-pointer' : 'cursor-not-allowed'}`}
+                          title={pratica.omaggio ? 'Non selezionabile: pratica in omaggio' : 'Clicca per cambiare stato'}
+                          data-testid={`toggle-saldo-${pratica.id}`}
+                        >
+                          {renderToggleButton(pratica.saldo, isFlagAbilitatoInTabella(pratica, 'saldo'))}
+                        </button>
+                      </td>
+                      <td className="table-cell text-center">
+                        <button
+                          onClick={() => handleToggleField(pratica, 'omaggio')}
                           className="transition-colors cursor-pointer"
                           title="Clicca per cambiare stato"
+                          data-testid={`toggle-omaggio-${pratica.id}`}
                         >
-                          {renderToggleButton(pratica.saldo, true)}
+                          {renderToggleButton(pratica.omaggio, true)}
                         </button>
                       </td>
                     </tr>
@@ -2126,7 +2161,7 @@ export const ComuneCatastoPage: React.FC = () => {
                       <div className="grid grid-cols-3 gap-4">
                         <label className={`flex items-center gap-3 px-4 py-3 rounded-md transition-all duration-150 border-2 ${formData.acconto
                             ? 'bg-info-50 border-info-500 text-info-700 cursor-pointer'
-                            : formData.saldo
+                            : (formData.saldo || formData.omaggio)
                             ? 'bg-ink-50 border-ink-200 text-ink-400 cursor-not-allowed opacity-50'
                             : 'bg-ink-50 border-ink-200 text-ink-600 hover:bg-ink-100 cursor-pointer'
                           }`}>
@@ -2135,7 +2170,7 @@ export const ComuneCatastoPage: React.FC = () => {
                             name="acconto"
                             checked={formData.acconto}
                             onChange={handleInputChange}
-                            disabled={formData.saldo}
+                            disabled={formData.saldo || formData.omaggio}
                             className="sr-only"
                           />
                           <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-150 ${formData.acconto
@@ -2153,6 +2188,8 @@ export const ComuneCatastoPage: React.FC = () => {
 
                         <label className={`flex items-center gap-3 px-4 py-3 rounded-md transition-all duration-150 border-2 ${formData.saldo
                             ? 'bg-topo-50 border-topo-500 text-topo-700 cursor-pointer'
+                            : formData.omaggio
+                            ? 'bg-ink-50 border-ink-200 text-ink-400 cursor-not-allowed opacity-50'
                             : 'bg-ink-50 border-ink-200 text-ink-600 hover:bg-ink-100 cursor-pointer'
                           }`}>
                           <input
@@ -2160,6 +2197,7 @@ export const ComuneCatastoPage: React.FC = () => {
                             name="saldo"
                             checked={formData.saldo}
                             onChange={handleSaldoChange}
+                            disabled={formData.omaggio}
                             className="sr-only"
                           />
                           <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-150 ${formData.saldo
@@ -2183,7 +2221,7 @@ export const ComuneCatastoPage: React.FC = () => {
                             type="checkbox"
                             name="omaggio"
                             checked={formData.omaggio}
-                            onChange={handleInputChange}
+                            onChange={handleOmaggioChange}
                             className="sr-only"
                           />
                           <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-150 ${formData.omaggio

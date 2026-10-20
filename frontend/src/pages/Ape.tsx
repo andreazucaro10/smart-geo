@@ -949,7 +949,29 @@ export const ApePage: React.FC = () => {
     return Math.ceil(totalRecords / recordsPerPage);
   };
 
+  const handleToggleOmaggio = async (pratica: Ape) => {
+    const nuovoOmaggio = !pratica.omaggio;
+    const updateData = nuovoOmaggio ? { omaggio: true, pagamento: false } : { omaggio: false };
+    const { error } = await supabase
+      .from('ape')
+      .update({ ...updateData, updated_at: new Date().toISOString() })
+      .eq('id', pratica.id)
+      .eq('user_id', user?.id);
+
+    if (error) {
+      toast.error('Errore nell\'aggiornamento di omaggio');
+      return;
+    }
+
+    setPratiche(prev => prev.map(p => (p.id === pratica.id ? { ...p, ...updateData } : p)));
+    toast.success(nuovoOmaggio ? 'Pratica marcata come omaggio' : 'Omaggio rimosso');
+  };
+
   const handleTogglePagamento = async (pratica: Ape) => {
+    if (pratica.omaggio) {
+      toast.error('Pagamento non selezionabile: pratica in omaggio');
+      return;
+    }
     try {
       const nuovoPagamento = !pratica.pagamento;
       console.log('Toggling pagamento for pratica', pratica.id, 'from', pratica.pagamento, 'to', nuovoPagamento);
@@ -1032,10 +1054,10 @@ export const ApePage: React.FC = () => {
     return stato.colore;
   };
 
-  const renderToggleButton = (value: boolean) => {
+  const renderToggleButton = (value: boolean, enabled: boolean = true) => {
     return (
       <div
-        className={`relative inline-flex items-center justify-center w-8 h-8 rounded-full transition-all duration-150 hover:scale-105 ${
+        className={`relative inline-flex items-center justify-center w-8 h-8 rounded-full transition-all duration-150 hover:scale-105 ${enabled ? '' : 'opacity-40'} ${
           value
             ? 'bg-topo-100 hover:bg-topo-200'
             : 'bg-ink-100 hover:bg-ink-200'
@@ -1184,6 +1206,9 @@ export const ApePage: React.FC = () => {
                   </th>
                   <th className="table-cell text-center">
                     Pagamento
+                  </th>
+                  <th className="table-cell text-center">
+                    Omaggio
                   </th>
                 </tr>
                 {/* Riga filtri inline */}
@@ -1355,6 +1380,7 @@ export const ApePage: React.FC = () => {
                       onChange={(v) => handleApplyFilter({ pagamento: v })}
                     />
                   </td>
+                  <td className="px-2 py-1.5"></td>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-ink-100">
@@ -1379,7 +1405,7 @@ export const ApePage: React.FC = () => {
                       const count = yearCounts[year];
                       rows.push(
                         <tr key={`year-${year}`} className="bg-ink-100">
-                          <td colSpan={9} className="px-4 py-2">
+                          <td colSpan={10} className="px-4 py-2">
                             <div className="flex items-center gap-3">
                               <span className="text-sm font-bold text-ink-700">{year}</span>
                               <span className="text-xs text-ink-500">({count} {count === 1 ? 'APE' : 'APE'})</span>
@@ -1420,10 +1446,22 @@ export const ApePage: React.FC = () => {
                         <td className="table-cell text-center">
                           <button
                             onClick={() => handleTogglePagamento(pratica)}
+                            disabled={!!pratica.omaggio}
+                            className={`transition-colors ${pratica.omaggio ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                            title={pratica.omaggio ? 'Non selezionabile: pratica in omaggio' : 'Clicca per cambiare stato'}
+                            data-testid={`ape-toggle-pagamento-${pratica.id}`}
+                          >
+                            {renderToggleButton(pratica.pagamento, !pratica.omaggio)}
+                          </button>
+                        </td>
+                        <td className="table-cell text-center">
+                          <button
+                            onClick={() => handleToggleOmaggio(pratica)}
                             className="transition-colors cursor-pointer"
                             title="Clicca per cambiare stato"
+                            data-testid={`ape-toggle-omaggio-${pratica.id}`}
                           >
-                            {renderToggleButton(pratica.pagamento)}
+                            {renderToggleButton(!!pratica.omaggio)}
                           </button>
                         </td>
                       </tr>
@@ -1646,6 +1684,8 @@ export const ApePage: React.FC = () => {
                     <label className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 border-2 ${
                       formData.pagamento
                         ? 'bg-signal-50 border-signal-500 text-signal-600 cursor-pointer'
+                        : formData.omaggio
+                        ? 'bg-ink-50 border-ink-200 text-ink-400 cursor-not-allowed opacity-50'
                         : 'bg-ink-50 border-ink-200 text-ink-700 hover:bg-ink-100 cursor-pointer'
                     }`}>
                       <input
@@ -1653,6 +1693,7 @@ export const ApePage: React.FC = () => {
                         name="pagamento"
                         checked={formData.pagamento}
                         onChange={handleInputChange}
+                        disabled={formData.omaggio}
                         className="sr-only"
                       />
                       <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-200 ${
@@ -1677,7 +1718,10 @@ export const ApePage: React.FC = () => {
                         type="checkbox"
                         name="omaggio"
                         checked={formData.omaggio}
-                        onChange={handleInputChange}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setFormData(prev => ({ ...prev, omaggio: checked, pagamento: checked ? false : prev.pagamento }));
+                        }}
                         className="sr-only"
                       />
                       <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-200 ${
