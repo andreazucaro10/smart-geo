@@ -17,6 +17,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - Dashboard, Comune/Catasto, APE, Varie, Contabilità, Spese, Planner, Rubrica, Parametri, Login
 
 ## What's been implemented
+- 2026-10-20: Salvataggio pratica (Comune/Catasto, APE, Varie) sincronizza in rubrica Proprietario->telefono/mail e Proprietario 2->telefono2; contatti esistenti: completati solo i campi vuoti
 - 2026-10-20: APE: Proprietà, Indirizzo, Città, Stato Registrazione resi obbligatori
 - 2026-10-20: Comune/Catasto: Stato, Proprietà, Indirizzo, Città, Tipo Incarico resi obbligatori (insieme a Committente e Tipo Pratica)
 - 2026-10-20: Rubrica, pulsante "Sincronizza dalle pratiche": importa in rubrica i nominativi (proprieta/proprieta2) di Comune/Catasto, APE e Varie, completa telefono/email/riferimento mancanti

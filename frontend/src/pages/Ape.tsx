@@ -499,7 +499,9 @@ export const ApePage: React.FC = () => {
         formData.proprieta,
         formData.telefono,
         formData.mail,
-        formData.committente
+        formData.committente,
+        formData.proprieta2,
+        formData.telefono2
       );
 
       closeModal();

@@ -80,21 +80,19 @@ export const sincronizzaRubricaDaPratiche = async (): Promise<{ aggiunti: number
   return { aggiunti: nuovi.length, aggiornati };
 };
 
-export const syncRubricaFromPratica = async (
-  proprieta: string | null | undefined,
+const syncContatto = async (
+  nome: string | null | undefined,
   telefono: string | null | undefined,
   mail: string | null | undefined,
   committente: string | null | undefined
 ): Promise<void> => {
-  if (!proprieta || !proprieta.trim()) return;
+  const nominativo = pulisci(nome)?.replace(/\s+/g, ' ');
+  if (!nominativo) return;
 
   try {
-    const nominativo = proprieta.trim();
-
-    // Cerca se il contatto esiste già in rubrica
     const { data: existing, error: searchError } = await supabase
       .from('rubrica')
-      .select('id')
+      .select('id, telefono, email, riferimento')
       .ilike('nominativo', nominativo)
       .limit(1);
 
@@ -103,19 +101,24 @@ export const syncRubricaFromPratica = async (
       return;
     }
 
-    // Se il contatto esiste, non fare nulla
-    if (existing && existing.length > 0) return;
+    const dati = { telefono: pulisci(telefono), email: pulisci(mail), riferimento: pulisci(committente) };
 
-    // Inserisci nuovo contatto in rubrica
+    // Contatto già presente: completa solo i campi vuoti
+    if (existing && existing.length > 0) {
+      const contatto = existing[0];
+      const update: Record<string, string> = {};
+      if (!pulisci(contatto.telefono) && dati.telefono) update.telefono = dati.telefono;
+      if (!pulisci(contatto.email) && dati.email) update.email = dati.email;
+      if (!pulisci(contatto.riferimento) && dati.riferimento) update.riferimento = dati.riferimento;
+      if (Object.keys(update).length === 0) return;
+      const { error } = await supabase.from('rubrica').update(update).eq('id', contatto.id);
+      if (error) console.error('Errore aggiornamento contatto in rubrica:', error);
+      return;
+    }
+
     const { error: insertError } = await supabase
       .from('rubrica')
-      .insert([{
-        nominativo,
-        telefono: telefono?.trim() || null,
-        email: mail?.trim() || null,
-        riferimento: committente?.trim() || null,
-        disattivato: false
-      }]);
+      .insert([{ nominativo, ...dati, disattivato: false }]);
 
     if (insertError) {
       console.error('Errore creazione contatto in rubrica:', insertError);
@@ -123,4 +126,17 @@ export const syncRubricaFromPratica = async (
   } catch (error) {
     console.error('Errore sync rubrica:', error);
   }
+};
+
+// Proprietario -> telefono/mail, Proprietario 2 -> telefono2
+export const syncRubricaFromPratica = async (
+  proprieta: string | null | undefined,
+  telefono: string | null | undefined,
+  mail: string | null | undefined,
+  committente: string | null | undefined,
+  proprieta2?: string | null,
+  telefono2?: string | null
+): Promise<void> => {
+  await syncContatto(proprieta, telefono, mail, committente);
+  await syncContatto(proprieta2, telefono2, null, committente);
 };
