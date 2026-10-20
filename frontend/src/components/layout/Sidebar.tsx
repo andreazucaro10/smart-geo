@@ -23,7 +23,7 @@ interface MenuItem {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   path: string;
-  category: 'navigazione' | 'strumenti' | 'impostazioni';
+  category: 'pratiche' | 'amministrazione' | 'configurazione';
 }
 
 const menuItems: MenuItem[] = [
@@ -32,66 +32,66 @@ const menuItems: MenuItem[] = [
     label: 'Dashboard',
     icon: Home,
     path: '/',
-    category: 'navigazione'
+    category: 'pratiche'
   },
   {
-    label: 'Planner',
+    label: 'Agenda settimanale',
     icon: Calendar,
     path: '/planner',
-    category: 'navigazione'
+    category: 'pratiche'
   },
   {
-    label: 'Comune e Catasto',
+    label: 'Pratiche Comune e Catasto',
     icon: Building2,
     path: '/comune-catasto',
-    category: 'navigazione'
+    category: 'pratiche'
   },
   {
-    label: 'APE',
+    label: 'Certificazioni APE',
     icon: FileCheck,
     path: '/ape',
-    category: 'navigazione'
+    category: 'pratiche'
   },
   {
-    label: 'Varie',
+    label: 'Pratiche varie',
     icon: FolderOpen,
     path: '/varie',
-    category: 'navigazione'
+    category: 'pratiche'
   },
   // Strumenti
   {
     label: 'Contabilità',
     icon: Calculator,
     path: '/contabilita',
-    category: 'strumenti'
+    category: 'amministrazione'
   },
   {
     label: 'Spese',
     icon: CreditCard,
     path: '/spese',
-    category: 'strumenti'
+    category: 'amministrazione'
   },
   {
-    label: 'Rubrica',
+    label: 'Rubrica contatti',
     icon: Users,
     path: '/rubrica',
-    category: 'strumenti'
+    category: 'amministrazione'
   },
   // Impostazioni
   {
-    label: 'Parametri',
+    label: 'Parametri di sistema',
     icon: Settings,
     path: '/parametri',
-    category: 'impostazioni'
+    category: 'configurazione'
   }
 ];
 
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProps) => {
   const location = useLocation();
 
-  const navigazioneItems = menuItems.filter(item => item.category === 'navigazione');
-  const strumentiItems = menuItems.filter(item => item.category === 'strumenti');
-  const impostazioniItems = menuItems.filter(item => item.category === 'impostazioni');
+  const navigazioneItems = menuItems.filter(item => item.category === 'pratiche');
+  const strumentiItems = menuItems.filter(item => item.category === 'amministrazione');
+  const impostazioniItems = menuItems.filter(item => item.category === 'configurazione');
 
   const isActive = (path: string) => {
     if (path === '/') {
@@ -137,17 +137,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
         isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       )}>
         {/* Logo */}
-        <div className="flex items-center justify-between h-topbar px-4 border-b border-ink-700">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-md bg-signal-500 flex items-center justify-center">
+        <div className="flex items-center justify-between h-16 px-4 border-b border-white/10">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-signal-500 flex items-center justify-center shadow-sm">
               <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2L2 22h20L12 2zm0 4l7 14H5l7-14z"/>
                 <circle cx="12" cy="14" r="2"/>
               </svg>
             </div>
-            <span className="font-display text-lg font-bold text-white tracking-tight">
-              SMART-GEO
-            </span>
+            <div className="leading-tight" data-testid="sidebar-brand">
+              <div className="font-display text-base font-bold text-white tracking-tight">Smart-Geo</div>
+              <div className="text-[11px] font-medium text-ink-400 uppercase tracking-[0.14em]">Studio Tecnico</div>
+            </div>
           </div>
           <button
             onClick={onClose}
@@ -163,7 +164,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
           <div>
             <div className="px-3 mb-2">
               <span className="text-xs font-medium text-ink-500 uppercase tracking-wider">
-                Navigazione
+                Pratiche
               </span>
             </div>
             <div className="space-y-1">
@@ -177,7 +178,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
           <div>
             <div className="px-3 mb-2">
               <span className="text-xs font-medium text-ink-500 uppercase tracking-wider">
-                Strumenti
+                Amministrazione
               </span>
             </div>
             <div className="space-y-1">
@@ -191,7 +192,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
           <div>
             <div className="px-3 mb-2">
               <span className="text-xs font-medium text-ink-500 uppercase tracking-wider">
-                Impostazioni
+                Configurazione
               </span>
             </div>
             <div className="space-y-1">
@@ -203,9 +204,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
         </nav>
 
         {/* Footer */}
-        <div className="p-4 border-t border-ink-700">
-          <div className="text-xs text-ink-500 text-center">
-            · Smart-Geo ·
+        <div className="px-5 py-4 border-t border-white/10">
+          <div className="text-[11px] text-ink-400 leading-relaxed">
+            <div className="font-medium text-ink-300">Smart-Geo Gestionale</div>
+            <div>© {new Date().getFullYear()} · Area riservata</div>
           </div>
         </div>
       </aside>

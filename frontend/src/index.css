@@ -290,7 +290,7 @@
   }
   
   .table-header {
-    @apply sticky top-0 bg-ink-100 text-ink-500 text-xs uppercase tracking-wider;
+    @apply sticky top-0 bg-ink-100 text-ink-500 text-[11px] font-semibold uppercase tracking-[0.08em];
   }
   
   .table-row {

@@ -55,21 +55,26 @@ export const Login: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-ink-50 dark:bg-ink-50 py-12 px-4 sm:px-6 lg:px-8 relative">
-      <div className="max-w-md w-full space-y-8">
+    <div className="min-h-screen flex items-center justify-center bg-ink-50 dark:bg-ink-50 py-12 px-4 sm:px-6 lg:px-8 relative grid-texture">
+      <div className="max-w-md w-full space-y-8 bg-white rounded-xl border border-ink-200 shadow-lg px-8 py-10" data-testid="login-card">
         {/* Header */}
         <div className="text-center">
           <div className="flex justify-center">
-            <div className="flex items-center gap-2">
-              <MapPin className="w-10 h-10 text-signal-500" />
-              <span className="text-2xl font-bold text-ink-700 dark:text-ink-700">Smart-Geo</span>
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-lg bg-ink-800 flex items-center justify-center">
+                <MapPin className="w-6 h-6 text-signal-400" />
+              </div>
+              <div className="text-left leading-tight">
+                <div className="font-display text-xl font-bold text-ink-700">Smart-Geo</div>
+                <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-500">Studio Tecnico</div>
+              </div>
             </div>
           </div>
-          <h2 className="mt-6 text-3xl font-bold text-ink-700 dark:text-ink-700">
-            Accedi al tuo account
+          <h2 className="mt-8 text-2xl font-bold text-ink-700 dark:text-ink-700">
+            Accesso all'area riservata
           </h2>
           <p className="mt-2 text-sm text-ink-500 dark:text-ink-500">
-            Gestisci il tuo studio di geometri
+            Pratiche edilizie e catastali, certificazioni APE, contabilità e contatti in un unico gestionale.
           </p>
         </div>
 

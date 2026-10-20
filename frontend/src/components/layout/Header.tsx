@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Menu, User, LogOut, Settings, Moon, Sun, Search, ChevronRight, Building2, FileCheck, Users, Loader2 } from 'lucide-react';
+import { Menu, LogOut, Settings, Moon, Sun, Search, ChevronRight, Building2, FileCheck, Users, Loader2 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { useThemeStore } from '../../store/themeStore';
 import { searchAll, type SearchResult, type SearchTable } from '../../services/search';
@@ -11,14 +11,14 @@ interface HeaderProps {
 
 const pageTitles: Record<string, string> = {
   '/': 'Dashboard',
-  '/planner': 'Planner',
-  '/comune-catasto': 'Comune e Catasto',
-  '/ape': 'APE',
-  '/varie': 'Varie',
+  '/planner': 'Agenda settimanale',
+  '/comune-catasto': 'Pratiche Comune e Catasto',
+  '/ape': 'Certificazioni APE',
+  '/varie': 'Pratiche varie',
   '/contabilita': 'Contabilità',
   '/spese': 'Spese',
-  '/rubrica': 'Rubrica',
-  '/parametri': 'Parametri',
+  '/rubrica': 'Rubrica contatti',
+  '/parametri': 'Parametri di sistema',
   '/user-settings': 'Impostazioni',
 };
 
@@ -235,7 +235,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
   }, [isAnimatingOut]);
 
   return (
-    <header className="h-topbar bg-white border-b border-ink-200 px-4 flex items-center justify-between flex-shrink-0">
+    <header className="h-16 bg-white border-b border-ink-200 px-6 flex items-center justify-between flex-shrink-0">
       {/* Left Side */}
       <div className="flex items-center gap-3">
         {/* Mobile Menu Button */}
@@ -248,7 +248,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
         
         {/* Breadcrumb */}
         <div className="hidden sm:flex items-center gap-2 text-sm text-ink-500">
-          <span className="text-ink-400">Home</span>
+          <span className="text-ink-400">Smart-Geo</span>
           <ChevronRight className="w-4 h-4 text-ink-300" />
           <span className="text-ink-700 font-medium">{currentPage}</span>
         </div>
@@ -266,7 +266,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
             onFocus={handleSearchFocus}
             onBlur={handleSearchBlur}
             onKeyDown={handleSearchKeyDown}
-            placeholder="Cerca committente, indirizzo, proprietà, numero APE..."
+            placeholder="Cerca per committente, indirizzo, proprietario o numero APE"
             className="w-full pl-10 pr-12 py-2 bg-ink-50 border border-ink-200 rounded-lg text-sm text-ink-700 placeholder:text-ink-400 focus:bg-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500 transition-all"
           />
           <kbd className="hidden lg:inline-flex absolute right-3 top-1/2 -translate-y-1/2 items-center gap-1 px-2 py-0.5 bg-white border border-ink-200 rounded text-xs font-mono text-ink-500 pointer-events-none">
@@ -362,8 +362,8 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
             onClick={handleUserMenuToggle}
             className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-ink-100 transition-colors"
           >
-            <div className="w-8 h-8 bg-signal-500 rounded-full flex items-center justify-center">
-              <User className="w-4 h-4 text-white" />
+            <div className="w-8 h-8 bg-ink-800 rounded-full flex items-center justify-center text-xs font-semibold text-white" data-testid="header-user-avatar">
+              {(user?.name || user?.username || user?.email || 'U').charAt(0).toUpperCase()}
             </div>
             <div className="hidden lg:block text-left">
               <div className="text-sm font-medium text-ink-700">

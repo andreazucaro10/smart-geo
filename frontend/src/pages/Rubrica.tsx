@@ -250,10 +250,10 @@ export const Rubrica: React.FC = () => {
   return (
     <div className="flex flex-col gap-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Rubrica</h1>
-          <p className="text-gray-600 dark:text-gray-300">Gestione contatti</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Rubrica contatti</h1>
+          <p className="text-gray-600 dark:text-gray-300">Proprietari, committenti e riferimenti dello studio</p>
         </div>
         <div className="flex items-center gap-2">
           <button

@@ -62,7 +62,7 @@ function App() {
             duration: 3000,
             style: {
               background: '#fff',
-              color: '#44403C',
+              color: '#273449',
               border: '1px solid #E7E5E4',
               borderRadius: '8px',
               padding: '12px 16px',

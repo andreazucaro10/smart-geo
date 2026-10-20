@@ -3,26 +3,26 @@
 @layer base {
   :root {
     /* Ink Neutrals */
-    --ink-50: #FAFAF9;
-    --ink-100: #F5F5F4;
-    --ink-200: #E7E5E4;
-    --ink-300: #D6D3D1;
-    --ink-400: #A8A29E;
-    --ink-500: #78716C;
-    --ink-600: #57534E;
-    --ink-700: #44403C;
-    --ink-800: #292524;
-    --ink-900: #1C1917;
+    --ink-50: #F8FAFC;
+    --ink-100: #F1F5F9;
+    --ink-200: #E2E8F0;
+    --ink-300: #CBD5E1;
+    --ink-400: #94A3B8;
+    --ink-500: #64748B;
+    --ink-600: #475569;
+    --ink-700: #273449;
+    --ink-800: #13203A;
+    --ink-900: #0B1424;
 
-    /* Signal Orange (Primary) */
-    --signal-50: #FFF7ED;
-    --signal-100: #FFEDD5;
-    --signal-200: #FED7AA;
-    --signal-300: #FDBA74;
-    --signal-400: #FB923C;
-    --signal-500: #EA580C;
-    --signal-600: #C2410C;
-    --signal-700: #9A3412;
+    /* Blu istituzionale (Primary) */
+    --signal-50: #EFF5FF;
+    --signal-100: #DCE8FD;
+    --signal-200: #BCD3FB;
+    --signal-300: #8DB4F7;
+    --signal-400: #5A8EF0;
+    --signal-500: #1F5BD6;
+    --signal-600: #1A4BB3;
+    --signal-700: #163D91;
 
     /* Topographic Teal (Secondary/Success) */
     --topo-50: #F0FDFA;
@@ -95,21 +95,21 @@
      ============================================================ */
   .dark {
     /* Ink Inverted */
-    --ink-50:  #1C1917;   /* canvas scuro */
-    --ink-100: #292524;   /* card bg */
-    --ink-200: #44403C;   /* bordi */
-    --ink-300: #57534E;   /* bordi forti, input border */
-    --ink-400: #A8A29E;   /* testo smorzato (invariato) */
-    --ink-500: #D6D3D1;   /* testo secondario (invertito) */
-    --ink-600: #E7E5E4;   /* testo primario (invertito) */
-    --ink-700: #F5F5F4;   /* testo heading (invertito) */
-    --ink-800: #0C0A09;   /* sidebar bg (più profondo) */
+    --ink-50:  #0B1424;   /* canvas scuro */
+    --ink-100: #131D2E;   /* card bg */
+    --ink-200: #22304A;   /* bordi */
+    --ink-300: #33425E;   /* bordi forti, input border */
+    --ink-400: #94A3B8;   /* testo smorzato (invariato) */
+    --ink-500: #CBD5E1;   /* testo secondario (invertito) */
+    --ink-600: #E2E8F0;   /* testo primario (invertito) */
+    --ink-700: #F1F5F9;   /* testo heading (invertito) */
+    --ink-800: #070D18;   /* sidebar bg (più profondo) */
     --ink-900: #000000;   /* chrome sidebar */
 
-    /* Signal Orange — luminosità adattata per dark */
-    --signal-50:  #431407;   /* bg badge signal scuro */
-    --signal-100: #7C2D12;
-    --signal-200: #9A3412;
+    /* Blu — luminosità adattata per dark */
+    --signal-50:  #0E1F47;   /* bg badge signal scuro */
+    --signal-100: #132F6E;
+    --signal-200: #163D91;
 
     /* Topo Teal — luminosità adattata per dark */
     --topo-50:  #134E4A;    /* bg badge topo scuro */
@@ -205,6 +205,12 @@ body {
   color: var(--ink-700);
   overflow: hidden;
   transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* Titoli con font display */
+h1, h2, h3, .font-display {
+  font-family: 'Manrope', 'IBM Plex Sans', sans-serif;
+  letter-spacing: -0.015em;
 }
 
 /* Selection color */
