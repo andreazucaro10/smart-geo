@@ -41,13 +41,13 @@ const menuItems: MenuItem[] = [
     category: 'pratiche'
   },
   {
-    label: 'Pratiche Comune e Catasto',
+    label: 'Comune e Catasto',
     icon: Building2,
     path: '/comune-catasto',
     category: 'pratiche'
   },
   {
-    label: 'Certificazioni APE',
+    label: 'Attestati di Prestazione Energetica',
     icon: FileCheck,
     path: '/ape',
     category: 'pratiche'
@@ -110,13 +110,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
       )}
     >
       {isActive(item.path) && (
-        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-signal-500 rounded-r" />
+        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-white rounded-r" />
       )}
       <item.icon className={clsx(
         'w-5 h-5 flex-shrink-0',
-        isActive(item.path) ? 'text-signal-500' : 'text-ink-400 group-hover:text-white'
+        isActive(item.path) ? 'text-white' : 'text-ink-400 group-hover:text-white'
       )} />
-      <span className="sidebar-label truncate">{item.label}</span>
+      <span className="sidebar-label leading-tight">{item.label}</span>
     </NavLink>
   );
 
@@ -139,8 +139,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
         {/* Logo */}
         <div className="flex items-center justify-between h-16 px-4 border-b border-white/10">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-signal-500 flex items-center justify-center shadow-sm">
-              <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <div className="w-9 h-9 rounded-lg bg-white flex items-center justify-center shadow-sm">
+              <svg className="w-5 h-5 text-ink-900" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2L2 22h20L12 2zm0 4l7 14H5l7-14z"/>
                 <circle cx="12" cy="14" r="2"/>
               </svg>

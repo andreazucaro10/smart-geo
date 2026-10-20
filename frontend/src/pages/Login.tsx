@@ -61,8 +61,8 @@ export const Login: React.FC = () => {
         <div className="text-center">
           <div className="flex justify-center">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-lg bg-ink-800 flex items-center justify-center">
-                <MapPin className="w-6 h-6 text-signal-400" />
+              <div className="w-11 h-11 rounded-lg bg-ink-900 flex items-center justify-center">
+                <MapPin className="w-6 h-6 text-white" />
               </div>
               <div className="text-left leading-tight">
                 <div className="font-display text-xl font-bold text-ink-700">Smart-Geo</div>

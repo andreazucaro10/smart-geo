@@ -12,8 +12,8 @@ interface HeaderProps {
 const pageTitles: Record<string, string> = {
   '/': 'Dashboard',
   '/planner': 'Agenda settimanale',
-  '/comune-catasto': 'Pratiche Comune e Catasto',
-  '/ape': 'Certificazioni APE',
+  '/comune-catasto': 'Comune e Catasto',
+  '/ape': 'Attestati di Prestazione Energetica',
   '/varie': 'Pratiche varie',
   '/contabilita': 'Contabilità',
   '/spese': 'Spese',

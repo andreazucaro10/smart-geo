@@ -1248,7 +1248,7 @@ const [columnFilters, setColumnFilters] = useState<{
                         {varia.registrazione_info?.descrizione || 'N/A'}
                       </span>
                     </td>
-                    <td className="table-cell font-medium text-ink-700">{varia.committente}</td>
+                    <td className="table-cell text-ink-600">{varia.committente}</td>
                     <td className="table-cell text-ink-600">{combineProprieta(varia.proprieta, varia.proprieta2)}</td>
                     <td className="table-cell text-ink-600">{varia.tipo_incarico || '-'}</td>
                     <td className="table-cell text-ink-600 max-w-xs truncate">{varia.citta || '-'}</td>

@@ -1656,7 +1656,7 @@ export const ComuneCatastoPage: React.FC = () => {
                           {pratica.stato_info?.descrizione || 'N/A'}
                         </span>
                       </td>
-                      <td className="table-cell font-medium text-ink-700">
+                      <td className="table-cell text-ink-600">
                         {pratica.committente}
                       </td>
                       <td className="table-cell text-ink-600">
