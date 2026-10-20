@@ -873,6 +873,7 @@ export const ComuneCatastoPage: React.FC = () => {
     }
 
     const campiMancanti = [
+      !formData.stato && 'Stato',
       !formData.proprieta?.trim() && 'Proprietà',
       !formData.indirizzo?.trim() && 'Indirizzo',
       !formData.citta?.trim() && 'Città',
@@ -1893,13 +1894,15 @@ export const ComuneCatastoPage: React.FC = () => {
 
                     <div>
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Stato
+                        Stato *
                       </label>
                       <div className="relative">
                         <select
                           name="stato"
                           value={formData.stato}
                           onChange={handleInputChange}
+                          required
+                          data-testid="pratica-stato-select"
                           className="input w-full pr-8 appearance-none"
                         >
                           <option value="">-- Seleziona stato --</option>

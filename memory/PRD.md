@@ -17,7 +17,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - Dashboard, Comune/Catasto, APE, Varie, Contabilità, Spese, Planner, Rubrica, Parametri, Login
 
 ## What's been implemented
-- 2026-10-20: Comune/Catasto: Proprietà, Indirizzo, Città, Tipo Incarico resi obbligatori (insieme a Committente e Tipo Pratica)
+- 2026-10-20: Comune/Catasto: Stato, Proprietà, Indirizzo, Città, Tipo Incarico resi obbligatori (insieme a Committente e Tipo Pratica)
 - 2026-10-20: Rubrica, pulsante "Sincronizza dalle pratiche": importa in rubrica i nominativi (proprieta/proprieta2) di Comune/Catasto, APE e Varie, completa telefono/email/riferimento mancanti
 - 2026-10-20: Colonna Omaggio in tabella Comune/Catasto (blocca e azzera Acconto/Saldo, anche nel form) e in APE (blocca e azzera Pagamento, anche nel form)
 - 2026-10-20: Import del repo GitHub in /app/frontend, adattato vite (porta 3000, allowedHosts, HMR 443), typecheck OK, pagina login renderizza su preview
