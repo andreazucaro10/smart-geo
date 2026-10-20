@@ -3,7 +3,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { MapPin, Mail, Lock, Eye, EyeOff, Sun, Moon } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Sun, Moon } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { useThemeStore } from '../store/themeStore';
 import { clsx } from 'clsx';
@@ -61,9 +61,7 @@ export const Login: React.FC = () => {
         <div className="text-center">
           <div className="flex justify-center">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-lg bg-ink-900 flex items-center justify-center">
-                <MapPin className="w-6 h-6 text-white" />
-              </div>
+              <img src="/logo-az.png" alt="Logo Andrea Zucaro" className="h-12 w-auto object-contain" data-testid="login-logo" />
               <div className="text-left leading-tight">
                 <div className="font-display text-xl font-bold text-ink-700">Smart-Geo</div>
                 <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-500">Studio Tecnico</div>
