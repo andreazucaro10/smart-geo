@@ -1615,14 +1615,11 @@ export const ApePage: React.FC = () => {
                     <label className="block text-sm font-medium text-ink-700 mb-1">
                       Città *
                     </label>
-                    <input
-                      type="text"
-                      name="citta"
-                      required
-                      data-testid="ape-citta-input"
+                    <CommittenteSelect
+                      campo="citta"
                       value={formData.citta}
-                      onChange={handleInputChange}
-                      className="input w-full"
+                      onChange={(v) => setFormData((prev) => ({ ...prev, citta: v }))}
+                      testId="ape-citta-input"
                       placeholder="Città"
                     />
                   </div>

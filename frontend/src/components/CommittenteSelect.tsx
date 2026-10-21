@@ -5,13 +5,15 @@ import { supabase } from '../services/supabase';
 const TABELLE = ['varie', 'ape', 'comune_catasto'] as const;
 const ESCLUSI = new Set(['avalon', 'avvocato racco', 'studio alfieri', 'studio bove', 'tempocasa san mauro', 'yari']);
 
-const caricaCommittenti = async () => {
-  const risultati = await Promise.all(TABELLE.map((t) => supabase.from(t).select('committente').not('committente', 'is', null).limit(10000)));
+type Campo = 'committente' | 'citta';
+
+const caricaValori = async (campo: Campo) => {
+  const risultati = await Promise.all(TABELLE.map((t) => supabase.from(t).select(campo).not(campo, 'is', null).limit(10000)));
   const mappa = new Map<string, string>();
   risultati.forEach(({ data }) =>
-    (data || []).forEach((r: { committente: string | null }) => {
-      const nome = (r.committente || '').trim();
-      if (/[a-z0-9]/i.test(nome) && !ESCLUSI.has(nome.toLowerCase()) && !mappa.has(nome.toLowerCase())) mappa.set(nome.toLowerCase(), nome);
+    (data || []).forEach((r: Record<string, string | null>) => {
+      const nome = (r[campo] || '').trim();
+      if (/[a-z0-9]/i.test(nome) && !(campo === 'committente' && ESCLUSI.has(nome.toLowerCase())) && !mappa.has(nome.toLowerCase())) mappa.set(nome.toLowerCase(), nome);
     })
   );
   return [...mappa.values()].sort((a, b) => a.localeCompare(b, 'it', { sensitivity: 'base' }));
@@ -22,17 +24,18 @@ interface Props {
   onChange: (v: string) => void;
   testId: string;
   placeholder?: string;
+  campo?: Campo;
 }
 
-export const CommittenteSelect: React.FC<Props> = ({ value, onChange, testId, placeholder = 'Nome committente' }) => {
+export const CommittenteSelect: React.FC<Props> = ({ value, onChange, testId, placeholder = 'Nome committente', campo = 'committente' }) => {
   const [opzioni, setOpzioni] = useState<string[]>([]);
   const [aperto, setAperto] = useState(false);
   const [filtro, setFiltro] = useState('');
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    caricaCommittenti().then(setOpzioni);
-  }, []);
+    caricaValori(campo).then(setOpzioni);
+  }, [campo]);
 
   useEffect(() => {
     const chiudi = (e: MouseEvent) => {

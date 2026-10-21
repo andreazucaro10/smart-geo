@@ -1949,15 +1949,12 @@ export const ComuneCatastoPage: React.FC = () => {
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
                         Città *
                       </label>
-                      <input
-                        type="text"
-                        name="citta"
-                        required
-                        data-testid="pratica-citta-input"
+                      <CommittenteSelect
+                        campo="citta"
                         value={formData.citta}
-                        onChange={handleInputChange}
+                        onChange={(v) => setFormData((prev) => ({ ...prev, citta: v }))}
+                        testId="pratica-citta-input"
                         placeholder="Città"
-                        className="input w-full"
                       />
                     </div>
                   </div>
