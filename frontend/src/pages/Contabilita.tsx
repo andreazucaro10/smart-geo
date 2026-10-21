@@ -6,6 +6,7 @@ import { ContextMenu } from '../components/ContextMenu';
 import type { Fattura } from '../types';
 import toast from 'react-hot-toast';
 import { sincronizzaTasseInSpese } from '../utils/tasseSync';
+import { aliquotaTasse, riallineaTasseFatture } from '../utils/aliquotaTasse';
 
 export const Contabilita: React.FC = () => {
  const [fatture, setFatture] = useState<Fattura[]>([]);
@@ -58,7 +59,7 @@ export const Contabilita: React.FC = () => {
  guadagnoNetto: 0,
  fatturaPerDetrazione: false
  });
- const [parametroTasse, setParametroTasse] = useState<number>(0.22); // Default 22%
+ const [parametroTasse, setParametroTasse] = useState<number>(aliquotaTasse(new Date().getFullYear()));
  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; fattura: Fattura | null }>({ x: 0, y: 0, fattura: null });
 
   // Genera lista anni dal database (solo anni con fatture)
@@ -92,6 +93,7 @@ export const Contabilita: React.FC = () => {
  const fetchFatture = async () => {
  try {
  setLoading(true);
+ if (user?.id) await riallineaTasseFatture(user.id);
  
  // Query per contare i record totali
  let countQuery = supabase
@@ -200,11 +202,7 @@ setTutteFatture(sortedData);
  return;
  }
 
- if (data) {
- setParametroTasse(data.percentuale / 100); // Converte da percentuale a decimale
- } else {
- setParametroTasse(0.22); // Default 22% se non esistono parametri
- }
+ setParametroTasse(aliquotaTasse(formData.anno));
  } catch (error) {
  console.error('Errore:', error);
  }
@@ -221,11 +219,11 @@ setTutteFatture(sortedData);
 
  if (error && error.code !== 'PGRST116') {
  console.error('Errore caricamento parametri:', error);
- return 0.22; // Default in caso di errore
+ return aliquotaTasse(formData.anno);
  }
 
  if (data) {
- return data.percentuale / 100; // Converte da percentuale a decimale
+ return aliquotaTasse(formData.anno);
  } else {
  // Crea i parametri solo quando si salva la fattura
  const { error: insertError } = await supabase
@@ -233,20 +231,19 @@ setTutteFatture(sortedData);
  .insert({
  user_id: user?.id,
  anno: formData.anno,
- percentuale: 22.00
+ percentuale: aliquotaTasse(formData.anno) * 100
  });
 
  if (insertError) {
  console.error('Errore nella creazione dei parametri:', insertError);
- return 0.22; // Default in caso di errore
+ return aliquotaTasse(formData.anno);
  }
 
- toast.success(`Parametri tasse creati per l'anno ${formData.anno} (22%)`);
- return 0.22; // 22% default
+ return aliquotaTasse(formData.anno);
  }
  } catch (error) {
  console.error('Errore:', error);
- return 0.22; // Default in caso di errore
+ return aliquotaTasse(formData.anno);
  }
  };
 
@@ -402,7 +399,9 @@ setTutteFatture(sortedData);
 
  // Se cambia l'anno, ricarica i parametri delle tasse
  if (field === 'anno') {
- setTimeout(() => loadParametriTasse(), 0); // Esegui dopo l'aggiornamento dello state
+ const nuovaAliquota = aliquotaTasse(Number(value));
+ setParametroTasse(nuovaAliquota);
+ Object.assign(newFormData, calculateValuesWithPercent(newFormData.onorario, newFormData.spese, nuovaAliquota));
  }
 
  setFormData(newFormData);
@@ -488,11 +487,11 @@ setTutteFatture(sortedData);
  anno_fattura: formData.anno,
  onorario: formData.onorario ? parseFloat(formData.onorario as string) : null,
  spese: formData.spese ? parseFloat(formData.spese as string) : null,
- bolli: formData.bolli,
- cassa_geometri: formData.cassaGeometri,
- tasse: formData.tasse,
- fatturato: formData.fatturato,
- guadagno_netto: formData.guadagnoNetto,
+ bolli: calculatedValues.bolli,
+ cassa_geometri: calculatedValues.cassaGeometri,
+ tasse: calculatedValues.tasse,
+ fatturato: calculatedValues.fatturato,
+ guadagno_netto: calculatedValues.guadagnoNetto,
  fattura_per_detrazione: formData.fatturaPerDetrazione,
  data_modifica: new Date().toISOString()
  })
@@ -518,11 +517,11 @@ setTutteFatture(sortedData);
  anno_fattura: formData.anno,
  onorario: formData.onorario ? parseFloat(formData.onorario as string) : null,
  spese: formData.spese ? parseFloat(formData.spese as string) : null,
- bolli: formData.bolli,
- cassa_geometri: formData.cassaGeometri,
- tasse: formData.tasse,
- fatturato: formData.fatturato,
- guadagno_netto: formData.guadagnoNetto,
+ bolli: calculatedValues.bolli,
+ cassa_geometri: calculatedValues.cassaGeometri,
+ tasse: calculatedValues.tasse,
+ fatturato: calculatedValues.fatturato,
+ guadagno_netto: calculatedValues.guadagnoNetto,
  fattura_per_detrazione: formData.fatturaPerDetrazione,
  data_creazione: new Date().toISOString(),
  data_modifica: new Date().toISOString()
