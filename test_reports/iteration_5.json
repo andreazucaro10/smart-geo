@@ -1,0 +1,28 @@
+{
+  "summary": "Frontend-only test of the new Pagamento column on /comune-catasto, using the real account. All 5 requested checks PASS. (1) The header row is STATO, COMMITTENTE, PROPRIETÀ, CITTÀ, INDIRIZZO, NOTE, TIPO INCARICO, TIPO PRATICA, COMUNE, CATASTO, FINE LAVORI, PAGAMENTO. There are no ACCONTO, SALDO or OMAGGIO columns. (2) Every row has [data-testid=pagamento-{id}]. Normal rows are buttons with data-stato 0, 1 or 2, drawn as an empty, half or full circle. Omaggio rows show a grey 'OMAGGIO' span with no button. (3) Cycle test on SALVAGNO (pagamento-170, Da fare, start state 0): clicks gave 1 with toast 'Acconto segnato', then 2 with 'Saldo segnato', then 0 with 'Pagamento azzerato'. After a page reload the state is still 0 and the row is still 'Da fare'. FINAL STATE = 0 (acconto=false, saldo=false), restored. (4) filtro-pagamento-select: Saldato gave 25 rows, all state 2. Acconto gave 11 rows, all state 1. Da pagare gave 15 rows (13 with state 0, 2 OMAGGIO). Tutti reset the list. (5) The Omaggio quick filter showed exactly 2 rows, INFEDE / VOLPE and MARRA, both with OMAGGIO in the Pagamento column. Clicking it again restored the full list.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Comune e Catasto filter row", "issues": ["The Pagamento filter is a plain native <select> with the default browser arrow. The other filters in the row ('Tutti' for Stato, Tipo incarico and Tipo pratica) use the custom compact style. It is also slightly wider and taller than the column, so its right edge touches the table border. Use the same select component and size as the other column filters."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional (cosmetic): give filtro-pagamento-select the same styled select as the other filter-row dropdowns, and fix its width so it fits inside the column."
+  ],
+  "critical_code_review_comments": [
+    "handleCiclaPagamento computes the next state from the row as it was when the click was handled. Two fast clicks before React re-renders could both send the same update. Consider disabling the button while the request is in flight.",
+    "In 'Da pagare' mode (acconto=no, saldo=no), omaggio pratiche are also listed. This is acceptable, but add .eq('omaggio', false) if the user wants only pratiche that really need payment.",
+    "The realtime UPDATE handler (~line 482) still has toasts for acconto and saldo ('Acconto marcato come ricevuto' and others). With the new cycle these can appear together with the local toast; none were seen during the test. The if/else on messaggiToast.length (~line 497) has two identical branches.",
+    "ComuneCatasto.tsx is about 2400 lines, far above the 700-line guideline. Consider splitting it (filters, table row, form modal).",
+    "Not related to this change: the page-1 rows changed slightly between loads with the same filters (distribution 10/8/6 vs 11/8/5). This suggests the sort order is not fully deterministic. Add a tie-break order on id."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "None. Only change made: SALVAGNO (id 170) payment cycled 0->1->2->0. It ended at 0 (acconto=false, saldo=false), the original value, confirmed after reload.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login uses input[type=email], input[type=password] and button[type=submit]. Quick filters are <label> elements with a hidden checkbox (Non completati, Non pagate, Omaggio). Pagamento cells: tbody [data-testid^=pagamento-]; a BUTTON has data-stato, a SPAN means OMAGGIO. The omaggio pratiche are INFEDE / VOLPE (Da fare) and MARRA (Completata)."
+}

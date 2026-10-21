@@ -1642,6 +1642,7 @@ export const ComuneCatastoPage: React.FC = () => {
                     />
                   </td>
                   <td className="px-2 py-1.5 text-center">
+                    <div className="relative">
                     <select
                       value={columnFilters.saldo === 'yes' ? 'saldato' : columnFilters.acconto === 'yes' ? 'acconto' : columnFilters.acconto === 'no' ? 'da_pagare' : 'all'}
                       onChange={(e) => {
@@ -1653,7 +1654,7 @@ export const ComuneCatastoPage: React.FC = () => {
                             : { acconto: 'all', saldo: 'all' }
                         );
                       }}
-                      className="input w-full py-1 text-xs"
+                      className="w-full min-w-[84px] text-xs px-2 py-1.5 border border-ink-300 rounded-md bg-white text-ink-700 appearance-none pr-6 focus:outline-none focus:ring-2 focus:ring-signal-500/20 focus:border-signal-500"
                       data-testid="filtro-pagamento-select"
                     >
                       <option value="all">Tutti</option>
@@ -1661,6 +1662,8 @@ export const ComuneCatastoPage: React.FC = () => {
                       <option value="acconto">Acconto</option>
                       <option value="saldato">Saldato</option>
                     </select>
+                    <ChevronDown className="absolute right-1.5 top-1/2 transform -translate-y-1/2 w-3 h-3 text-ink-400 pointer-events-none" />
+                    </div>
                   </td>
                 </tr>
               </thead>

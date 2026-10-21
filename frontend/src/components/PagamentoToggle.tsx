@@ -1,3 +1,5 @@
+import { Check, X } from 'lucide-react';
+
 export type StatoPagamento = 0 | 1 | 2;
 
 export const statoPagamento = (acconto?: boolean, saldo?: boolean): StatoPagamento => (saldo ? 2 : acconto ? 1 : 0);
@@ -12,12 +14,12 @@ interface PagamentoToggleProps {
   testId: string;
 }
 
-const Cerchio = ({ stato }: { stato: StatoPagamento }) => (
-  <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">
-    <circle cx="12" cy="12" r="9" fill={stato === 2 ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.75" />
-    {stato === 1 && <path d="M12 3 A9 9 0 0 0 12 21 Z" fill="currentColor" />}
-  </svg>
-);
+// Stesso aspetto dei flag: grigio con X, met\u00e0 verde (acconto), verde con spunta (saldo)
+const SFONDI = [
+  'bg-ink-100 hover:bg-ink-200',
+  'bg-[linear-gradient(90deg,#CCFBF1_50%,#F1F5F9_50%)] ring-1 ring-inset ring-topo-200',
+  'bg-topo-100 hover:bg-topo-200',
+];
 
 export const PagamentoToggle = ({ stato, omaggio, onClick, testId }: PagamentoToggleProps) => {
   if (omaggio) {
@@ -27,18 +29,18 @@ export const PagamentoToggle = ({ stato, omaggio, onClick, testId }: PagamentoTo
       </span>
     );
   }
-  const colore = stato === 0 ? 'text-ink-300 hover:text-ink-500' : 'text-signal-600 hover:text-signal-700';
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center justify-center rounded-full transition-colors duration-150 ${colore}`}
+      className={`relative inline-flex items-center justify-center w-8 h-8 rounded-full transition-all duration-150 hover:scale-105 cursor-pointer ${SFONDI[stato]}`}
       title={`${ETICHETTE[stato]} \u2014 ${PROSSIMO[stato]}`}
       aria-label={ETICHETTE[stato]}
       data-testid={testId}
       data-stato={stato}
     >
-      <Cerchio stato={stato} />
+      {stato === 0 && <X className="w-4 h-4 text-ink-400" />}
+      {stato === 2 && <Check className="w-4 h-4 text-topo-600" />}
     </button>
   );
 };
