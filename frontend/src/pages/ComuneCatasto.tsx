@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Plus, ChevronDown, Edit, Trash2, Check, X, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
+import { Plus, ChevronDown, Edit, Trash2, Check, X, Copy, ArrowRightCircle, User, Search, Gift } from 'lucide-react';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
@@ -1426,9 +1426,6 @@ export const ComuneCatastoPage: React.FC = () => {
                   <th className="table-cell text-center">
                     Saldo
                   </th>
-                  <th className="table-cell text-center">
-                    Omaggio
-                  </th>
                 </tr>
                 {/* Riga filtri inline */}
                 <tr className="bg-ink-100 border-b border-ink-200">
@@ -1638,13 +1635,12 @@ export const ComuneCatastoPage: React.FC = () => {
                       onChange={(v) => handleApplyFilter({ saldo: v })}
                     />
                   </td>
-                  <td className="px-2 py-1.5"></td>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-ink-100">
                 {loading ? (
                   <tr>
-                    <td colSpan={14} className="px-6 py-8 text-center text-ink-500">
+                    <td colSpan={13} className="px-6 py-8 text-center text-ink-500">
                       <div className="flex items-center justify-center">
                         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-signal-500"></div>
                         <span className="ml-2">Caricamento...</span>
@@ -1653,7 +1649,7 @@ export const ComuneCatastoPage: React.FC = () => {
                   </tr>
                 ) : pratiche.length === 0 ? (
                   <tr>
-                    <td colSpan={14} className="px-6 py-8 text-center text-ink-500">
+                    <td colSpan={13} className="px-6 py-8 text-center text-ink-500">
                       Nessuna pratica trovata
                     </td>
                   </tr>
@@ -1742,12 +1738,25 @@ export const ComuneCatastoPage: React.FC = () => {
                           {renderToggleButton(pratica.fine_lavori, isFlagAbilitatoInTabella(pratica, 'fine_lavori'))}
                         </button>
                       </td>
+                      {pratica.omaggio ? (
+                        <td className="table-cell text-center" colSpan={2}>
+                          <span
+                            className="inline-flex items-center gap-1.5 rounded-full border border-topo-300 bg-topo-50 px-3 py-1 text-xs font-semibold text-topo-700"
+                            title="Pratica in omaggio: acconto e saldo non selezionabili"
+                            data-testid={`badge-omaggio-${pratica.id}`}
+                          >
+                            <Gift className="w-3.5 h-3.5" />
+                            Omaggio
+                          </span>
+                        </td>
+                      ) : (
+                      <>
                       <td className="table-cell text-center">
                         <button
                           onClick={() => handleToggleField(pratica, 'acconto')}
                           disabled={!isFlagAbilitatoInTabella(pratica, 'acconto')}
                           className={`transition-colors ${isFlagAbilitatoInTabella(pratica, 'acconto') ? 'cursor-pointer' : 'cursor-not-allowed'}`}
-                          title={pratica.omaggio ? 'Non selezionabile: pratica in omaggio' : 'Clicca per cambiare stato'}
+                          title="Clicca per cambiare stato"
                           data-testid={`toggle-acconto-${pratica.id}`}
                         >
                           {renderToggleButton(pratica.acconto, isFlagAbilitatoInTabella(pratica, 'acconto'))}
@@ -1758,22 +1767,14 @@ export const ComuneCatastoPage: React.FC = () => {
                           onClick={() => handleToggleField(pratica, 'saldo')}
                           disabled={!isFlagAbilitatoInTabella(pratica, 'saldo')}
                           className={`transition-colors ${isFlagAbilitatoInTabella(pratica, 'saldo') ? 'cursor-pointer' : 'cursor-not-allowed'}`}
-                          title={pratica.omaggio ? 'Non selezionabile: pratica in omaggio' : 'Clicca per cambiare stato'}
+                          title="Clicca per cambiare stato"
                           data-testid={`toggle-saldo-${pratica.id}`}
                         >
                           {renderToggleButton(pratica.saldo, isFlagAbilitatoInTabella(pratica, 'saldo'))}
                         </button>
                       </td>
-                      <td className="table-cell text-center">
-                        <button
-                          onClick={() => handleToggleField(pratica, 'omaggio')}
-                          className="transition-colors cursor-pointer"
-                          title="Clicca per cambiare stato"
-                          data-testid={`toggle-omaggio-${pratica.id}`}
-                        >
-                          {renderToggleButton(pratica.omaggio, true)}
-                        </button>
-                      </td>
+                      </>
+                      )}
                     </tr>
                   ))
                 )}
