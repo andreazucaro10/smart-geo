@@ -61,6 +61,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-21: Dati Varie — rinominato "Accesso gli atti" → "Accesso agli atti" (272) e "Accesso gli atti catasto" → "Accesso agli atti catasto" (6)
 - 2026-10-21: Committente in Varie/APE/Comune-Catasto — menu a tendina (CommittenteSelect) con tutti i committenti già usati nelle 3 sezioni, ordine alfabetico, filtrabile, ammette nuovi nomi
 - 2026-10-21: CommittenteSelect — esclusi dal menu: Avalon, Avvocato Racco, Studio Alfieri, Studio Bove, Tempocasa San Mauro, Yari (dati pratiche invariati)
+- 2026-10-21: Dati — committenti unificati: Tempocasa San Mauro → Tempocasa San Mauro Torinese (202 varie), Cliente Privato → Cliente privato (9), Immocity → ImmoCity (7)
 
 ## Prioritized backlog
 - P0: modifiche richieste dall'utente (da definire)
