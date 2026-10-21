@@ -10,7 +10,7 @@ import {
   DndContext,
   DragOverlay,
   TouchSensor,
-  PointerSensor,
+  MouseSensor,
   useSensor,
   useSensors,
   pointerWithin,
@@ -118,6 +118,13 @@ const DayChip: React.FC<{ day: typeof DAYS_OF_WEEK[number]; date: Date; selected
   );
 };
 
+// Durante il trascinamento blocca lo scorrimento della pagina
+const bloccaScroll = (attivo: boolean) => {
+  document.body.classList.toggle('dnd-touch-fix', attivo);
+  const main = document.querySelector('main') as HTMLElement | null;
+  if (main) main.style.overflow = attivo ? 'hidden' : '';
+};
+
 // Componente per le task trascinabili
 interface DraggableTaskProps {
   task: PlannerTask;
@@ -153,6 +160,7 @@ const DraggableTask: React.FC<DraggableTaskProps> = ({ task, category, onEdit, o
       }}
       {...attributes}
       {...listeners}
+      data-testid={`planner-task-${task.id}`}
       onClick={(e) => {
         if (!isMobile) return;
         e.stopPropagation();
@@ -369,7 +377,7 @@ export const Planner: React.FC = () => {
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, {
+    useSensor(MouseSensor, {
       activationConstraint: {
         distance: 8,
       },
@@ -519,7 +527,7 @@ export const Planner: React.FC = () => {
     setDragOver(null);
     
     // Aggiungi classe per bloccare il touch su tutto il documento durante il drag
-    document.body.classList.add('dnd-touch-fix');
+    bloccaScroll(true);
     
     // Feedback aptico su mobile (vibrazione se supportata)
     if ('vibrate' in navigator && /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
@@ -538,7 +546,7 @@ export const Planner: React.FC = () => {
     if (!over) {
       setActiveId(null);
       setDragOver(null);
-      document.body.classList.remove('dnd-touch-fix');
+      bloccaScroll(false);
       return;
     }
 
@@ -563,7 +571,7 @@ export const Planner: React.FC = () => {
       }
       setActiveId(null);
       setDragOver(null);
-      document.body.classList.remove('dnd-touch-fix');
+      bloccaScroll(false);
       return;
     }
 
@@ -605,7 +613,7 @@ export const Planner: React.FC = () => {
 
       setActiveId(null);
       setDragOver(null);
-      document.body.classList.remove('dnd-touch-fix');
+      bloccaScroll(false);
       return;
     }
 
@@ -732,7 +740,7 @@ export const Planner: React.FC = () => {
 
     setActiveId(null);
     setDragOver(null);
-    document.body.classList.remove('dnd-touch-fix');
+    bloccaScroll(false);
   };
 
   // Gestione task
@@ -956,6 +964,7 @@ export const Planner: React.FC = () => {
             onDragStart={handleDragStart}
             onDragOver={handleDragOver}
             onDragEnd={handleDragEnd}
+            onDragCancel={() => { setActiveId(null); setDragOver(null); bloccaScroll(false); }}
           >
             {/* Container con zone di drop */}
             <div className="relative">

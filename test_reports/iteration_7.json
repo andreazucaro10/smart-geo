@@ -1,0 +1,35 @@
+{
+  "summary": "Frontend-only test of the Planner mobile view, touch drag to day chips, tap-to-edit, desktop drag, and the mobile smoke test across 9 routes. Used Playwright contexts at 390x800 with hasTouch/isMobile; real touch was simulated with CDP Input.dispatchTouchEvent. PASSING: the mobile day-by-day view (planner-vista-mobile) with 6 chips monday..saturday, where tapping a chip switches the day; a single tap opens the 'Modifica Task' modal with the Giorno select set correctly, and Annulla closes it without saving; desktop 1920x800 shows the full weekly grid and mouse drag between cells works; all 9 mobile routes have no horizontal overflow (scrollWidth == 390) and every table sits in an overflow-x scroll wrapper. FAILING (2 critical touch bugs): (1) long-press then drag onto a day chip does NOT move the task, with no toast; (2) a normal quick swipe on a task starts a dnd-kit drag that never ends, which leaves body.dnd-touch-fix on and blocks page scrolling. Real data was restored: 'comune INFEDE' went back to Thursday/DA FARE in its original 3rd position. The only moves that succeeded were the diagnostic one (with injected touch-action:none) and the desktop one, and both were reversed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Planner mobile - long-press drag to DayChip", "issue": "With default CSS, a long-press (450ms) followed by a drag onto the 'planner-giorno-friday' chip never drops. The chip shows the dashed 'dragging' style but never isOver, there is no toast, and the task stays on its day. This was tried from both scrolled and unscrolled states, including moving the finger to the chip's live position. Cause: the draggable has touch-action:'manipulation', so the browser still pans the <main> scroller while dnd-kit drags (main.scrollTop went 0 -> 231/440 during the drag). dnd-kit's TouchSensor preventDefault does not stop the pan, and dnd-kit then shifts the sticky chips' measured rects by the scroll delta, so pointerWithin never matches the chip. Verified: injecting '[aria-roledescription=sortable]{touch-action:none}' made the same gesture work (toast 'Task spostata a Venerdì', DB updated, moved back OK).", "selector": "[data-testid='planner-giorno-*'], [aria-roledescription='sortable']", "priority": "CRITICAL"},
+      {"component": "Planner mobile - swipe/scroll over a task", "issue": "A quick vertical swipe that starts on a task (no long-press) activates the PointerSensor: touch generates pointer events and distance:8 is exceeded before the browser fires pointercancel. handleDragStart sets activeId and adds body.dnd-touch-fix. The pointercancel ends the drag as a cancel, but DndContext has no onDragCancel handler, so activeId stays set and the chips stay dashed. body keeps the 'dnd-touch-fix' class, which sets touch-action:none on everything, so the page can no longer scroll: a later swipe on an empty area gives scrollTop 0 instead of ~430. The page stays broken until reload. Data was not changed.", "selector": "DndContext in Planner.tsx ~line 953", "priority": "CRITICAL"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Planner mobile", "issues": ["Task cards have no data-testid (e.g. planner-task-{id}). The tests had to use [aria-roledescription=sortable]."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Planner.tsx: add onDragCancel to DndContext (reset activeId/dragOver and remove 'dnd-touch-fix'). Better, use one cleanup helper called from onDragEnd and onDragCancel.",
+    "Planner.tsx: stop the PointerSensor from handling touch. Replace PointerSensor with MouseSensor (distance 8) + TouchSensor (delay 250, tolerance 5-8), or a custom PointerSensor whose activator returns false when event.pointerType==='touch'.",
+    "Planner.tsx: stop native panning once a touch drag is active. Add a window 'touchmove' listener with {passive:false} that calls e.preventDefault() while activeId!==null (via a ref). Also set autoScroll={false} on DndContext (or at least on mobile) so the sticky DayChip droppables are not shifted by scroll offsets. An alternative is measuring={{droppable:{strategy:MeasuringStrategy.Always}}} and recomputing rects.",
+    "Add data-testid to DraggableTask (e.g. planner-task-{id}).",
+    "Afterwards, retest on a mobile touch emulation: long-press then drag to a chip, a quick swipe must still scroll the page and must not leave the drag stuck, and a tap must open the modal."
+  ],
+  "critical_code_review_comments": [
+    "Planner.tsx is 1175 lines; split it into components (DayChip, DraggableTask, GridCell, TaskModal, hooks).",
+    "The useIsMobile hook runs once per DraggableTask: every task subscribes its own matchMedia listener. Pass isMobile down as a prop instead.",
+    "Mobile tap-to-edit uses onClick, which may also fire after a short touch drag; once the sensors are fixed, guard it with an isDragging/justDragged ref.",
+    "There is no rollback toast or loadTasks fallback when the drop target is the same day (that path silently does nothing). This is acceptable."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "70% (7/10 checks; touch drag-to-chip, swipe-without-drag and scroll after swipe failed)"},
+  "seed_data_creation": "None. Real data was touched only to test moves: 'comune INFEDE' (Thursday, DA FARE, 3rd) went Thursday->Friday->Thursday on mobile (with injected CSS) and on desktop, and was verified back in its original position.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Login andrea.zucaro10@gmail.com / Geometra00.gest. The planner scroll container is <main> (overflow-y-auto), not window. A real touch can be simulated with ctx.new_cdp_session(page) + Input.dispatchTouchEvent (touchStart, wait 450ms, touchMoves, touchEnd); Playwright's tap() works for taps. The current week (19-25 Oct 2026) has 'comune INFEDE' on Thursday/DA FARE, visible at y~529 without scrolling, which is a good candidate to drag to the Friday chip and back. Check body.classList 'dnd-touch-fix' after gestures to detect a stuck drag.",
+  "rca of the issue": "Bug 1 (drop on a chip fails): touch-action:manipulation on the draggable allows a native pan, so <main> scrolls during the drag. dnd-kit applies the scroll delta to the sticky chip rects, so pointerWithin misses the chip. Repro: mobile emulation, long-press a task, drag to a chip, release: no toast. Fix: preventDefault on a non-passive touchmove while dragging, plus autoScroll={false}. Bug 2 (stuck drag after a swipe): the PointerSensor also handles touch pointer events, so a swipe over 8px activates a drag. The browser's pointercancel ends it as a cancel, but there is no onDragCancel handler, so the 'dnd-touch-fix' class (touch-action:none !important) stays on body and scrolling stays blocked. Repro: swipe up on a task, then try to scroll: the page doesn't move. Fix: MouseSensor instead of PointerSensor, plus onDragCancel cleanup."
+}
