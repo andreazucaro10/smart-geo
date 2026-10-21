@@ -9,6 +9,7 @@ import { sincronizzaTasseInSpese } from '../utils/tasseSync';
 
 export const Contabilita: React.FC = () => {
  const [fatture, setFatture] = useState<Fattura[]>([]);
+ const [tutteFatture, setTutteFatture] = useState<Fattura[]>([]);
  const [loading, setLoading] = useState(true);
  const [filtroMese, setFiltroMese] = useState('');
  const [filtroAnno, setFiltroAnno] = useState(() => new Date().getFullYear().toString());
@@ -151,6 +152,7 @@ export const Contabilita: React.FC = () => {
  const paginatedData = sortedData.slice(start, end);
 
  setFatture(paginatedData);
+setTutteFatture(sortedData);
  setTotalRecords(count || 0);
  
  // Calcola i totali (su tutti i dati filtrati, non solo la pagina corrente)
@@ -780,7 +782,7 @@ export const Contabilita: React.FC = () => {
  (() => {
  // Calcola totali per ogni mese
  const monthlyTotals: Record<string, { onorario: number; spese: number; cassaGeometri: number; bolli: number; tasse: number; fatturato: number; guadagnoNetto: number; count: number }> = {};
- fatture.forEach(f => {
+ tutteFatture.forEach(f => {
  const key = `${f.mese_fattura}-${f.anno_fattura}`;
  if (!monthlyTotals[key]) {
  monthlyTotals[key] = { onorario: 0, spese: 0, cassaGeometri: 0, bolli: 0, tasse: 0, fatturato: 0, guadagnoNetto: 0, count: 0 };
