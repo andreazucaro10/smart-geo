@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Users } from 'lucide-react';
 import { RubricaAutocomplete } from './RubricaAutocomplete';
 import type { Rubrica } from '../types';
@@ -12,10 +12,19 @@ export interface ContattiValori {
   mail2: string;
 }
 
+export interface RubricaFlags {
+  p1: boolean;
+  p2: boolean;
+}
+
+export const RUBRICA_DEFAULT: RubricaFlags = { p1: false, p2: false };
+
 interface ContattiPraticaProps {
   valori: ContattiValori;
   onInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onPatch: (patch: Partial<ContattiValori>) => void;
+  rubrica: RubricaFlags;
+  onRubricaChange: (flags: RubricaFlags) => void;
   className?: string;
 }
 
@@ -28,12 +37,19 @@ const Campo: React.FC<{ label: string; name: keyof ContattiValori; type: string;
   </div>
 );
 
-export const ContattiPratica: React.FC<ContattiPraticaProps> = ({ valori, onInputChange, onPatch, className = '' }) => {
+export const ContattiPratica: React.FC<ContattiPraticaProps> = ({ valori, onInputChange, onPatch, rubrica, onRubricaChange, className = '' }) => {
+  useEffect(() => {
+    onRubricaChange(RUBRICA_DEFAULT);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const riga = (n: 1 | 2) => {
     const nome = n === 1 ? 'proprieta' : 'proprieta2';
     const tel = n === 1 ? 'telefono' : 'telefono2';
     const mail = n === 1 ? 'mail' : 'mail2';
+    const flag = n === 1 ? 'p1' : 'p2';
     return (
+      <div className="space-y-2">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4" data-testid={`contatti-riga-${n}`}>
         <div>
           <label className={etichetta}>Proprietario {n}{n === 1 ? ' *' : ''}</label>
@@ -46,6 +62,17 @@ export const ContattiPratica: React.FC<ContattiPraticaProps> = ({ valori, onInpu
         </div>
         <Campo label={`Telefono ${n}`} name={tel} type="tel" value={valori[tel]} placeholder="XXX XXX XXXX" onChange={onInputChange} />
         <Campo label={`Email ${n}`} name={mail} type="email" value={valori[mail]} placeholder="email@esempio.com" onChange={onInputChange} />
+      </div>
+      <label className="inline-flex items-center gap-2 text-sm text-ink-600 cursor-pointer select-none">
+        <input
+          type="checkbox"
+          checked={rubrica[flag]}
+          onChange={(e) => onRubricaChange({ ...rubrica, [flag]: e.target.checked })}
+          className="w-4 h-4 accent-ink-800"
+          data-testid={`contatti-rubrica-${n}-checkbox`}
+        />
+        Aggiungi Proprietario {n} in rubrica
+      </label>
       </div>
     );
   };

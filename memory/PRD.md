@@ -17,6 +17,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - Dashboard, Comune/Catasto, APE, Varie, Contabilità, Spese, Planner, Rubrica, Parametri, Login
 
 ## What's been implemented
+- 2026-10-20: Form pratiche: checkbox "Aggiungi Proprietario 1/2 in rubrica" (default non spuntate); il contatto va in rubrica solo se spuntato
 - 2026-10-20: Sincronizzazione una tantum rubrica: aggiunti 151 contatti da Comune/Catasto, APE e Varie, 1 completato; colonna rubrica.telefono allargata a VARCHAR(100) (prima 20: i numeri lunghi facevano fallire il salvataggio in rubrica)
 - 2026-10-20: Spese: voce automatica "Tasse maturate nell'anno X (da Contabilità)" = totale tasse fatture dell'anno, per anno corrente e futuri; sincronizzata al caricamento di Contabilità e Spese (utils/tasseSync.ts); importo/descrizione non modificabili a mano
 - 2026-10-20: Logo AZ anche nella pagina di accesso e come favicon

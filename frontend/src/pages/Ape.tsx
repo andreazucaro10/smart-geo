@@ -4,7 +4,7 @@ import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
 import { conMail2 } from '../utils/mail2';
-import { ContattiPratica } from '../components/ContattiPratica';
+import { ContattiPratica, RUBRICA_DEFAULT, type RubricaFlags } from '../components/ContattiPratica';
 import { ContextMenu } from '../components/ContextMenu';
 import type { Ape, StatoApe } from '../types';
 import toast from 'react-hot-toast';
@@ -391,6 +391,8 @@ export const ApePage: React.FC = () => {
     }
   };
 
+  const [rubricaFlags, setRubricaFlags] = useState<RubricaFlags>(RUBRICA_DEFAULT);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -502,11 +504,11 @@ export const ApePage: React.FC = () => {
 
       // Sync contatto con rubrica
       await syncRubricaFromPratica(
-        formData.proprieta,
+        rubricaFlags.p1 ? formData.proprieta : null,
         formData.telefono,
         formData.mail,
         formData.committente,
-        formData.proprieta2,
+        rubricaFlags.p2 ? formData.proprieta2 : null,
         formData.telefono2,
         formData.mail2
       );
@@ -1626,6 +1628,8 @@ export const ApePage: React.FC = () => {
                 valori={formData}
                 onInputChange={handleInputChange}
                 onPatch={(patch) => setFormData(prev => ({ ...prev, ...patch }))}
+                rubrica={rubricaFlags}
+                onRubricaChange={setRubricaFlags}
               />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
