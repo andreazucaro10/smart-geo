@@ -66,6 +66,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-21: Città in Varie/APE/Comune-Catasto — stesso menu a tendina (CommittenteSelect campo="citta"); elenchi ricaricati a ogni apertura del form, quindi i nuovi valori salvati compaiono subito
 - 2026-10-21: Dati città — CHIERI → Chieri (2), Ronco CA → Ronco Canavese (1); Indirizzo in Varie/APE/Comune-Catasto con menu a tendina (CommittenteSelect campo="indirizzo")
 - 2026-10-21: Comune/Catasto — con Tipo incarico "Catasto" il Tipo pratica è disattivato, non obbligatorio e salvato vuoto
+- 2026-10-21: Dati — rimosso tipo pratica dall'unica pratica con incarico "Catasto"
 
 ## Prioritized backlog
 - P0: modifiche richieste dall'utente (da definire)
