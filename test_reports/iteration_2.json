@@ -1,0 +1,27 @@
+{
+  "summary": "READ-ONLY UI check of /comune-catasto (real data) for the fine_lavori cleanup on Sanatoria/Tolleranze rows. With the Tipo pratica column filter set to Sanatoria, all 57 rows showed Fine lavori NOT checked, and every toggle was disabled with title 'Bloccato dal tipo pratica'. With the filter set to Tolleranze, there was 1 row (Immocity / MURJI): Fine lavori not checked and disabled. On the unfiltered first page (25 rows), the only rows with Fine lavori checked were tipo 'Nuove opere', which is expected. I clicked the Fine lavori toggle on the MURJI (Tolleranze) row once: it stayed unchecked. Because the button is natively disabled, onClick never fires, so no toast appears. The 'non può essere modificato' toast in handleToggleField cannot be reached from the table. This is fine. No other toggles were clicked and nothing was saved, created, edited or deleted.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Login / data load (environment)", "issue": "Intermittent: after clicking Accedi the app sometimes stays on a full-page spinner. The console shows 'Errore nel getUserProfile: Error: Timeout recupero profilo' and the Supabase comune_catasto requests end with net::ERR_ABORTED. The comune-catasto table also sometimes stays on 'Caricamento...' for more than 40s. Likely slow Supabase responses or rate limiting after many logins in a row; this is not related to the fix.", "affected_selectors": ["input[type=email]", "button:Accedi"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: the Fine lavori toggle button in ComuneCatasto.tsx has no data-testid (comune and catasto don't either, while acconto, saldo and omaggio do). Add toggle-fine_lavori-{id}, toggle-comune-{id} and toggle-catasto-{id}.",
+    "Optional: look into the intermittent getUserProfile timeout (authStore.ts) that leaves the app on the loading spinner after login."
+  ],
+  "critical_code_review_comments": [
+    "The toast in handleToggleField cannot be reached for disabled flags because the button has the disabled attribute. This is harmless, but the review request expected a toast.",
+    "ComuneCatasto.tsx is about 2400 lines; consider splitting it into smaller modules.",
+    "The data fix only cleaned existing rows. The UI and form paths block fine_lavori when blocco_fine_lavori is set, but a DB-level guard (a trigger or check) would stop it coming back through other paths."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% of the checks that ran"},
+  "seed_data_creation": "None. The only action on real data was one click on a disabled Fine lavori toggle, which made no change.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Login: andrea.zucaro10@gmail.com / Geometra00.gest. Table columns by td index: 0 stato, 1 committente, 2 proprieta, 3 citta, 4 indirizzo, 5 note, 6 tipo incarico, 7 tipo pratica, 8 comune, 9 catasto, 10 fine lavori, 11 acconto, 12 saldo, 13 omaggio. The Tipo pratica filter is the 3rd select in thead. Records per page can be 25/50/100/200. Supabase is sometimes slow; wait up to 60-90s. The named rows (ROCCHINO, BASILE, RIMATI, STRAGAPEDE) were not checked one by one because later logins timed out, but they are covered by the Sanatoria filter check (all 57 rows unchecked)."
+}

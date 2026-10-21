@@ -663,6 +663,10 @@ export const ComuneCatastoPage: React.FC = () => {
 
     if (!statoCompletata || !statoInCorso) return null;
 
+    // Pratiche "In istruttoria": nessun cambio di stato automatico, si completano a mano
+    const statoIstruttoria = stati.find(stato => stato.descrizione.toLowerCase().includes('istruttoria'));
+    if (statoIstruttoria && Number(pratica.stato) === statoIstruttoria.id) return null;
+
     let tuttiIFlagCompletati = true;
 
     if (tipoIncarico.comune && !pratica.comune) {

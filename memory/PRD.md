@@ -23,6 +23,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-20: Spese: voce automatica "Tasse maturate nell'anno X (da Contabilità)" = totale tasse fatture dell'anno, per anno corrente e futuri; sincronizzata al caricamento di Contabilità e Spese (utils/tasseSync.ts); importo/descrizione non modificabili a mano
 - 2026-10-20: Logo AZ anche nella pagina di accesso e come favicon
 - 2026-10-20: Sidebar: brand "Andrea Zucaro" / "Geometra" con logo AZ (public/logo-az.png, fornito dal cliente); voci "Pratiche comunali e catastali" e "Rubrica"
+- 2026-10-21: Comune/Catasto: pratiche "In istruttoria" non passano più in automatico a "Completata" quando si spuntano i flag (anche dal form)
+- 2026-10-21: Pulizia dati: tolto Fine lavori da 49 pratiche Sanatoria/Tolleranze (solo nuovo DB)
 - 2026-10-21: Database separato: schema public + dati + utenti auth copiati dal vecchio Supabase (jmpzkrmuzjawpvdepkve) al nuovo (abnjvrcsruixbfepbtgz, eu-west-1); conteggi verificati identici; .env punta al nuovo progetto. Il gestionale originale resta sul vecchio DB
 - 2026-10-21: Fix duplicazione pratica Varie (escluso campo join registrazione_info dall'insert) + refresh elenco dopo duplicazione
 - 2026-10-21: Ripristinato tema blu istituzionale (pre-monocromatico) in light e dark; barra laterale resta nera (classi neutral-* in Sidebar.tsx e .sidebar-item)
