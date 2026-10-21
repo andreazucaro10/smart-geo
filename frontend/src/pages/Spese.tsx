@@ -5,6 +5,8 @@ import { useAuthStore } from '../store/authStore';
 import type { Scadenza } from '../types';
 import toast from 'react-hot-toast';
 import { sincronizzaTasseInSpese, isSpesaTasseAutomatica, isAccontoFuturo, categoriaSpesa, type CategoriaSpesa } from '../utils/tasseSync';
+import { annoSpesa, riproponiCostiFissi } from '../utils/speseRicorrenti';
+import { StatoPagamentoStepper, statoPagamentoDi, type StatoPagamento } from '../components/StatoPagamentoStepper';
 
 const GRUPPI: { id: CategoriaSpesa; titolo: string }[] = [
   { id: 'fissi', titolo: 'Costi fissi' },
@@ -21,6 +23,7 @@ export const Spese: React.FC = () => {
   });
   const [dataDa, setDataDa] = useState('');
   const [dataA, setDataA] = useState('');
+  const [annoFiltro, setAnnoFiltro] = useState(() => new Date().getFullYear().toString());
   const [showModal, setShowModal] = useState(false);
   const [editingSpesa, setEditingSpesa] = useState<Scadenza | null>(null);
   const [formData, setFormData] = useState({
@@ -29,7 +32,8 @@ export const Spese: React.FC = () => {
     data_scadenza: '',
     pagamento: false,
     data_pagamento: '',
-    pagamento_pronto: false
+    pagamento_pronto: false,
+    categoria: 'fissi' as CategoriaSpesa
   });
   const [submitting, setSubmitting] = useState(false);
   const { user } = useAuthStore();
@@ -39,6 +43,7 @@ export const Spese: React.FC = () => {
       setLoading(true);
       if (user?.id) {
         await sincronizzaTasseInSpese(user.id).catch((err) => console.error('Errore sync tasse:', err));
+        await riproponiCostiFissi(user.id).catch((err) => console.error('Errore costi fissi:', err));
       }
       let query = supabase
         .from('scadenze')
@@ -117,6 +122,7 @@ export const Spese: React.FC = () => {
     });
     setDataDa('');
     setDataA('');
+    setAnnoFiltro(new Date().getFullYear().toString());
     fetchSpese();
   };
 
@@ -170,61 +176,36 @@ export const Spese: React.FC = () => {
       data_scadenza: spesa.data_scadenza || '',
       pagamento: spesa.pagamento,
       data_pagamento: spesa.data_pagamento || '',
-      pagamento_pronto: spesa.pagamento_pronto || false
+      pagamento_pronto: spesa.pagamento_pronto || false,
+      categoria: categoriaSpesa(spesa)
     });
     setShowModal(true);
   };
 
-  const handleTogglePagamento = async (spesa: Scadenza) => {
-    try {
-      const nuovoPagamento = !spesa.pagamento;
-      const dataOggi = new Date().toISOString().split('T')[0];
-      
-      const { error } = await supabase
-        .from('scadenze')
-        .update({
-          pagamento: nuovoPagamento,
-          data_pagamento: nuovoPagamento ? dataOggi : null
-        })
-        .eq('id', spesa.id)
-        .eq('user_id', user?.id);
+  const campiStato = (stato: StatoPagamento, dataAttuale?: string | null) => ({
+    pagamento_pronto: stato !== 'da_pagare',
+    pagamento: stato === 'pagata',
+    data_pagamento: stato === 'pagata' ? dataAttuale || new Date().toISOString().split('T')[0] : null
+  });
 
-      if (error) {
-        toast.error('Errore nell\'aggiornamento del pagamento');
-        return;
-      }
-
-      toast.success(nuovoPagamento ? 'Pagamento registrato' : 'Pagamento rimosso');
-      fetchSpese();
-    } catch (error) {
-      console.error('Errore:', error);
-      toast.error('Errore nell\'operazione');
-    }
+  const MESSAGGI_STATO: Record<StatoPagamento, string> = {
+    da_pagare: 'Spesa segnata da pagare',
+    pronta: 'Spesa pronta per il pagamento',
+    pagata: 'Pagamento registrato'
   };
 
-  const handleTogglePagamentoPronto = async (spesa: Scadenza) => {
-    try {
-      const nuovoPagamentoPronto = !spesa.pagamento_pronto;
-      
-      const { error } = await supabase
-        .from('scadenze')
-        .update({
-          pagamento_pronto: nuovoPagamentoPronto
-        })
-        .eq('id', spesa.id)
-        .eq('user_id', user?.id);
-
-      if (error) {
-        toast.error('Errore nell\'aggiornamento dello stato pronta da pagare');
-        return;
-      }
-
-      toast.success(nuovoPagamentoPronto ? 'Segnata come pronta da pagare' : 'Rimossa pronta da pagare');
-      fetchSpese();
-    } catch (error) {
-      console.error('Errore:', error);
-      toast.error('Errore nell\'operazione');
+  const handleCambiaStato = async (spesa: Scadenza, stato: StatoPagamento) => {
+    const { error } = await supabase
+      .from('scadenze')
+      .update(campiStato(stato, spesa.data_pagamento))
+      .eq('id', spesa.id)
+      .eq('user_id', user?.id);
+    if (error) {
+      toast.error('Errore nell\'aggiornamento del pagamento');
+      return;
     }
+    toast.success(MESSAGGI_STATO[stato]);
+    fetchSpese();
   };
 
   const resetForm = () => {
@@ -234,7 +215,8 @@ export const Spese: React.FC = () => {
       data_scadenza: '',
       pagamento: false,
       data_pagamento: '',
-      pagamento_pronto: false
+      pagamento_pronto: false,
+      categoria: 'fissi'
     });
     setEditingSpesa(null);
   };
@@ -260,7 +242,8 @@ export const Spese: React.FC = () => {
         data_scadenza: formData.data_scadenza || null,
         pagamento: formData.pagamento,
         data_pagamento: formData.pagamento && formData.data_pagamento ? formData.data_pagamento : null,
-        pagamento_pronto: formData.pagamento_pronto
+        pagamento_pronto: formData.pagamento_pronto,
+        categoria: formData.categoria
       };
 
       if (editingSpesa) {
@@ -312,20 +295,22 @@ export const Spese: React.FC = () => {
   };
 
   const calculateTotal = () => {
-    return spese.reduce((total, spesa) => total + spesa.spese, 0);
+    return speseAnno.reduce((total, spesa) => total + spesa.spese, 0);
   };
 
-  const speseOrdinate = GRUPPI.flatMap((g) => spese.filter((s) => categoriaSpesa(s.descrizione) === g.id));
-  const gruppoDi = (i: number) => categoriaSpesa(speseOrdinate[i]?.descrizione);
+  const anniDisponibili = [...new Set([new Date().getFullYear(), ...spese.map(annoSpesa)])].sort((a, b) => b - a);
+  const speseAnno = annoFiltro ? spese.filter((s) => annoSpesa(s) === Number(annoFiltro)) : spese;
+  const speseOrdinate = GRUPPI.flatMap((g) => speseAnno.filter((s) => categoriaSpesa(s) === g.id));
+  const gruppoDi = (i: number) => categoriaSpesa(speseOrdinate[i] || {});
   const totaleGruppo = (g: CategoriaSpesa) =>
-    spese.filter((s) => categoriaSpesa(s.descrizione) === g).reduce((t, s) => t + s.spese, 0);
+    speseAnno.filter((s) => categoriaSpesa(s) === g).reduce((t, s) => t + s.spese, 0);
 
   const intestazioneGruppo = (i: number) => {
     if (i > 0 && gruppoDi(i - 1) === gruppoDi(i)) return null;
     const g = GRUPPI.find((x) => x.id === gruppoDi(i))!;
     return (
       <tr className="bg-ink-100 dark:bg-gray-900" data-testid={`spese-gruppo-${g.id}`}>
-        <td colSpan={8} className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-ink-700 dark:text-gray-200 border-l-4 border-ink-500">
+        <td colSpan={7} className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-ink-700 dark:text-gray-200 border-l-4 border-ink-500">
           {g.titolo}
         </td>
       </tr>
@@ -343,7 +328,7 @@ export const Spese: React.FC = () => {
         <td className="px-6 py-3 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">
           {formatCurrency(totaleGruppo(g.id))}
         </td>
-        <td colSpan={5}></td>
+        <td colSpan={4}></td>
       </tr>
     );
   };
@@ -415,7 +400,24 @@ export const Spese: React.FC = () => {
       {/* Filtri */}
       <div className="card space-y-4 dark:bg-gray-800 dark:border-gray-700">
         {/* Prima riga - Ricerca e date */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              Anno:
+            </label>
+            <select
+              value={annoFiltro}
+              onChange={(e) => setAnnoFiltro(e.target.value)}
+              className="input dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              data-testid="spese-filtro-anno"
+            >
+              <option value="">Tutti gli anni</option>
+              {anniDisponibili.map((a) => (
+                <option key={a} value={a}>{a}</option>
+              ))}
+            </select>
+          </div>
+
           {/* Campo di ricerca */}
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -529,7 +531,7 @@ export const Spese: React.FC = () => {
                 </svg>
               )}
             </div>
-            <span className="text-sm font-medium">Pronta da pagare</span>
+            <span className="text-sm font-medium">Solo pronte</span>
           </label>
         </div>
       </div>
@@ -553,10 +555,7 @@ export const Spese: React.FC = () => {
                   Data Scadenza
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                  Pronta da pagare
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                  Pagamento
+                  Stato pagamento
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   Data Pagamento
@@ -569,16 +568,16 @@ export const Spese: React.FC = () => {
             <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                  <td colSpan={7} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
                     <div className="flex items-center justify-center">
                       <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
                       <span className="ml-2">Caricamento...</span>
                     </div>
                   </td>
                 </tr>
-              ) : spese.length === 0 ? (
+              ) : speseAnno.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
+                  <td colSpan={7} className="px-6 py-8 text-center text-gray-500 dark:text-gray-400">
                     Nessuna scadenza trovata
                   </td>
                 </tr>
@@ -607,39 +606,11 @@ export const Spese: React.FC = () => {
                       {formatDate(spesa.data_scadenza || null)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                      <button
-                        onClick={() => handleTogglePagamentoPronto(spesa)}
-                        className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 border-2 ${
-                          spesa.pagamento_pronto
-                            ? 'bg-blue-100 dark:bg-blue-900/30 border-blue-300 dark:border-blue-600 text-blue-800 dark:text-blue-300 hover:bg-blue-200 dark:hover:bg-blue-900/50'
-                            : 'bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-600 text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/30'
-                        }`}
-                        title={spesa.pagamento_pronto ? 'Clicca per rimuovere pronta da pagare' : 'Clicca per segnare come pronta da pagare'}
-                      >
-                        <div className={`w-2 h-2 rounded-full mr-2 ${
-                          spesa.pagamento_pronto ? 'bg-blue-500' : 'bg-red-400'
-                        }`}></div>
-                        {spesa.pagamento_pronto ? 'Pronta da pagare' : 'Non pronta'}
-                      </button>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
-                      <button
-                        onClick={() => handleTogglePagamento(spesa)}
-                        className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200 border-2 ${
-                          !spesa.pagamento_pronto
-                            ? 'opacity-50 cursor-not-allowed bg-gray-100 dark:bg-gray-700 border-dashed border-gray-300 dark:border-gray-500 text-gray-400 dark:text-gray-500'
-                            : spesa.pagamento
-                              ? 'bg-green-100 dark:bg-green-900/30 border-green-300 dark:border-green-600 text-green-800 dark:text-green-300 hover:bg-green-200 dark:hover:bg-green-900/50'
-                              : 'bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
-                        }`}
-                        title={spesa.pagamento ? 'Clicca per rimuovere pagamento' : 'Clicca per registrare pagamento'}
-                        disabled={!spesa.pagamento_pronto}
-                      >
-                        <div className={`w-2 h-2 rounded-full mr-2 ${
-                          spesa.pagamento ? 'bg-green-500' : 'bg-gray-400'
-                        }`}></div>
-                        {spesa.pagamento ? 'Pagata' : 'Da pagare'}
-                      </button>
+                      <StatoPagamentoStepper
+                        valore={statoPagamentoDi(spesa)}
+                        onChange={(stato) => handleCambiaStato(spesa, stato)}
+                        testId={`spesa-stato-pagamento-${spesa.id}`}
+                      />
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-100">
                       {formatDate(spesa.data_pagamento || null)}
@@ -676,7 +647,7 @@ export const Spese: React.FC = () => {
                 <td className="px-6 py-4 text-right font-bold text-gray-900 dark:text-white">
                   {formatCurrency(calculateTotal())}
                 </td>
-                <td colSpan={5}></td>
+                <td colSpan={4}></td>
               </tr>
             </tfoot>
           </table>
@@ -725,6 +696,35 @@ export const Spese: React.FC = () => {
                 )}
               </div>
 
+              {/* Categoria */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                  Tipo di costo <span className="text-red-500">*</span>
+                </label>
+                <div className="grid grid-cols-2 gap-2" role="radiogroup">
+                  {GRUPPI.map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={formData.categoria === g.id}
+                      onClick={() => setFormData((prev) => ({ ...prev, categoria: g.id }))}
+                      data-testid={`spesa-form-categoria-${g.id}`}
+                      className={`rounded-lg border px-4 py-2.5 text-left text-sm font-medium transition-colors ${
+                        formData.categoria === g.id
+                          ? 'border-ink-800 bg-ink-900 text-white dark:border-white dark:bg-white dark:text-gray-900'
+                          : 'border-ink-200 text-ink-700 hover:border-ink-400 dark:border-gray-600 dark:text-gray-300'
+                      }`}
+                    >
+                      {g.titolo}
+                      <span className="block text-xs font-normal opacity-70">
+                        {g.id === 'fissi' ? 'Riproposto in automatico ogni anno' : 'Importo che varia di anno in anno'}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {/* Spese */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -760,95 +760,19 @@ export const Spese: React.FC = () => {
                 />
               </div>
 
-              {/* Pronta da pagare */}
+              {/* Stato pagamento */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Pronta da pagare
+                  Stato pagamento
                 </label>
-                <label className={`flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition-all duration-200 border-2 ${
-                  formData.pagamento_pronto 
-                    ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-300 dark:border-blue-600 text-blue-800 dark:text-blue-300' 
-                    : 'bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-600 text-red-800 dark:text-red-300 hover:bg-red-100 dark:hover:bg-red-900/30'
-                }`}>
-                  <input
-                    type="checkbox"
-                    name="pagamento_pronto"
-                    checked={formData.pagamento_pronto}
-                    onChange={handleInputChange}
-                    className="sr-only"
-                  />
-                  <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
-                    formData.pagamento_pronto 
-                      ? 'border-blue-500 bg-blue-500' 
-                      : 'border-red-400 dark:border-red-500 bg-transparent'
-                  }`}>
-                    {formData.pagamento_pronto && (
-                      <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                      </svg>
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <span className="text-sm font-medium">
-                      {formData.pagamento_pronto ? 'Pronta da pagare' : 'Non pronta'}
-                    </span>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                      {formData.pagamento_pronto 
-                        ? 'La scadenza è pronta per essere pagata' 
-                        : 'La scadenza non è ancora pronta per il pagamento'
-                      }
-                    </p>
-                  </div>
-                </label>
-              </div>
-
-              {/* Pagamento */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Stato Pagamento
-                </label>
-                <label className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
-                  !formData.pagamento_pronto
-                    ? 'opacity-50 cursor-not-allowed bg-gray-50 dark:bg-gray-700 border-2 border-dashed border-gray-300 dark:border-gray-500 text-gray-400 dark:text-gray-500'
-                    : formData.pagamento
-                      ? 'bg-green-50 dark:bg-green-900/20 border-2 border-green-300 dark:border-green-600 text-green-800 dark:text-green-300 cursor-pointer hover:bg-green-100 dark:hover:bg-green-900/30'
-                      : 'bg-gray-50 dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-600'
-                }`}>
-                  <input
-                    type="checkbox"
-                    name="pagamento"
-                    checked={formData.pagamento}
-                    onChange={handleInputChange}
-                    disabled={!formData.pagamento_pronto}
-                    className="sr-only"
-                  />
-                  <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
-                    !formData.pagamento_pronto
-                      ? 'border-gray-300 dark:border-gray-500 bg-transparent'
-                      : formData.pagamento
-                        ? 'border-green-500 bg-green-500' 
-                        : 'border-gray-400 dark:border-gray-500 bg-transparent'
-                  }`}>
-                    {formData.pagamento && formData.pagamento_pronto && (
-                      <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                      </svg>
-                    )}
-                  </div>
-                  <div className="flex-1">
-                    <span className="text-sm font-medium">
-                      {formData.pagamento ? 'Pagamento completato' : 'Da pagare'}
-                    </span>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                      {!formData.pagamento_pronto
-                        ? 'Seleziona "Pronta da pagare" per abilitare questa opzione'
-                        : formData.pagamento 
-                          ? 'La scadenza risulterà come pagata' 
-                          : 'La scadenza risulterà come non pagata'
-                      }
-                    </p>
-                  </div>
-                </label>
+                <StatoPagamentoStepper
+                  valore={statoPagamentoDi(formData)}
+                  onChange={(stato) => setFormData((prev) => ({ ...prev, ...campiStato(stato, prev.data_pagamento), data_pagamento: campiStato(stato, prev.data_pagamento).data_pagamento || '' }))}
+                  testId="spesa-form-stato-pagamento"
+                />
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                  Da pagare: spesa da sostenere · Pronta: i fondi sono disponibili · Pagata: pagamento effettuato
+                </p>
               </div>
 
               {/* Data Pagamento */}

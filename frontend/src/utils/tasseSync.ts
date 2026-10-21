@@ -24,8 +24,9 @@ export const isAccontoFuturo = (descrizione?: string | null) =>
 
 export type CategoriaSpesa = 'variabili' | 'fissi';
 
-export const categoriaSpesa = (descrizione?: string | null): CategoriaSpesa => {
-  const d = (descrizione || '').toLowerCase();
+export const categoriaSpesa = (s: { descrizione?: string | null; categoria?: string | null }): CategoriaSpesa => {
+  if (s.categoria === 'fissi' || s.categoria === 'variabili') return s.categoria;
+  const d = (s.descrizione || '').toLowerCase();
   return d.includes('tasse') || d.includes('contributo integrativo') ? 'variabili' : 'fissi';
 };
 
@@ -60,7 +61,7 @@ const allineaVoce = async (userId: string, descrizione: string, importo: number)
   } else if (importo > 0) {
     const { error: errIns } = await supabase
       .from('scadenze')
-      .insert([{ descrizione, spese: importo, pagamento: false, pagamento_pronto: false }]);
+      .insert([{ descrizione, spese: importo, categoria: 'variabili', pagamento: false, pagamento_pronto: false }]);
     if (errIns) throw errIns;
   }
 };

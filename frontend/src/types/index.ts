@@ -169,6 +169,7 @@ export interface Scadenza {
   data_pagamento?: string;
   pagamento_pronto: boolean;
   stato_id?: number;
+  categoria?: 'fissi' | 'variabili' | null;
   created_at: string;
   updated_at: string;
   // Joined fields

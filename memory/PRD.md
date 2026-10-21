@@ -55,6 +55,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-21: Contabilità — totali mensili calcolati su tutte le fatture filtrate (non solo pagina); aliquota tasse per fattura = (onorario+bolli)×78%×5% per 2022–2026, ×15% dal 2027 (utils/aliquotaTasse.ts); riallineamento automatico tasse/guadagno netto delle fatture esistenti dal 2022 all'apertura di Contabilità; salvataggio usa i valori ricalcolati
 - Acconti tasse automatici in Spese dal 2027 (50% tasse anno precedente); acconti 2026 manuali a 533 €
 - 2026-10-21: Spese — acconti tasse dal 2027 nascosti finché non arriva il loro anno (restano nel DB e sincronizzati); tabella divisa in Costi fissi / Costi variabili (variabili = voci con "tasse" o "contributo integrativo") con subtotali
+- 2026-10-21: Spese — campo DB scadenze.categoria ('fissi'|'variabili'), scelta nel form; costi fissi dell'anno precedente riproposti in automatico nell'anno in corso (utils/speseRicorrenti.ts); filtro Anno (anno = data scadenza); colonne Pronta/Pagamento sostituite da StatoPagamentoStepper (Da pagare → Pronta → Pagata, data pagamento automatica)
 
 ## Prioritized backlog
 - P0: modifiche richieste dall'utente (da definire)
