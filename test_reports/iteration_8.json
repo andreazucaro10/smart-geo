@@ -1,0 +1,24 @@
+{
+  "summary": "Frontend-only RETEST of the 2 critical Planner mobile touch bugs from iteration_7. Setup: new Playwright context at 390x800 with hasTouch/isMobile, real touch via CDP Input.dispatchTouchEvent, NO injected CSS. ALL PASS. (1) Long-press 450ms on planner-task-2080 ('visure GURRERA', Wed/VARIE), then a drag onto planner-giorno-friday: during the drag body had dnd-touch-fix and main had overflow:hidden, and the chip showed isOver (ring-2). Toast 'Task spostata a Venerdì'; the task left the Wed view and appeared on the Fri view. Dragging it back to planner-giorno-wednesday gave toast 'Task spostata a Mercoledì'. After reload, Wednesday = [2019 CONTABILITA', 2080 VARIE], the same as the original. Afterwards body class was empty and main overflow was reset. (2) A quick vertical swipe starting on a task (checked with elementFromPoint on planner-task-2058 and planner-task-2016) scrolled main from 0 to about 450. No drag started: body class empty, main inline overflow empty, 0 dashed chips. Later swipes on the page kept scrolling both ways. (3) Tapping planner-task-2014 opened the 'Modifica Task' modal; Annulla closed it with no changes. (4) Desktop 1920x800: no mobile view. A mouse drag moved 2080 from Wednesday to the Thursday cell of the same category (droppable 10-thursday). Dragging it back put it at the original x/y, and the reload check confirmed Wed/VARIE.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Planner.tsx is ~1185 lines. Split it into DayChip, DraggableTask, GridCell, TaskModal and a useDnd hook.",
+    "useIsMobile() is still called inside every DraggableTask (one matchMedia listener per task). Pass isMobile as a prop.",
+    "Moving to a day chip always appends the task (order_position = max+1). This is expected, but moving a task back does not restore its original position within the day.",
+    "Desktop grid cells and week-prev/next droppables have no data-testid. Consider planner-cella-{categoryId}-{day}."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% (4/4 requested scenarios)"},
+  "test_credentials": "andrea.zucaro10@gmail.com / Geometra00.gest (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "None. Real task 2080 was moved Wed->Fri->Wed (mobile) and Wed->Thu->Wed (desktop). It was restored to Wed/VARIE, still the last item after 2019, and verified after reload.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Mobile tests: browser.new_context(viewport 390x800, has_touch, is_mobile) + ctx.new_cdp_session(page) and Input.dispatchTouchEvent (touchStart, wait 450ms, about 15 touchMoves, touchEnd). Selectors: planner-vista-mobile, planner-giorno-{monday..saturday}, planner-task-{id}. Wednesday has tasks 2019 (CONTABILITA') and 2080 (VARIE); Thursday has 7 tasks, useful for scroll tests. Scroll container is <main>."
+}
