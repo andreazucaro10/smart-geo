@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Save, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
+import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
@@ -10,46 +11,6 @@ import { ContextMenu } from '../components/ContextMenu';
 import type { Ape, StatoApe } from '../types';
 import toast from 'react-hot-toast';
 
-const TriStateFilter = ({ value, onChange }: {
-  value: 'all' | 'yes' | 'no';
-  onChange: (v: 'all' | 'yes' | 'no') => void;
-}) => (
-  <div className="flex items-center justify-center gap-0.5">
-    <button
-      onClick={() => onChange('all')}
-      title="Tutti"
-      className={`p-1 rounded-md transition-all duration-150 ${
-        value === 'all'
-          ? 'bg-ink-200 shadow-sm'
-          : 'hover:bg-ink-100 opacity-50 hover:opacity-100'
-      }`}
-    >
-      <div className="w-2.5 h-0.5 bg-ink-400 rounded" />
-    </button>
-    <button
-      onClick={() => onChange('yes')}
-      title="Si"
-      className={`p-1 rounded-md transition-all duration-150 ${
-        value === 'yes'
-          ? 'bg-ink-200 shadow-sm'
-          : 'hover:bg-ink-100 opacity-50 hover:opacity-100'
-      }`}
-    >
-      <Check className="w-3 h-3 text-topo-500" />
-    </button>
-    <button
-      onClick={() => onChange('no')}
-      title="No"
-      className={`p-1 rounded-md transition-all duration-150 ${
-        value === 'no'
-          ? 'bg-ink-200 shadow-sm'
-          : 'hover:bg-ink-100 opacity-50 hover:opacity-100'
-      }`}
-    >
-      <X className="w-3 h-3 text-error-500" />
-    </button>
-  </div>
-);
 
 interface ApeFormData {
   committente: string;
@@ -977,24 +938,6 @@ export const ApePage: React.FC = () => {
     return Math.ceil(totalRecords / recordsPerPage);
   };
 
-  const handleToggleOmaggio = async (pratica: Ape) => {
-    const nuovoOmaggio = !pratica.omaggio;
-    const updateData = nuovoOmaggio ? { omaggio: true, pagamento: false } : { omaggio: false };
-    const { error } = await supabase
-      .from('ape')
-      .update({ ...updateData, updated_at: new Date().toISOString() })
-      .eq('id', pratica.id)
-      .eq('user_id', user?.id);
-
-    if (error) {
-      toast.error('Errore nell\'aggiornamento di omaggio');
-      return;
-    }
-
-    setPratiche(prev => prev.map(p => (p.id === pratica.id ? { ...p, ...updateData } : p)));
-    toast.success(nuovoOmaggio ? 'Pratica marcata come omaggio' : 'Omaggio rimosso');
-  };
-
   const handleTogglePagamento = async (pratica: Ape) => {
     if (pratica.omaggio) {
       toast.error('Pagamento non selezionabile: pratica in omaggio');
@@ -1235,9 +1178,6 @@ export const ApePage: React.FC = () => {
                   <th className="table-cell text-center">
                     Pagamento
                   </th>
-                  <th className="table-cell text-center">
-                    Omaggio
-                  </th>
                 </tr>
                 {/* Riga filtri inline */}
                 <tr className="bg-ink-100 border-b border-ink-200">
@@ -1403,12 +1343,17 @@ export const ApePage: React.FC = () => {
                     </div>
                   </td>
                   <td className="px-2 py-1.5">
-                    <TriStateFilter
+                    <FiltroSelect
                       value={columnFilters.pagamento}
-                      onChange={(v) => handleApplyFilter({ pagamento: v })}
+                      onChange={(v) => handleApplyFilter({ pagamento: v as 'all' | 'yes' | 'no' })}
+                      options={[
+                        { value: 'all', label: 'Tutti' },
+                        { value: 'yes', label: 'Pagato' },
+                        { value: 'no', label: 'Da pagare' },
+                      ]}
+                      testId="ape-filtro-pagamento-select"
                     />
                   </td>
-                  <td className="px-2 py-1.5"></td>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-ink-100">
@@ -1433,7 +1378,7 @@ export const ApePage: React.FC = () => {
                       const count = yearCounts[year];
                       rows.push(
                         <tr key={`year-${year}`} className="bg-ink-100">
-                          <td colSpan={10} className="px-4 py-2">
+                          <td colSpan={9} className="px-4 py-2">
                             <div className="flex items-center gap-3">
                               <span className="text-sm font-bold text-ink-700">{year}</span>
                               <span className="text-xs text-ink-500">({count} {count === 1 ? 'APE' : 'APE'})</span>
@@ -1472,25 +1417,20 @@ export const ApePage: React.FC = () => {
                           {pratica.progressivo || '-'}
                         </td>
                         <td className="table-cell text-center">
-                          <button
-                            onClick={() => handleTogglePagamento(pratica)}
-                            disabled={!!pratica.omaggio}
-                            className={`transition-colors ${pratica.omaggio ? 'cursor-not-allowed' : 'cursor-pointer'}`}
-                            title={pratica.omaggio ? 'Non selezionabile: pratica in omaggio' : 'Clicca per cambiare stato'}
-                            data-testid={`ape-toggle-pagamento-${pratica.id}`}
-                          >
-                            {renderToggleButton(pratica.pagamento, !pratica.omaggio)}
-                          </button>
-                        </td>
-                        <td className="table-cell text-center">
-                          <button
-                            onClick={() => handleToggleOmaggio(pratica)}
-                            className="transition-colors cursor-pointer"
-                            title="Clicca per cambiare stato"
-                            data-testid={`ape-toggle-omaggio-${pratica.id}`}
-                          >
-                            {renderToggleButton(!!pratica.omaggio)}
-                          </button>
+                          {pratica.omaggio ? (
+                            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-400" title="Pratica in omaggio: nessun pagamento" data-testid={`ape-omaggio-${pratica.id}`}>
+                              Omaggio
+                            </span>
+                          ) : (
+                            <button
+                              onClick={() => handleTogglePagamento(pratica)}
+                              className="transition-colors cursor-pointer"
+                              title="Clicca per cambiare stato"
+                              data-testid={`ape-toggle-pagamento-${pratica.id}`}
+                            >
+                              {renderToggleButton(pratica.pagamento)}
+                            </button>
+                          )}
                         </td>
                       </tr>
                     );

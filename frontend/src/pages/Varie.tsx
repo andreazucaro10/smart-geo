@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, ChevronDown, Edit, Trash2, Check, X, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
+import { Plus, ChevronDown, Edit, Trash2, X, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
+import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
+import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
@@ -10,46 +12,6 @@ import { ContextMenu } from '../components/ContextMenu';
 import type { Varie, StatoVarie, TipoIncarico } from '../types';
 import toast from 'react-hot-toast';
 
-const TriStateFilter = ({ value, onChange }: {
-  value: 'all' | 'yes' | 'no';
-  onChange: (v: 'all' | 'yes' | 'no') => void;
-}) => (
-  <div className="flex items-center justify-center gap-0.5">
-    <button
-      onClick={() => onChange('all')}
-      title="Tutti"
-      className={`p-1 rounded-md transition-all duration-150 ${
-        value === 'all'
-          ? 'bg-ink-200 shadow-sm'
-          : 'hover:bg-ink-100 opacity-50 hover:opacity-100'
-      }`}
-    >
-      <div className="w-2.5 h-0.5 bg-ink-400 rounded" />
-    </button>
-    <button
-      onClick={() => onChange('yes')}
-      title="Si"
-      className={`p-1 rounded-md transition-all duration-150 ${
-        value === 'yes'
-          ? 'bg-ink-200 shadow-sm'
-          : 'hover:bg-ink-100 opacity-50 hover:opacity-100'
-      }`}
-    >
-      <Check className="w-3 h-3 text-topo-500" />
-    </button>
-    <button
-      onClick={() => onChange('no')}
-      title="No"
-      className={`p-1 rounded-md transition-all duration-150 ${
-        value === 'no'
-          ? 'bg-ink-200 shadow-sm'
-          : 'hover:bg-ink-100 opacity-50 hover:opacity-100'
-      }`}
-    >
-      <X className="w-3 h-3 text-error-500" />
-    </button>
-  </div>
-);
 
 export const VariePage: React.FC = () => {
   const [varie, setVarie] = useState<Varie[]>([]);
@@ -608,22 +570,11 @@ const [columnFilters, setColumnFilters] = useState<{
     return Math.ceil(totalRecords / recordsPerPage);
   };
 
-  const handleToggleField = async (varia: Varie, field: 'acconto' | 'saldo' | 'omaggio') => {
+  const handleCiclaPagamento = async (varia: Varie) => {
+    if (varia.omaggio) return;
+    const prossimo = (statoPagamento(varia.acconto, varia.saldo) + 1) % 3;
+    const updateData = { acconto: prossimo >= 1, saldo: prossimo === 2 };
     try {
-      if (field === 'acconto' && varia.saldo) {
-        toast.error('Acconto non disponibile se il saldo è già stato flaggato');
-        return;
-      }
-
-      const newValue = !varia[field];
-
-      const updateData: any = { [field]: newValue };
-      if (field === 'saldo') {
-        if (newValue) {
-          updateData.acconto = true;
-        }
-      }
-
       const { error } = await supabase
         .from('varie')
         .update(updateData)
@@ -631,17 +582,12 @@ const [columnFilters, setColumnFilters] = useState<{
         .eq('user_id', user?.id);
 
       if (error) {
-        toast.error(`Errore nell'aggiornamento del campo ${field}`);
+        toast.error('Errore nell\'aggiornamento del pagamento');
         return;
       }
 
-      setVarie(prev =>
-        prev.map(v =>
-          v.id === varia.id ? { ...v, ...updateData } as Varie : v
-        )
-      );
-
-      toast.success(`Campo ${field} aggiornato con successo`);
+      setVarie(prev => prev.map(v => (v.id === varia.id ? { ...v, ...updateData } as Varie : v)));
+      toast.success(['Pagamento azzerato', 'Acconto segnato', 'Saldo segnato'][prossimo]);
     } catch (error) {
       console.error('Errore:', error);
       toast.error('Errore nell\'aggiornamento');
@@ -933,25 +879,6 @@ const [columnFilters, setColumnFilters] = useState<{
     return stato.colore;
   };
 
-  const renderToggleButton = (value: boolean, enabled: boolean = true) => {
-    return (
-      <div
-        className={`relative inline-flex items-center justify-center w-8 h-8 rounded-full transition-all duration-150 ${enabled ? 'hover:scale-105' : ''
-          } ${value
-            ? 'bg-topo-100 hover:bg-topo-200'
-            : 'bg-ink-100 hover:bg-ink-200'
-          } ${!enabled ? 'opacity-70 cursor-not-allowed border-2 border-dashed border-ink-300' : ''
-          }`}
-      >
-        {value ? (
-          <Check className="w-4 h-4 text-topo-600" />
-        ) : (
-          <X className="w-4 h-4 text-ink-400" />
-        )}
-      </div>
-    );
-  };
-
   return (
     <div className="h-full flex flex-col">
       <div className="space-y-3 flex-1 flex flex-col">
@@ -1042,8 +969,7 @@ const [columnFilters, setColumnFilters] = useState<{
                 <th className="table-cell text-left">Città</th>
                 <th className="table-cell text-left">Indirizzo</th>
                 <th className="table-cell text-left">Note</th>
-                <th className="table-cell text-center">Acconto</th>
-                <th className="table-cell text-center">Saldo</th>
+                <th className="table-cell text-center">Pagamento</th>
               </tr>
               {/* Riga filtri inline */}
               <tr className="bg-ink-100 border-b border-ink-200">
@@ -1215,15 +1141,21 @@ const [columnFilters, setColumnFilters] = useState<{
                   </div>
                 </td>
                 <td className="px-2 py-1.5 text-center">
-                  <TriStateFilter
-                    value={columnFilters.acconto || 'all'}
-                    onChange={(v) => handleApplyFilter({ acconto: v })}
-                  />
-                </td>
-                <td className="px-2 py-1.5 text-center">
-                  <TriStateFilter
-                    value={columnFilters.saldo || 'all'}
-                    onChange={(v) => handleApplyFilter({ saldo: v })}
+                  <FiltroSelect
+                    value={columnFilters.saldo === 'yes' ? 'saldato' : columnFilters.acconto === 'yes' ? 'acconto' : columnFilters.acconto === 'no' ? 'da_pagare' : 'all'}
+                    onChange={(v) => handleApplyFilter(
+                      v === 'saldato' ? { acconto: 'all', saldo: 'yes' }
+                        : v === 'acconto' ? { acconto: 'yes', saldo: 'no' }
+                        : v === 'da_pagare' ? { acconto: 'no', saldo: 'no' }
+                        : { acconto: 'all', saldo: 'all' }
+                    )}
+                    options={[
+                      { value: 'all', label: 'Tutti' },
+                      { value: 'da_pagare', label: 'Da pagare' },
+                      { value: 'acconto', label: 'Acconto' },
+                      { value: 'saldato', label: 'Saldato' },
+                    ]}
+                    testId="varie-filtro-pagamento-select"
                   />
                 </td>
               </tr>
@@ -1231,7 +1163,7 @@ const [columnFilters, setColumnFilters] = useState<{
             <tbody className="bg-white divide-y divide-ink-100">
               {loading || authLoading ? (
                 <tr>
-                  <td colSpan={9} className="px-6 py-8 text-center text-ink-500">
+                  <td colSpan={8} className="px-6 py-8 text-center text-ink-500">
                     <div className="flex items-center justify-center">
                       <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-signal-500"></div>
                       <span className="ml-2">
@@ -1242,7 +1174,7 @@ const [columnFilters, setColumnFilters] = useState<{
                 </tr>
               ) : varie.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-6 py-8 text-center text-ink-500">
+                  <td colSpan={8} className="px-6 py-8 text-center text-ink-500">
                     Nessuna varia trovata
                   </td>
                 </tr>
@@ -1264,24 +1196,12 @@ const [columnFilters, setColumnFilters] = useState<{
                     <td className="table-cell text-ink-600 max-w-xs truncate">{varia.indirizzo || '-'}</td>
                     <td className="table-cell text-ink-600 max-w-xs truncate">{varia.note || '-'}</td>
                     <td className="table-cell text-center">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleField(varia, 'acconto')}
-                        className="transition-colors cursor-pointer"
-                        title="Clicca per cambiare stato"
-                      >
-                        {renderToggleButton(varia.acconto, varia.saldo !== true)}
-                      </button>
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleField(varia, 'saldo')}
-                        className="transition-colors cursor-pointer"
-                        title="Clicca per cambiare stato"
-                      >
-                        {renderToggleButton(varia.saldo)}
-                      </button>
+                      <PagamentoToggle
+                        stato={statoPagamento(varia.acconto, varia.saldo)}
+                        omaggio={varia.omaggio}
+                        onClick={() => handleCiclaPagamento(varia)}
+                        testId={`varie-pagamento-${varia.id}`}
+                      />
                     </td>
                   </tr>
                 ))

@@ -12,44 +12,23 @@ import { ContextMenu } from '../components/ContextMenu';
 import type { ComuneCatasto, StatoGenerale, TipoIncarico, TipoPratica } from '../types';
 import toast from 'react-hot-toast';
 
-const TriStateFilter = ({ value, onChange }: {
+const TriStateFilter = ({ value, onChange, testId }: {
   value: 'all' | 'yes' | 'no';
   onChange: (v: 'all' | 'yes' | 'no') => void;
+  testId: string;
 }) => (
-  <div className="flex items-center justify-center gap-0.5">
-    <button
-      onClick={() => onChange('all')}
-      title="Tutti"
-      className={`p-1 rounded-md transition-all duration-150 ${
-        value === 'all'
-          ? 'bg-ink-200 shadow-sm'
-          : 'hover:bg-ink-100 opacity-50 hover:opacity-100'
-      }`}
+  <div className="relative">
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value as 'all' | 'yes' | 'no')}
+      className="w-full min-w-[100px] text-xs pl-1.5 py-1.5 border border-ink-300 rounded-md bg-white text-ink-700 appearance-none pr-5 focus:outline-none focus:ring-2 focus:ring-signal-500/20 focus:border-signal-500"
+      data-testid={testId}
     >
-      <div className="w-2.5 h-0.5 bg-ink-400 rounded" />
-    </button>
-    <button
-      onClick={() => onChange('yes')}
-      title="Si"
-      className={`p-1 rounded-md transition-all duration-150 ${
-        value === 'yes'
-          ? 'bg-ink-200 shadow-sm'
-          : 'hover:bg-ink-100 opacity-50 hover:opacity-100'
-      }`}
-    >
-      <Check className="w-3 h-3 text-topo-500" />
-    </button>
-    <button
-      onClick={() => onChange('no')}
-      title="No"
-      className={`p-1 rounded-md transition-all duration-150 ${
-        value === 'no'
-          ? 'bg-ink-200 shadow-sm'
-          : 'hover:bg-ink-100 opacity-50 hover:opacity-100'
-      }`}
-    >
-      <X className="w-3 h-3 text-error-500" />
-    </button>
+      <option value="all">Tutti</option>
+      <option value="yes">Completato</option>
+      <option value="no">Non completato</option>
+    </select>
+    <ChevronDown className="absolute right-1.5 top-1/2 transform -translate-y-1/2 w-3 h-3 text-ink-400 pointer-events-none" />
   </div>
 );
 
@@ -1627,18 +1606,21 @@ export const ComuneCatastoPage: React.FC = () => {
                     <TriStateFilter
                       value={columnFilters.comune}
                       onChange={(v) => handleApplyFilter({ comune: v })}
+                      testId="filtro-comune-select"
                     />
                   </td>
                   <td className="px-2 py-1.5 text-center">
                     <TriStateFilter
                       value={columnFilters.catasto}
                       onChange={(v) => handleApplyFilter({ catasto: v })}
+                      testId="filtro-catasto-select"
                     />
                   </td>
                   <td className="px-2 py-1.5 text-center">
                     <TriStateFilter
                       value={columnFilters.fine_lavori}
                       onChange={(v) => handleApplyFilter({ fine_lavori: v })}
+                      testId="filtro-fine-lavori-select"
                     />
                   </td>
                   <td className="px-2 py-1.5 text-center">
