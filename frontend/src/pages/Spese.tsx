@@ -4,7 +4,12 @@ import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
 import type { Scadenza } from '../types';
 import toast from 'react-hot-toast';
-import { sincronizzaTasseInSpese, isSpesaTasseAutomatica } from '../utils/tasseSync';
+import { sincronizzaTasseInSpese, isSpesaTasseAutomatica, isAccontoFuturo, categoriaSpesa, type CategoriaSpesa } from '../utils/tasseSync';
+
+const GRUPPI: { id: CategoriaSpesa; titolo: string }[] = [
+  { id: 'fissi', titolo: 'Costi fissi' },
+  { id: 'variabili', titolo: 'Costi variabili' },
+];
 
 export const Spese: React.FC = () => {
   const [spese, setSpese] = useState<Scadenza[]>([]);
@@ -87,7 +92,7 @@ export const Spese: React.FC = () => {
         return ordine(a) - ordine(b);
       };
 
-      setSpese((data || []).sort(ordinaSpese));
+      setSpese((data || []).filter((s) => !isAccontoFuturo(s.descrizione)).sort(ordinaSpese));
     } catch (error) {
       console.error('Errore:', error);
       toast.error('Errore nel caricamento dei dati');
@@ -308,6 +313,39 @@ export const Spese: React.FC = () => {
 
   const calculateTotal = () => {
     return spese.reduce((total, spesa) => total + spesa.spese, 0);
+  };
+
+  const speseOrdinate = GRUPPI.flatMap((g) => spese.filter((s) => categoriaSpesa(s.descrizione) === g.id));
+  const gruppoDi = (i: number) => categoriaSpesa(speseOrdinate[i]?.descrizione);
+  const totaleGruppo = (g: CategoriaSpesa) =>
+    spese.filter((s) => categoriaSpesa(s.descrizione) === g).reduce((t, s) => t + s.spese, 0);
+
+  const intestazioneGruppo = (i: number) => {
+    if (i > 0 && gruppoDi(i - 1) === gruppoDi(i)) return null;
+    const g = GRUPPI.find((x) => x.id === gruppoDi(i))!;
+    return (
+      <tr className="bg-ink-100 dark:bg-gray-900" data-testid={`spese-gruppo-${g.id}`}>
+        <td colSpan={8} className="px-6 py-3 text-xs font-bold uppercase tracking-wider text-ink-700 dark:text-gray-200 border-l-4 border-ink-500">
+          {g.titolo}
+        </td>
+      </tr>
+    );
+  };
+
+  const subtotaleGruppo = (i: number) => {
+    if (i < speseOrdinate.length - 1 && gruppoDi(i + 1) === gruppoDi(i)) return null;
+    const g = GRUPPI.find((x) => x.id === gruppoDi(i))!;
+    return (
+      <tr className="bg-gray-50 dark:bg-gray-700/60" data-testid={`spese-subtotale-${g.id}`}>
+        <td colSpan={2} className="px-6 py-3 text-right text-sm font-semibold text-gray-700 dark:text-gray-200">
+          Totale {g.titolo.toLowerCase()}:
+        </td>
+        <td className="px-6 py-3 whitespace-nowrap text-sm font-bold text-gray-900 dark:text-white">
+          {formatCurrency(totaleGruppo(g.id))}
+        </td>
+        <td colSpan={5}></td>
+      </tr>
+    );
   };
 
   const formatDate = (dateString: string | null) => {
@@ -545,8 +583,10 @@ export const Spese: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                spese.map((spesa) => (
-                  <tr key={spesa.id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
+                speseOrdinate.map((spesa, i) => (
+                  <React.Fragment key={spesa.id}>
+                  {intestazioneGruppo(i)}
+                  <tr className="hover:bg-gray-50 dark:hover:bg-gray-700">
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatoClass(spesa.data_scadenza || null, spesa.data_pagamento || null)}`}>
                         {getStatoText(spesa.data_scadenza || null, spesa.data_pagamento || null)}
@@ -623,6 +663,8 @@ export const Spese: React.FC = () => {
                       </div>
                     </td>
                   </tr>
+                  {subtotaleGruppo(i)}
+                  </React.Fragment>
                 ))
               )}
             </tbody>

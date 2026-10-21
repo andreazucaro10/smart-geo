@@ -18,6 +18,17 @@ export const isSpesaTasseAutomatica = (descrizione?: string | null) => {
   return RE_AUTOMATICHE.test(descrizione) && anno >= new Date().getFullYear();
 };
 
+// Acconti dal 2027 visibili solo dall'anno in cui vanno pagati
+export const isAccontoFuturo = (descrizione?: string | null) =>
+  !!descrizione && RE_ACCONTI.test(descrizione) && Number(descrizione.slice(-4)) > new Date().getFullYear();
+
+export type CategoriaSpesa = 'variabili' | 'fissi';
+
+export const categoriaSpesa = (descrizione?: string | null): CategoriaSpesa => {
+  const d = (descrizione || '').toLowerCase();
+  return d.includes('tasse') || d.includes('contributo integrativo') ? 'variabili' : 'fissi';
+};
+
 let inCorso: Promise<void> | null = null;
 
 // Allinea in Spese tasse e contributo integrativo dell'anno in corso e dei successivi
