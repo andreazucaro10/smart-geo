@@ -1,17 +1,15 @@
 import { supabase } from '../services/supabase';
 
-const SUFFISSO = '(da Contabilità)';
-const RE_CONTRIBUTO = /^Contributo integrativo maturato nell'anno \d{4}$/;
+const RE_AUTOMATICHE = /^(Saldo tasse|Contributo integrativo) maturat[oe] nell'anno \d{4}$/;
 
 // Voci di Spese calcolate dai totali di Contabilità
 const VOCI = [
-  { campo: 'tasse', descrizione: (anno: number) => `Tasse maturate nell'anno ${anno} ${SUFFISSO}` },
+  { campo: 'tasse', descrizione: (anno: number) => `Saldo tasse maturate nell'anno ${anno}` },
   { campo: 'cassa_geometri', descrizione: (anno: number) => `Contributo integrativo maturato nell'anno ${anno}` },
 ] as const;
 
-export const descrizioneTasse = VOCI[0].descrizione;
 export const isSpesaTasseAutomatica = (descrizione?: string | null) =>
-  !!descrizione && (descrizione.endsWith(SUFFISSO) || RE_CONTRIBUTO.test(descrizione));
+  !!descrizione && RE_AUTOMATICHE.test(descrizione) && Number(descrizione.slice(-4)) >= new Date().getFullYear();
 
 let inCorso: Promise<void> | null = null;
 

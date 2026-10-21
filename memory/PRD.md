@@ -23,6 +23,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-20: Spese: voce automatica "Tasse maturate nell'anno X (da Contabilità)" = totale tasse fatture dell'anno, per anno corrente e futuri; sincronizzata al caricamento di Contabilità e Spese (utils/tasseSync.ts); importo/descrizione non modificabili a mano
 - 2026-10-20: Logo AZ anche nella pagina di accesso e come favicon
 - 2026-10-20: Sidebar: brand "Andrea Zucaro" / "Geometra" con logo AZ (public/logo-az.png, fornito dal cliente); voci "Pratiche comunali e catastali" e "Rubrica"
+- 2026-10-21: Spese: "Saldo tasse maturate nell'anno X" ora sincronizzato con il totale tasse annuo di Contabilità (sostituisce ed elimina la voce "Tasse maturate nell'anno X (da Contabilità)")
 - 2026-10-21: Spese: anche "Contributo integrativo maturato nell'anno X" sincronizzato automaticamente con il totale cassa geometri delle fatture dell'anno (anno corrente e futuri), etichetta Automatica e importo non modificabile
 - 2026-10-21: Pulizia dati omaggio (nuovo DB): tolti acconto/saldo dalle Varie e Comune/Catasto in omaggio e pagamento dalle APE in omaggio
 - 2026-10-21: Comune/Catasto, APE, Varie: 1000 pratiche per pagina di default (opzioni fino a 1000, nuove chiavi localStorage *-records-per-page-v2); filtri Pagato/Acconto/Saldato escludono le pratiche omaggio
