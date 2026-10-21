@@ -1933,15 +1933,12 @@ export const ComuneCatastoPage: React.FC = () => {
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
                         Indirizzo *
                       </label>
-                      <input
-                        type="text"
-                        name="indirizzo"
-                        required
-                        data-testid="pratica-indirizzo-input"
+                      <CommittenteSelect
+                        campo="indirizzo"
                         value={formData.indirizzo}
-                        onChange={handleInputChange}
+                        onChange={(v) => setFormData((prev) => ({ ...prev, indirizzo: v }))}
+                        testId="pratica-indirizzo-input"
                         placeholder="Indirizzo"
-                        className="input w-full"
                       />
                     </div>
 

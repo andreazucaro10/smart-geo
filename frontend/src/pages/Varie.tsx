@@ -1365,15 +1365,12 @@ const [columnFilters, setColumnFilters] = useState<{
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Indirizzo *
                     </label>
-                    <input
-                      type="text"
-                      name="indirizzo"
-                      required
-                      data-testid="varie-indirizzo-input"
+                    <CommittenteSelect
+                      campo="indirizzo"
                       value={formData.indirizzo}
-                      onChange={handleInputChange}
+                      onChange={(v) => setFormData((prev) => ({ ...prev, indirizzo: v }))}
+                      testId="varie-indirizzo-input"
                       placeholder="Indirizzo"
-                      className="input w-full"
                     />
                   </div>
 

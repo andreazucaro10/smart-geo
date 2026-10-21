@@ -64,6 +64,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-21: Dati — committenti unificati: Tempocasa San Mauro → Tempocasa San Mauro Torinese (202 varie), Cliente Privato → Cliente privato (9), Immocity → ImmoCity (7)
 - 2026-10-21: Rubrica — uniti doppioni ANSALDI e BUFFA/BUFFA\; riferimenti committente allineati ai nomi unificati
 - 2026-10-21: Città in Varie/APE/Comune-Catasto — stesso menu a tendina (CommittenteSelect campo="citta"); elenchi ricaricati a ogni apertura del form, quindi i nuovi valori salvati compaiono subito
+- 2026-10-21: Dati città — CHIERI → Chieri (2), Ronco CA → Ronco Canavese (1); Indirizzo in Varie/APE/Comune-Catasto con menu a tendina (CommittenteSelect campo="indirizzo")
 
 ## Prioritized backlog
 - P0: modifiche richieste dall'utente (da definire)

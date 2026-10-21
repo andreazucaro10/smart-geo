@@ -5,7 +5,7 @@ import { supabase } from '../services/supabase';
 const TABELLE = ['varie', 'ape', 'comune_catasto'] as const;
 const ESCLUSI = new Set(['avalon', 'avvocato racco', 'studio alfieri', 'studio bove', 'tempocasa san mauro', 'yari']);
 
-type Campo = 'committente' | 'citta';
+type Campo = 'committente' | 'citta' | 'indirizzo';
 
 const caricaValori = async (campo: Campo) => {
   const risultati = await Promise.all(TABELLE.map((t) => supabase.from(t).select(campo).not(campo, 'is', null).limit(10000)));
@@ -16,7 +16,7 @@ const caricaValori = async (campo: Campo) => {
       if (/[a-z0-9]/i.test(nome) && !(campo === 'committente' && ESCLUSI.has(nome.toLowerCase())) && !mappa.has(nome.toLowerCase())) mappa.set(nome.toLowerCase(), nome);
     })
   );
-  return [...mappa.values()].sort((a, b) => a.localeCompare(b, 'it', { sensitivity: 'base' }));
+  return [...mappa.values()].sort((a, b) => a.localeCompare(b, 'it', { sensitivity: 'base', numeric: true }));
 };
 
 interface Props {
