@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
+import { AvvisoScadenzeSpese } from '../components/AvvisoScadenzeSpese';
 
 // KPI Card Component
 interface KpiCardProps {
@@ -180,6 +181,8 @@ export const Dashboard: React.FC = () => {
           })}
         </p>
       </div>
+
+      <AvvisoScadenzeSpese userId={user?.id} />
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
