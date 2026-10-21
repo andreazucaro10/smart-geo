@@ -1,8 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { useAuthStore } from '../store/authStore';
 import { AvvisoScadenzeSpese } from '../components/AvvisoScadenzeSpese';
-import { caricaDashboard, type DashboardData } from '../utils/dashboardData';
-import { Kpi, Riquadro, GraficoMesi, ElencoPratiche, RigaFiscale, euro } from '../components/dashboard/Widgets';
+import { caricaDashboard, type DashboardData, type Conteggi } from '../utils/dashboardData';
+import { Kpi, Riquadro, GraficoMesi, euro } from '../components/dashboard/Widgets';
+
+const perSezione = (c: Conteggi) => [
+  { label: 'Comunali e catastali', valore: c.comune },
+  { label: 'Pratiche varie', valore: c.varie },
+  { label: 'APE', valore: c.ape },
+];
 
 export const Dashboard: React.FC = () => {
   const { user } = useAuthStore();
@@ -33,42 +39,22 @@ export const Dashboard: React.FC = () => {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Kpi label="Pratiche da fare" valore={dati.daFare} nota="In tutte le sezioni" to="/comune-catasto" accento="bg-yellow-500" testId="kpi-da-fare" />
-            <Kpi label="In istruttoria" valore={dati.inIstruttoria} nota="Comunali/catastali e varie" to="/comune-catasto" accento="bg-red-600" testId="kpi-istruttoria" />
-            <Kpi label={`Fatturato ${anno}`} valore={euro(dati.fatturatoAnno)} nota="Da Contabilità" to="/contabilita" accento="bg-signal-500" testId="kpi-fatturato" />
-            <Kpi label="Da incassare" valore={dati.daIncassare.length} nota="Completate senza saldo" to="/varie" accento="bg-emerald-500" testId="kpi-da-incassare" />
+            <Kpi label="Pratiche da fare" valore={dati.daFare.totale} dettaglio={perSezione(dati.daFare)} to="/comune-catasto" accento="bg-yellow-500" testId="kpi-da-fare" />
+            <Kpi label="In istruttoria" valore={dati.inIstruttoria.totale} dettaglio={perSezione(dati.inIstruttoria)} to="/comune-catasto" accento="bg-red-600" testId="kpi-istruttoria" />
+            <Kpi label="Da incassare" valore={dati.daIncassare.totale} dettaglio={perSezione(dati.daIncassare)} to="/varie" accento="bg-emerald-500" testId="kpi-da-incassare" />
+            <Kpi
+              label={`Fatturato ${anno}`}
+              valore={euro(dati.fatturatoAnno)}
+              dettaglio={[{ label: 'Onorario effettivo', valore: euro(dati.onorarioAnno, 2) }, { label: 'Fatturato totale', valore: euro(dati.fatturatoAnno, 2) }]}
+              to="/contabilita"
+              accento="bg-signal-500"
+              testId="kpi-fatturato"
+            />
           </div>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <Riquadro titolo={`Fatturato mensile ${anno}`} azione={{ label: 'Contabilità', to: '/contabilita' }} testId="riquadro-fatturato" className="lg:col-span-2">
-              <GraficoMesi anno={dati.fatturatoMesi.anno} precedente={dati.fatturatoMesi.precedente} annoCorrente={anno} />
-            </Riquadro>
-            <Riquadro titolo={`Riepilogo fiscale ${anno}`} azione={{ label: 'Spese', to: '/spese' }} testId="riquadro-fiscale">
-              <div className="divide-y divide-ink-100 dark:divide-gray-700">
-                <RigaFiscale label="Fatturato" valore={dati.fatturatoAnno} testId="fiscale-fatturato" />
-                <RigaFiscale label="Tasse maturate" valore={dati.fiscale.tasse} testId="fiscale-tasse" />
-                <RigaFiscale label="Contributo integrativo" valore={dati.fiscale.cassa} testId="fiscale-cassa" />
-                <RigaFiscale label="Costi fissi" valore={dati.fiscale.costiFissi} testId="fiscale-costi-fissi" />
-                <RigaFiscale label="Guadagno netto stimato" valore={dati.fiscale.nettoStimato} forte testId="fiscale-netto" />
-              </div>
-            </Riquadro>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <Riquadro titolo={`Da incassare (${dati.daIncassare.length})`} testId="riquadro-da-incassare">
-              <div className="max-h-96 overflow-y-auto">
-                <ElencoPratiche pratiche={dati.daIncassare} vuoto="Nessuna pratica completata da incassare." testId="da-incassare" mostraPagamento />
-              </div>
-            </Riquadro>
-            <Riquadro titolo="Ultime pratiche aggiunte" testId="riquadro-ultime">
-              <ElencoPratiche pratiche={dati.ultime} vuoto="Nessuna pratica." testId="ultime" />
-            </Riquadro>
-            <Riquadro titolo={`APE da registrare (${dati.apeDaRegistrare.length})`} azione={{ label: 'APE', to: '/ape' }} testId="riquadro-ape">
-              <div className="max-h-96 overflow-y-auto">
-                <ElencoPratiche pratiche={dati.apeDaRegistrare} vuoto="Tutte le APE sono registrate." testId="ape-da-registrare" />
-              </div>
-            </Riquadro>
-          </div>
+          <Riquadro titolo={`Fatturato mensile ${anno}`} azione={{ label: 'Contabilità', to: '/contabilita' }} testId="riquadro-fatturato">
+            <GraficoMesi anno={dati.fatturatoMesi.anno} precedente={dati.fatturatoMesi.precedente} annoCorrente={anno} />
+          </Riquadro>
         </>
       )}
     </div>

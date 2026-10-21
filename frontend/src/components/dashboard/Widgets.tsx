@@ -26,7 +26,7 @@ export const Riquadro: React.FC<{ titolo: string; azione?: { label: string; to: 
   );
 };
 
-export const Kpi: React.FC<{ label: string; valore: string | number; nota: string; to: string; accento: string; testId: string }> = ({ label, valore, nota, to, accento, testId }) => {
+export const Kpi: React.FC<{ label: string; valore: string | number; nota?: string; dettaglio?: { label: string; valore: string | number }[]; to: string; accento: string; testId: string }> = ({ label, valore, nota, dettaglio, to, accento, testId }) => {
   const navigate = useNavigate();
   return (
     <button onClick={() => navigate(to)} className="card group text-left transition-shadow hover:shadow-md" data-testid={testId}>
@@ -35,10 +35,22 @@ export const Kpi: React.FC<{ label: string; valore: string | number; nota: strin
         <span className="text-xs font-semibold uppercase tracking-wider text-ink-500">{label}</span>
       </div>
       <div className="mt-3 text-3xl font-bold tabular-nums text-ink-900 dark:text-white">{valore}</div>
+      {dettaglio && (
+        <dl className="mt-3 space-y-1 border-t border-ink-100 pt-3 dark:border-gray-700">
+          {dettaglio.map((d) => (
+            <div key={d.label} className="flex items-center justify-between text-xs" data-testid={`${testId}-${d.label.toLowerCase().replace(/[^a-z]+/g, '-')}`}>
+              <dt className="text-ink-500">{d.label}</dt>
+              <dd className="font-semibold tabular-nums text-ink-800 dark:text-gray-200">{d.valore}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {nota && (
       <div className="mt-1 flex items-center justify-between text-xs text-ink-500">
         {nota}
         <ChevronRight className="h-4 w-4 opacity-0 transition-opacity group-hover:opacity-100" />
       </div>
+      )}
     </button>
   );
 };

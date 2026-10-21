@@ -1,6 +1,4 @@
 import { supabase } from '../services/supabase';
-import { annoSpesa } from './speseRicorrenti';
-import { categoriaSpesa } from './tasseSync';
 
 export type Sezione = 'comune' | 'varie' | 'ape';
 
@@ -16,15 +14,15 @@ export interface PraticaDash {
   acconto: boolean;
 }
 
+export type Conteggi = Record<Sezione, number> & { totale: number };
+
 export interface DashboardData {
-  daFare: number;
-  inIstruttoria: number;
+  daFare: Conteggi;
+  inIstruttoria: Conteggi;
+  daIncassare: Conteggi;
   fatturatoAnno: number;
+  onorarioAnno: number;
   fatturatoMesi: { anno: number[]; precedente: number[] };
-  fiscale: { tasse: number; cassa: number; costiFissi: number; nettoStimato: number };
-  daIncassare: PraticaDash[];
-  ultime: PraticaDash[];
-  apeDaRegistrare: PraticaDash[];
 }
 
 export const MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
@@ -49,15 +47,21 @@ const mappa = (r: Riga, sezione: Sezione, statoId: number, etichette: Record<num
 
 const somma = (righe: Riga[], campo: string) => righe.reduce((t, r) => t + (Number(r[campo]) || 0), 0);
 
+const conta = (pratiche: PraticaDash[]): Conteggi => ({
+  comune: pratiche.filter((p) => p.sezione === 'comune').length,
+  varie: pratiche.filter((p) => p.sezione === 'varie').length,
+  ape: pratiche.filter((p) => p.sezione === 'ape').length,
+  totale: pratiche.length,
+});
+
 export const caricaDashboard = async (userId: string): Promise<DashboardData> => {
   const anno = new Date().getFullYear();
   const campi = 'id, committente, proprieta, indirizzo, citta, created_at, omaggio';
-  const [cc, varie, ape, fatture, spese] = await Promise.all([
+  const [cc, varie, ape, fatture] = await Promise.all([
     supabase.from('comune_catasto').select(`${campi}, stato, acconto, saldo`).eq('user_id', userId).limit(10000),
     supabase.from('varie').select(`${campi}, registrazione, acconto, saldo`).eq('user_id', userId).limit(10000),
     supabase.from('ape').select(`${campi}, registrazione, pagamento`).eq('user_id', userId).limit(10000),
-    supabase.from('fatture').select('anno_fattura, mese_fattura, fatturato, tasse, cassa_geometri, guadagno_netto').eq('user_id', userId).gte('anno_fattura', anno - 1).limit(10000),
-    supabase.from('scadenze').select('descrizione, spese, data_scadenza, created_at, categoria').eq('user_id', userId),
+    supabase.from('fatture').select('anno_fattura, mese_fattura, fatturato, onorario').eq('user_id', userId).gte('anno_fattura', anno - 1).limit(10000),
   ]);
 
   const rCC = (cc.data || []).map((r) => ({ r, p: mappa(r, 'comune', r.stato, STATI_CC) }));
@@ -67,27 +71,19 @@ export const caricaDashboard = async (userId: string): Promise<DashboardData> =>
 
   const fattAnno = (fatture.data || []).filter((f) => f.anno_fattura === anno);
   const perMese = (a: number) => MESI.map((m) => somma((fatture.data || []).filter((f) => f.anno_fattura === a && f.mese_fattura === m), 'fatturato'));
-  const costiFissi = somma((spese.data || []).filter((s) => categoriaSpesa(s) === 'fissi' && annoSpesa(s) === anno), 'spese');
 
   const daIncassare = [
     ...rCC.filter(({ r }) => r.stato === 3 && !r.saldo && !r.omaggio),
     ...rVarie.filter(({ r }) => r.registrazione === 3 && !r.saldo && !r.omaggio),
     ...rApe.filter(({ r }) => r.registrazione === 3 && !r.pagamento && !r.omaggio),
-  ].map(({ p }) => p).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  ].map(({ p }) => p);
 
   return {
-    daFare: tutte.filter(({ p }) => p.stato === 'Da fare').length,
-    inIstruttoria: tutte.filter(({ p }) => p.stato === 'In istruttoria').length,
+    daFare: conta(tutte.filter(({ p }) => p.stato === 'Da fare').map(({ p }) => p)),
+    inIstruttoria: conta(tutte.filter(({ p }) => p.stato === 'In istruttoria').map(({ p }) => p)),
+    daIncassare: conta(daIncassare),
     fatturatoAnno: somma(fattAnno, 'fatturato'),
+    onorarioAnno: somma(fattAnno, 'onorario'),
     fatturatoMesi: { anno: perMese(anno), precedente: perMese(anno - 1) },
-    fiscale: {
-      tasse: somma(fattAnno, 'tasse'),
-      cassa: somma(fattAnno, 'cassa_geometri'),
-      costiFissi,
-      nettoStimato: somma(fattAnno, 'guadagno_netto') - costiFissi,
-    },
-    daIncassare,
-    ultime: tutte.map(({ p }) => p).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 8),
-    apeDaRegistrare: rApe.filter(({ r }) => r.registrazione === 1 || r.registrazione === 2).map(({ p }) => p),
   };
 };
