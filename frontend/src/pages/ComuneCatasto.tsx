@@ -883,13 +883,15 @@ export const ComuneCatastoPage: React.FC = () => {
       return;
     }
 
+    const tipoIncSel = tipiIncarico.find(t => t.id === parseInt(formData.tipo_incarico));
+    const soloCatasto = !!tipoIncSel?.catasto && !tipoIncSel.comune;
     const campiMancanti = [
       !formData.stato && 'Stato',
       !formData.proprieta?.trim() && 'Proprietario 1',
       !formData.indirizzo?.trim() && 'Indirizzo',
       !formData.citta?.trim() && 'Città',
       !formData.tipo_incarico && 'Tipo Incarico',
-      !formData.tipo_pratica && 'Tipo Pratica',
+      !formData.tipo_pratica && !soloCatasto && 'Tipo Pratica',
     ].filter(Boolean);
     if (campiMancanti.length > 0) {
       toast.error(`Campi obbligatori mancanti: ${campiMancanti.join(', ')}`);
@@ -906,7 +908,7 @@ export const ComuneCatastoPage: React.FC = () => {
         ...formData,
         stato: formData.stato ? parseInt(formData.stato) : null,
         tipo_incarico: formData.tipo_incarico ? parseInt(formData.tipo_incarico) : null,
-        tipo_pratica: formData.tipo_pratica ? parseInt(formData.tipo_pratica) : null,
+        tipo_pratica: formData.tipo_pratica && !soloCatasto ? parseInt(formData.tipo_pratica) : null,
         user_id: user?.id
       }, editingPratica?.mail2);
 
@@ -1173,6 +1175,9 @@ export const ComuneCatastoPage: React.FC = () => {
     return tipiPratica.find(tipo => tipo.id === parseInt(formData.tipo_pratica));
   };
 
+  const tipoIncaricoForm = getTipoIncaricoSelezionato();
+  const tipoPraticaDisabilitato = !!tipoIncaricoForm?.catasto && !tipoIncaricoForm.comune;
+
   const isFlagAbilitato = (flagName: 'comune' | 'catasto' | 'fine_lavori' | 'acconto' | 'saldo' | 'omaggio') => {
     const tipoSelezionato = getTipoIncaricoSelezionato();
     const tipoPraticaSelezionata = getTipoPraticaSelezionata();
@@ -1212,6 +1217,10 @@ export const ComuneCatastoPage: React.FC = () => {
 
       if (!tipoSelezionato?.catasto) {
         nuovoFormData.catasto = false;
+      }
+
+      if (tipoSelezionato?.catasto && !tipoSelezionato.comune) {
+        nuovoFormData.tipo_pratica = '';
       }
 
       return nuovoFormData;
@@ -1984,17 +1993,19 @@ export const ComuneCatastoPage: React.FC = () => {
 
                     <div>
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Tipo Pratica *
+                        Tipo Pratica {!tipoPraticaDisabilitato && '*'}
                       </label>
                       <div className="relative">
                         <select
                           name="tipo_pratica"
-                          value={formData.tipo_pratica}
+                          value={tipoPraticaDisabilitato ? '' : formData.tipo_pratica}
                           onChange={handleTipoPraticaChange}
-                          required
-                          className="input w-full pr-8 appearance-none"
+                          required={!tipoPraticaDisabilitato}
+                          disabled={tipoPraticaDisabilitato}
+                          data-testid="pratica-tipo-pratica-select"
+                          className="input w-full pr-8 appearance-none disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-400"
                         >
-                          <option value="">-- Seleziona tipo pratica --</option>
+                          <option value="">{tipoPraticaDisabilitato ? 'Non previsto per Catasto' : '-- Seleziona tipo pratica --'}</option>
                           {tipiPratica.map((tipo) => (
                             <option key={tipo.id} value={tipo.id}>
                               {tipo.descrizione}
