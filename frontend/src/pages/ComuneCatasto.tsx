@@ -258,7 +258,7 @@ export const ComuneCatastoPage: React.FC = () => {
           tipo_pratica_info:tipi_pratica(id, descrizione, blocco_fine_lavori)
         `)
         .eq('user_id', user?.id)
-        .order('stato', { ascending: true })
+        .order('stato_info(ordinamento)', { ascending: true })
         .order('created_at', { ascending: false });
 
       const searchParts: string[] = [];
