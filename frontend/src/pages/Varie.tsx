@@ -13,31 +13,19 @@ import { CommittenteSelect } from '../components/CommittenteSelect';
 import type { Varie, StatoVarie, TipoIncarico } from '../types';
 import toast from 'react-hot-toast';
 
-const TIPI_INCARICO_VARIE = [
-  'Accesso agli atti',
-  'Accesso agli atti catasto',
-  'CDU',
-  'Definizione di condono',
-  'Modello unico istanza',
-  'Perizia',
-  'Planimetria arredata',
-  'R.R.E.',
-  'Voltura',
-  'Accesso agli atti + APE',
-  'Definizione di condono + APE',
-  'Modello unico istanza + APE',
-  'Perizia + APE',
-  'R.R.E. + APE',
-  'Voltura + APE',
-].sort((a, b) => a.localeCompare(b, 'it'));
-
-const conApe = (tipo: string) => /\+ APE$/i.test(tipo);
+import { caricaTipiIncaricoVarie, type TipoIncaricoVarie } from '../components/TipiIncaricoVarieSection';
 
 
 export const VariePage: React.FC = () => {
   const [varie, setVarie] = useState<Varie[]>([]);
   const [stati, setStati] = useState<StatoVarie[]>([]);
   const [tipiIncarico, setTipiIncarico] = useState<TipoIncarico[]>([]);
+  const [tipiVarie, setTipiVarie] = useState<TipoIncaricoVarie[]>([]);
+  useEffect(() => {
+    caricaTipiIncaricoVarie().then(setTipiVarie);
+  }, []);
+  const TIPI_INCARICO_VARIE = tipiVarie.map((t) => t.descrizione);
+  const conApe = (tipo: string) => !!tipiVarie.find((t) => t.descrizione === tipo)?.ape;
   const [loading, setLoading] = useState(true);
   const [realtimeConnected, setRealtimeConnected] = useState(false);
   const [lastUpdateTime, setLastUpdateTime] = useState<Date | null>(null);
