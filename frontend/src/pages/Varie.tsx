@@ -12,6 +12,18 @@ import { ContextMenu } from '../components/ContextMenu';
 import type { Varie, StatoVarie, TipoIncarico } from '../types';
 import toast from 'react-hot-toast';
 
+const TIPI_INCARICO_VARIE = [
+  'Accesso agli atti',
+  'Accesso agli atti catasto',
+  'CDU',
+  'Definizione di condono',
+  'Modello unico istanza',
+  'Perizia',
+  'Planimetria arredata',
+  'R.R.E.',
+  'Voltura',
+].sort((a, b) => a.localeCompare(b, 'it'));
+
 
 export const VariePage: React.FC = () => {
   const [varie, setVarie] = useState<Varie[]>([]);
@@ -1429,16 +1441,25 @@ const [columnFilters, setColumnFilters] = useState<{
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Tipo Incarico *
                     </label>
-                    <input
-                      type="text"
-                      name="tipo_incarico"
-                      required
-                      data-testid="varie-tipo-incarico-input"
-                      value={formData.tipo_incarico}
-                      onChange={handleInputChange}
-                      placeholder="Tipo di incarico"
-                      className="input w-full"
-                    />
+                    <div className="relative">
+                      <select
+                        name="tipo_incarico"
+                        required
+                        data-testid="varie-tipo-incarico-input"
+                        value={formData.tipo_incarico}
+                        onChange={(e) => setFormData((prev) => ({ ...prev, tipo_incarico: e.target.value }))}
+                        className="input w-full appearance-none pr-8"
+                      >
+                        <option value="">Seleziona tipo incarico</option>
+                        {formData.tipo_incarico && !TIPI_INCARICO_VARIE.includes(formData.tipo_incarico) && (
+                          <option value={formData.tipo_incarico}>{formData.tipo_incarico}</option>
+                        )}
+                        {TIPI_INCARICO_VARIE.map((t) => (
+                          <option key={t} value={t}>{t}</option>
+                        ))}
+                      </select>
+                      <ChevronDown className="absolute right-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                    </div>
                   </div>
 
                   <div>
