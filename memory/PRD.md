@@ -23,6 +23,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-20: Spese: voce automatica "Tasse maturate nell'anno X (da Contabilità)" = totale tasse fatture dell'anno, per anno corrente e futuri; sincronizzata al caricamento di Contabilità e Spese (utils/tasseSync.ts); importo/descrizione non modificabili a mano
 - 2026-10-20: Logo AZ anche nella pagina di accesso e come favicon
 - 2026-10-20: Sidebar: brand "Andrea Zucaro" / "Geometra" con logo AZ (public/logo-az.png, fornito dal cliente); voci "Pratiche comunali e catastali" e "Rubrica"
+- 2026-10-21: Comune/Catasto: colonne Acconto e Saldo unite in "Pagamento" (cerchio vuoto = da pagare, mezzo cerchio = acconto, cerchio pieno = saldo; clic per passare allo stato successivo) con filtro Tutti/Da pagare/Acconto/Saldato; pratiche omaggio mostrano la scritta grigia "OMAGGIO" (components/PagamentoToggle.tsx)
 - 2026-10-21: Comune/Catasto: rimossa colonna Omaggio; nelle pratiche omaggio le celle Acconto/Saldo mostrano un'etichetta "Omaggio" (non cliccabile); omaggio si imposta dal form; filtro rapido "Omaggio" in alto invariato
 - 2026-10-21: Contabilità: riga totale anno azzurro medio (signal-200, un tono sopra i totali mensili signal-100) con testo blu scuro in grassetto pesante (grassetto 700 rinforzato con text-stroke 0.5px, 15px) ("Totale anno X"); record per pagina default 300 (opzioni 10-500, nuova chiave localStorage contabilita_records_per_page_v2)
 - 2026-10-21: Contabilità: righe "Totale mese" più evidenti (fondo blu, bordo sinistro e bordi più marcati)

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Plus, ChevronDown, Edit, Trash2, Check, X, Copy, ArrowRightCircle, User, Search, Gift } from 'lucide-react';
+import { Plus, ChevronDown, Edit, Trash2, Check, X, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
+import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
@@ -644,6 +645,26 @@ export const ComuneCatastoPage: React.FC = () => {
       console.error('Errore:', error);
       toast.error('Errore nell\'aggiornamento');
     }
+  };
+
+  const handleCiclaPagamento = async (pratica: ComuneCatasto) => {
+    if (pratica.omaggio) return;
+    const prossimo = (statoPagamento(pratica.acconto, pratica.saldo) + 1) % 3;
+    const updateData = { acconto: prossimo >= 1, saldo: prossimo === 2 };
+
+    const { error } = await supabase
+      .from('comune_catasto')
+      .update(updateData)
+      .eq('id', pratica.id)
+      .eq('user_id', user?.id);
+
+    if (error) {
+      toast.error('Errore nell\'aggiornamento del pagamento');
+      return;
+    }
+
+    setPratiche(prev => prev.map(p => (p.id === pratica.id ? { ...p, ...updateData } : p)));
+    toast.success(['Pagamento azzerato', 'Acconto segnato', 'Saldo segnato'][prossimo]);
   };
 
   const verificaEAggiornaStatoCompletata = async (pratica: ComuneCatasto): Promise<number | null> => {
@@ -1421,10 +1442,7 @@ export const ComuneCatastoPage: React.FC = () => {
                     Fine Lavori
                   </th>
                   <th className="table-cell text-center">
-                    Acconto
-                  </th>
-                  <th className="table-cell text-center">
-                    Saldo
+                    Pagamento
                   </th>
                 </tr>
                 {/* Riga filtri inline */}
@@ -1624,23 +1642,32 @@ export const ComuneCatastoPage: React.FC = () => {
                     />
                   </td>
                   <td className="px-2 py-1.5 text-center">
-                    <TriStateFilter
-                      value={columnFilters.acconto}
-                      onChange={(v) => handleApplyFilter({ acconto: v })}
-                    />
-                  </td>
-                  <td className="px-2 py-1.5 text-center">
-                    <TriStateFilter
-                      value={columnFilters.saldo}
-                      onChange={(v) => handleApplyFilter({ saldo: v })}
-                    />
+                    <select
+                      value={columnFilters.saldo === 'yes' ? 'saldato' : columnFilters.acconto === 'yes' ? 'acconto' : columnFilters.acconto === 'no' ? 'da_pagare' : 'all'}
+                      onChange={(e) => {
+                        const v = e.target.value;
+                        handleApplyFilter(
+                          v === 'saldato' ? { acconto: 'all', saldo: 'yes' }
+                            : v === 'acconto' ? { acconto: 'yes', saldo: 'no' }
+                            : v === 'da_pagare' ? { acconto: 'no', saldo: 'no' }
+                            : { acconto: 'all', saldo: 'all' }
+                        );
+                      }}
+                      className="input w-full py-1 text-xs"
+                      data-testid="filtro-pagamento-select"
+                    >
+                      <option value="all">Tutti</option>
+                      <option value="da_pagare">Da pagare</option>
+                      <option value="acconto">Acconto</option>
+                      <option value="saldato">Saldato</option>
+                    </select>
                   </td>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-ink-100">
                 {loading ? (
                   <tr>
-                    <td colSpan={13} className="px-6 py-8 text-center text-ink-500">
+                    <td colSpan={12} className="px-6 py-8 text-center text-ink-500">
                       <div className="flex items-center justify-center">
                         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-signal-500"></div>
                         <span className="ml-2">Caricamento...</span>
@@ -1649,7 +1676,7 @@ export const ComuneCatastoPage: React.FC = () => {
                   </tr>
                 ) : pratiche.length === 0 ? (
                   <tr>
-                    <td colSpan={13} className="px-6 py-8 text-center text-ink-500">
+                    <td colSpan={12} className="px-6 py-8 text-center text-ink-500">
                       Nessuna pratica trovata
                     </td>
                   </tr>
@@ -1738,43 +1765,14 @@ export const ComuneCatastoPage: React.FC = () => {
                           {renderToggleButton(pratica.fine_lavori, isFlagAbilitatoInTabella(pratica, 'fine_lavori'))}
                         </button>
                       </td>
-                      {pratica.omaggio ? (
-                        <td className="table-cell text-center" colSpan={2}>
-                          <span
-                            className="inline-flex items-center gap-1.5 rounded-full border border-topo-300 bg-topo-50 px-3 py-1 text-xs font-semibold text-topo-700"
-                            title="Pratica in omaggio: acconto e saldo non selezionabili"
-                            data-testid={`badge-omaggio-${pratica.id}`}
-                          >
-                            <Gift className="w-3.5 h-3.5" />
-                            Omaggio
-                          </span>
-                        </td>
-                      ) : (
-                      <>
                       <td className="table-cell text-center">
-                        <button
-                          onClick={() => handleToggleField(pratica, 'acconto')}
-                          disabled={!isFlagAbilitatoInTabella(pratica, 'acconto')}
-                          className={`transition-colors ${isFlagAbilitatoInTabella(pratica, 'acconto') ? 'cursor-pointer' : 'cursor-not-allowed'}`}
-                          title="Clicca per cambiare stato"
-                          data-testid={`toggle-acconto-${pratica.id}`}
-                        >
-                          {renderToggleButton(pratica.acconto, isFlagAbilitatoInTabella(pratica, 'acconto'))}
-                        </button>
+                        <PagamentoToggle
+                          stato={statoPagamento(pratica.acconto, pratica.saldo)}
+                          omaggio={pratica.omaggio}
+                          onClick={() => handleCiclaPagamento(pratica)}
+                          testId={`pagamento-${pratica.id}`}
+                        />
                       </td>
-                      <td className="table-cell text-center">
-                        <button
-                          onClick={() => handleToggleField(pratica, 'saldo')}
-                          disabled={!isFlagAbilitatoInTabella(pratica, 'saldo')}
-                          className={`transition-colors ${isFlagAbilitatoInTabella(pratica, 'saldo') ? 'cursor-pointer' : 'cursor-not-allowed'}`}
-                          title="Clicca per cambiare stato"
-                          data-testid={`toggle-saldo-${pratica.id}`}
-                        >
-                          {renderToggleButton(pratica.saldo, isFlagAbilitatoInTabella(pratica, 'saldo'))}
-                        </button>
-                      </td>
-                      </>
-                      )}
                     </tr>
                   ))
                 )}
