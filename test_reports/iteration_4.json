@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only, read-only test of the Pratiche varie (/varie) ordering. On the first load the list was EMPTY ('Nessuna varia trovata'). Supabase returned 400 / PG 42703 'column varie_registrazione_info_1.ordinamento does not exist' because the embedded select stati_varie(id, descrizione, colore) did not include ordinamento, and PostgREST needs that column in the embed to order by it. Tester added 'ordinamento' to the embed select in fetchData (Varie.tsx ~line 275). After the fix: PASS. At 200/page, 427 rows over 3 pages show blocks Da fare(2) -> In istruttoria(13) -> In attesa(29) -> Completata(381) -> Saltata(2). This is the same as the Supabase REST query run as the authenticated user, with 0 created_at-desc violations inside any block and no duplicate created_at values, so pagination is stable.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Varie.tsx fetchData", "issue": "FIXED by tester. .order('registrazione_info(ordinamento)') ran without ordinamento in the embedded select, so the query returned 400 and the list stayed empty for the user.", "selector": "tbody tr.table-row", "priority": "CRITICAL"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Review the tester's one-word fix in Varie.tsx fetchData: registrazione_info:stati_varie(id, descrizione, colore, ordinamento).",
+    "Optional: the realtime/refresh queries at Varie.tsx ~lines 409 and 430 use the same embed without ordinamento. They are fine as long as they do not order by it."
+  ],
+  "critical_code_review_comments": [
+    "fetchData logs errors to the console only and shows 'Nessuna varia trovata', so a failed query looks like an empty list. Show an error toast or error state for non-JWT errors.",
+    "Varie.tsx is very large (>1700 lines), well above the 700-line guideline. Consider splitting it."
+  ],
+  "updated_files": ["/app/frontend/src/pages/Varie.tsx (added ordinamento to the embedded stati_varie select in fetchData)"],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% after fix (0% before)"},
+  "seed_data_creation": "None. Read-only: no create, edit, delete or toggle.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The REST verification script is in /tmp/varie_check.py (not in /app because it contains credentials). The records-per-page setting is stored in localStorage key varie-records-per-page (allowed 25/50/100/200). stati_varie ordinamento: Da fare 1, In istruttoria 5->2, In attesa 3, Completata 5, Saltata 6 (ids 1, 5, 2, 3, 4)."
+}

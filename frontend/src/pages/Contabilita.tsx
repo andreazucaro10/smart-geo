@@ -862,32 +862,32 @@ export const Contabilita: React.FC = () => {
  </tr>
 {/* Riga totali mensili */}
           {isLastInMonth && (
-             <tr className="bg-ink-100 border-t border-ink-300">
-              <td className="px-6 py-3 text-sm font-bold text-ink-900" colSpan={2}>
+             <tr className="bg-signal-100 dark:bg-[#132F6E] border-t-2 border-b-2 border-signal-300 dark:border-signal-700" data-testid={`totale-mese-${fattura.mese_fattura}-${fattura.anno_fattura}`}>
+              <td className="px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-signal-800 dark:text-white border-l-4 border-signal-500" colSpan={2}>
                 Totale {fattura.mese_fattura} {fattura.anno_fattura}
               </td>
-              <td className="px-6 py-3 text-xs text-ink-600">
+              <td className="px-6 py-3.5 text-xs font-medium text-signal-700 dark:text-signal-200">
                 {mTotals.count} {mTotals.count === 1 ? 'fattura' : 'fatture'}
               </td>
-              <td className="px-6 py-3 text-sm font-bold text-ink-900">
+              <td className="px-6 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
                 {formatCurrency(mTotals.onorario)}
               </td>
-              <td className="px-6 py-3 text-sm font-bold text-ink-900">
+              <td className="px-6 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
                 {formatCurrency(mTotals.spese)}
               </td>
-              <td className="px-6 py-3 text-sm font-bold text-ink-900">
+              <td className="px-6 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
                 {formatCurrency(mTotals.cassaGeometri)}
               </td>
-              <td className="px-6 py-3 text-sm font-bold text-ink-900">
+              <td className="px-6 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
                 {formatCurrency(mTotals.bolli)}
               </td>
-              <td className="px-6 py-3 text-sm font-bold text-ink-900">
+              <td className="px-6 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
                 {formatCurrency(mTotals.fatturato)}
               </td>
-              <td className="px-6 py-3 text-sm font-bold text-ink-900">
+              <td className="px-6 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
                 {formatCurrency(mTotals.tasse)}
               </td>
-              <td className="px-6 py-3 text-sm font-bold text-ink-900">
+              <td className="px-6 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
                 {formatCurrency(mTotals.guadagnoNetto)}
               </td>
             </tr>

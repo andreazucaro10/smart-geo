@@ -272,7 +272,7 @@ const [columnFilters, setColumnFilters] = useState<{
         .from('varie')
         .select(`
           *,
-          registrazione_info:stati_varie(id, descrizione, colore)
+          registrazione_info:stati_varie(id, descrizione, colore, ordinamento)
         `)
         .eq('user_id', user?.id)
         .order('registrazione_info(ordinamento)', { ascending: true })
