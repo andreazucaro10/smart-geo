@@ -901,30 +901,30 @@ export const Contabilita: React.FC = () => {
  </tbody>
  {/* Totalizzatore */}
  {fatture.length > 0 && (
-  <tfoot className="bg-signal-600 dark:bg-signal-700 border-t-4 border-signal-800" data-testid="totale-anno-row">
+  <tfoot className="bg-signal-200 dark:bg-signal-800 border-t-2 border-signal-400" data-testid="totale-anno-row">
  <tr>
- <td className="px-6 py-4 text-sm font-extrabold uppercase tracking-wide text-white border-l-4 border-signal-900" colSpan={3}>
+ <td className="px-6 py-4 text-sm font-extrabold uppercase tracking-wide text-signal-900 dark:text-white border-l-4 border-signal-600" colSpan={3}>
  {filtroAnno ? `Totale anno ${filtroAnno}` : 'Totale complessivo'}
  </td>
- <td className="px-6 py-4 text-sm font-bold text-white">
+ <td className="px-6 py-4 text-sm font-bold text-signal-900 dark:text-white">
  {formatCurrency(totals.onorario)}
  </td>
- <td className="px-6 py-4 text-sm font-bold text-white">
+ <td className="px-6 py-4 text-sm font-bold text-signal-900 dark:text-white">
  {formatCurrency(totals.spese)}
  </td>
- <td className="px-6 py-4 text-sm font-bold text-white">
+ <td className="px-6 py-4 text-sm font-bold text-signal-900 dark:text-white">
  {formatCurrency(totals.cassaGeometri)}
  </td>
- <td className="px-6 py-4 text-sm font-bold text-white">
+ <td className="px-6 py-4 text-sm font-bold text-signal-900 dark:text-white">
  {formatCurrency(totals.bolli)}
  </td>
-<td className="px-6 py-4 text-sm font-extrabold text-white">
+<td className="px-6 py-4 text-sm font-extrabold text-signal-900 dark:text-white">
               {formatCurrency(totals.fatturato)}
   </td>
-<td className="px-6 py-4 text-sm font-extrabold text-white">
+<td className="px-6 py-4 text-sm font-extrabold text-signal-900 dark:text-white">
               {formatCurrency(totals.tasse)}
   </td>
-<td className="px-6 py-4 text-sm font-extrabold text-white">
+<td className="px-6 py-4 text-sm font-extrabold text-signal-900 dark:text-white">
               {formatCurrency(totals.guadagnoNetto)}
  </td>
  </tr>
