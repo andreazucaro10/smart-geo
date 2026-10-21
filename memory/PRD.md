@@ -68,6 +68,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-21: Comune/Catasto — con Tipo incarico "Catasto" il Tipo pratica è disattivato, non obbligatorio e salvato vuoto
 - 2026-10-21: Dati — rimosso tipo pratica dall'unica pratica con incarico "Catasto"
 - 2026-10-21: Varie — 6 tipi incarico "… + APE" (Accesso agli atti, Definizione di condono, Modello unico istanza, Perizia, R.R.E., Voltura): alla creazione genera anche la pratica APE
+- 2026-10-21: Dashboard rifatta con dati reali (utils/dashboardData.ts, components/dashboard/Widgets.tsx): avviso spese, 4 KPI cliccabili, fatturato mensile vs anno precedente, riepilogo fiscale, da incassare (completate senza saldo, no omaggi), ultime 8 pratiche, APE da registrare
 
 ## Prioritized backlog
 - P0: modifiche richieste dall'utente (da definire)
