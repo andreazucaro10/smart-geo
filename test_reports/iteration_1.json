@@ -1,0 +1,29 @@
+{
+  "summary": "Tested the fix for duplicating a pratica in Varie, frontend only, against the customer's real Supabase data. Logged in, opened /varie (427 varie), right-clicked the first row (Da fare | Tempocasa San Mauro Torinese | FRAGOMENI | Perizia | Via della Costituzione n° 7) and clicked Duplica. The toast 'Varia duplicata con successo' appeared and there was no error toast. A new row with id 1576 was created with the same committente, proprieta and indirizzo, registrazione=1 (Da fare) and acconto/saldo set to false. After a reload the list showed 428 varie with the duplicate at the top. Cleanup: deleted only id 1576, using an exact-id DELETE with the logged-in user's own Supabase session (the same query handleDeleteVaria runs). The count is back to 427, max id is 1573 again, and the UI shows 427 varie. Nothing else was created, edited or deleted.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Varie duplicate realtime refresh", "issue": "About 2.5s after the success toast, the duplicated row was not yet in the list (only one FRAGOMENI row was visible at the top). It appeared after a page reload. The realtime update is slow or missing for INSERT. Minor: worth checking the realtime subscription, or calling fetchData() after a successful duplicate.", "affected_selectors": ["tbody tr.table-row"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: call fetchData() after a successful duplicate so the new row shows immediately without relying on realtime",
+    "Optional: add data-testid to the context menu items (Modifica/Cambia stato/Contatto/Duplica/Elimina) and to the table rows"
+  ],
+  "critical_code_review_comments": [
+    "handleDuplicateVaria now strips registrazione_info, which fixes the PostgREST insert error. Verified working.",
+    "duplicatedData sets created_at from the client clock (new Date().toISOString()). It would be better to drop it and use the DB default, so a skewed client clock does not affect the ordering (created_at desc).",
+    "The destructure strips a hardcoded list of fields. Any future joined field added to the select will break duplication again. An explicit whitelist of real varie columns would be safer."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "test_credentials": "andrea.zucaro10@gmail.com / Geometra00.gest (from the review request; /app/memory/test_credentials.md does not include the password)",
+  "seed_data_creation": "Created one duplicate varia (id 1576) and deleted it right away. Final state: 427 rows, max id 1573.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "This is real customer data on Supabase. The ids 1574-1575 gap comes from sequence values consumed earlier, which is normal. For any cleanup, delete by exact id with the user's session token from localStorage (sb-*-auth-token) through the REST API.",
+  "rca of the issue": "The fetch query selects '*, registrazione_info:stati_varie(...)'. Spreading the row into the insert payload included the non-column registrazione_info, so PostgREST rejected the insert. The fix excludes it from the payload."
+}

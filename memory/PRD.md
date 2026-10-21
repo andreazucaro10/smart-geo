@@ -23,6 +23,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-20: Spese: voce automatica "Tasse maturate nell'anno X (da Contabilità)" = totale tasse fatture dell'anno, per anno corrente e futuri; sincronizzata al caricamento di Contabilità e Spese (utils/tasseSync.ts); importo/descrizione non modificabili a mano
 - 2026-10-20: Logo AZ anche nella pagina di accesso e come favicon
 - 2026-10-20: Sidebar: brand "Andrea Zucaro" / "Geometra" con logo AZ (public/logo-az.png, fornito dal cliente); voci "Pratiche comunali e catastali" e "Rubrica"
+- 2026-10-21: Fix duplicazione pratica Varie (escluso campo join registrazione_info dall'insert) + refresh elenco dopo duplicazione
 - 2026-10-21: Ripristinato tema blu istituzionale (pre-monocromatico) in light e dark; barra laterale resta nera (classi neutral-* in Sidebar.tsx e .sidebar-item)
 - 2026-10-20: Tema monocromatico bianco/nero/grigi (signal, topo, info e blue di Tailwind rimappati su grigi; dark mode con pulsanti chiari); menu: "Comune e Catasto", "Attestati di Prestazione Energetica"; committente non in grassetto in Comune/Catasto e Varie
 - 2026-10-20: Restyling professionale: palette blu istituzionale + neutri slate (light/dark), font Manrope/IBM Plex caricati, sidebar con brand "Studio Tecnico" e sezioni Pratiche/Amministrazione/Configurazione, voci menu e titoli rinominati, login in card, favicon, avatar con iniziale, title HTML in italiano

@@ -582,6 +582,7 @@ const [columnFilters, setColumnFilters] = useState<{
       }
 
       toast.success('Varia duplicata con successo');
+      fetchData();
     } catch (error) {
       console.error('Errore:', error);
       toast.error('Errore nella duplicazione della varia');
