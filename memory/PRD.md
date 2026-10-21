@@ -70,6 +70,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-21: Varie — 6 tipi incarico "… + APE" (Accesso agli atti, Definizione di condono, Modello unico istanza, Perizia, R.R.E., Voltura): alla creazione genera anche la pratica APE
 - 2026-10-21: Dashboard rifatta con dati reali (utils/dashboardData.ts, components/dashboard/Widgets.tsx): avviso spese, 4 KPI cliccabili, fatturato mensile vs anno precedente, riepilogo fiscale, da incassare (completate senza saldo, no omaggi), ultime 8 pratiche, APE da registrare
 - 2026-10-21: Parametri di sistema — sezione "Tipi di Incarico Pratiche Varie" (tabella tipi_incarico_varie con flag ape) per aggiungere/modificare/eliminare le voci; il menu Varie e la creazione automatica APE leggono da lì
+- 2026-10-21: Parametri di sistema — sezione "Committenti" (tabella committenti_nascosti): nascondi/mostra nel menu a tendina e rinomina su tutte le pratiche + riferimento rubrica
 
 ## Prioritized backlog
 - P0: modifiche richieste dall'utente (da definire)

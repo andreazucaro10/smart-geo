@@ -3,17 +3,24 @@ import { ChevronDown } from 'lucide-react';
 import { supabase } from '../services/supabase';
 
 const TABELLE = ['varie', 'ape', 'comune_catasto'] as const;
-const ESCLUSI = new Set(['avalon', 'avvocato racco', 'studio alfieri', 'studio bove', 'tempocasa san mauro', 'yari']);
+
+export const caricaNascosti = async () => {
+  const { data } = await supabase.from('committenti_nascosti').select('nome');
+  return new Set((data || []).map((r) => r.nome.trim().toLowerCase()));
+};
 
 type Campo = 'committente' | 'citta' | 'indirizzo';
 
 const caricaValori = async (campo: Campo) => {
-  const risultati = await Promise.all(TABELLE.map((t) => supabase.from(t).select(campo).not(campo, 'is', null).limit(10000)));
+  const [risultati, esclusi] = await Promise.all([
+    Promise.all(TABELLE.map((t) => supabase.from(t).select(campo).not(campo, 'is', null).limit(10000))),
+    campo === 'committente' ? caricaNascosti() : Promise.resolve(new Set<string>()),
+  ]);
   const mappa = new Map<string, string>();
   risultati.forEach(({ data }) =>
     (data || []).forEach((r: Record<string, string | null>) => {
       const nome = (r[campo] || '').trim();
-      if (/[a-z0-9]/i.test(nome) && !(campo === 'committente' && ESCLUSI.has(nome.toLowerCase())) && !mappa.has(nome.toLowerCase())) mappa.set(nome.toLowerCase(), nome);
+      if (/[a-z0-9]/i.test(nome) && !esclusi.has(nome.toLowerCase()) && !mappa.has(nome.toLowerCase())) mappa.set(nome.toLowerCase(), nome);
     })
   );
   return [...mappa.values()].sort((a, b) => a.localeCompare(b, 'it', { sensitivity: 'base', numeric: true }));

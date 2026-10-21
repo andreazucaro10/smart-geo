@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Edit, Trash2, Check, X, Building, Calculator, Briefcase, Calendar, FileCheck, Settings, CreditCard, Tag } from 'lucide-react';
 import { supabase } from '../services/supabase';
 import { TipiIncaricoVarieSection } from '../components/TipiIncaricoVarieSection';
+import { CommittentiSection } from '../components/CommittentiSection';
 import { useAuthStore } from '../store/authStore';
 import toast from 'react-hot-toast';
 import type { StatoVarie } from '../types';
@@ -1227,6 +1228,8 @@ export const Parametri: React.FC = () => {
       </div>
 
       <TipiIncaricoVarieSection />
+
+      <CommittentiSection />
 
       {/* Tipi di Pratica */}
       <div className="card dark:bg-gray-800 dark:border-gray-700">
