@@ -5,6 +5,7 @@ import { useAuthStore } from '../store/authStore';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
 import { conMail2 } from '../utils/mail2';
 import { ContattiPratica, RUBRICA_DEFAULT, type RubricaFlags } from '../components/ContattiPratica';
+import { useConfermaRubrica } from '../components/ConfermaRubrica';
 import { ContextMenu } from '../components/ContextMenu';
 import type { Ape, StatoApe } from '../types';
 import toast from 'react-hot-toast';
@@ -392,6 +393,7 @@ export const ApePage: React.FC = () => {
   };
 
   const [rubricaFlags, setRubricaFlags] = useState<RubricaFlags>(RUBRICA_DEFAULT);
+  const { chiedi: chiediConfermaRubrica, dialog: dialogRubrica } = useConfermaRubrica();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -411,6 +413,10 @@ export const ApePage: React.FC = () => {
       toast.error(`Campi obbligatori mancanti: ${campiMancanti.join(', ')}`);
       return;
     }
+
+    const flagsRubrica = await chiediConfermaRubrica(formData, rubricaFlags);
+    if (!flagsRubrica) return;
+    setRubricaFlags(flagsRubrica);
 
     setSubmitting(true);
 
@@ -504,11 +510,11 @@ export const ApePage: React.FC = () => {
 
       // Sync contatto con rubrica
       await syncRubricaFromPratica(
-        rubricaFlags.p1 ? formData.proprieta : null,
+        flagsRubrica.p1 ? formData.proprieta : null,
         formData.telefono,
         formData.mail,
         formData.committente,
-        rubricaFlags.p2 ? formData.proprieta2 : null,
+        flagsRubrica.p2 ? formData.proprieta2 : null,
         formData.telefono2,
         formData.mail2
       );
@@ -1606,6 +1612,7 @@ export const ApePage: React.FC = () => {
       </div>
 
       {/* Modal Gestione Pratica APE */}
+      {dialogRubrica}
       {showModal && (
         <div className="modal-overlay">
           <div className="bg-white rounded-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto">

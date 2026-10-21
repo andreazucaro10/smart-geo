@@ -5,6 +5,7 @@ import { useAuthStore } from '../store/authStore';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
 import { conMail2, mail2Opzionale } from '../utils/mail2';
 import { ContattiPratica, RUBRICA_DEFAULT, type RubricaFlags } from '../components/ContattiPratica';
+import { useConfermaRubrica } from '../components/ConfermaRubrica';
 import { ContextMenu } from '../components/ContextMenu';
 import type { Varie, StatoVarie, TipoIncarico } from '../types';
 import toast from 'react-hot-toast';
@@ -723,6 +724,7 @@ const [columnFilters, setColumnFilters] = useState<{
   };
 
   const [rubricaFlags, setRubricaFlags] = useState<RubricaFlags>(RUBRICA_DEFAULT);
+  const { chiedi: chiediConfermaRubrica, dialog: dialogRubrica } = useConfermaRubrica();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -743,6 +745,10 @@ const [columnFilters, setColumnFilters] = useState<{
       toast.error(`Campi obbligatori mancanti: ${campiMancanti.join(', ')}`);
       return;
     }
+
+    const flagsRubrica = await chiediConfermaRubrica(formData, rubricaFlags);
+    if (!flagsRubrica) return;
+    setRubricaFlags(flagsRubrica);
 
     setSubmitting(true);
     try {
@@ -822,11 +828,11 @@ const [columnFilters, setColumnFilters] = useState<{
 
       // Sync contatto con rubrica
       await syncRubricaFromPratica(
-        rubricaFlags.p1 ? formData.proprieta : null,
+        flagsRubrica.p1 ? formData.proprieta : null,
         formData.telefono,
         formData.mail,
         formData.committente,
-        rubricaFlags.p2 ? formData.proprieta2 : null,
+        flagsRubrica.p2 ? formData.proprieta2 : null,
         formData.telefono2,
         formData.mail2
       );
@@ -1380,6 +1386,7 @@ const [columnFilters, setColumnFilters] = useState<{
       </div>
 
       {/* Modal */}
+      {dialogRubrica}
       {showModal && (
         <div className="modal-overlay">
           <div className="bg-white rounded-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto">

@@ -6,6 +6,7 @@ import { useAuthStore } from '../store/authStore';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
 import { conMail2, mail2Opzionale } from '../utils/mail2';
 import { ContattiPratica, RUBRICA_DEFAULT, type RubricaFlags } from '../components/ContattiPratica';
+import { useConfermaRubrica } from '../components/ConfermaRubrica';
 import { ContextMenu } from '../components/ContextMenu';
 import type { ComuneCatasto, StatoGenerale, TipoIncarico, TipoPratica } from '../types';
 import toast from 'react-hot-toast';
@@ -867,6 +868,7 @@ export const ComuneCatastoPage: React.FC = () => {
   };
 
   const [rubricaFlags, setRubricaFlags] = useState<RubricaFlags>(RUBRICA_DEFAULT);
+  const { chiedi: chiediConfermaRubrica, dialog: dialogRubrica } = useConfermaRubrica();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -888,6 +890,10 @@ export const ComuneCatastoPage: React.FC = () => {
       toast.error(`Campi obbligatori mancanti: ${campiMancanti.join(', ')}`);
       return;
     }
+
+    const flagsRubrica = await chiediConfermaRubrica(formData, rubricaFlags);
+    if (!flagsRubrica) return;
+    setRubricaFlags(flagsRubrica);
 
     setSubmitting(true);
     try {
@@ -1051,11 +1057,11 @@ export const ComuneCatastoPage: React.FC = () => {
       }
 
       await syncRubricaFromPratica(
-        rubricaFlags.p1 ? formData.proprieta : null,
+        flagsRubrica.p1 ? formData.proprieta : null,
         formData.telefono,
         formData.mail,
         formData.committente,
-        rubricaFlags.p2 ? formData.proprieta2 : null,
+        flagsRubrica.p2 ? formData.proprieta2 : null,
         formData.telefono2,
         formData.mail2
       );
@@ -1868,6 +1874,7 @@ export const ComuneCatastoPage: React.FC = () => {
         </div>
 
         {/* Modal Nuova Pratica */}
+        {dialogRubrica}
         {showModal && (
           <div className="modal-overlay">
             <div className="modal w-full max-w-4xl modal-scroll-container">
