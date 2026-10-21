@@ -335,8 +335,8 @@ export const ComuneCatastoPage: React.FC = () => {
           .select('id')
           .eq('filtro_non_pagata', 1);
         const ids = (statiNonPagata || []).map(s => s.id);
-        countQuery = countQuery.eq('saldo', false);
-        query = query.eq('saldo', false);
+        countQuery = countQuery.eq('saldo', false).not('omaggio', 'is', true).neq('stato', 4);
+        query = query.eq('saldo', false).not('omaggio', 'is', true).neq('stato', 4);
         if (ids.length > 0) {
           countQuery = countQuery.in('stato', ids);
           query = query.in('stato', ids);

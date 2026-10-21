@@ -5,9 +5,9 @@ import { caricaDashboard, type DashboardData, type Conteggi } from '../utils/das
 import { Kpi, Riquadro, GraficoMesi, euro } from '../components/dashboard/Widgets';
 
 const perSezione = (c: Conteggi) => [
-  { label: 'Comunali e catastali', valore: c.comune },
+  { label: 'Pratiche comunali e catastali', valore: c.comune },
   { label: 'Pratiche varie', valore: c.varie },
-  { label: 'APE', valore: c.ape },
+  { label: 'Attestati di Prestazione Energetica', valore: c.ape },
 ];
 
 export const Dashboard: React.FC = () => {
@@ -45,7 +45,7 @@ export const Dashboard: React.FC = () => {
             <Kpi
               label={`Fatturato ${anno}`}
               valore={euro(dati.fatturatoAnno)}
-              dettaglio={[{ label: 'Onorario effettivo', valore: euro(dati.onorarioAnno, 2) }, { label: 'Fatturato totale', valore: euro(dati.fatturatoAnno, 2) }]}
+              dettaglio={[{ label: 'Onorario', valore: euro(dati.onorarioAnno, 2) }]}
               to="/contabilita"
               accento="bg-signal-500"
               testId="kpi-fatturato"

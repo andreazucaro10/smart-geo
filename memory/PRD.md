@@ -72,6 +72,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-21: Parametri di sistema — sezione "Tipi di Incarico Pratiche Varie" (tabella tipi_incarico_varie con flag ape) per aggiungere/modificare/eliminare le voci; il menu Varie e la creazione automatica APE leggono da lì
 - 2026-10-21: Parametri di sistema — sezione "Committenti" (tabella committenti_nascosti): nascondi/mostra nel menu a tendina e rinomina su tutte le pratiche + riferimento rubrica
 - 2026-10-21: Dashboard semplificata — tolti riepilogo fiscale e i 3 elenchi; KPI con dettaglio per sezione (da fare, in istruttoria, da incassare) e onorario effettivo nel riquadro fatturato; ordine: da fare, istruttoria, da incassare, fatturato
+- 2026-10-21: Dashboard — etichette sezioni come menu laterale, solo "Onorario" nel riquadro fatturato; filtro "Non pagate" in Comune/Catasto, Varie, APE esclude omaggi e saltate (APE: annullate)
 
 ## Prioritized backlog
 - P0: modifiche richieste dall'utente (da definire)

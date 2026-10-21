@@ -570,6 +570,7 @@ export const ApePage: React.FC = () => {
         } else {
           countQuery = countQuery.eq('pagamento', false);
         }
+        countQuery = countQuery.not('omaggio', 'is', true).neq('registrazione', 4);
       }
 
       const { count, error: countError } = await countQuery;
@@ -618,6 +619,7 @@ export const ApePage: React.FC = () => {
         } else {
           query = query.eq('pagamento', false);
         }
+        query = query.not('omaggio', 'is', true).neq('registrazione', 4);
       }
 
       const from = (currentPageParam - 1) * currentPerPage;

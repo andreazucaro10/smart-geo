@@ -222,7 +222,7 @@ const [columnFilters, setColumnFilters] = useState<{
           .select('id')
           .eq('filtro_non_pagata', 1);
         const ids = (statiNonPagata || []).map(s => s.id);
-        countQuery = countQuery.eq('saldo', false);
+        countQuery = countQuery.eq('saldo', false).not('omaggio', 'is', true).neq('registrazione', 4);
         if (ids.length > 0) {
           countQuery = countQuery.in('registrazione', ids);
         }
@@ -279,7 +279,7 @@ const [columnFilters, setColumnFilters] = useState<{
           .select('id')
           .eq('filtro_non_pagata', 1);
         const ids = (statiNonPagata || []).map(s => s.id);
-        query = query.eq('saldo', false);
+        query = query.eq('saldo', false).not('omaggio', 'is', true).neq('registrazione', 4);
         if (ids.length > 0) {
           query = query.in('registrazione', ids);
         }
