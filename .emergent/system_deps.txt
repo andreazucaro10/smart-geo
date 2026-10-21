@@ -1,0 +1,2 @@
+postgresql-client-17=17.11-1.pgdg12+2
+postgresql-common=248+deb12u1
