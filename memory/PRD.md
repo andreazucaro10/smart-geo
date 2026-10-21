@@ -59,6 +59,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-21: Dashboard — avviso spese non pagate con scadenza entro 15 giorni (incluse già scadute), componente AvvisoScadenzeSpese
 - 2026-10-21: Varie — Tipo incarico diventa menu a tendina (9 voci, ordine alfabetico); valori storici non in elenco restano mostrati in modifica
 - 2026-10-21: Dati Varie — rinominato "Accesso gli atti" → "Accesso agli atti" (272) e "Accesso gli atti catasto" → "Accesso agli atti catasto" (6)
+- 2026-10-21: Committente in Varie/APE/Comune-Catasto — menu a tendina (CommittenteSelect) con tutti i committenti già usati nelle 3 sezioni, ordine alfabetico, filtrabile, ammette nuovi nomi
 
 ## Prioritized backlog
 - P0: modifiche richieste dall'utente (da definire)

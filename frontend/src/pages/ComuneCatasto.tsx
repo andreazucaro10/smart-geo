@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
+import { CommittenteSelect } from '../components/CommittenteSelect';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
@@ -1897,14 +1898,10 @@ export const ComuneCatastoPage: React.FC = () => {
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
                         Committente *
                       </label>
-                      <input
-                        type="text"
-                        name="committente"
+                      <CommittenteSelect
                         value={formData.committente}
-                        onChange={handleInputChange}
-                        placeholder="Nome committente"
-                        className="input w-full"
-                        required
+                        onChange={(v) => setFormData((prev) => ({ ...prev, committente: v }))}
+                        testId="comune-committente-input"
                       />
                     </div>
 

@@ -9,6 +9,7 @@ import { conMail2, mail2Opzionale } from '../utils/mail2';
 import { ContattiPratica, RUBRICA_DEFAULT, type RubricaFlags } from '../components/ContattiPratica';
 import { useConfermaRubrica } from '../components/ConfermaRubrica';
 import { ContextMenu } from '../components/ContextMenu';
+import { CommittenteSelect } from '../components/CommittenteSelect';
 import type { Varie, StatoVarie, TipoIncarico } from '../types';
 import toast from 'react-hot-toast';
 
@@ -1353,14 +1354,10 @@ const [columnFilters, setColumnFilters] = useState<{
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Committente *
                     </label>
-                    <input
-                      type="text"
-                      name="committente"
+                    <CommittenteSelect
                       value={formData.committente}
-                      onChange={handleInputChange}
-                      placeholder="Nome committente"
-                      className="input w-full"
-                      required
+                      onChange={(v) => setFormData((prev) => ({ ...prev, committente: v }))}
+                      testId="varie-committente-input"
                     />
                   </div>
 

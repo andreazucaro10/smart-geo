@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Save, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
+import { CommittenteSelect } from '../components/CommittenteSelect';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
@@ -1586,13 +1587,10 @@ export const ApePage: React.FC = () => {
                     <label className="block text-sm font-medium text-ink-700 mb-1">
                       Committente *
                     </label>
-                    <input
-                      type="text"
-                      name="committente"
-                      required
+                    <CommittenteSelect
                       value={formData.committente}
-                      onChange={handleInputChange}
-                      className="input w-full"
+                      onChange={(v) => setFormData((prev) => ({ ...prev, committente: v }))}
+                      testId="ape-committente-input"
                       placeholder="Nome del committente"
                     />
                   </div>
