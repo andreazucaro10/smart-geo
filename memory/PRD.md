@@ -73,6 +73,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-21: Parametri di sistema — sezione "Committenti" (tabella committenti_nascosti): nascondi/mostra nel menu a tendina e rinomina su tutte le pratiche + riferimento rubrica
 - 2026-10-21: Dashboard semplificata — tolti riepilogo fiscale e i 3 elenchi; KPI con dettaglio per sezione (da fare, in istruttoria, da incassare) e onorario effettivo nel riquadro fatturato; ordine: da fare, istruttoria, da incassare, fatturato
 - 2026-10-21: Dashboard — etichette sezioni come menu laterale, solo "Onorario" nel riquadro fatturato; filtro "Non pagate" in Comune/Catasto, Varie, APE esclude omaggi e saltate (APE: annullate)
+- 2026-10-21: Mobile — Agenda settimanale con vista giorno per giorno su smartphone (linguette giorno trascinabili, pressione prolungata per trascinare, tocco per modificare, cestino sempre visibile); celle tabelle più compatte e titoli ridotti sotto 640px
 
 ## Prioritized backlog
 - P0: modifiche richieste dall'utente (da definire)

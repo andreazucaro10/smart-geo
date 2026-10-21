@@ -464,6 +464,21 @@
 
 /* Responsive utilities */
 @media (max-width: 640px) {
+  main table th,
+  main table td {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  main h1 {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+
+  .modal-overlay {
+    padding: 0.5rem;
+  }
+
   .sidebar-mobile {
     @apply fixed inset-y-0 left-0 z-40 w-64 transform -translate-x-full transition-transform duration-200;
   }

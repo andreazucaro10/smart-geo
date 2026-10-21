@@ -80,6 +80,44 @@ const formatDateLocal = (date: Date): string => {
   return `${year}-${month}-${day}`;
 };
 
+// Vista smartphone: sotto i 768px
+const useIsMobile = () => {
+  const query = '(max-width: 767px)';
+  const [mobile, setMobile] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const aggiorna = () => setMobile(mq.matches);
+    mq.addEventListener('change', aggiorna);
+    return () => mq.removeEventListener('change', aggiorna);
+  }, []);
+  return mobile;
+};
+
+const giornoDiOggi = () => {
+  const idx = (new Date().getDay() + 6) % 7;
+  return DAYS_OF_WEEK[Math.min(idx, DAYS_OF_WEEK.length - 1)].key;
+};
+
+// Linguetta giorno (smartphone): tocca per vedere il giorno, trascina una task sopra per spostarla
+const DayChip: React.FC<{ day: typeof DAYS_OF_WEEK[number]; date: Date; selected: boolean; count: number; dragging: boolean; onSelect: () => void }> = ({ day, date, selected, count, dragging, onSelect }) => {
+  const { setNodeRef, isOver } = useDroppable({ id: `daychip-${day.key}` });
+  return (
+    <button
+      ref={setNodeRef}
+      type="button"
+      onClick={onSelect}
+      data-testid={`planner-giorno-${day.key}`}
+      className={`flex flex-1 flex-col items-center rounded-lg border px-1 py-2 text-xs font-semibold transition-colors ${
+        isOver ? 'border-blue-500 bg-blue-100 text-blue-800 ring-2 ring-blue-400' : selected ? 'border-ink-900 bg-ink-900 text-white' : dragging ? 'border-dashed border-blue-400 bg-blue-50 text-ink-700' : 'border-ink-200 bg-white text-ink-700'
+      }`}
+    >
+      <span>{day.short}</span>
+      <span className="text-base leading-tight">{date.getDate()}</span>
+      <span className={`mt-0.5 h-1.5 w-1.5 rounded-full ${count ? (selected ? 'bg-white' : 'bg-blue-500') : 'bg-transparent'}`} />
+    </button>
+  );
+};
+
 // Componente per le task trascinabili
 interface DraggableTaskProps {
   task: PlannerTask;
@@ -89,6 +127,7 @@ interface DraggableTaskProps {
 }
 
 const DraggableTask: React.FC<DraggableTaskProps> = ({ task, category, onEdit, onDelete }: DraggableTaskProps) => {
+  const isMobile = useIsMobile();
   const {
     attributes,
     listeners,
@@ -114,6 +153,11 @@ const DraggableTask: React.FC<DraggableTaskProps> = ({ task, category, onEdit, o
       }}
       {...attributes}
       {...listeners}
+      onClick={(e) => {
+        if (!isMobile) return;
+        e.stopPropagation();
+        onEdit(task);
+      }}
       onDoubleClick={(e) => {
         e.stopPropagation();
         onEdit(task);
@@ -138,7 +182,7 @@ const DraggableTask: React.FC<DraggableTaskProps> = ({ task, category, onEdit, o
             {task.description}
           </p>
         </div>
-        <div className="flex gap-1 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+        <div className="flex gap-1 flex-shrink-0 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200">
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -180,7 +224,7 @@ const WeekDropZone: React.FC<WeekDropZoneProps> = ({ direction, isOver, canDrop 
         ${canDrop ? 'pointer-events-auto' : 'pointer-events-none'}
         ${canDrop ? 'bg-blue-500/30 border-2 border-blue-500 border-dashed' : 'bg-transparent'}
         ${isOver && canDrop ? 'bg-blue-500/50' : ''}
-        flex flex-col items-center justify-center rounded-lg
+        hidden md:flex flex-col items-center justify-center rounded-lg
       `}
     >
       {canDrop && (
@@ -201,9 +245,10 @@ interface GridCellProps {
   tasks: PlannerTask[];
   onEdit: (task: PlannerTask) => void;
   onDelete: (taskId: number) => void;
+  compatta?: boolean;
 }
 
-const GridCell: React.FC<GridCellProps> = ({ category, day, tasks, onEdit, onDelete }: GridCellProps) => {
+const GridCell: React.FC<GridCellProps> = ({ category, day, tasks, onEdit, onDelete, compatta }: GridCellProps) => {
   const { setNodeRef, isOver, active } = useDroppable({
     id: `${category.id}-${day}`,
   });
@@ -219,9 +264,9 @@ const GridCell: React.FC<GridCellProps> = ({ category, day, tasks, onEdit, onDel
         bg-white dark:bg-gray-800 relative flex flex-col
         ${isOver && canDrop ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-300 dark:border-blue-600 border-2' : ''}
         ${canDrop && !isOver ? 'border-dashed border-gray-400 dark:border-gray-500' : ''}
-        min-h-[120px]
+        min-h-[64px] md:min-h-[120px]
       `}
-      style={{ minHeight: Math.max(120, tasks.length * 45 + 60) + 'px' }}
+      style={{ minHeight: compatta ? Math.max(64, tasks.length * 45 + 48) + 'px' : Math.max(120, tasks.length * 45 + 60) + 'px' }}
     >
       {/* Bottone + per aggiungere task */}
       <button
@@ -331,11 +376,13 @@ export const Planner: React.FC = () => {
     }),
     useSensor(TouchSensor, {
       activationConstraint: {
-        delay: 0,
-        tolerance: 15,
+        delay: 250,
+        tolerance: 8,
       },
     })
   );
+  const isMobile = useIsMobile();
+  const [giornoMobile, setGiornoMobile] = useState(giornoDiOggi);
 
   // Carica categorie dal database
   const loadCategories = async () => {
@@ -497,6 +544,28 @@ export const Planner: React.FC = () => {
 
     const activeId = Number(active.id);
     const overId = over.id as string;
+
+    // Smartphone: rilascio su una linguetta giorno
+    if (overId.startsWith('daychip-')) {
+      const nuovoGiorno = overId.replace('daychip-', '');
+      const task = tasks.find(t => t.id === activeId);
+      if (task && task.day !== nuovoGiorno) {
+        const posizioni = tasks.filter(t => t.category === task.category && t.day === nuovoGiorno).map(t => t.order_position);
+        const nextPosition = posizioni.length ? Math.max(...posizioni) + 1 : 0;
+        setTasks(prev => prev.map(t => t.id === activeId ? { ...t, day: nuovoGiorno, order_position: nextPosition } : t));
+        const { error } = await supabase.from('planner_tasks').update({ day: nuovoGiorno, order_position: nextPosition }).eq('id', activeId);
+        if (error) {
+          toast.error('Errore nello spostamento della task');
+          loadTasks();
+        } else {
+          toast.success(`Task spostata a ${DAYS_OF_WEEK.find(d => d.key === nuovoGiorno)?.label}`);
+        }
+      }
+      setActiveId(null);
+      setDragOver(null);
+      document.body.classList.remove('dnd-touch-fix');
+      return;
+    }
 
     // Gestione cambio settimana
     if (overId === 'week-prev' || overId === 'week-next') {
@@ -829,7 +898,7 @@ export const Planner: React.FC = () => {
   return (
     <div className="flex flex-col gap-6 planner-container">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Planner</h1>
           <p className="text-gray-600 dark:text-gray-300">Gestione settimanale delle attività</p>
@@ -854,8 +923,8 @@ export const Planner: React.FC = () => {
             <ChevronLeft className="w-5 h-5 text-gray-600 dark:text-gray-400" />
           </button>
           
-          <div className="flex items-center gap-3">
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <h2 className="text-base sm:text-xl font-semibold text-gray-900 dark:text-white">
               {formatWeekRange()}
             </h2>
             <button
@@ -903,6 +972,47 @@ export const Planner: React.FC = () => {
               />
               
               {/* Griglia planner */}
+              {/* Smartphone: un giorno alla volta */}
+              {isMobile ? (
+                <div data-testid="planner-vista-mobile">
+                  <div className="sticky top-0 z-30 -mx-1 mb-3 flex gap-1 bg-white px-1 pb-2 dark:bg-gray-800">
+                    {DAYS_OF_WEEK.map((day, i) => {
+                      const data = new Date(currentWeekStart);
+                      data.setDate(currentWeekStart.getDate() + i);
+                      return (
+                        <DayChip
+                          key={day.key}
+                          day={day}
+                          date={data}
+                          selected={giornoMobile === day.key}
+                          count={tasks.filter(t => t.day === day.key).length}
+                          dragging={activeId !== null}
+                          onSelect={() => setGiornoMobile(day.key)}
+                        />
+                      );
+                    })}
+                  </div>
+                  <p className="mb-3 text-xs text-ink-500">Tocca una task per modificarla. Tienila premuta e trascinala su un altro giorno per spostarla.</p>
+                  <div className="space-y-3">
+                    {categories.map((category) => (
+                      <div key={category.id} className="overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
+                        <div className="flex items-center gap-2 bg-gray-50 px-3 py-2 dark:bg-gray-700">
+                          <div className="h-3 w-3 rounded-full" style={{ backgroundColor: category.color }} />
+                          <span className="text-sm font-medium text-gray-900 dark:text-white">{category.name}</span>
+                        </div>
+                        <GridCell
+                          category={category}
+                          day={giornoMobile}
+                          tasks={getTasksForCategoryAndDay(category.id, giornoMobile)}
+                          onEdit={handleEditTask}
+                          onDelete={handleDeleteTask}
+                          compatta
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
               <div className="overflow-x-auto" style={{ minHeight: '600px' }}>
                 <div className="min-w-[800px]">
                 {/* Header giorni */}
@@ -949,6 +1059,7 @@ export const Planner: React.FC = () => {
                 ))}
                 </div>
               </div>
+              )}
             </div>
 
             <DragOverlay>
