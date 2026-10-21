@@ -47,14 +47,14 @@ const [columnFilters, setColumnFilters] = useState<{
   });
   const [currentPage, setCurrentPage] = useState(1);
   const [recordsPerPage, setRecordsPerPage] = useState(() => {
-    const saved = localStorage.getItem('varie-records-per-page');
+    const saved = localStorage.getItem('varie-records-per-page-v2');
     if (saved) {
       const parsed = parseInt(saved);
-      if ([25, 50, 100, 200].includes(parsed)) {
+      if ([25, 50, 100, 200, 500, 1000].includes(parsed)) {
         return parsed;
       }
     }
-    return 25;
+    return 1000;
   });
   const [totalRecords, setTotalRecords] = useState(0);
   const [showModal, setShowModal] = useState(false);
@@ -192,13 +192,13 @@ const [columnFilters, setColumnFilters] = useState<{
       }
 
       if (currentFilters.acconto === 'yes') {
-        countQuery = countQuery.eq('acconto', true);
+        countQuery = countQuery.eq('acconto', true).not('omaggio', 'is', true);
       } else if (currentFilters.acconto === 'no') {
         countQuery = countQuery.eq('acconto', false);
       }
 
       if (currentFilters.saldo === 'yes') {
-        countQuery = countQuery.eq('saldo', true);
+        countQuery = countQuery.eq('saldo', true).not('omaggio', 'is', true);
       } else if (currentFilters.saldo === 'no') {
         countQuery = countQuery.eq('saldo', false);
       }
@@ -249,13 +249,13 @@ const [columnFilters, setColumnFilters] = useState<{
       }
 
       if (currentFilters.acconto === 'yes') {
-        query = query.eq('acconto', true);
+        query = query.eq('acconto', true).not('omaggio', 'is', true);
       } else if (currentFilters.acconto === 'no') {
         query = query.eq('acconto', false);
       }
 
       if (currentFilters.saldo === 'yes') {
-        query = query.eq('saldo', true);
+        query = query.eq('saldo', true).not('omaggio', 'is', true);
       } else if (currentFilters.saldo === 'no') {
         query = query.eq('saldo', false);
       }
@@ -558,7 +558,7 @@ const [columnFilters, setColumnFilters] = useState<{
 
   const handleRecordsPerPageChange = (newRecordsPerPage: number) => {
     setRecordsPerPage(newRecordsPerPage);
-    localStorage.setItem('varie-records-per-page', newRecordsPerPage.toString());
+    localStorage.setItem('varie-records-per-page-v2', newRecordsPerPage.toString());
     setCurrentPage(1);
     fetchData({
       perPage: newRecordsPerPage,
@@ -1230,6 +1230,8 @@ const [columnFilters, setColumnFilters] = useState<{
                     <option value={50}>50</option>
                     <option value={100}>100</option>
                     <option value={200}>200</option>
+                    <option value={500}>500</option>
+                    <option value={1000}>1000</option>
                   </select>
                 </div>
 

@@ -65,14 +65,14 @@ export const ApePage: React.FC = () => {
   });
   const [currentPage, setCurrentPage] = useState(1);
   const [recordsPerPage, setRecordsPerPage] = useState(() => {
-    const saved = localStorage.getItem('ape-records-per-page');
+    const saved = localStorage.getItem('ape-records-per-page-v2');
     if (saved) {
       const parsed = parseInt(saved);
-      if ([25, 50, 100, 200].includes(parsed)) {
+      if ([25, 50, 100, 200, 500, 1000].includes(parsed)) {
         return parsed;
       }
     }
-    return 25;
+    return 1000;
   });
   const [totalRecords, setTotalRecords] = useState(0);
   const [showModal, setShowModal] = useState(false);
@@ -545,7 +545,7 @@ export const ApePage: React.FC = () => {
       }
 
       if (currentFilters.pagamento === 'yes') {
-        countQuery = countQuery.eq('pagamento', true);
+        countQuery = countQuery.eq('pagamento', true).not('omaggio', 'is', true);
       } else if (currentFilters.pagamento === 'no') {
         countQuery = countQuery.eq('pagamento', false);
       }
@@ -602,7 +602,7 @@ export const ApePage: React.FC = () => {
       }
 
       if (currentFilters.pagamento === 'yes') {
-        query = query.eq('pagamento', true);
+        query = query.eq('pagamento', true).not('omaggio', 'is', true);
       } else if (currentFilters.pagamento === 'no') {
         query = query.eq('pagamento', false);
       }
@@ -848,7 +848,7 @@ export const ApePage: React.FC = () => {
 
   const handleRecordsPerPageChange = (newRecordsPerPage: number) => {
     setRecordsPerPage(newRecordsPerPage);
-    localStorage.setItem('ape-records-per-page', newRecordsPerPage.toString());
+    localStorage.setItem('ape-records-per-page-v2', newRecordsPerPage.toString());
     setCurrentPage(1);
     fetchData({
       perPage: newRecordsPerPage,
@@ -1464,6 +1464,8 @@ export const ApePage: React.FC = () => {
                       <option value={50}>50</option>
                       <option value={100}>100</option>
                       <option value={200}>200</option>
+                      <option value={500}>500</option>
+                      <option value={1000}>1000</option>
                     </select>
                   </div>
                   

@@ -1,0 +1,29 @@
+{
+  "summary": "Frontend-only test of the Pagamento/Omaggio changes on /varie and /ape, plus a regression check on /comune-catasto, using the real account. Almost everything passes. One minor filter issue appears on both pages. VARIE: the headers are STATO, COMMITTENTE, PROPRIETARIO, TIPO INCARICO, CITTÀ, INDIRIZZO, NOTE, PAGAMENTO (no ACCONTO or SALDO). Page 1 cells: 4 with data-stato 0, 2 with 1, 1 with 2, and 18 OMAGGIO spans. Filter results: Acconto gave 2 rows, all state 1. Da pagare gave 10 rows, all state 0. Tutti reset the list. The Omaggio quick filter gave 25 rows, all OMAGGIO, and turning it off restored the list. ISSUE: Saldato gave 1 row with state 2 plus 24 OMAGGIO rows. Cycle on id 1573 (FRAGOMENI, Da fare): 0, then 1 with toast 'Acconto segnato', then 2 with 'Saldo segnato', then 0 with 'Pagamento azzerato'. Still 0 after a reload, so it is RESTORED. APE: the headers are STATO, COMMITTENTE, PROPRIETÀ, CITTÀ, INDIRIZZO, NOTE, PROGRESSIVO, PAGAMENTO (no OMAGGIO column). Filter options are Tutti, Pagato and Da pagare. Da pagare gave 21 rows, all unpaid, with no omaggio rows. The Omaggio quick filter gave 2 rows (ape-omaggio-458 GIORDANO and ape-omaggio-454 CANNIZZARO), both with grey OMAGGIO text (rgb 148,163,184). ISSUE: Pagato gave 23 paid rows plus the same 2 OMAGGIO rows. Toggle on 466 (SCIALPI): false, then true with toast 'Pagamento marcato come effettuato', then false with 'Pagamento marcato come non effettuato'. Still false after a reload, so it is RESTORED. COMUNE-CATASTO: the page loads with 25 rows. filtro-comune-select, filtro-catasto-select and filtro-fine-lavori-select all show Tutti/Completato/Non completato. filtro-pagamento-select shows Tutti/Da pagare/Acconto/Saldato, and all filters use the same compact style.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Varie Pagamento filter = Saldato", "issue": "Omaggio varie are listed (24 of 25 rows on page 1). In the database these omaggio records have saldo=true from the old data, and the query only applies .eq('saldo', true). Users expect only real paid rows, as on comune-catasto where Saldato returned only state 2.", "affected_selectors": ["[data-testid=varie-filtro-pagamento-select]"]},
+      {"flow": "APE Pagamento filter = Pagato", "issue": "The 2 omaggio APE (458, 454) are listed because they have pagamento=true in the database. The query only applies .eq('pagamento', true).", "affected_selectors": ["[data-testid=ape-filtro-pagamento-select]"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Varie.tsx fetchData (count query ~line 200 and data query ~line 257): when the filter is saldo='yes' (Saldato) or acconto='yes' (Acconto), also apply .eq('omaggio', false), so omaggio rows do not show as paid.",
+    "Ape.tsx (count query ~line 547 and data query ~line 604): when pagamento==='yes' (Pagato), also apply .eq('omaggio', false)."
+  ],
+  "critical_code_review_comments": [
+    "handleCiclaPagamento (Varie) and handleTogglePagamento (Ape) compute the next state from the row as it was when the click was handled. Two fast clicks could both send the same update. Consider disabling the button while the request is in flight.",
+    "The realtime UPDATE handlers in Varie (~lines 407-414) and Ape (~line 762) still have their own toasts. These can duplicate the local toast; no duplicates were seen during the test.",
+    "The OMAGGIO span in Ape.tsx duplicates the markup in PagamentoToggle. Consider a shared OmaggioBadge component.",
+    "Varie.tsx and Ape.tsx are both well above 700 lines."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "~90% (2 minor filter issues)"},
+  "seed_data_creation": "None. Real data was only touched in the two requested cases, and both were restored and confirmed after a reload: varie 1573 went 0->1->2->0 (acconto=false, saldo=false), and ape 466 went false->true->false.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use the sidebar links to navigate: a direct page.goto right after login landed on an empty Dashboard. Varie cells: tbody [data-testid^=varie-pagamento-]; a BUTTON has data-stato, a SPAN means OMAGGIO. APE cells: a paid toggle has an inner div with class bg-topo-100. Omaggio APE are ids 458 and 454. In Varie, the omaggio rows have saldo=true in the database."
+}
