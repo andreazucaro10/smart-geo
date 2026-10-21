@@ -23,7 +23,15 @@ const TIPI_INCARICO_VARIE = [
   'Planimetria arredata',
   'R.R.E.',
   'Voltura',
+  'Accesso agli atti + APE',
+  'Definizione di condono + APE',
+  'Modello unico istanza + APE',
+  'Perizia + APE',
+  'R.R.E. + APE',
+  'Voltura + APE',
 ].sort((a, b) => a.localeCompare(b, 'it'));
+
+const conApe = (tipo: string) => /\+ APE$/i.test(tipo);
 
 
 export const VariePage: React.FC = () => {
@@ -753,7 +761,7 @@ const [columnFilters, setColumnFilters] = useState<{
           const tipoIncaricoTrovato = tipiIncarico.find(
             t => t.descrizione.toLowerCase() === dataToSave.tipo_incarico!.toLowerCase()
           );
-          if (tipoIncaricoTrovato?.ape) {
+          if (tipoIncaricoTrovato?.ape || conApe(dataToSave.tipo_incarico)) {
             try {
               const { error: apeError } = await supabase
                 .from('ape')
