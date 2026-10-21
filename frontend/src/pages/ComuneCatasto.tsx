@@ -253,7 +253,7 @@ export const ComuneCatastoPage: React.FC = () => {
         .from('comune_catasto')
         .select(`
           *,
-          stato_info:stati_generali(id, descrizione, colore),
+          stato_info:stati_generali(id, descrizione, colore, ordinamento),
           tipo_incarico_info:tipi_incarico(id, descrizione, comune, catasto),
           tipo_pratica_info:tipi_pratica(id, descrizione, blocco_fine_lavori)
         `)
