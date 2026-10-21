@@ -559,7 +559,7 @@ const [columnFilters, setColumnFilters] = useState<{
 
   const handleDuplicateVaria = async (varia: Varie) => {
     try {
-      const { id, created_at, updated_at, progressivo, ...variaData } = varia as Varie & { updated_at?: string; progressivo?: string };
+      const { id, created_at, updated_at, progressivo, registrazione_info, ...variaData } = varia as Varie & { updated_at?: string; progressivo?: string; registrazione_info?: unknown };
       
       const duplicatedData = {
         ...variaData,
