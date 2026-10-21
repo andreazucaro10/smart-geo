@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only test of Comune e Catasto: (1) list ordering by stato then created_at desc, (2) 'In istruttoria' pratiche no longer auto-complete on flag toggles. Both PASS. Real pratica id 131 toggled Catasto off/on and verified restored in DB.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_results": {
+    "order": "PASS - UI at 200 records/page shows 142 rows (all) in blocks: Da fare(6) -> In istruttoria(6) -> Lavori in corso(12) -> Lavori terminati(10) -> Completata(102) -> Saltata(6). The same query via Supabase REST as authenticated user (order=stato_info(ordinamento).asc,created_at.desc) gives the same blocks and 0 created_at-desc violations inside any block. stati_generali.ordinamento: Da fare 1, In istruttoria 2, Lavori in corso 3, Lavori terminati 4, Completata 5, Saltata 6.",
+    "in_istruttoria_no_autocomplete": "PASS - Row ImmoCity/PETRUCCELLI (id 131, Comune + catasto, Sanatoria = fine lavori blocked, so without the fix it would have auto-completed). Initial: In istruttoria, comune=on, catasto=on. Click 1 on Catasto: catasto off, stato still In istruttoria. Click 2: catasto on, stato still In istruttoria, toast 'Campo catasto aggiornato con successo' (not 'marcata come completata'). Same after page reload. DB check after test: stato=5, comune=true, catasto=true, fine_lavori=false - final state is the same as the starting state, so nothing needs restoring."
+  },
+  "test_report_links": ["/app/tests/sb_check.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "The text column filters (committente, proprieta, citta, indirizzo, note) are joined into one .or() expression in fetchData, so they combine with OR, not AND. Filling in both committente and proprieta widens the results instead of narrowing them. Use AND (separate .or() per column) if that is what the user expects.",
+    "The text filters only run when Enter is pressed. This is by design, but the UI gives no hint of it.",
+    "ComuneCatasto.tsx has 2399 lines, well above the 700-line guideline. Consider splitting it."
+  ],
+  "updated_files": ["/app/tests/sb_check.py (new, read-only Supabase verification helper)"],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "None. The only change was toggling Catasto twice on pratica 131, which left it in its original state (verified in DB).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Login works, about 5s this time. The text filters need Enter to apply. /app/tests/sb_check.py signs in via Supabase auth REST and prints stati, pratica 131 state and the ordering blocks ('python tests/sb_check.py order'). The records-per-page setting is stored in localStorage key comune-catasto-records-per-page."
+}

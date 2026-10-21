@@ -275,7 +275,7 @@ const [columnFilters, setColumnFilters] = useState<{
           registrazione_info:stati_varie(id, descrizione, colore)
         `)
         .eq('user_id', user?.id)
-        .order('registrazione', { ascending: true })
+        .order('registrazione_info(ordinamento)', { ascending: true })
         .order('created_at', { ascending: false });
 
       if (searchParts.length > 0) {
