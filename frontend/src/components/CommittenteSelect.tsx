@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { supabase } from '../services/supabase';
 
 const TABELLE = ['varie', 'ape', 'comune_catasto'] as const;
+const ESCLUSI = new Set(['avalon', 'avvocato racco', 'studio alfieri', 'studio bove', 'tempocasa san mauro', 'yari']);
 
 const caricaCommittenti = async () => {
   const risultati = await Promise.all(TABELLE.map((t) => supabase.from(t).select('committente').not('committente', 'is', null).limit(10000)));
@@ -10,7 +11,7 @@ const caricaCommittenti = async () => {
   risultati.forEach(({ data }) =>
     (data || []).forEach((r: { committente: string | null }) => {
       const nome = (r.committente || '').trim();
-      if (/[a-z0-9]/i.test(nome) && !mappa.has(nome.toLowerCase())) mappa.set(nome.toLowerCase(), nome);
+      if (/[a-z0-9]/i.test(nome) && !ESCLUSI.has(nome.toLowerCase()) && !mappa.has(nome.toLowerCase())) mappa.set(nome.toLowerCase(), nome);
     })
   );
   return [...mappa.values()].sort((a, b) => a.localeCompare(b, 'it', { sensitivity: 'base' }));
