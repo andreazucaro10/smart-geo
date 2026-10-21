@@ -19,8 +19,8 @@ export const Contabilita: React.FC = () => {
  // Paginazione
  const [currentPage, setCurrentPage] = useState(1);
  const [recordsPerPage, setRecordsPerPage] = useState(() => {
- const saved = localStorage.getItem('contabilita_records_per_page');
- return saved ? parseInt(saved) : 10;
+ const saved = localStorage.getItem('contabilita_records_per_page_v2');
+ return saved ? parseInt(saved) : 300;
  });
  const [totalRecords, setTotalRecords] = useState(0);
  
@@ -64,7 +64,7 @@ export const Contabilita: React.FC = () => {
  const [anni, setAnni] = useState<number[]>([]);
 
  // Opzioni records per pagina
- const recordsPerPageOptions = [5, 10, 25, 50, 100];
+ const recordsPerPageOptions = [10, 25, 50, 100, 300, 500];
 
  const fetchAnniDisponibili = async () => {
  try {
@@ -336,7 +336,7 @@ export const Contabilita: React.FC = () => {
  const handleRecordsPerPageChange = (newValue: number) => {
  setRecordsPerPage(newValue);
  setCurrentPage(1);
- localStorage.setItem('contabilita_records_per_page', newValue.toString());
+ localStorage.setItem('contabilita_records_per_page_v2', newValue.toString());
  };
 
  // Calcoli automatici
@@ -901,32 +901,30 @@ export const Contabilita: React.FC = () => {
  </tbody>
  {/* Totalizzatore */}
  {fatture.length > 0 && (
-  <tfoot className="bg-ink-200 border-t-2 border-ink-300">
+  <tfoot className="bg-signal-600 dark:bg-signal-700 border-t-4 border-signal-800" data-testid="totale-anno-row">
  <tr>
- <td className="px-6 py-4 text-sm font-bold text-ink-900">
- TOTALI
+ <td className="px-6 py-4 text-sm font-extrabold uppercase tracking-wide text-white border-l-4 border-signal-900" colSpan={3}>
+ {filtroAnno ? `Totale anno ${filtroAnno}` : 'Totale complessivo'}
  </td>
- <td className="px-6 py-4"></td>
- <td className="px-6 py-4"></td>
- <td className="px-6 py-4 text-sm font-bold text-ink-900">
+ <td className="px-6 py-4 text-sm font-bold text-white">
  {formatCurrency(totals.onorario)}
  </td>
- <td className="px-6 py-4 text-sm font-bold text-ink-900">
+ <td className="px-6 py-4 text-sm font-bold text-white">
  {formatCurrency(totals.spese)}
  </td>
- <td className="px-6 py-4 text-sm font-bold text-ink-900">
+ <td className="px-6 py-4 text-sm font-bold text-white">
  {formatCurrency(totals.cassaGeometri)}
  </td>
- <td className="px-6 py-4 text-sm font-bold text-ink-900">
+ <td className="px-6 py-4 text-sm font-bold text-white">
  {formatCurrency(totals.bolli)}
  </td>
-<td className="px-6 py-4 text-sm font-bold text-blue-700 dark:text-blue-400">
+<td className="px-6 py-4 text-sm font-extrabold text-white">
               {formatCurrency(totals.fatturato)}
   </td>
-<td className="px-6 py-4 text-sm font-bold text-red-700 dark:text-red-400">
+<td className="px-6 py-4 text-sm font-extrabold text-white">
               {formatCurrency(totals.tasse)}
   </td>
-<td className="px-6 py-4 text-sm font-bold text-green-700 dark:text-green-400">
+<td className="px-6 py-4 text-sm font-extrabold text-white">
               {formatCurrency(totals.guadagnoNetto)}
  </td>
  </tr>
