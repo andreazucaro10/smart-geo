@@ -1,13 +1,21 @@
 import { supabase } from '../services/supabase';
 
 const SUFFISSO = '(da Contabilità)';
+const RE_CONTRIBUTO = /^Contributo integrativo maturato nell'anno \d{4}$/;
 
-export const descrizioneTasse = (anno: number) => `Tasse maturate nell'anno ${anno} ${SUFFISSO}`;
-export const isSpesaTasseAutomatica = (descrizione?: string | null) => !!descrizione?.endsWith(SUFFISSO);
+// Voci di Spese calcolate dai totali di Contabilità
+const VOCI = [
+  { campo: 'tasse', descrizione: (anno: number) => `Tasse maturate nell'anno ${anno} ${SUFFISSO}` },
+  { campo: 'cassa_geometri', descrizione: (anno: number) => `Contributo integrativo maturato nell'anno ${anno}` },
+] as const;
 
-// Allinea in Spese il totale tasse di Contabilità per l'anno in corso e i successivi
+export const descrizioneTasse = VOCI[0].descrizione;
+export const isSpesaTasseAutomatica = (descrizione?: string | null) =>
+  !!descrizione && (descrizione.endsWith(SUFFISSO) || RE_CONTRIBUTO.test(descrizione));
+
 let inCorso: Promise<void> | null = null;
 
+// Allinea in Spese tasse e contributo integrativo dell'anno in corso e dei successivi
 export const sincronizzaTasseInSpese = (userId: string): Promise<void> => {
   if (!inCorso) {
     inCorso = eseguiSync(userId).finally(() => { inCorso = null; });
@@ -15,46 +23,49 @@ export const sincronizzaTasseInSpese = (userId: string): Promise<void> => {
   return inCorso;
 };
 
+const allineaVoce = async (userId: string, descrizione: string, importo: number) => {
+  const { data: esistenti, error: errCerca } = await supabase
+    .from('scadenze')
+    .select('id, spese')
+    .eq('user_id', userId)
+    .eq('descrizione', descrizione)
+    .order('id', { ascending: true });
+  if (errCerca) throw errCerca;
+
+  const [esistente, ...doppioni] = esistenti || [];
+  if (doppioni.length > 0) {
+    const { error: errDel } = await supabase.from('scadenze').delete().in('id', doppioni.map((d) => d.id)).eq('user_id', userId);
+    if (errDel) throw errDel;
+  }
+  if (esistente) {
+    if (Number(esistente.spese) === importo) return;
+    const { error: errUpd } = await supabase.from('scadenze').update({ spese: importo }).eq('id', esistente.id).eq('user_id', userId);
+    if (errUpd) throw errUpd;
+  } else if (importo > 0) {
+    const { error: errIns } = await supabase
+      .from('scadenze')
+      .insert([{ descrizione, spese: importo, pagamento: false, pagamento_pronto: false }]);
+    if (errIns) throw errIns;
+  }
+};
+
 const eseguiSync = async (userId: string): Promise<void> => {
   const annoCorrente = new Date().getFullYear();
 
   const { data: fatture, error } = await supabase
     .from('fatture')
-    .select('anno_fattura, tasse')
+    .select('anno_fattura, tasse, cassa_geometri')
     .eq('user_id', userId)
     .gte('anno_fattura', annoCorrente);
   if (error) throw error;
 
-  const totali = new Map<number, number>([[annoCorrente, 0]]);
-  (fatture || []).forEach((f) => {
-    totali.set(f.anno_fattura, (totali.get(f.anno_fattura) || 0) + (Number(f.tasse) || 0));
-  });
+  const anni = new Set<number>([annoCorrente, ...(fatture || []).map((f) => f.anno_fattura)]);
 
-  for (const [anno, totale] of totali) {
-    const importo = Math.round(totale * 100) / 100;
-    const descrizione = descrizioneTasse(anno);
-    const { data: esistenti, error: errCerca } = await supabase
-      .from('scadenze')
-      .select('id, spese')
-      .eq('user_id', userId)
-      .eq('descrizione', descrizione)
-      .order('id', { ascending: true });
-    if (errCerca) throw errCerca;
-
-    const [esistente, ...doppioni] = esistenti || [];
-    if (doppioni.length > 0) {
-      const { error: errDel } = await supabase.from('scadenze').delete().in('id', doppioni.map((d) => d.id)).eq('user_id', userId);
-      if (errDel) throw errDel;
-    }
-    if (esistente) {
-      if (Number(esistente.spese) === importo) continue;
-      const { error: errUpd } = await supabase.from('scadenze').update({ spese: importo }).eq('id', esistente.id).eq('user_id', userId);
-      if (errUpd) throw errUpd;
-    } else if (importo > 0) {
-      const { error: errIns } = await supabase
-        .from('scadenze')
-        .insert([{ descrizione, spese: importo, pagamento: false, pagamento_pronto: false }]);
-      if (errIns) throw errIns;
+  for (const anno of anni) {
+    const delAnno = (fatture || []).filter((f) => f.anno_fattura === anno);
+    for (const voce of VOCI) {
+      const totale = delAnno.reduce((s, f) => s + (Number(f[voce.campo]) || 0), 0);
+      await allineaVoce(userId, voce.descrizione(anno), Math.round(totale * 100) / 100);
     }
   }
 };
