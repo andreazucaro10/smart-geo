@@ -78,6 +78,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-21: Spese — voci variabili automatiche create ogni anno con l'anno corretto nella descrizione e data di scadenza ereditata dalla stessa voce degli anni precedenti (default 30/06, 30/11, 30/09); saldo/contributo dell'anno precedente restano aggiornati durante l'anno di pagamento (dal 2026); costi fissi riproposti ogni anno
 - 2026-10-23: Flag circolari (Comune/Catasto/Fine lavori, Pagamento APE, PagamentoToggle) con bordo marcato (border-2 ink-400 / topo-500) e icone più spesse
 - 2026-10-23: PagamentoToggle — linea verticale di divisione nello stato acconto; icone flag leggermente più sottili
+- 2026-10-23: Contorni cerchi flag 1.5px e linea divisoria acconto 1px
 
 ## Prioritized backlog
 - P0: modifiche richieste dall'utente (da definire)
