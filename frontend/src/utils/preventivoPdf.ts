@@ -61,7 +61,6 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   doc.setCharSpace(0).setDrawColor(190).setLineWidth(0.3).line(M, 47, W - M, 47);
 
   doc.setFontSize(10).setTextColor(...NERO).text(`${STUDIO.luogo}, l\u00ec ${dataLunga(p.data)}`, M, 57);
-  doc.setFontSize(7.5).setTextColor(...GRIGIO).text(`Preventivo n. ${p.numero}`, W - M, 57, { align: 'right' });
 
   const xC = 118;
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...NERO).text('Spett.le', xC - 22, 68);
@@ -72,7 +71,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   righeCliente.forEach((r, i) => doc.text(r, xC, 73.5 + i * 4.3));
   let y = Math.max(88, 77 + righeCliente.length * 4.3);
 
-  const oggetto = p.oggetto || `prestazioni professionali inerenti all'immobile sito in ${[p.citta_immobile, p.indirizzo_immobile].filter(Boolean).join(', ')}.`;
+  const oggetto = p.oggetto || `prestazioni professionali relative all'immobile sito in ${[p.citta_immobile, p.indirizzo_immobile].filter(Boolean).join(', ')}.`;
   doc.setFont('helvetica', 'bold').setFontSize(10.5).text('Oggetto:', M, y);
   doc.setFont('helvetica', 'normal').setFontSize(9.5);
   const righeOgg = doc.splitTextToSize(oggetto, W - 2 * M - 18);
@@ -83,7 +82,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   y += righeOgg.length * 4.5 + 6;
 
   doc.setFont('helvetica', 'italic').setFontSize(9);
-  const intro = doc.splitTextToSize(`${p.saluto || `Gentile ${p.cliente}`},\nringraziando per la gradita richiesta, formulo di seguito la previsione di spesa comprensiva di onorario, cassa di previdenza e assistenza geometri e spese anticipate per Vs conto relativi a quanto riportato di seguito.`, W - 2 * M);
+  const intro = doc.splitTextToSize(`${p.saluto || 'Gentile Signore/Signora'},\nringraziando per la gradita richiesta formulo di seguito la previsione di spesa comprensiva di onorario, cassa di previdenza e assistenza geometri e spese anticipate per Vs conto relativi a quanto riportato di seguito.`, W - 2 * M);
   doc.text(intro, M, y);
   y += intro.length * 4.2 + 6;
 
@@ -147,5 +146,5 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   doc.setLineWidth(0.3).line(36, y + 36, 94, y + 36).line(116, y + 36, 174, y + 36);
 
   piede();
-  doc.save(`Preventivo ${p.cliente} ${p.numero.replace('/', '-')}.pdf`);
+  doc.save(`Preventivo ${p.cliente} ${p.data}.pdf`);
 };

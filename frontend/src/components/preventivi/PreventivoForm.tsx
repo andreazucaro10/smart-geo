@@ -35,7 +35,7 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
   }, []);
 
   const set = <K extends keyof Preventivo>(k: K, v: Preventivo[K]) => setP((prev) => ({ ...prev, [k]: v }));
-  const input = (k: 'numero' | 'indirizzo_cliente' | 'codice_fiscale_cliente' | 'saluto' | 'email_cliente' | 'indirizzo_immobile' | 'citta_immobile', placeholder = '') => (
+  const input = (k: 'codice_fiscale_cliente' | 'indirizzo_immobile' | 'citta_immobile', placeholder = '') => (
     <input value={p[k]} onChange={(e) => set(k, e.target.value)} placeholder={placeholder} className="input w-full" data-testid={`preventivo-${k}-input`} />
   );
 
@@ -59,15 +59,14 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-2 sm:p-6" data-testid="preventivo-form">
       <div className="w-full max-w-5xl rounded-xl bg-white shadow-xl dark:bg-gray-800">
         <header className="flex items-center justify-between border-b border-ink-100 px-6 py-4 dark:border-gray-700">
-          <h2 className="text-lg font-bold text-ink-900 dark:text-white">{p.id ? `Preventivo n. ${p.numero}` : 'Nuovo preventivo'}</h2>
+          <h2 className="text-lg font-bold text-ink-900 dark:text-white">{p.id ? `Preventivo ${p.cliente}` : 'Nuovo preventivo'}</h2>
           <button onClick={onClose} className="text-ink-400 hover:text-ink-700" data-testid="preventivo-chiudi"><X className="h-6 w-6" /></button>
         </header>
 
         <div className="space-y-6 px-6 py-5">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            <Campo label="Numero">{input('numero')}</Campo>
             <Campo label="Data"><input type="date" value={p.data} onChange={(e) => set('data', e.target.value)} className="input w-full" data-testid="preventivo-data-input" /></Campo>
-            <Campo label="Stato" className="col-span-2">
+            <Campo label="Stato" className="col-span-2 md:col-span-3">
               <div className="flex flex-wrap gap-1" role="radiogroup">
                 {STATI_PREVENTIVO.map((s) => (
                   <button key={s.id} type="button" onClick={() => set('stato', s.id)} className={`rounded-md px-3 py-2 text-xs font-semibold transition-colors ${p.stato === s.id ? s.classe + ' ring-1 ring-current' : 'text-ink-500 ring-1 ring-ink-200 hover:bg-ink-50'}`} data-testid={`preventivo-stato-${s.id}`}>{s.label}</button>
@@ -77,16 +76,21 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <Campo label="Cliente *"><CommittenteSelect value={p.cliente} onChange={(v) => set('cliente', v)} testId="preventivo-cliente-input" placeholder="Nome e cognome / ragione sociale" /></Campo>
+            <Campo label="Cliente *"><CommittenteSelect campo="nominativo" value={p.cliente} onChange={(v) => set('cliente', v)} testId="preventivo-cliente-input" placeholder="Cliente dalla rubrica" /></Campo>
             <Campo label="Indirizzo cliente (una riga per voce)">
               <textarea rows={2} value={p.indirizzo_cliente} onChange={(e) => set('indirizzo_cliente', e.target.value)} placeholder={'VIA PO N° 4\n10099 SAN MAURO TORINESE TO'} className="input w-full text-sm" data-testid="preventivo-indirizzo_cliente-input" />
             </Campo>
             <Campo label="Codice fiscale / P.IVA cliente">{input('codice_fiscale_cliente')}</Campo>
-            <Campo label="Saluto nella lettera" className="md:col-span-2">{input('saluto', 'Es. Gentile Sig.ra Salvagno Liliana Incoronata')}</Campo>
-            <Campo label="Email cliente">{input('email_cliente', 'email@esempio.it')}</Campo>
+            <Campo label="Saluto nella lettera">
+              <div className="flex gap-1" role="radiogroup">
+                {['Gentile Signore', 'Gentile Signora'].map((s) => (
+                  <button key={s} type="button" onClick={() => set('saluto', s)} className={`flex-1 rounded-md px-3 py-2 text-sm font-medium ring-1 transition-colors ${p.saluto === s ? 'bg-ink-900 text-white ring-ink-900' : 'text-ink-600 ring-ink-200 hover:bg-ink-50'}`} data-testid={`preventivo-saluto-${s.split(' ')[1].toLowerCase()}`}>{s}</button>
+                ))}
+              </div>
+            </Campo>
             <Campo label="Immobile: indirizzo"><CommittenteSelect campo="indirizzo" value={p.indirizzo_immobile} onChange={(v) => set('indirizzo_immobile', v)} testId="preventivo-immobile-input" placeholder="Indirizzo immobile" /></Campo>
             <Campo label="Immobile: città"><CommittenteSelect campo="citta" value={p.citta_immobile} onChange={(v) => set('citta_immobile', v)} testId="preventivo-citta-input" placeholder="Città" /></Campo>
-            <Campo label="Oggetto" className="md:col-span-3"><input value={p.oggetto} onChange={(e) => set('oggetto', e.target.value)} placeholder="Lascia vuoto per: prestazioni professionali inerenti all'immobile sito in …" className="input w-full" data-testid="preventivo-oggetto-input" /></Campo>
+            <Campo label="Oggetto" className="md:col-span-3"><input value={p.oggetto} onChange={(e) => set('oggetto', e.target.value)} placeholder="Lascia vuoto per: prestazioni professionali relative all'immobile sito in città, via" className="input w-full" data-testid="preventivo-oggetto-input" /></Campo>
           </div>
 
           <VociPreventivo voci={p.voci} prestazioni={prestazioni} onChange={(v) => set('voci', v)} />

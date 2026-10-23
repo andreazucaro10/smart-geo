@@ -9,9 +9,14 @@ export const caricaNascosti = async () => {
   return new Set((data || []).map((r) => r.nome.trim().toLowerCase()));
 };
 
-type Campo = 'committente' | 'citta' | 'indirizzo';
+type Campo = 'committente' | 'citta' | 'indirizzo' | 'nominativo';
 
 const caricaValori = async (campo: Campo) => {
+  if (campo === 'nominativo') {
+    const { data } = await supabase.from('rubrica').select('nominativo').limit(10000);
+    const nomi = new Map((data || []).map((r) => [(r.nominativo || '').trim().toLowerCase(), (r.nominativo || '').trim()]));
+    return [...nomi.values()].filter(Boolean).sort((a, b) => a.localeCompare(b, 'it', { sensitivity: 'base' }));
+  }
   const [risultati, esclusi] = await Promise.all([
     Promise.all(TABELLE.map((t) => supabase.from(t).select(campo).not(campo, 'is', null).limit(10000))),
     campo === 'committente' ? caricaNascosti() : Promise.resolve(new Set<string>()),
