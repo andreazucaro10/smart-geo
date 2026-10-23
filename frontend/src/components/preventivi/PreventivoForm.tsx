@@ -8,7 +8,13 @@ import { caricaPrestazioni, type Prestazione } from '../PrestazioniSection';
 import { VociPreventivo } from './VociPreventivo';
 import { RigheEditor } from './RigheEditor';
 import { SpeseInterne } from './SpeseInterne';
-import { nomeCliente, salutoAutomatico } from '../../utils/saluto';
+import { nomeCliente, oggettoAutomatico, salutoAutomatico } from '../../utils/saluto';
+
+const RATE = [
+  { label: 'Unica soluzione', bollo: 2 },
+  { label: 'Acconto + saldo', bollo: 4 },
+  { label: '2 acconti + saldo', bollo: 6 },
+];
 
 const euro = (v: number) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v);
 
@@ -37,7 +43,7 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
 
   const set = <K extends keyof Preventivo>(k: K, v: Preventivo[K]) => setP((prev) => ({ ...prev, [k]: v }));
   const input = (k: 'codice_fiscale_cliente' | 'indirizzo_immobile' | 'citta_immobile', placeholder = '') => (
-    <input value={p[k]} onChange={(e) => set(k, e.target.value)} placeholder={placeholder} autoComplete="off" className="input w-full" data-testid={`preventivo-${k}-input`} />
+    <input value={p[k]} onChange={(e) => setP((prev) => ({ ...prev, [k]: e.target.value, ...(k === 'codice_fiscale_cliente' ? {} : { oggetto: '' }) }))} placeholder={placeholder} autoComplete="off" className="input w-full" data-testid={`preventivo-${k}-input`} />
   );
   const nomi = [0, 1, 2, 3].map((i) => p.cliente.split('\n')[i] || '');
   const setNome = (i: number, v: string) => setP((prev) => ({ ...prev, cliente: nomi.map((n, k) => (k === i ? v : n)).join('\n'), saluto: '' }));
@@ -97,7 +103,7 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
             <Campo label="Saluto nella lettera (automatico, modificabile)" className="md:col-span-3">
               <input value={p.saluto || salutoAutomatico(p.cliente)} onChange={(e) => set('saluto', e.target.value)} className="input w-full" data-testid="preventivo-saluto-input" />
             </Campo>
-            <Campo label="Oggetto" className="md:col-span-3"><input value={p.oggetto} onChange={(e) => set('oggetto', e.target.value)} placeholder="Lascia vuoto per: prestazioni professionali relative all'immobile sito in città, via" className="input w-full" data-testid="preventivo-oggetto-input" /></Campo>
+            <Campo label="Oggetto" className="md:col-span-3"><input value={p.oggetto || oggettoAutomatico(p.citta_immobile, p.indirizzo_immobile)} onChange={(e) => set('oggetto', e.target.value)} className="input w-full" data-testid="preventivo-oggetto-input" /></Campo>
           </div>
 
           <VociPreventivo voci={p.voci} prestazioni={prestazioni} onChange={(v) => set('voci', v)} />
@@ -113,6 +119,14 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
               {[['Onorario', t.onorario], ['C.I.P.A.G. 5%', t.cassa], ['Spese anticipate per Vs conto', t.spese]].map(([l, v]) => (
                 <div key={l as string} className="flex justify-between py-1 text-ink-600 dark:text-gray-300"><span>{l}</span><span className="tabular-nums">{euro(v as number)}</span></div>
               ))}
+              <div className="py-1" data-testid="preventivo-rate">
+                <span className="mb-1 block text-xs text-ink-500">Pagamento</span>
+                <div className="flex gap-1" role="radiogroup">
+                  {RATE.map((r, i) => (
+                    <button key={r.bollo} type="button" onClick={() => set('bollo', r.bollo)} className={`flex-1 rounded-md px-2 py-1.5 text-xs font-medium ring-1 transition-colors ${p.bollo === r.bollo ? 'bg-gray-900 text-white ring-gray-900' : 'bg-white text-gray-700 ring-gray-300 hover:bg-gray-100'}`} data-testid={`preventivo-rate-${i + 1}`}>{r.label}</button>
+                  ))}
+                </div>
+              </div>
               <div className="flex items-center justify-between py-1 text-ink-600 dark:text-gray-300">
                 <span>Imposta di bollo</span>
                 <input type="number" step="0.01" min="0" value={p.bollo} onChange={(e) => set('bollo', parseFloat(e.target.value) || 0)} className="input w-24 py-1 text-right text-sm tabular-nums" data-testid="preventivo-bollo-input" />

@@ -18,9 +18,12 @@ export const nomeCliente = (cliente: string) => soggetti(cliente).join(' - ');
 
 const conTitolo = (nome: string) => `${genere(nome) === 'F' ? 'Sig.ra' : 'Sig.'} ${nome}`;
 
+export const oggettoAutomatico = (citta: string, indirizzo: string) =>
+  `prestazioni professionali relative all'immobile sito in ${[citta.trim(), indirizzo.trim()].filter(Boolean).join(', ')}${citta.trim() || indirizzo.trim() ? '.' : '...'}`;
+
 export const salutoAutomatico = (cliente: string) => {
-  const nomi = soggetti(cliente).map(titolo).map(conTitolo);
+  const nomi = soggetti(cliente).map(titolo);
   if (nomi.length === 0) return 'Gentile';
-  if (nomi.length === 1) return `Gentile ${nomi[0]}`;
-  return `Gentili ${nomi.slice(0, -1).join(', ')} e ${nomi[nomi.length - 1]}`;
+  if (nomi.length === 1) return `Gentile ${conTitolo(nomi[0])}`;
+  return `Gentili Sigg. ${nomi.slice(0, -1).join(', ')} e ${nomi[nomi.length - 1]}`;
 };

@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { calcolaTotali, type Preventivo } from './preventivi';
-import { nomeCliente, salutoAutomatico, soggetti } from './saluto';
+import { nomeCliente, oggettoAutomatico, salutoAutomatico, soggetti } from './saluto';
 
 export const STUDIO = {
   firma: 'Geom. Andrea ZUCARO',
@@ -77,7 +77,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   righeCliente.forEach((r, i) => doc.text(r, xC, yInd + i * 4.3));
   let y = Math.max(88, yInd + 3.5 + righeCliente.length * 4.3);
 
-  const oggetto = p.oggetto || `prestazioni professionali relative all'immobile sito in ${[p.citta_immobile, p.indirizzo_immobile].filter(Boolean).join(', ')}.`;
+  const oggetto = p.oggetto || oggettoAutomatico(p.citta_immobile, p.indirizzo_immobile);
   doc.setFont('helvetica', 'bold').setFontSize(10.5).text('Oggetto:', M, y);
   doc.setFont('helvetica', 'normal').setFontSize(9.5);
   const righeOgg = doc.splitTextToSize(oggetto, W - 2 * M - 18);
