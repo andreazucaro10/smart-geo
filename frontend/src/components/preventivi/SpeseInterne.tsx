@@ -19,7 +19,7 @@ export const SpeseInterne: React.FC<Props> = ({ righe, onChange, perCategoria, t
     onChange(righe.map((r, k) => (k === i ? { ...r, [campo]: campo === 'importo' ? parseFloat(valore) || 0 : valore } : r)));
 
   const colonna = (titolo: string, testId: string, contenuto: React.ReactNode, totale: number, azione?: () => void) => (
-    <div className="flex min-w-[190px] flex-1 flex-col rounded-lg border border-amber-300 bg-white dark:bg-gray-800" data-testid={testId}>
+    <div className="flex min-w-0 flex-col rounded-lg border border-amber-300 bg-white dark:bg-gray-800" data-testid={testId}>
       <div className="flex items-center justify-between border-b border-amber-200 px-3 py-2">
         <span className="text-xs font-semibold uppercase tracking-wider text-amber-900 dark:text-amber-200">{titolo}</span>
         {azione && <button type="button" onClick={azione} className="text-amber-700 hover:text-amber-900" title="Aggiungi voce" data-testid={`${testId}-aggiungi`}><Plus className="h-4 w-4" /></button>}
@@ -36,12 +36,12 @@ export const SpeseInterne: React.FC<Props> = ({ righe, onChange, perCategoria, t
         <h3 className="text-sm font-semibold text-amber-900 dark:text-amber-200">Calcolo spese · uso interno</h3>
         <span className="text-xs text-amber-800/80">Non compare nel PDF: al cliente arriva solo il totale arrotondato</span>
       </div>
-      <div className="flex gap-3 overflow-x-auto pb-1">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {CATEGORIE_SPESE.map((c) => colonna(c.label, `spese-${c.id}`, (
           <>
             {righe.map((r, i) => r.categoria !== c.id ? null : (
               <div key={i} className="flex items-center gap-1" data-testid={`spesa-interna-riga-${i}`}>
-                <input type="number" step="0.01" min="0" value={r.importo || ''} onChange={(e) => aggiorna(i, 'importo', e.target.value)} placeholder="0,00" className="input w-20 px-2 py-1 text-right text-sm tabular-nums" data-testid={`spesa-interna-importo-${i}`} />
+                <input type="number" step="0.01" min="0" value={r.importo || ''} onChange={(e) => aggiorna(i, 'importo', e.target.value)} placeholder="0,00" className="input w-20 shrink-0 px-2 py-1 text-right text-sm tabular-nums" data-testid={`spesa-interna-importo-${i}`} />
                 <input value={r.descrizione} onChange={(e) => aggiorna(i, 'descrizione', e.target.value)} placeholder="descrizione" className="input min-w-0 flex-1 px-2 py-1 text-sm" data-testid={`spesa-interna-descrizione-${i}`} />
                 <button type="button" onClick={() => onChange(righe.filter((_, k) => k !== i))} className="text-red-400 hover:text-red-600" title="Rimuovi"><Trash2 className="h-3.5 w-3.5" /></button>
               </div>
@@ -49,12 +49,10 @@ export const SpeseInterne: React.FC<Props> = ({ righe, onChange, perCategoria, t
           </>
         ), perCategoria[c.id], () => onChange([...righe, { categoria: c.id, descrizione: '', importo: 0 }])))}
         {colonna('Tasse', 'spese-tasse', <p className="px-1 text-xs text-ink-500">(onorario totale + bolli) × 78% × 5%, calcolate in automatico</p>, tasse)}
-        <div className="flex min-w-[150px] flex-col justify-end rounded-lg border-2 border-amber-400 bg-white p-3 text-right dark:bg-gray-800" data-testid="spese-interne-riepilogo">
-          <span className="text-xs text-ink-500">Totale esatto</span>
-          <span className="text-sm font-semibold tabular-nums text-red-600" data-testid="spese-interne-totale-esatto">{euro(speseEsatte)}</span>
-          <span className="mt-2 text-xs text-ink-500">Nel preventivo</span>
-          <span className="text-lg font-bold tabular-nums text-ink-900 dark:text-white" data-testid="spese-interne-totale">{euro(spese)}</span>
-        </div>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-end gap-x-6 gap-y-1 rounded-lg border-2 border-amber-400 bg-white px-4 py-2 dark:bg-gray-800" data-testid="spese-interne-riepilogo">
+        <span className="text-xs text-ink-500">Totale esatto <span className="ml-1 text-sm font-semibold tabular-nums text-red-600" data-testid="spese-interne-totale-esatto">{euro(speseEsatte)}</span></span>
+        <span className="text-xs text-ink-500">Nel preventivo <span className="ml-1 text-lg font-bold tabular-nums text-ink-900 dark:text-white" data-testid="spese-interne-totale">{euro(spese)}</span></span>
       </div>
     </section>
   );

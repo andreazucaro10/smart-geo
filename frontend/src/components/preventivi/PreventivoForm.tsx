@@ -7,6 +7,7 @@ import { esportaPreventivoPdf } from '../../utils/preventivoPdf';
 import { caricaPrestazioni, type Prestazione } from '../PrestazioniSection';
 import { CommittenteSelect } from '../CommittenteSelect';
 import { VociPreventivo } from './VociPreventivo';
+import { RigheEditor } from './RigheEditor';
 import { SpeseInterne } from './SpeseInterne';
 import { salutoAutomatico } from '../../utils/saluto';
 
@@ -94,10 +95,11 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
 
           <SpeseInterne righe={p.spese_interne} onChange={(r) => set('spese_interne', r)} perCategoria={t.perCategoria} tasse={t.tasse} speseEsatte={t.speseEsatte} spese={t.spese} />
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <Campo label="Note e condizioni (compaiono nel PDF)">
-              <textarea rows={5} value={p.note} onChange={(e) => set('note', e.target.value)} placeholder="Es. Validità 30 giorni. Pagamento: 50% all'incarico, saldo a fine lavori." className="input w-full" data-testid="preventivo-note-input" />
-            </Campo>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
+            <div>
+              <span className="mb-1 block text-xs font-medium text-ink-600 dark:text-gray-300">Note e condizioni (compaiono nel PDF, le righe che iniziano con "-" sono sotto-voci)</span>
+              <RigheEditor value={p.note} onChange={(v) => set('note', v)} testId="preventivo-note" placeholder="nota" aggiungi="Aggiungi nota" />
+            </div>
             <div className="rounded-xl bg-ink-50 p-4 text-sm dark:bg-gray-700/50" data-testid="preventivo-riepilogo">
               {[['Onorario', t.onorario], ['C.I.P.A.G. 5%', t.cassa], ['Spese anticipate per Vs conto', t.spese]].map(([l, v]) => (
                 <div key={l as string} className="flex justify-between py-1 text-ink-600 dark:text-gray-300"><span>{l}</span><span className="tabular-nums">{euro(v as number)}</span></div>

@@ -85,6 +85,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-23: Saluto automatico (utils/saluto.ts): "Gentile Sig./Sig.ra Nome" dedotto dal nome di battesimo (elenco nomi italiani; se c'è solo il cognome → Sig.), più soggetti (separati da " - ", ",", "e", "&", "/") → "Gentili Sig. A, B e C"; campo modificabile nel form. Aggiunte 6 prestazioni (C.I.L.A., S.C.I.A., S.C.I.A. alternativa al P.D.C., D.O.C.F.A., Accesso ai documenti amministrativi, A.P.E.) con onorario 0 — in attesa delle voci standard per ciascuna dall'utente
 - 2026-10-23: Righe di default ("consistente in", 9 attività) impostate per C.I.L.A., S.C.I.A., S.C.I.A. alt. P.D.C. e nuovo "Permesso di costruire (P.D.C.)"; in Parametri → Prestazioni e onorari le righe sono elencate numerate e modificabili (una per riga); nel preventivo vengono inserite in automatico e restano modificabili
 - 2026-10-23: Attività "consistente in" gestite come righe separate con cestino e "Aggiungi attività" (components/preventivi/RigheEditor.tsx), sia in Parametri sia nel preventivo; ogni riga termina con ";" e l'ultima con "." (anche nel PDF in automatico). Spese interne: colonne Comune, Catasto, Varie, Tasse (Regione rimossa); Tasse = (onorario totale + bolli) × 78% × 5% fisso; totale spese arrotondato all'euro superiore inserito nel preventivo come "Spese anticipate per Vs conto"
+- 2026-10-23: PDF: triangolini elenco più piccoli, attività sempre con iniziale minuscola (anche dati di default), tabella importi e TOTALE PRESTAZIONE centrati per colonna. Form: spese interne in griglia 4 colonne senza scorrimento orizzontale con riepilogo sotto; note e condizioni come righe singole modificabili/eliminabili (RigheEditor), testo dal fac-simile dell'utente
+
 
 
 

@@ -88,7 +88,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   y += intro.length * 4.2 + 6;
 
   p.voci.forEach((v) => {
-    const dettagli = (v.dettagli || '').split('\n').map((r) => r.trim().replace(/[;.,:]+$/, '')).filter(Boolean).map((r, k, a) => r + (k === a.length - 1 ? '.' : ';'));
+    const dettagli = (v.dettagli || '').split('\n').map((r) => r.trim().replace(/[;.,:]+$/, '')).filter(Boolean).map((r, k, a) => r.charAt(0).toLowerCase() + r.slice(1) + (k === a.length - 1 ? '.' : ';'));
     y = spazio(8 + Math.min(dettagli.length, 3) * 4.6, y);
     const titolo = v.descrizione.toUpperCase();
     doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(...NERO).text(titolo, M, y);
@@ -99,7 +99,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
     dettagli.forEach((d) => {
       const righe = doc.splitTextToSize(d, W - 2 * M - 8);
       y = spazio(righe.length * 4.3, y);
-      doc.setFillColor(...NERO).triangle(M + 1, y - 2.4, M + 1, y - 0.4, M + 2.8, y - 1.4, 'F');
+      doc.setFillColor(...NERO).triangle(M + 1.2, y - 2.1, M + 1.2, y - 0.7, M + 2.4, y - 1.4, 'F');
       doc.text(righe, M + 7, y);
       y += righe.length * 4.3 + 0.6;
     });
@@ -116,12 +116,11 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
     headStyles: { fillColor: NERO, textColor: 255, fontStyle: 'italic', fontSize: 9, halign: 'center', cellPadding: 1.6 },
     bodyStyles: { fontStyle: 'italic', fontSize: 9.5, textColor: NERO, halign: 'center', cellPadding: 1.3 },
     columnStyles: { 0: { cellWidth: 70 }, 1: { cellWidth: 'auto' } },
-    didParseCell: (d) => { if (d.column.index === 1) d.cell.styles.halign = 'right'; if (d.column.index === 1) d.cell.styles.cellPadding = { right: 28, top: 1.3, bottom: 1.3 }; },
   });
   y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 2;
   doc.setLineWidth(0.5).setDrawColor(...NERO).rect(M, y, W - 2 * M, 7);
-  doc.setFont('helvetica', 'bolditalic').setFontSize(10.5).text('TOTALE PRESTAZIONE', M + 12, y + 5);
-  doc.text(`${importo(t.totale)} \u20ac`, W - M - 22, y + 5, { align: 'right' });
+  doc.setFont('helvetica', 'bolditalic').setFontSize(10.5).text('TOTALE PRESTAZIONE', M + 35, y + 5, { align: 'center' });
+  doc.text(`${importo(t.totale)} \u20ac`, (M + 70 + W - M) / 2, y + 5, { align: 'center' });
   y += 15;
 
   doc.setFont('helvetica', 'italic').setFontSize(8.8);
