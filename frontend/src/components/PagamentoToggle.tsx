@@ -16,9 +16,9 @@ interface PagamentoToggleProps {
 
 // Stesso aspetto dei flag: grigio con X, met\u00e0 verde (acconto), verde con spunta (saldo)
 const SFONDI = [
-  'bg-ink-100 hover:bg-ink-200',
-  'bg-[linear-gradient(90deg,#CCFBF1_50%,#F1F5F9_50%)] ring-1 ring-inset ring-topo-200',
-  'bg-topo-100 hover:bg-topo-200',
+  'bg-ink-100 hover:bg-ink-200 border-2 border-ink-400',
+  'bg-[linear-gradient(90deg,#CCFBF1_50%,#F1F5F9_50%)] border-2 border-topo-500',
+  'bg-topo-100 hover:bg-topo-200 border-2 border-topo-500',
 ];
 
 export const PagamentoToggle = ({ stato, omaggio, onClick, testId }: PagamentoToggleProps) => {
@@ -39,8 +39,8 @@ export const PagamentoToggle = ({ stato, omaggio, onClick, testId }: PagamentoTo
       data-testid={testId}
       data-stato={stato}
     >
-      {stato === 0 && <X className="w-4 h-4 text-ink-400" />}
-      {stato === 2 && <Check className="w-4 h-4 text-topo-600" />}
+      {stato === 0 && <X className="w-4 h-4 text-ink-500" strokeWidth={2.5} />}
+      {stato === 2 && <Check className="w-4 h-4 text-topo-600" strokeWidth={3} />}
     </button>
   );
 };
