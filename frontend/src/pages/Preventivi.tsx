@@ -1,0 +1,103 @@
+import React, { useEffect, useState } from 'react';
+import { Plus, Edit, Trash2, FileDown, Copy } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { supabase } from '../services/supabase';
+import { useAuthStore } from '../store/authStore';
+import { calcolaTotali, prossimoNumero, preventivoVuoto, STATI_PREVENTIVO, type Preventivo, type StatoPreventivo } from '../utils/preventivi';
+import { esportaPreventivoPdf } from '../utils/preventivoPdf';
+import { PreventivoForm } from '../components/preventivi/PreventivoForm';
+
+const euro = (v: number) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v);
+
+export const Preventivi: React.FC = () => {
+  const { user } = useAuthStore();
+  const [lista, setLista] = useState<Preventivo[]>([]);
+  const [aperto, setAperto] = useState<Preventivo | null>(null);
+  const [filtroStato, setFiltroStato] = useState<StatoPreventivo | ''>('');
+
+  const ricarica = async () => {
+    const { data } = await supabase.from('preventivi').select('*').order('data', { ascending: false }).order('id', { ascending: false });
+    setLista((data as Preventivo[]) || []);
+  };
+  useEffect(() => {
+    ricarica();
+  }, []);
+
+  const nuovo = async (base?: Preventivo) => {
+    if (!user?.id) return;
+    const numero = await prossimoNumero(user.id, new Date().getFullYear());
+    setAperto(base ? { ...base, id: undefined, numero, data: new Date().toISOString().split('T')[0], stato: 'bozza' } : preventivoVuoto(numero));
+  };
+
+  const cambiaStato = async (p: Preventivo, stato: StatoPreventivo) => {
+    const { error } = await supabase.from('preventivi').update({ stato }).eq('id', p.id!);
+    if (error) return toast.error('Errore nel cambio stato');
+    toast.success(`Preventivo ${STATI_PREVENTIVO.find((s) => s.id === stato)?.label.toLowerCase()}`);
+    ricarica();
+  };
+
+  const elimina = async (p: Preventivo) => {
+    if (!confirm(`Eliminare il preventivo n. ${p.numero}?`)) return;
+    const { error } = await supabase.from('preventivi').delete().eq('id', p.id!);
+    if (error) return toast.error('Errore nell\'eliminazione');
+    toast.success('Preventivo eliminato');
+    ricarica();
+  };
+
+  const visibili = filtroStato ? lista.filter((p) => p.stato === filtroStato) : lista;
+
+  return (
+    <div className="space-y-4" data-testid="pagina-preventivi">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Preventivi</h1>
+          <p className="text-gray-600 dark:text-gray-400">Crea preventivi dalle prestazioni preimpostate ed esportali in PDF</p>
+        </div>
+        <button onClick={() => nuovo()} className="btn btn-primary flex items-center gap-2" data-testid="preventivi-nuovo"><Plus className="h-4 w-4" /> Nuovo Preventivo</button>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {[{ id: '' as const, label: 'Tutti' }, ...STATI_PREVENTIVO].map((s) => (
+          <button key={s.id} onClick={() => setFiltroStato(s.id)} className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ${filtroStato === s.id ? 'bg-ink-900 text-white ring-ink-900' : 'text-ink-600 ring-ink-200 hover:bg-ink-50'}`} data-testid={`preventivi-filtro-${s.id || 'tutti'}`}>{s.label}</button>
+        ))}
+      </div>
+
+      <div className="card overflow-hidden p-0">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-600 dark:bg-gray-700">
+              <tr>
+                {['N.', 'Data', 'Cliente', 'Oggetto', 'Totale', 'Stato', ''].map((h) => <th key={h} className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{h}</th>)}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+              {visibili.length === 0 && <tr><td colSpan={7} className="px-6 py-10 text-center text-sm text-ink-500">Nessun preventivo. Prima aggiungi le prestazioni in Parametri di sistema, poi crea il primo preventivo.</td></tr>}
+              {visibili.map((p) => (
+                <tr key={p.id} className="hover:bg-ink-50/60 dark:hover:bg-gray-700/50" data-testid={`preventivo-riga-${p.id}`}>
+                  <td className="whitespace-nowrap px-6 py-3 text-sm font-semibold text-ink-900 dark:text-white">{p.numero}</td>
+                  <td className="whitespace-nowrap px-6 py-3 text-sm text-ink-600">{new Date(`${p.data}T00:00:00`).toLocaleDateString('it-IT')}</td>
+                  <td className="px-6 py-3 text-sm text-ink-900 dark:text-gray-100">{p.cliente}</td>
+                  <td className="max-w-xs truncate px-6 py-3 text-sm text-ink-600">{p.oggetto || '-'}</td>
+                  <td className="whitespace-nowrap px-6 py-3 text-sm font-semibold tabular-nums text-ink-900 dark:text-white">{euro(calcolaTotali(p).totale)}</td>
+                  <td className="px-6 py-3">
+                    <select value={p.stato} onChange={(e) => cambiaStato(p, e.target.value as StatoPreventivo)} className={`rounded-md border-0 px-2 py-1 text-xs font-semibold ${STATI_PREVENTIVO.find((s) => s.id === p.stato)?.classe}`} data-testid={`preventivo-stato-select-${p.id}`}>
+                      {STATI_PREVENTIVO.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+                    </select>
+                  </td>
+                  <td className="whitespace-nowrap px-6 py-3 text-right">
+                    <button onClick={() => esportaPreventivoPdf(p)} className="mr-3 text-ink-600 hover:text-ink-900" title="Esporta PDF" data-testid={`preventivo-pdf-${p.id}`}><FileDown className="h-4 w-4" /></button>
+                    <button onClick={() => nuovo(p)} className="mr-3 text-ink-600 hover:text-ink-900" title="Duplica" data-testid={`preventivo-duplica-${p.id}`}><Copy className="h-4 w-4" /></button>
+                    <button onClick={() => setAperto(p)} className="mr-3 text-blue-600 hover:text-blue-800" title="Modifica" data-testid={`preventivo-modifica-${p.id}`}><Edit className="h-4 w-4" /></button>
+                    <button onClick={() => elimina(p)} className="text-red-600 hover:text-red-800" title="Elimina" data-testid={`preventivo-elimina-${p.id}`}><Trash2 className="h-4 w-4" /></button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {aperto && <PreventivoForm iniziale={aperto} onClose={() => setAperto(null)} onSaved={() => { setAperto(null); ricarica(); }} />}
+    </div>
+  );
+};

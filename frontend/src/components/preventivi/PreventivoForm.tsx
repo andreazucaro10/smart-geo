@@ -1,0 +1,113 @@
+import React, { useEffect, useState } from 'react';
+import { X, Save, FileDown } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { supabase } from '../../services/supabase';
+import { calcolaTotali, STATI_PREVENTIVO, type Preventivo } from '../../utils/preventivi';
+import { esportaPreventivoPdf } from '../../utils/preventivoPdf';
+import { caricaPrestazioni, type Prestazione } from '../PrestazioniSection';
+import { CommittenteSelect } from '../CommittenteSelect';
+import { VociPreventivo } from './VociPreventivo';
+import { SpeseInterne } from './SpeseInterne';
+
+const euro = (v: number) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v);
+
+interface Props {
+  iniziale: Preventivo;
+  onClose: () => void;
+  onSaved: () => void;
+}
+
+const Campo: React.FC<{ label: string; children: React.ReactNode; className?: string }> = ({ label, children, className = '' }) => (
+  <label className={`block ${className}`}>
+    <span className="mb-1 block text-xs font-medium text-ink-600 dark:text-gray-300">{label}</span>
+    {children}
+  </label>
+);
+
+export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) => {
+  const [p, setP] = useState<Preventivo>(iniziale);
+  const [prestazioni, setPrestazioni] = useState<Prestazione[]>([]);
+  const [salvando, setSalvando] = useState(false);
+  const t = calcolaTotali(p);
+
+  useEffect(() => {
+    caricaPrestazioni().then(setPrestazioni);
+  }, []);
+
+  const set = <K extends keyof Preventivo>(k: K, v: Preventivo[K]) => setP((prev) => ({ ...prev, [k]: v }));
+  const input = (k: 'numero' | 'indirizzo_cliente' | 'email_cliente' | 'indirizzo_immobile' | 'citta_immobile', placeholder = '') => (
+    <input value={p[k]} onChange={(e) => set(k, e.target.value)} placeholder={placeholder} className="input w-full" data-testid={`preventivo-${k}-input`} />
+  );
+
+  const salva = async (poiPdf = false) => {
+    if (!p.cliente.trim()) return toast.error('Inserisci il cliente');
+    if (p.voci.length === 0) return toast.error('Aggiungi almeno una prestazione');
+    setSalvando(true);
+    const { id, ...dati } = p;
+    const payload = { ...dati, updated_at: new Date().toISOString() };
+    const { data, error } = id
+      ? await supabase.from('preventivi').update(payload).eq('id', id).select().single()
+      : await supabase.from('preventivi').insert([payload]).select().single();
+    setSalvando(false);
+    if (error) return toast.error('Errore nel salvataggio del preventivo');
+    toast.success('Preventivo salvato');
+    if (poiPdf) await esportaPreventivoPdf(data as Preventivo);
+    onSaved();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-2 sm:p-6" data-testid="preventivo-form">
+      <div className="w-full max-w-5xl rounded-xl bg-white shadow-xl dark:bg-gray-800">
+        <header className="flex items-center justify-between border-b border-ink-100 px-6 py-4 dark:border-gray-700">
+          <h2 className="text-lg font-bold text-ink-900 dark:text-white">{p.id ? `Preventivo n. ${p.numero}` : 'Nuovo preventivo'}</h2>
+          <button onClick={onClose} className="text-ink-400 hover:text-ink-700" data-testid="preventivo-chiudi"><X className="h-6 w-6" /></button>
+        </header>
+
+        <div className="space-y-6 px-6 py-5">
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <Campo label="Numero">{input('numero')}</Campo>
+            <Campo label="Data"><input type="date" value={p.data} onChange={(e) => set('data', e.target.value)} className="input w-full" data-testid="preventivo-data-input" /></Campo>
+            <Campo label="Stato" className="col-span-2">
+              <div className="flex flex-wrap gap-1" role="radiogroup">
+                {STATI_PREVENTIVO.map((s) => (
+                  <button key={s.id} type="button" onClick={() => set('stato', s.id)} className={`rounded-md px-3 py-2 text-xs font-semibold transition-colors ${p.stato === s.id ? s.classe + ' ring-1 ring-current' : 'text-ink-500 ring-1 ring-ink-200 hover:bg-ink-50'}`} data-testid={`preventivo-stato-${s.id}`}>{s.label}</button>
+                ))}
+              </div>
+            </Campo>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <Campo label="Cliente *"><CommittenteSelect value={p.cliente} onChange={(v) => set('cliente', v)} testId="preventivo-cliente-input" placeholder="Nome cliente" /></Campo>
+            <Campo label="Indirizzo cliente">{input('indirizzo_cliente', 'Via, civico, città')}</Campo>
+            <Campo label="Email cliente">{input('email_cliente', 'email@esempio.it')}</Campo>
+            <Campo label="Immobile: indirizzo"><CommittenteSelect campo="indirizzo" value={p.indirizzo_immobile} onChange={(v) => set('indirizzo_immobile', v)} testId="preventivo-immobile-input" placeholder="Indirizzo immobile" /></Campo>
+            <Campo label="Immobile: città"><CommittenteSelect campo="citta" value={p.citta_immobile} onChange={(v) => set('citta_immobile', v)} testId="preventivo-citta-input" placeholder="Città" /></Campo>
+            <Campo label="Oggetto"><input value={p.oggetto} onChange={(e) => set('oggetto', e.target.value)} placeholder="Es. Pratica edilizia per…" className="input w-full" data-testid="preventivo-oggetto-input" /></Campo>
+          </div>
+
+          <VociPreventivo voci={p.voci} prestazioni={prestazioni} onChange={(v) => set('voci', v)} />
+
+          <SpeseInterne righe={p.spese_interne} onChange={(r) => set('spese_interne', r)} perColonna={t.perColonna} totale={t.spese} />
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <Campo label="Note e condizioni (compaiono nel PDF)">
+              <textarea rows={5} value={p.note} onChange={(e) => set('note', e.target.value)} placeholder="Es. Validità 30 giorni. Pagamento: 50% all'incarico, saldo a fine lavori." className="input w-full" data-testid="preventivo-note-input" />
+            </Campo>
+            <div className="rounded-xl bg-ink-50 p-4 text-sm dark:bg-gray-700/50" data-testid="preventivo-riepilogo">
+              {[['Onorario', t.onorario], ['Cassa Geometri 5%', t.cassa], ['Spese anticipate', t.spese], ['Marca da bollo', t.bollo]].map(([l, v]) => (
+                <div key={l as string} className="flex justify-between py-1 text-ink-600 dark:text-gray-300"><span>{l}</span><span className="tabular-nums">{euro(v as number)}</span></div>
+              ))}
+              <div className="mt-2 flex justify-between border-t border-ink-200 pt-2 text-base font-bold text-ink-900 dark:text-white"><span>Totale cliente</span><span className="tabular-nums" data-testid="preventivo-totale">{euro(t.totale)}</span></div>
+            </div>
+          </div>
+        </div>
+
+        <footer className="flex flex-wrap justify-end gap-2 border-t border-ink-100 px-6 py-4 dark:border-gray-700">
+          <button onClick={onClose} className="btn btn-secondary" data-testid="preventivo-annulla">Annulla</button>
+          <button onClick={() => salva(true)} disabled={salvando} className="btn btn-secondary flex items-center gap-2" data-testid="preventivo-salva-pdf"><FileDown className="h-4 w-4" /> Salva ed esporta PDF</button>
+          <button onClick={() => salva()} disabled={salvando} className="btn btn-primary flex items-center gap-2" data-testid="preventivo-salva"><Save className="h-4 w-4" /> Salva</button>
+        </footer>
+      </div>
+    </div>
+  );
+};

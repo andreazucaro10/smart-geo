@@ -10,6 +10,7 @@ import {
   FolderOpen,
   Users,
   Settings,
+  FileText,
   X
 } from 'lucide-react';
 import { clsx } from 'clsx';
@@ -59,6 +60,12 @@ const menuItems: MenuItem[] = [
     category: 'pratiche'
   },
   // Strumenti
+  {
+    label: 'Preventivi',
+    icon: FileText,
+    path: '/preventivi',
+    category: 'amministrazione'
+  },
   {
     label: 'Contabilità',
     icon: Calculator,

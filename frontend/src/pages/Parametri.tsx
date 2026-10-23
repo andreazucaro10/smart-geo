@@ -3,6 +3,7 @@ import { Plus, Edit, Trash2, Check, X, Building, Calculator, Briefcase, Calendar
 import { supabase } from '../services/supabase';
 import { TipiIncaricoVarieSection } from '../components/TipiIncaricoVarieSection';
 import { CommittentiSection } from '../components/CommittentiSection';
+import { PrestazioniSection } from '../components/PrestazioniSection';
 import { useAuthStore } from '../store/authStore';
 import toast from 'react-hot-toast';
 import type { StatoVarie } from '../types';
@@ -1226,6 +1227,8 @@ export const Parametri: React.FC = () => {
           </table>
         </div>
       </div>
+
+      <PrestazioniSection />
 
       <TipiIncaricoVarieSection />
 
