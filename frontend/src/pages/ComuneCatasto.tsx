@@ -1291,9 +1291,9 @@ export const ComuneCatastoPage: React.FC = () => {
           }`}
       >
         {value ? (
-          <Check className="w-4 h-4 text-topo-600" strokeWidth={3} />
+          <Check className="w-4 h-4 text-topo-600" strokeWidth={2.5} />
         ) : (
-          <X className="w-4 h-4 text-ink-500" strokeWidth={2.5} />
+          <X className="w-4 h-4 text-ink-500" strokeWidth={2} />
         )}
       </div>
     );

@@ -33,14 +33,15 @@ export const PagamentoToggle = ({ stato, omaggio, onClick, testId }: PagamentoTo
     <button
       type="button"
       onClick={onClick}
-      className={`relative inline-flex items-center justify-center w-8 h-8 rounded-full transition-all duration-150 hover:scale-105 cursor-pointer ${SFONDI[stato]}`}
+      className={`relative inline-flex items-center justify-center overflow-hidden w-8 h-8 rounded-full transition-all duration-150 hover:scale-105 cursor-pointer ${SFONDI[stato]}`}
       title={`${ETICHETTE[stato]} \u2014 ${PROSSIMO[stato]}`}
       aria-label={ETICHETTE[stato]}
       data-testid={testId}
       data-stato={stato}
     >
-      {stato === 0 && <X className="w-4 h-4 text-ink-500" strokeWidth={2.5} />}
-      {stato === 2 && <Check className="w-4 h-4 text-topo-600" strokeWidth={3} />}
+      {stato === 0 && <X className="w-4 h-4 text-ink-500" strokeWidth={2} />}
+      {stato === 1 && <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-topo-500" aria-hidden="true" />}
+      {stato === 2 && <Check className="w-4 h-4 text-topo-600" strokeWidth={2.5} />}
     </button>
   );
 };
