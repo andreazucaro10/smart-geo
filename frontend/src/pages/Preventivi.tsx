@@ -6,6 +6,7 @@ import { useAuthStore } from '../store/authStore';
 import { calcolaTotali, prossimoNumero, preventivoVuoto, STATI_PREVENTIVO, type Preventivo, type StatoPreventivo } from '../utils/preventivi';
 import { esportaPreventivoPdf } from '../utils/preventivoPdf';
 import { PreventivoForm } from '../components/preventivi/PreventivoForm';
+import { nomeCliente } from '../utils/saluto';
 
 const euro = (v: number) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v);
 
@@ -37,7 +38,7 @@ export const Preventivi: React.FC = () => {
   };
 
   const elimina = async (p: Preventivo) => {
-    if (!confirm(`Eliminare il preventivo di ${p.cliente}?`)) return;
+    if (!confirm(`Eliminare il preventivo di ${nomeCliente(p.cliente)}?`)) return;
     const { error } = await supabase.from('preventivi').delete().eq('id', p.id!);
     if (error) return toast.error('Errore nell\'eliminazione');
     toast.success('Preventivo eliminato');
@@ -75,7 +76,7 @@ export const Preventivi: React.FC = () => {
               {visibili.map((p) => (
                 <tr key={p.id} className="hover:bg-ink-50/60 dark:hover:bg-gray-700/50" data-testid={`preventivo-riga-${p.id}`}>
                   <td className="whitespace-nowrap px-6 py-3 text-sm text-ink-600">{new Date(`${p.data}T00:00:00`).toLocaleDateString('it-IT')}</td>
-                  <td className="px-6 py-3 text-sm text-ink-900 dark:text-gray-100">{p.cliente}</td>
+                  <td className="px-6 py-3 text-sm text-ink-900 dark:text-gray-100">{nomeCliente(p.cliente)}</td>
                   <td className="max-w-xs truncate px-6 py-3 text-sm text-ink-600">{p.oggetto || '-'}</td>
                   <td className="whitespace-nowrap px-6 py-3 text-sm font-semibold tabular-nums text-ink-900 dark:text-white">{euro(calcolaTotali(p).totale)}</td>
                   <td className="px-6 py-3">

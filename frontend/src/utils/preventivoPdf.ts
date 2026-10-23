@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { calcolaTotali, type Preventivo } from './preventivi';
-import { salutoAutomatico } from './saluto';
+import { nomeCliente, salutoAutomatico, soggetti } from './saluto';
 
 export const STUDIO = {
   firma: 'Geom. Andrea ZUCARO',
@@ -65,12 +65,17 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
 
   const xC = 118;
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...NERO).text('Spett.le', xC - 22, 68);
-  doc.setFont('helvetica', 'bolditalic').text(p.cliente.toUpperCase(), xC, 68);
-  doc.setLineWidth(0.2).setDrawColor(...NERO).line(xC, 69, xC + doc.getTextWidth(p.cliente.toUpperCase()), 69);
+  doc.setFont('helvetica', 'bolditalic');
+  const nomi = soggetti(p.cliente).map((n) => n.toUpperCase());
+  nomi.forEach((n, i) => {
+    doc.text(n, xC, 68 + i * 5);
+    doc.setLineWidth(0.2).setDrawColor(...NERO).line(xC, 69 + i * 5, xC + doc.getTextWidth(n), 69 + i * 5);
+  });
+  const yInd = 73.5 + (nomi.length - 1) * 5;
   doc.setFont('helvetica', 'italic').setFontSize(9);
   const righeCliente = [...p.indirizzo_cliente.split('\n'), p.codice_fiscale_cliente].map((r) => r.trim().toUpperCase()).filter(Boolean);
-  righeCliente.forEach((r, i) => doc.text(r, xC, 73.5 + i * 4.3));
-  let y = Math.max(88, 77 + righeCliente.length * 4.3);
+  righeCliente.forEach((r, i) => doc.text(r, xC, yInd + i * 4.3));
+  let y = Math.max(88, yInd + 3.5 + righeCliente.length * 4.3);
 
   const oggetto = p.oggetto || `prestazioni professionali relative all'immobile sito in ${[p.citta_immobile, p.indirizzo_immobile].filter(Boolean).join(', ')}.`;
   doc.setFont('helvetica', 'bold').setFontSize(10.5).text('Oggetto:', M, y);
@@ -124,8 +129,10 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   y += 15;
 
   doc.setFont('helvetica', 'italic').setFontSize(8.8);
+  let sottoVoci = false;
   p.note.split('\n').map((r) => r.trim()).filter(Boolean).forEach((r) => {
-    const sotto = r.startsWith('-');
+    const sotto = r.startsWith('-') || sottoVoci;
+    if (!sotto && r.endsWith(':')) sottoVoci = true;
     const testo = sotto ? r.replace(/^-\s*/, '') : r;
     const x = sotto ? M + 18 : M + 8;
     const righe = doc.splitTextToSize(testo, W - M - x);
@@ -146,5 +153,5 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   doc.setLineWidth(0.3).line(36, y + 36, 94, y + 36).line(116, y + 36, 174, y + 36);
 
   piede();
-  doc.save(`Preventivo ${p.cliente} ${p.data}.pdf`);
+  doc.save(`Preventivo ${nomeCliente(p.cliente)} ${p.data}.pdf`);
 };

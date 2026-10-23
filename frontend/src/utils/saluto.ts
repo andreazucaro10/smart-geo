@@ -12,11 +12,15 @@ const genere = (nome: string): 'F' | 'M' | null => {
 };
 
 export const soggetti = (cliente: string) =>
-  cliente.split(/\s+-\s+|\s*[,;/&]\s*|\s+e\s+/i).map((s) => s.trim()).filter(Boolean);
+  (cliente.includes('\n') ? cliente.split('\n') : cliente.split(/\s+-\s+|\s*[,;/&]\s*|\s+e\s+/i)).map((s) => s.trim()).filter(Boolean);
+
+export const nomeCliente = (cliente: string) => soggetti(cliente).join(' - ');
+
+const conTitolo = (nome: string) => `${genere(nome) === 'F' ? 'Sig.ra' : 'Sig.'} ${nome}`;
 
 export const salutoAutomatico = (cliente: string) => {
-  const nomi = soggetti(cliente).map(titolo);
-  if (nomi.length === 0) return 'Gentile Sig.';
-  if (nomi.length > 1) return `Gentili Sig. ${nomi.slice(0, -1).join(', ')} e ${nomi[nomi.length - 1]}`;
-  return `${genere(nomi[0]) === 'F' ? 'Gentile Sig.ra' : 'Gentile Sig.'} ${nomi[0]}`;
+  const nomi = soggetti(cliente).map(titolo).map(conTitolo);
+  if (nomi.length === 0) return 'Gentile';
+  if (nomi.length === 1) return `Gentile ${nomi[0]}`;
+  return `Gentili ${nomi.slice(0, -1).join(', ')} e ${nomi[nomi.length - 1]}`;
 };

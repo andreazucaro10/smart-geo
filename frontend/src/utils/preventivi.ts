@@ -52,9 +52,9 @@ export const NOTE_PREDEFINITE = [
   'suddetto preventivo di spesa ha una validità temporanea pari a trenta giorni;',
   'sono previsti un acconto pari al 50 % ed un saldo a conclusione delle prestazioni;',
   'dal presente preventivo di spesa sono da intendersi esclusi:',
-  '- sanzione amministrativa minima pari a 516,00 € per opere riconducibili ad abusi (soggetta ad eventuale conguaglio a seguito di istruttoria);',
-  '- possibili richieste aggiuntive da parte degli enti preposti che non siano imputabili alla parte;',
-  '- particolari prestazioni professionali non elencate.',
+  'sanzione amministrativa minima pari a 516,00 € per opere riconducibili ad abusi (soggetta ad eventuale conguaglio a seguito di istruttoria);',
+  'possibili richieste aggiuntive da parte degli enti preposti che non siano imputabili alla parte;',
+  'particolari prestazioni professionali non elencate.',
 ].join('\n');
 
 const n = (v: unknown) => Number(v) || 0;
@@ -90,7 +90,7 @@ export const preventivoVuoto = (numero: string): Preventivo => ({
   indirizzo_immobile: '',
   citta_immobile: '',
   voci: [],
-  spese_interne: [],
+  spese_interne: ([['comune', 6], ['catasto', 4], ['varie', 6]] as const).flatMap(([categoria, n]) => Array.from({ length: n }, () => ({ categoria, descrizione: '', importo: 0 }))),
   bollo: 4,
   note: NOTE_PREDEFINITE,
   stato: 'bozza',

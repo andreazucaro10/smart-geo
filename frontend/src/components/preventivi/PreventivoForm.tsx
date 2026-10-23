@@ -5,11 +5,10 @@ import { supabase } from '../../services/supabase';
 import { calcolaTotali, STATI_PREVENTIVO, type Preventivo } from '../../utils/preventivi';
 import { esportaPreventivoPdf } from '../../utils/preventivoPdf';
 import { caricaPrestazioni, type Prestazione } from '../PrestazioniSection';
-import { CommittenteSelect } from '../CommittenteSelect';
 import { VociPreventivo } from './VociPreventivo';
 import { RigheEditor } from './RigheEditor';
 import { SpeseInterne } from './SpeseInterne';
-import { salutoAutomatico } from '../../utils/saluto';
+import { nomeCliente, salutoAutomatico } from '../../utils/saluto';
 
 const euro = (v: number) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v);
 
@@ -38,15 +37,17 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
 
   const set = <K extends keyof Preventivo>(k: K, v: Preventivo[K]) => setP((prev) => ({ ...prev, [k]: v }));
   const input = (k: 'codice_fiscale_cliente' | 'indirizzo_immobile' | 'citta_immobile', placeholder = '') => (
-    <input value={p[k]} onChange={(e) => set(k, e.target.value)} placeholder={placeholder} className="input w-full" data-testid={`preventivo-${k}-input`} />
+    <input value={p[k]} onChange={(e) => set(k, e.target.value)} placeholder={placeholder} autoComplete="off" className="input w-full" data-testid={`preventivo-${k}-input`} />
   );
+  const nomi = [0, 1, 2, 3].map((i) => p.cliente.split('\n')[i] || '');
+  const setNome = (i: number, v: string) => setP((prev) => ({ ...prev, cliente: nomi.map((n, k) => (k === i ? v : n)).join('\n'), saluto: '' }));
 
   const salva = async (poiPdf = false) => {
     if (!p.cliente.trim()) return toast.error('Inserisci il cliente');
     if (p.voci.length === 0) return toast.error('Aggiungi almeno una prestazione');
     setSalvando(true);
     const { id, ...dati } = p;
-    const payload = { ...dati, updated_at: new Date().toISOString() };
+    const payload = { ...dati, cliente: nomi.map((n) => n.trim()).filter(Boolean).join('\n'), updated_at: new Date().toISOString() };
     const { data, error } = id
       ? await supabase.from('preventivi').update(payload).eq('id', id).select().single()
       : await supabase.from('preventivi').insert([payload]).select().single();
@@ -61,7 +62,7 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-2 sm:p-6" data-testid="preventivo-form">
       <div className="w-full max-w-5xl rounded-xl bg-white shadow-xl dark:bg-gray-800">
         <header className="flex items-center justify-between border-b border-ink-100 px-6 py-4 dark:border-gray-700">
-          <h2 className="text-lg font-bold text-ink-900 dark:text-white">{p.id ? `Preventivo ${p.cliente}` : 'Nuovo preventivo'}</h2>
+          <h2 className="text-lg font-bold text-ink-900 dark:text-white">{p.id ? `Preventivo ${nomeCliente(p.cliente)}` : 'Nuovo preventivo'}</h2>
           <button onClick={onClose} className="text-ink-400 hover:text-ink-700" data-testid="preventivo-chiudi"><X className="h-6 w-6" /></button>
         </header>
 
@@ -78,16 +79,24 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <Campo label="Cliente *"><CommittenteSelect campo="nominativo" value={p.cliente} onChange={(v) => setP((prev) => ({ ...prev, cliente: v, saluto: '' }))} testId="preventivo-cliente-input" placeholder="Cliente dalla rubrica" /></Campo>
-            <Campo label="Indirizzo cliente (una riga per voce)">
-              <textarea rows={2} value={p.indirizzo_cliente} onChange={(e) => set('indirizzo_cliente', e.target.value)} placeholder={'VIA PO N° 4\n10099 SAN MAURO TORINESE TO'} className="input w-full text-sm" data-testid="preventivo-indirizzo_cliente-input" />
+            <Campo label="Clienti (fino a 4) *">
+              <div className="space-y-1.5">
+                {nomi.map((n, i) => (
+                  <input key={i} value={n} onChange={(e) => setNome(i, e.target.value)} placeholder={`Nome e cognome cliente ${i + 1}`} autoComplete="off" className="input w-full" data-testid={`preventivo-cliente-${i}-input`} />
+                ))}
+              </div>
             </Campo>
-            <Campo label="Codice fiscale / P.IVA cliente">{input('codice_fiscale_cliente')}</Campo>
-            <Campo label="Saluto nella lettera (automatico, modificabile)">
+            <Campo label="Indirizzo cliente (una riga per voce)">
+              <textarea rows={4} autoComplete="off" value={p.indirizzo_cliente} onChange={(e) => set('indirizzo_cliente', e.target.value)} placeholder={'VIA PO N° 4\n10099 SAN MAURO TORINESE TO'} className="input h-auto w-full text-sm" data-testid="preventivo-indirizzo_cliente-input" />
+            </Campo>
+            <div className="space-y-4">
+              <Campo label="Codice fiscale / P.IVA cliente">{input('codice_fiscale_cliente')}</Campo>
+              <Campo label="Immobile: indirizzo">{input('indirizzo_immobile', 'Indirizzo immobile')}</Campo>
+              <Campo label="Immobile: città">{input('citta_immobile', 'Città')}</Campo>
+            </div>
+            <Campo label="Saluto nella lettera (automatico, modificabile)" className="md:col-span-3">
               <input value={p.saluto || salutoAutomatico(p.cliente)} onChange={(e) => set('saluto', e.target.value)} className="input w-full" data-testid="preventivo-saluto-input" />
             </Campo>
-            <Campo label="Immobile: indirizzo"><CommittenteSelect campo="indirizzo" value={p.indirizzo_immobile} onChange={(v) => set('indirizzo_immobile', v)} testId="preventivo-immobile-input" placeholder="Indirizzo immobile" /></Campo>
-            <Campo label="Immobile: città"><CommittenteSelect campo="citta" value={p.citta_immobile} onChange={(v) => set('citta_immobile', v)} testId="preventivo-citta-input" placeholder="Città" /></Campo>
             <Campo label="Oggetto" className="md:col-span-3"><input value={p.oggetto} onChange={(e) => set('oggetto', e.target.value)} placeholder="Lascia vuoto per: prestazioni professionali relative all'immobile sito in città, via" className="input w-full" data-testid="preventivo-oggetto-input" /></Campo>
           </div>
 
@@ -97,7 +106,7 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
             <div>
-              <span className="mb-1 block text-xs font-medium text-ink-600 dark:text-gray-300">Note e condizioni (compaiono nel PDF, le righe che iniziano con "-" sono sotto-voci)</span>
+              <span className="mb-1 block text-xs font-medium text-ink-600 dark:text-gray-300">Note e condizioni (compaiono nel PDF; le righe dopo una nota che finisce con ":" sono sotto-voci)</span>
               <RigheEditor value={p.note} onChange={(v) => set('note', v)} testId="preventivo-note" placeholder="nota" aggiungi="Aggiungi nota" />
             </div>
             <div className="rounded-xl bg-ink-50 p-4 text-sm dark:bg-gray-700/50" data-testid="preventivo-riepilogo">
