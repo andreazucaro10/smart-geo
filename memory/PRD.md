@@ -75,6 +75,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-21: Dashboard — etichette sezioni come menu laterale, solo "Onorario" nel riquadro fatturato; filtro "Non pagate" in Comune/Catasto, Varie, APE esclude omaggi e saltate (APE: annullate)
 - 2026-10-21: Mobile — Agenda settimanale con vista giorno per giorno su smartphone (linguette giorno trascinabili, pressione prolungata per trascinare, tocco per modificare, cestino sempre visibile); celle tabelle più compatte e titoli ridotti sotto 640px
 - 2026-10-21: Spese automatiche — saldo tasse anno = tasse Contabilità − acconti dell'anno già pagati (min 0); contributo integrativo anno = 5% onorario dell'anno (versato l'anno dopo); acconti = 50% tasse anno precedente dal 2027 (2026 manuali 533 €)
+- 2026-10-21: Spese — voci variabili automatiche create ogni anno con l'anno corretto nella descrizione e data di scadenza ereditata dalla stessa voce degli anni precedenti (default 30/06, 30/11, 30/09); saldo/contributo dell'anno precedente restano aggiornati durante l'anno di pagamento (dal 2026); costi fissi riproposti ogni anno
 
 ## Prioritized backlog
 - P0: modifiche richieste dall'utente (da definire)
