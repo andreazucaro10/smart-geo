@@ -8,6 +8,7 @@ import { caricaPrestazioni, type Prestazione } from '../PrestazioniSection';
 import { CommittenteSelect } from '../CommittenteSelect';
 import { VociPreventivo } from './VociPreventivo';
 import { SpeseInterne } from './SpeseInterne';
+import { salutoAutomatico } from '../../utils/saluto';
 
 const euro = (v: number) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v);
 
@@ -76,17 +77,13 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <Campo label="Cliente *"><CommittenteSelect campo="nominativo" value={p.cliente} onChange={(v) => set('cliente', v)} testId="preventivo-cliente-input" placeholder="Cliente dalla rubrica" /></Campo>
+            <Campo label="Cliente *"><CommittenteSelect campo="nominativo" value={p.cliente} onChange={(v) => setP((prev) => ({ ...prev, cliente: v, saluto: '' }))} testId="preventivo-cliente-input" placeholder="Cliente dalla rubrica" /></Campo>
             <Campo label="Indirizzo cliente (una riga per voce)">
               <textarea rows={2} value={p.indirizzo_cliente} onChange={(e) => set('indirizzo_cliente', e.target.value)} placeholder={'VIA PO N° 4\n10099 SAN MAURO TORINESE TO'} className="input w-full text-sm" data-testid="preventivo-indirizzo_cliente-input" />
             </Campo>
             <Campo label="Codice fiscale / P.IVA cliente">{input('codice_fiscale_cliente')}</Campo>
-            <Campo label="Saluto nella lettera">
-              <div className="flex gap-1" role="radiogroup">
-                {['Gentile Signore', 'Gentile Signora'].map((s) => (
-                  <button key={s} type="button" onClick={() => set('saluto', s)} className={`flex-1 rounded-md px-3 py-2 text-sm font-medium ring-1 transition-colors ${p.saluto === s ? 'bg-ink-900 text-white ring-ink-900' : 'text-ink-600 ring-ink-200 hover:bg-ink-50'}`} data-testid={`preventivo-saluto-${s.split(' ')[1].toLowerCase()}`}>{s}</button>
-                ))}
-              </div>
+            <Campo label="Saluto nella lettera (automatico, modificabile)">
+              <input value={p.saluto || salutoAutomatico(p.cliente)} onChange={(e) => set('saluto', e.target.value)} className="input w-full" data-testid="preventivo-saluto-input" />
             </Campo>
             <Campo label="Immobile: indirizzo"><CommittenteSelect campo="indirizzo" value={p.indirizzo_immobile} onChange={(v) => set('indirizzo_immobile', v)} testId="preventivo-immobile-input" placeholder="Indirizzo immobile" /></Campo>
             <Campo label="Immobile: città"><CommittenteSelect campo="citta" value={p.citta_immobile} onChange={(v) => set('citta_immobile', v)} testId="preventivo-citta-input" placeholder="Città" /></Campo>

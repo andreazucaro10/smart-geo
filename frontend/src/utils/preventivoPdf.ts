@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { calcolaTotali, type Preventivo } from './preventivi';
+import { salutoAutomatico } from './saluto';
 
 export const STUDIO = {
   firma: 'Geom. Andrea ZUCARO',
@@ -82,7 +83,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   y += righeOgg.length * 4.5 + 6;
 
   doc.setFont('helvetica', 'italic').setFontSize(9);
-  const intro = doc.splitTextToSize(`${p.saluto || 'Gentile Signore/Signora'},\nringraziando per la gradita richiesta formulo di seguito la previsione di spesa comprensiva di onorario, cassa di previdenza e assistenza geometri e spese anticipate per Vs conto relativi a quanto riportato di seguito.`, W - 2 * M);
+  const intro = doc.splitTextToSize(`${p.saluto || salutoAutomatico(p.cliente)},\nringraziando per la gradita richiesta formulo di seguito la previsione di spesa comprensiva di onorario, cassa di previdenza e assistenza geometri e spese anticipate per Vs conto relativi a quanto riportato di seguito.`, W - 2 * M);
   doc.text(intro, M, y);
   y += intro.length * 4.2 + 6;
 
