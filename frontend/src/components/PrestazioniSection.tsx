@@ -58,7 +58,8 @@ export const PrestazioniSection: React.FC = () => {
     <tr className="bg-ink-50 dark:bg-gray-700/50" data-testid="prestazioni-form">
       <td className="px-6 py-3">
         <input autoFocus value={form.descrizione} onChange={(e) => setForm({ ...form, descrizione: e.target.value })} placeholder="Es. SEGNALAZIONE CERTIFICATA DI INIZIO ATTIVITÀ - S.C.I.A." className="input w-full" data-testid="prestazioni-descrizione-input" />
-        <textarea rows={4} value={form.dettagli} onChange={(e) => setForm({ ...form, dettagli: e.target.value })} placeholder="Attività comprese (consistente in), una per riga" className="input mt-2 w-full text-sm" data-testid="prestazioni-dettagli-input" />
+        <span className="mt-3 block text-xs font-medium text-ink-600">Righe di default (consistente in) — una attività per riga, inserite in automatico nel preventivo</span>
+        <textarea rows={Math.max(6, form.dettagli.split('\n').length + 1)} value={form.dettagli} onChange={(e) => setForm({ ...form, dettagli: e.target.value })} placeholder="Una attività per riga" className="input mt-1 h-auto w-full text-sm leading-relaxed" data-testid="prestazioni-dettagli-input" />
       </td>
       <td className="px-6 py-3 align-top">
         <input type="number" step="0.01" min="0" value={form.onorario} onChange={(e) => setForm({ ...form, onorario: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && salva()} placeholder="0,00" className="input w-36" data-testid="prestazioni-onorario-input" />
@@ -102,7 +103,7 @@ export const PrestazioniSection: React.FC = () => {
               <tr key={p.id} data-testid={`prestazione-riga-${p.id}`}>
                 <td className="px-6 py-3 text-sm text-gray-900 dark:text-gray-100">
                   <span className="font-medium">{p.descrizione}</span>
-                  {p.dettagli && <span className="block text-xs text-ink-500">{p.dettagli.split('\n').filter(Boolean).length} attività comprese</span>}
+                  {p.dettagli && <ol className="mt-1 list-decimal pl-5 text-xs text-ink-500">{p.dettagli.split('\n').filter(Boolean).map((r, k) => <li key={k}>{r}</li>)}</ol>}
                 </td>
                 <td className="px-6 py-3 text-sm font-semibold tabular-nums text-gray-900 dark:text-gray-100">{euro(Number(p.onorario))}</td>
                 <td className="px-6 py-3 text-right">

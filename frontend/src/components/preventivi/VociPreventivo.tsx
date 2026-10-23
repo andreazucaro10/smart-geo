@@ -38,7 +38,7 @@ export const VociPreventivo: React.FC<Props> = ({ voci, prestazioni, onChange })
           <div key={i} className="flex items-start gap-2 rounded-lg border border-ink-100 p-2 dark:border-gray-700" data-testid={`preventivo-voce-${i}`}>
             <div className="flex-1 space-y-1.5">
               <input value={v.descrizione} onChange={(e) => aggiorna(i, 'descrizione', e.target.value)} placeholder="Titolo prestazione (es. SEGNALAZIONE CERTIFICATA DI INIZIO ATTIVITÀ - S.C.I.A.)" className="input w-full py-1.5 text-sm font-semibold" data-testid={`preventivo-voce-descrizione-${i}`} />
-              <textarea rows={5} value={v.dettagli || ''} onChange={(e) => aggiorna(i, 'dettagli', e.target.value)} placeholder="Attività comprese, una per riga" className="input w-full resize-y py-1.5 text-sm" data-testid={`preventivo-voce-dettagli-${i}`} />
+              <textarea rows={Math.max(3, (v.dettagli || '').split('\n').length + 1)} value={v.dettagli || ''} onChange={(e) => aggiorna(i, 'dettagli', e.target.value)} placeholder="Attività comprese, una per riga" className="input h-auto w-full resize-y py-1.5 text-sm leading-relaxed" data-testid={`preventivo-voce-dettagli-${i}`} />
             </div>
             <div className="relative w-32 shrink-0">
               <input type="number" step="0.01" min="0" value={v.onorario || ''} onChange={(e) => aggiorna(i, 'onorario', e.target.value)} className="input w-full py-1.5 pr-6 text-right text-sm tabular-nums" data-testid={`preventivo-voce-onorario-${i}`} />
