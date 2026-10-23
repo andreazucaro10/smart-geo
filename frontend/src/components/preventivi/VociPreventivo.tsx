@@ -15,7 +15,7 @@ export const VociPreventivo: React.FC<Props> = ({ voci, prestazioni, onChange })
 
   const aggiungiPrestazione = (id: string) => {
     const p = prestazioni.find((x) => x.id === Number(id));
-    if (p) onChange([...voci, { descrizione: p.descrizione, onorario: Number(p.onorario) }]);
+    if (p) onChange([...voci, { descrizione: p.descrizione, dettagli: p.dettagli || '', onorario: Number(p.onorario) }]);
   };
 
   return (
@@ -27,7 +27,7 @@ export const VociPreventivo: React.FC<Props> = ({ voci, prestazioni, onChange })
             <option value="">+ Aggiungi prestazione…</option>
             {prestazioni.map((p) => <option key={p.id} value={p.id}>{p.descrizione}</option>)}
           </select>
-          <button type="button" onClick={() => onChange([...voci, { descrizione: '', onorario: 0 }])} className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50" data-testid="preventivo-aggiungi-voce-libera">
+          <button type="button" onClick={() => onChange([...voci, { descrizione: '', dettagli: '', onorario: 0 }])} className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50" data-testid="preventivo-aggiungi-voce-libera">
             <Plus className="h-3.5 w-3.5" /> Voce libera
           </button>
         </div>
@@ -35,8 +35,11 @@ export const VociPreventivo: React.FC<Props> = ({ voci, prestazioni, onChange })
       <div className="space-y-2">
         {voci.length === 0 && <p className="rounded-lg border border-dashed border-ink-200 py-4 text-center text-sm text-ink-500">Scegli una prestazione dal menu: l'onorario viene proposto in automatico e puoi modificarlo.</p>}
         {voci.map((v, i) => (
-          <div key={i} className="flex items-center gap-2" data-testid={`preventivo-voce-${i}`}>
-            <textarea rows={1} value={v.descrizione} onChange={(e) => aggiorna(i, 'descrizione', e.target.value)} placeholder="Descrizione prestazione" className="input min-h-[38px] flex-1 resize-y py-1.5 text-sm" data-testid={`preventivo-voce-descrizione-${i}`} />
+          <div key={i} className="flex items-start gap-2 rounded-lg border border-ink-100 p-2 dark:border-gray-700" data-testid={`preventivo-voce-${i}`}>
+            <div className="flex-1 space-y-1.5">
+              <input value={v.descrizione} onChange={(e) => aggiorna(i, 'descrizione', e.target.value)} placeholder="Titolo prestazione (es. SEGNALAZIONE CERTIFICATA DI INIZIO ATTIVITÀ - S.C.I.A.)" className="input w-full py-1.5 text-sm font-semibold" data-testid={`preventivo-voce-descrizione-${i}`} />
+              <textarea rows={5} value={v.dettagli || ''} onChange={(e) => aggiorna(i, 'dettagli', e.target.value)} placeholder="Attività comprese, una per riga" className="input w-full resize-y py-1.5 text-sm" data-testid={`preventivo-voce-dettagli-${i}`} />
+            </div>
             <div className="relative w-32 shrink-0">
               <input type="number" step="0.01" min="0" value={v.onorario || ''} onChange={(e) => aggiorna(i, 'onorario', e.target.value)} className="input w-full py-1.5 pr-6 text-right text-sm tabular-nums" data-testid={`preventivo-voce-onorario-${i}`} />
               <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-ink-400">€</span>

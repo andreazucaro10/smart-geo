@@ -80,6 +80,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-23: PagamentoToggle — linea verticale di divisione nello stato acconto; icone flag leggermente più sottili
 - 2026-10-23: Contorni cerchi flag 1.5px e linea divisoria acconto 1px
 - 2026-10-23: Sezione Preventivi (/preventivi; tabelle preventivi con RLS per utente e prestazioni): prestazioni con onorario preimpostato in Parametri ("Prestazioni e onorari"), voci modificabili, calcolo spese interno nascosto (colonne Comune/Catasto/Regione/Varie/Tasse, nel PDF solo il totale), Cassa 5% + bollo 2 € oltre 77,47 €, stati Bozza/Inviato/Accettato/Rifiutato, PDF con jsPDF (utils/preventivoPdf.ts, segnaposto dati studio in STUDIO)
+- 2026-10-23: Preventivi rifatti sul modello dell'utente: prestazioni con elenco "consistente in", cliente con indirizzo multiriga + CF + saluto, spese interne a colonne (Comune/Catasto/Regione/Varie + Tasse automatiche = (onorario+bollo)×78%×aliquota), spese al cliente arrotondate all'euro superiore, bollo modificabile (default 4 €), condizioni predefinite, PDF con logo centrato, tabella DESCRIZIONE/IMPORTO NETTO, TOTALE PRESTAZIONE, firma e piè di pagina con dati studio
 
 ## Prioritized backlog
 - P0: modifiche richieste dall'utente (da definire)

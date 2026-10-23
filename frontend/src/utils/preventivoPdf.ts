@@ -2,14 +2,21 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { calcolaTotali, type Preventivo } from './preventivi';
 
-// Dati dello studio stampati nel preventivo: sostituire i segnaposto tra parentesi quadre
 export const STUDIO = {
-  nome: 'Geom. Andrea Zucaro',
-  righe: ['[Indirizzo studio]', '[Telefono] · [Email]', 'P.IVA [Partita IVA]'],
+  firma: 'Geom. Andrea ZUCARO',
+  luogo: 'San Mauro Torinese',
+  piede: [
+    ['Geometra Andrea Zucaro', 'Via Monte Grappa n\u00b0 10', 'San Mauro Torinese (TO)'],
+    ['C.F. ZCRNDR00D10L219O', 'Partita IVA: 12658470013', 'N\u00b0 iscrizione albo: 10347'],
+    ['studio@geometrazucaro.it', 'andrea.zucaro@geopec.it', 'Cellulare: 371 361 7406'],
+  ],
 };
 
-const euro = (v: number) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v);
-const dataIt = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString('it-IT');
+const importo = (v: number) => new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+const dataLunga = (d: string) => {
+  const s = new Date(`${d}T00:00:00`).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+  return s.replace(/ (\p{L})/u, (_, c) => ` ${c.toUpperCase()}`);
+};
 
 const caricaLogo = async () => {
   const blob = await fetch('/logo-az.png').then((r) => r.blob());
@@ -20,97 +27,125 @@ const caricaLogo = async () => {
   });
 };
 
+const NERO: [number, number, number] = [20, 20, 20];
+// Helvetica standard non ha apostrofi tipografici
+const pulisci = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, '...');
+const GRIGIO: [number, number, number] = [120, 120, 120];
+const W = 210;
+const M = 16;
+const FONDO = 262;
+
 export const esportaPreventivoPdf = async (p: Preventivo) => {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-  const W = 210;
-  const M = 18;
   const t = calcolaTotali(p);
-  const scuro: [number, number, number] = [30, 41, 59];
-  const grigio: [number, number, number] = [100, 116, 139];
+  p = { ...p, cliente: pulisci(p.cliente), saluto: pulisci(p.saluto || ''), oggetto: pulisci(p.oggetto), note: pulisci(p.note), indirizzo_cliente: pulisci(p.indirizzo_cliente), voci: p.voci.map((v) => ({ ...v, descrizione: pulisci(v.descrizione), dettagli: pulisci(v.dettagli || '') })) };
+  let logo = '';
+  try { logo = await caricaLogo(); } catch { /* logo non disponibile */ }
 
-  try {
-    doc.addImage(await caricaLogo(), 'PNG', M, 14, 18, 18);
-  } catch {
-    /* logo non disponibile */
-  }
-  doc.setFont('helvetica', 'bold').setFontSize(13).setTextColor(...scuro).text(STUDIO.nome, M + 22, 20);
-  doc.setFont('helvetica', 'normal').setFontSize(8.5).setTextColor(...grigio);
-  STUDIO.righe.forEach((r, i) => doc.text(r, M + 22, 25 + i * 4));
+  const piede = () => {
+    doc.setDrawColor(190).setLineWidth(0.3).line(M, 272, W - M, 272);
+    doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(...GRIGIO);
+    STUDIO.piede.forEach((col, c) => col.forEach((r, i) => doc.text(r, M + 30 + c * 59, 278 + i * 5, { align: 'center' })));
+  };
+  const spazio = (h: number, y: number) => {
+    if (y + h <= FONDO) return y;
+    piede();
+    doc.addPage();
+    return 22;
+  };
 
-  doc.setFont('helvetica', 'bold').setFontSize(20).setTextColor(...scuro).text('PREVENTIVO', W - M, 21, { align: 'right' });
-  doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...grigio);
-  doc.text(`N. ${p.numero}`, W - M, 27, { align: 'right' });
-  doc.text(`Data ${dataIt(p.data)}`, W - M, 31.5, { align: 'right' });
+  if (logo) doc.addImage(logo, 'PNG', W / 2 - 13, 12, 26, 22);
+  doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(...GRIGIO).setCharSpace(1);
+  doc.text('GEOMETRA', W / 2, 38, { align: 'center' });
+  doc.text('ANDREA ZUCARO', W / 2, 42, { align: 'center' });
+  doc.setCharSpace(0).setDrawColor(190).setLineWidth(0.3).line(M, 47, W - M, 47);
 
-  doc.setDrawColor(203, 213, 225).setLineWidth(0.3).line(M, 40, W - M, 40);
+  doc.setFontSize(10).setTextColor(...NERO).text(`${STUDIO.luogo}, l\u00ec ${dataLunga(p.data)}`, M, 57);
+  doc.setFontSize(7.5).setTextColor(...GRIGIO).text(`Preventivo n. ${p.numero}`, W - M, 57, { align: 'right' });
 
-  let y = 48;
-  doc.setFontSize(8).setTextColor(...grigio).text('SPETT.LE', M, y);
-  doc.setFont('helvetica', 'bold').setFontSize(11).setTextColor(...scuro).text(p.cliente || '-', M, y + 5.5);
-  doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...grigio);
-  [p.indirizzo_cliente, p.email_cliente].filter(Boolean).forEach((r, i) => doc.text(r, M, y + 10.5 + i * 4.5));
+  const xC = 118;
+  doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...NERO).text('Spett.le', xC - 22, 68);
+  doc.setFont('helvetica', 'bolditalic').text(p.cliente.toUpperCase(), xC, 68);
+  doc.setLineWidth(0.2).setDrawColor(...NERO).line(xC, 69, xC + doc.getTextWidth(p.cliente.toUpperCase()), 69);
+  doc.setFont('helvetica', 'italic').setFontSize(9);
+  const righeCliente = [...p.indirizzo_cliente.split('\n'), p.codice_fiscale_cliente].map((r) => r.trim().toUpperCase()).filter(Boolean);
+  righeCliente.forEach((r, i) => doc.text(r, xC, 73.5 + i * 4.3));
+  let y = Math.max(88, 77 + righeCliente.length * 4.3);
 
-  if (p.indirizzo_immobile || p.citta_immobile) {
-    doc.setFontSize(8).text('IMMOBILE', W / 2 + 10, y);
-    doc.setFontSize(10).setTextColor(...scuro).text([p.indirizzo_immobile, p.citta_immobile].filter(Boolean).join(', '), W / 2 + 10, y + 5.5, { maxWidth: W / 2 - M - 10 });
-  }
+  const oggetto = p.oggetto || `prestazioni professionali inerenti all'immobile sito in ${[p.citta_immobile, p.indirizzo_immobile].filter(Boolean).join(', ')}.`;
+  doc.setFont('helvetica', 'bold').setFontSize(10.5).text('Oggetto:', M, y);
+  doc.setFont('helvetica', 'normal').setFontSize(9.5);
+  const righeOgg = doc.splitTextToSize(oggetto, W - 2 * M - 18);
+  righeOgg.forEach((r: string, i: number) => {
+    doc.text(r, M + 17, y + i * 4.5);
+    doc.line(M + 17, y + 0.8 + i * 4.5, M + 17 + doc.getTextWidth(r), y + 0.8 + i * 4.5);
+  });
+  y += righeOgg.length * 4.5 + 6;
 
-  y += 26;
-  if (p.oggetto) {
-    doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(...scuro).text('Oggetto:', M, y);
-    const righe = doc.setFont('helvetica', 'normal').splitTextToSize(p.oggetto, W - 2 * M - 18);
-    doc.text(righe, M + 17, y);
-    y += righe.length * 4.5 + 4;
-  }
+  doc.setFont('helvetica', 'italic').setFontSize(9);
+  const intro = doc.splitTextToSize(`${p.saluto || `Gentile ${p.cliente}`},\nringraziando per la gradita richiesta, formulo di seguito la previsione di spesa comprensiva di onorario, cassa di previdenza e assistenza geometri e spese anticipate per Vs conto relativi a quanto riportato di seguito.`, W - 2 * M);
+  doc.text(intro, M, y);
+  y += intro.length * 4.2 + 6;
 
-  const corpo: (string | number)[][] = p.voci.map((v) => [v.descrizione, euro(Number(v.onorario) || 0)]);
-  if (t.spese > 0) corpo.push(['Spese, diritti e oneri anticipati', euro(t.spese)]);
+  p.voci.forEach((v) => {
+    const dettagli = (v.dettagli || '').split('\n').map((r) => r.trim()).filter(Boolean);
+    y = spazio(8 + Math.min(dettagli.length, 3) * 4.6, y);
+    const titolo = v.descrizione.toUpperCase();
+    doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(...NERO).text(titolo, M, y);
+    const larghezza = doc.getTextWidth(titolo);
+    if (dettagli.length) doc.setFont('helvetica', 'normal').setFontSize(9).text('consistente in:', M + larghezza + 2, y);
+    y += 5.5;
+    doc.setFont('helvetica', 'italic').setFontSize(8.8);
+    dettagli.forEach((d) => {
+      const righe = doc.splitTextToSize(d, W - 2 * M - 8);
+      y = spazio(righe.length * 4.3, y);
+      doc.setFillColor(...NERO).triangle(M + 1, y - 2.4, M + 1, y - 0.4, M + 2.8, y - 1.4, 'F');
+      doc.text(righe, M + 7, y);
+      y += righe.length * 4.3 + 0.6;
+    });
+    y += 4;
+  });
 
+  y = spazio(52, y + 4);
   autoTable(doc, {
     startY: y,
     margin: { left: M, right: M },
-    head: [['Descrizione prestazione', 'Importo']],
-    body: corpo,
+    head: [['DESCRIZIONE', 'IMPORTO NETTO']],
+    body: [['Onorario', importo(t.onorario)], ['C.I.P.A.G. 5%', importo(t.cassa)], ['Spese anticipate per Vs conto', importo(t.spese)], ['Imposta di bollo', importo(t.bollo)]],
     theme: 'plain',
-    headStyles: { fillColor: scuro, textColor: 255, fontStyle: 'bold', fontSize: 9, cellPadding: 3 },
-    bodyStyles: { fontSize: 9.5, textColor: scuro, cellPadding: 3 },
-    alternateRowStyles: { fillColor: [248, 250, 252] },
-    columnStyles: { 1: { halign: 'right', cellWidth: 38 } },
-    didParseCell: (d) => { if (d.section === 'head' && d.column.index === 1) d.cell.styles.halign = 'right'; },
+    headStyles: { fillColor: NERO, textColor: 255, fontStyle: 'italic', fontSize: 9, halign: 'center', cellPadding: 1.6 },
+    bodyStyles: { fontStyle: 'italic', fontSize: 9.5, textColor: NERO, halign: 'center', cellPadding: 1.3 },
+    columnStyles: { 0: { cellWidth: 70 }, 1: { cellWidth: 'auto' } },
+    didParseCell: (d) => { if (d.column.index === 1) d.cell.styles.halign = 'right'; if (d.column.index === 1) d.cell.styles.cellPadding = { right: 28, top: 1.3, bottom: 1.3 }; },
+  });
+  y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 2;
+  doc.setLineWidth(0.5).setDrawColor(...NERO).rect(M, y, W - 2 * M, 7);
+  doc.setFont('helvetica', 'bolditalic').setFontSize(10.5).text('TOTALE PRESTAZIONE', M + 12, y + 5);
+  doc.text(`${importo(t.totale)} \u20ac`, W - M - 22, y + 5, { align: 'right' });
+  y += 15;
+
+  doc.setFont('helvetica', 'italic').setFontSize(8.8);
+  p.note.split('\n').map((r) => r.trim()).filter(Boolean).forEach((r) => {
+    const sotto = r.startsWith('-');
+    const testo = sotto ? r.replace(/^-\s*/, '') : r;
+    const x = sotto ? M + 18 : M + 8;
+    const righe = doc.splitTextToSize(testo, W - M - x);
+    y = spazio(righe.length * 4.2, y);
+    if (sotto) doc.text('-', x - 5, y);
+    else doc.setFillColor(...NERO).rect(x - 5, y - 2.2, 1.4, 1.4, 'F');
+    doc.text(righe, x, y);
+    y += righe.length * 4.2 + 0.8;
   });
 
-  y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 6;
-  const riepilogo: [string, number][] = [
-    ['Onorario', t.onorario],
-    ['Cassa Geometri 5%', t.cassa],
-    ...(t.spese > 0 ? [['Spese anticipate', t.spese] as [string, number]] : []),
-    ...(t.bollo > 0 ? [['Marca da bollo', t.bollo] as [string, number]] : []),
-  ];
-  const x1 = W - M - 80;
-  doc.setFontSize(9.5);
-  riepilogo.forEach(([l, v]) => {
-    doc.setFont('helvetica', 'normal').setTextColor(...grigio).text(l, x1, y);
-    doc.setTextColor(...scuro).text(euro(v), W - M, y, { align: 'right' });
-    y += 6;
-  });
-  doc.setFillColor(...scuro).rect(x1 - 4, y - 3, W - M - x1 + 4, 10, 'F');
-  doc.setFont('helvetica', 'bold').setFontSize(11).setTextColor(255).text('TOTALE', x1, y + 3.5);
-  doc.text(euro(t.totale), W - M - 2, y + 3.5, { align: 'right' });
-  y += 18;
+  y = spazio(48, y + 10);
+  doc.setFont('helvetica', 'bold').setFontSize(10.5).text('FIRMA PER ACCETTAZIONE', W / 2, y, { align: 'center' });
+  doc.setFont('helvetica', 'normal').setFontSize(10);
+  doc.text('Il committente', 65, y + 14, { align: 'center' });
+  doc.text('Il professionista', 145, y + 14, { align: 'center' });
+  doc.setFontSize(9.5).text('F.to digitalmente', 145, y + 30, { align: 'center' });
+  doc.setFont('helvetica', 'bold').setFontSize(9).text(STUDIO.firma, 145, y + 34.5, { align: 'center' });
+  doc.setLineWidth(0.3).line(36, y + 36, 94, y + 36).line(116, y + 36, 174, y + 36);
 
-  if (p.note) {
-    doc.setFont('helvetica', 'bold').setFontSize(9).setTextColor(...scuro).text('Note e condizioni', M, y);
-    const righe = doc.setFont('helvetica', 'normal').setTextColor(...grigio).splitTextToSize(p.note, W - 2 * M);
-    doc.text(righe, M, y + 5);
-    y += righe.length * 4.2 + 10;
-  }
-
-  const yFirma = Math.max(y + 10, 250);
-  doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...grigio);
-  doc.text('Per accettazione', M, yFirma);
-  doc.text(STUDIO.nome, W - M, yFirma, { align: 'right' });
-  doc.setDrawColor(148, 163, 184).line(M, yFirma + 14, M + 60, yFirma + 14);
-  doc.line(W - M - 60, yFirma + 14, W - M, yFirma + 14);
-
-  doc.save(`Preventivo_${p.numero.replace('/', '-')}_${(p.cliente || 'cliente').replace(/[^\w]+/g, '_')}.pdf`);
+  piede();
+  doc.save(`Preventivo ${p.cliente} ${p.numero.replace('/', '-')}.pdf`);
 };

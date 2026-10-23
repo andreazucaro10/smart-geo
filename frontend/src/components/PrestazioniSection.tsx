@@ -7,15 +7,16 @@ export interface Prestazione {
   id: number;
   descrizione: string;
   onorario: number;
+  dettagli: string;
 }
 
 export const caricaPrestazioni = async (): Promise<Prestazione[]> => {
-  const { data } = await supabase.from('prestazioni').select('id, descrizione, onorario');
+  const { data } = await supabase.from('prestazioni').select('id, descrizione, onorario, dettagli');
   return (data || []).sort((a, b) => a.descrizione.localeCompare(b.descrizione, 'it'));
 };
 
 const euro = (v: number) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v);
-const VUOTO = { descrizione: '', onorario: '' };
+const VUOTO = { descrizione: '', onorario: '', dettagli: '' };
 
 export const PrestazioniSection: React.FC = () => {
   const [lista, setLista] = useState<Prestazione[]>([]);
@@ -29,13 +30,13 @@ export const PrestazioniSection: React.FC = () => {
 
   const apri = (p?: Prestazione) => {
     setModifica(p ? p.id : 'nuovo');
-    setForm(p ? { descrizione: p.descrizione, onorario: String(p.onorario) } : VUOTO);
+    setForm(p ? { descrizione: p.descrizione, onorario: String(p.onorario), dettagli: p.dettagli || '' } : VUOTO);
   };
 
   const salva = async () => {
     const descrizione = form.descrizione.trim();
     if (!descrizione) return toast.error('Inserisci la descrizione della prestazione');
-    const payload = { descrizione, onorario: parseFloat(form.onorario.replace(',', '.')) || 0 };
+    const payload = { descrizione, dettagli: form.dettagli, onorario: parseFloat(form.onorario.replace(',', '.')) || 0 };
     const { error } = modifica === 'nuovo'
       ? await supabase.from('prestazioni').insert([payload])
       : await supabase.from('prestazioni').update(payload).eq('id', modifica as number);
@@ -56,9 +57,10 @@ export const PrestazioniSection: React.FC = () => {
   const rigaForm = (
     <tr className="bg-ink-50 dark:bg-gray-700/50" data-testid="prestazioni-form">
       <td className="px-6 py-3">
-        <input autoFocus value={form.descrizione} onChange={(e) => setForm({ ...form, descrizione: e.target.value })} placeholder="Es. Pratica CILA" className="input w-full" data-testid="prestazioni-descrizione-input" />
+        <input autoFocus value={form.descrizione} onChange={(e) => setForm({ ...form, descrizione: e.target.value })} placeholder="Es. SEGNALAZIONE CERTIFICATA DI INIZIO ATTIVITÀ - S.C.I.A." className="input w-full" data-testid="prestazioni-descrizione-input" />
+        <textarea rows={4} value={form.dettagli} onChange={(e) => setForm({ ...form, dettagli: e.target.value })} placeholder="Attività comprese (consistente in), una per riga" className="input mt-2 w-full text-sm" data-testid="prestazioni-dettagli-input" />
       </td>
-      <td className="px-6 py-3">
+      <td className="px-6 py-3 align-top">
         <input type="number" step="0.01" min="0" value={form.onorario} onChange={(e) => setForm({ ...form, onorario: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && salva()} placeholder="0,00" className="input w-36" data-testid="prestazioni-onorario-input" />
       </td>
       <td className="px-6 py-3 text-right">
@@ -98,7 +100,10 @@ export const PrestazioniSection: React.FC = () => {
             )}
             {lista.map((p) => modifica === p.id ? <React.Fragment key={p.id}>{rigaForm}</React.Fragment> : (
               <tr key={p.id} data-testid={`prestazione-riga-${p.id}`}>
-                <td className="px-6 py-3 text-sm text-gray-900 dark:text-gray-100">{p.descrizione}</td>
+                <td className="px-6 py-3 text-sm text-gray-900 dark:text-gray-100">
+                  <span className="font-medium">{p.descrizione}</span>
+                  {p.dettagli && <span className="block text-xs text-ink-500">{p.dettagli.split('\n').filter(Boolean).length} attività comprese</span>}
+                </td>
                 <td className="px-6 py-3 text-sm font-semibold tabular-nums text-gray-900 dark:text-gray-100">{euro(Number(p.onorario))}</td>
                 <td className="px-6 py-3 text-right">
                   <button onClick={() => apri(p)} className="mr-3 text-blue-600 hover:text-blue-800" title="Modifica" data-testid={`prestazione-modifica-${p.id}`}><Edit className="h-4 w-4" /></button>

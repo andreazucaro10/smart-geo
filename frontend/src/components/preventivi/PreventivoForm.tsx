@@ -35,7 +35,7 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
   }, []);
 
   const set = <K extends keyof Preventivo>(k: K, v: Preventivo[K]) => setP((prev) => ({ ...prev, [k]: v }));
-  const input = (k: 'numero' | 'indirizzo_cliente' | 'email_cliente' | 'indirizzo_immobile' | 'citta_immobile', placeholder = '') => (
+  const input = (k: 'numero' | 'indirizzo_cliente' | 'codice_fiscale_cliente' | 'saluto' | 'email_cliente' | 'indirizzo_immobile' | 'citta_immobile', placeholder = '') => (
     <input value={p[k]} onChange={(e) => set(k, e.target.value)} placeholder={placeholder} className="input w-full" data-testid={`preventivo-${k}-input`} />
   );
 
@@ -77,27 +77,35 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <Campo label="Cliente *"><CommittenteSelect value={p.cliente} onChange={(v) => set('cliente', v)} testId="preventivo-cliente-input" placeholder="Nome cliente" /></Campo>
-            <Campo label="Indirizzo cliente">{input('indirizzo_cliente', 'Via, civico, città')}</Campo>
+            <Campo label="Cliente *"><CommittenteSelect value={p.cliente} onChange={(v) => set('cliente', v)} testId="preventivo-cliente-input" placeholder="Nome e cognome / ragione sociale" /></Campo>
+            <Campo label="Indirizzo cliente (una riga per voce)">
+              <textarea rows={2} value={p.indirizzo_cliente} onChange={(e) => set('indirizzo_cliente', e.target.value)} placeholder={'VIA PO N° 4\n10099 SAN MAURO TORINESE TO'} className="input w-full text-sm" data-testid="preventivo-indirizzo_cliente-input" />
+            </Campo>
+            <Campo label="Codice fiscale / P.IVA cliente">{input('codice_fiscale_cliente')}</Campo>
+            <Campo label="Saluto nella lettera" className="md:col-span-2">{input('saluto', 'Es. Gentile Sig.ra Salvagno Liliana Incoronata')}</Campo>
             <Campo label="Email cliente">{input('email_cliente', 'email@esempio.it')}</Campo>
             <Campo label="Immobile: indirizzo"><CommittenteSelect campo="indirizzo" value={p.indirizzo_immobile} onChange={(v) => set('indirizzo_immobile', v)} testId="preventivo-immobile-input" placeholder="Indirizzo immobile" /></Campo>
             <Campo label="Immobile: città"><CommittenteSelect campo="citta" value={p.citta_immobile} onChange={(v) => set('citta_immobile', v)} testId="preventivo-citta-input" placeholder="Città" /></Campo>
-            <Campo label="Oggetto"><input value={p.oggetto} onChange={(e) => set('oggetto', e.target.value)} placeholder="Es. Pratica edilizia per…" className="input w-full" data-testid="preventivo-oggetto-input" /></Campo>
+            <Campo label="Oggetto" className="md:col-span-3"><input value={p.oggetto} onChange={(e) => set('oggetto', e.target.value)} placeholder="Lascia vuoto per: prestazioni professionali inerenti all'immobile sito in …" className="input w-full" data-testid="preventivo-oggetto-input" /></Campo>
           </div>
 
           <VociPreventivo voci={p.voci} prestazioni={prestazioni} onChange={(v) => set('voci', v)} />
 
-          <SpeseInterne righe={p.spese_interne} onChange={(r) => set('spese_interne', r)} perColonna={t.perColonna} totale={t.spese} />
+          <SpeseInterne righe={p.spese_interne} onChange={(r) => set('spese_interne', r)} perCategoria={t.perCategoria} tasse={t.tasse} speseEsatte={t.speseEsatte} spese={t.spese} />
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <Campo label="Note e condizioni (compaiono nel PDF)">
               <textarea rows={5} value={p.note} onChange={(e) => set('note', e.target.value)} placeholder="Es. Validità 30 giorni. Pagamento: 50% all'incarico, saldo a fine lavori." className="input w-full" data-testid="preventivo-note-input" />
             </Campo>
             <div className="rounded-xl bg-ink-50 p-4 text-sm dark:bg-gray-700/50" data-testid="preventivo-riepilogo">
-              {[['Onorario', t.onorario], ['Cassa Geometri 5%', t.cassa], ['Spese anticipate', t.spese], ['Marca da bollo', t.bollo]].map(([l, v]) => (
+              {[['Onorario', t.onorario], ['C.I.P.A.G. 5%', t.cassa], ['Spese anticipate per Vs conto', t.spese]].map(([l, v]) => (
                 <div key={l as string} className="flex justify-between py-1 text-ink-600 dark:text-gray-300"><span>{l}</span><span className="tabular-nums">{euro(v as number)}</span></div>
               ))}
-              <div className="mt-2 flex justify-between border-t border-ink-200 pt-2 text-base font-bold text-ink-900 dark:text-white"><span>Totale cliente</span><span className="tabular-nums" data-testid="preventivo-totale">{euro(t.totale)}</span></div>
+              <div className="flex items-center justify-between py-1 text-ink-600 dark:text-gray-300">
+                <span>Imposta di bollo</span>
+                <input type="number" step="0.01" min="0" value={p.bollo} onChange={(e) => set('bollo', parseFloat(e.target.value) || 0)} className="input w-24 py-1 text-right text-sm tabular-nums" data-testid="preventivo-bollo-input" />
+              </div>
+              <div className="mt-2 flex justify-between border-t border-ink-200 pt-2 text-base font-bold text-ink-900 dark:text-white"><span>Totale prestazione</span><span className="tabular-nums" data-testid="preventivo-totale">{euro(t.totale)}</span></div>
             </div>
           </div>
         </div>
