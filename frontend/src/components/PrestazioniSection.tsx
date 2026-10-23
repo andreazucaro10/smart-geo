@@ -15,6 +15,8 @@ export const caricaPrestazioni = async (): Promise<Prestazione[]> => {
   return (data || []).sort((a, b) => a.descrizione.localeCompare(b.descrizione, 'it'));
 };
 
+import { RigheEditor } from './preventivi/RigheEditor';
+
 const euro = (v: number) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v);
 const VUOTO = { descrizione: '', onorario: '', dettagli: '' };
 
@@ -58,8 +60,8 @@ export const PrestazioniSection: React.FC = () => {
     <tr className="bg-ink-50 dark:bg-gray-700/50" data-testid="prestazioni-form">
       <td className="px-6 py-3">
         <input autoFocus value={form.descrizione} onChange={(e) => setForm({ ...form, descrizione: e.target.value })} placeholder="Es. SEGNALAZIONE CERTIFICATA DI INIZIO ATTIVITÀ - S.C.I.A." className="input w-full" data-testid="prestazioni-descrizione-input" />
-        <span className="mt-3 block text-xs font-medium text-ink-600">Righe di default (consistente in) — una attività per riga, inserite in automatico nel preventivo</span>
-        <textarea rows={Math.max(6, form.dettagli.split('\n').length + 1)} value={form.dettagli} onChange={(e) => setForm({ ...form, dettagli: e.target.value })} placeholder="Una attività per riga" className="input mt-1 h-auto w-full text-sm leading-relaxed" data-testid="prestazioni-dettagli-input" />
+        <span className="mb-1 mt-3 block text-xs font-medium text-ink-600">Righe di default (consistente in), inserite in automatico nel preventivo</span>
+        <RigheEditor value={form.dettagli} onChange={(d) => setForm({ ...form, dettagli: d })} testId="prestazioni-dettagli" />
       </td>
       <td className="px-6 py-3 align-top">
         <input type="number" step="0.01" min="0" value={form.onorario} onChange={(e) => setForm({ ...form, onorario: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && salva()} placeholder="0,00" className="input w-36" data-testid="prestazioni-onorario-input" />

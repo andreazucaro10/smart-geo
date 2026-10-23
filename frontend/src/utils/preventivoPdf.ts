@@ -88,7 +88,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   y += intro.length * 4.2 + 6;
 
   p.voci.forEach((v) => {
-    const dettagli = (v.dettagli || '').split('\n').map((r) => r.trim()).filter(Boolean);
+    const dettagli = (v.dettagli || '').split('\n').map((r) => r.trim().replace(/[;.,:]+$/, '')).filter(Boolean).map((r, k, a) => r + (k === a.length - 1 ? '.' : ';'));
     y = spazio(8 + Math.min(dettagli.length, 3) * 4.6, y);
     const titolo = v.descrizione.toUpperCase();
     doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(...NERO).text(titolo, M, y);

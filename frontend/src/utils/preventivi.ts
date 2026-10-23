@@ -1,5 +1,4 @@
 import { supabase } from '../services/supabase';
-import { aliquotaTasse } from './aliquotaTasse';
 
 export interface VocePreventivo {
   descrizione: string;
@@ -7,7 +6,7 @@ export interface VocePreventivo {
   onorario: number;
 }
 
-export type CategoriaSpesaInterna = 'comune' | 'catasto' | 'regione' | 'varie';
+export type CategoriaSpesaInterna = 'comune' | 'catasto' | 'varie';
 
 export interface SpesaInterna {
   categoria: CategoriaSpesaInterna;
@@ -46,7 +45,6 @@ export const STATI_PREVENTIVO: { id: StatoPreventivo; label: string; classe: str
 export const CATEGORIE_SPESE: { id: CategoriaSpesaInterna; label: string }[] = [
   { id: 'comune', label: 'Comune' },
   { id: 'catasto', label: 'Catasto' },
-  { id: 'regione', label: 'Regione' },
   { id: 'varie', label: 'Varie' },
 ];
 
@@ -62,13 +60,12 @@ export const NOTE_PREDEFINITE = [
 const n = (v: unknown) => Number(v) || 0;
 const arrotonda = (v: number) => Math.round(v * 100) / 100;
 
-// Tasse = (onorario + bollo) × 78% × aliquota dell'anno; spese al cliente arrotondate all'euro superiore
-export const calcolaTotali = (p: Pick<Preventivo, 'voci' | 'spese_interne' | 'bollo' | 'data'>) => {
+// Tasse = (onorario + bollo) × 78% × 5%; spese al cliente arrotondate all'euro superiore
+export const calcolaTotali = (p: Pick<Preventivo, 'voci' | 'spese_interne' | 'bollo'>) => {
   const onorario = arrotonda(p.voci.reduce((t, v) => t + n(v.onorario), 0));
   const bollo = n(p.bollo);
   const cassa = arrotonda(onorario * 0.05);
-  const anno = Number((p.data || '').slice(0, 4)) || new Date().getFullYear();
-  const tasse = arrotonda((onorario + bollo) * 0.78 * aliquotaTasse(anno));
+  const tasse = arrotonda((onorario + bollo) * 0.78 * 0.05);
   const perCategoria = Object.fromEntries(CATEGORIE_SPESE.map((c) => [c.id, arrotonda((p.spese_interne || []).filter((s) => s.categoria === c.id).reduce((t, s) => t + n(s.importo), 0))])) as Record<CategoriaSpesaInterna, number>;
   const speseEsatte = arrotonda(Object.values(perCategoria).reduce((t, v) => t + v, 0) + tasse);
   const spese = Math.ceil(speseEsatte - 0.0001);

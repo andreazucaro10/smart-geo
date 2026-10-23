@@ -19,7 +19,7 @@ export const SpeseInterne: React.FC<Props> = ({ righe, onChange, perCategoria, t
     onChange(righe.map((r, k) => (k === i ? { ...r, [campo]: campo === 'importo' ? parseFloat(valore) || 0 : valore } : r)));
 
   const colonna = (titolo: string, testId: string, contenuto: React.ReactNode, totale: number, azione?: () => void) => (
-    <div className="flex min-w-[260px] flex-1 flex-col rounded-lg border border-amber-300 bg-white dark:bg-gray-800" data-testid={testId}>
+    <div className="flex min-w-[190px] flex-1 flex-col rounded-lg border border-amber-300 bg-white dark:bg-gray-800" data-testid={testId}>
       <div className="flex items-center justify-between border-b border-amber-200 px-3 py-2">
         <span className="text-xs font-semibold uppercase tracking-wider text-amber-900 dark:text-amber-200">{titolo}</span>
         {azione && <button type="button" onClick={azione} className="text-amber-700 hover:text-amber-900" title="Aggiungi voce" data-testid={`${testId}-aggiungi`}><Plus className="h-4 w-4" /></button>}
@@ -48,7 +48,7 @@ export const SpeseInterne: React.FC<Props> = ({ righe, onChange, perCategoria, t
             ))}
           </>
         ), perCategoria[c.id], () => onChange([...righe, { categoria: c.id, descrizione: '', importo: 0 }])))}
-        {colonna('Tasse', 'spese-tasse', <p className="px-1 text-xs text-ink-500">(onorario + bollo) × 78% × aliquota dell'anno, calcolate in automatico</p>, tasse)}
+        {colonna('Tasse', 'spese-tasse', <p className="px-1 text-xs text-ink-500">(onorario totale + bolli) × 78% × 5%, calcolate in automatico</p>, tasse)}
         <div className="flex min-w-[150px] flex-col justify-end rounded-lg border-2 border-amber-400 bg-white p-3 text-right dark:bg-gray-800" data-testid="spese-interne-riepilogo">
           <span className="text-xs text-ink-500">Totale esatto</span>
           <span className="text-sm font-semibold tabular-nums text-red-600" data-testid="spese-interne-totale-esatto">{euro(speseEsatte)}</span>
