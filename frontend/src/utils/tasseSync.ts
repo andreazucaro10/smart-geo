@@ -5,11 +5,11 @@ const RE_ACCONTI = /^[12]° acconto tasse maturate nell'anno \d{4}$/;
 // Acconti automatici (50% delle tasse dell'anno precedente) solo dal 2027
 const PRIMO_ANNO_ACCONTI = 2027;
 
-// Voci di Spese calcolate dai totali di Contabilità
-const VOCI = [
-  { campo: 'tasse', descrizione: (anno: number) => `Saldo tasse maturate nell'anno ${anno}` },
-  { campo: 'cassa_geometri', descrizione: (anno: number) => `Contributo integrativo maturato nell'anno ${anno}` },
-] as const;
+// Voci di Spese calcolate dai totali di Contabilità (saldo = tasse dell'anno meno acconti pagati)
+const VOCE_SALDO = (anno: number) => `Saldo tasse maturate nell'anno ${anno}`;
+const VOCE_CONTRIBUTO = (anno: number) => `Contributo integrativo maturato nell'anno ${anno}`;
+const VOCE_ACCONTO = (n: 1 | 2, anno: number) => `${n}° acconto tasse maturate nell'anno ${anno}`;
+const arrotonda = (n: number) => Math.round(n * 100) / 100;
 
 export const isSpesaTasseAutomatica = (descrizione?: string | null) => {
   if (!descrizione) return false;
@@ -71,29 +71,36 @@ const eseguiSync = async (userId: string): Promise<void> => {
 
   const { data: fatture, error } = await supabase
     .from('fatture')
-    .select('anno_fattura, tasse, cassa_geometri')
+    .select('anno_fattura, tasse, onorario')
     .eq('user_id', userId)
     .gte('anno_fattura', annoCorrente - 1);
   if (error) throw error;
 
-  const tasseAnno = (anno: number) =>
-    (fatture || []).filter((f) => f.anno_fattura === anno).reduce((s, f) => s + (Number(f.tasse) || 0), 0);
+  const totaleAnno = (anno: number, campo: 'tasse' | 'onorario') =>
+    (fatture || []).filter((f) => f.anno_fattura === anno).reduce((s, f) => s + (Number(f[campo]) || 0), 0);
 
   const anni = new Set<number>([annoCorrente, ...(fatture || []).map((f) => f.anno_fattura).filter((a) => a >= annoCorrente)]);
-
-  for (const anno of anni) {
-    const delAnno = (fatture || []).filter((f) => f.anno_fattura === anno);
-    for (const voce of VOCI) {
-      const totale = delAnno.reduce((s, f) => s + (Number(f[voce.campo]) || 0), 0);
-      await allineaVoce(userId, voce.descrizione(anno), Math.round(totale * 100) / 100);
-    }
-  }
 
   // 1° e 2° acconto: 50% delle tasse dell'anno precedente (anno in corso e successivo)
   for (const anno of [annoCorrente, annoCorrente + 1]) {
     if (anno < PRIMO_ANNO_ACCONTI) continue;
-    const acconto = Math.round(Math.round(tasseAnno(anno - 1) * 100) / 2) / 100;
-    await allineaVoce(userId, `1° acconto tasse maturate nell'anno ${anno}`, acconto);
-    await allineaVoce(userId, `2° acconto tasse maturate nell'anno ${anno}`, acconto);
+    const acconto = Math.round(Math.round(totaleAnno(anno - 1, 'tasse') * 100) / 2) / 100;
+    await allineaVoce(userId, VOCE_ACCONTO(1, anno), acconto);
+    await allineaVoce(userId, VOCE_ACCONTO(2, anno), acconto);
+  }
+
+  for (const anno of anni) {
+    // Contributo integrativo: 5% dell'onorario dell'anno, da versare l'anno successivo
+    await allineaVoce(userId, VOCE_CONTRIBUTO(anno), arrotonda(totaleAnno(anno, 'onorario') * 0.05));
+
+    const { data: acconti, error: errAcc } = await supabase
+      .from('scadenze')
+      .select('spese')
+      .eq('user_id', userId)
+      .eq('pagamento', true)
+      .in('descrizione', [VOCE_ACCONTO(1, anno), VOCE_ACCONTO(2, anno)]);
+    if (errAcc) throw errAcc;
+    const accontiPagati = (acconti || []).reduce((s, a) => s + (Number(a.spese) || 0), 0);
+    await allineaVoce(userId, VOCE_SALDO(anno), Math.max(0, arrotonda(totaleAnno(anno, 'tasse') - accontiPagati)));
   }
 };
