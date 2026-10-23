@@ -35,6 +35,7 @@ const GRIGIO: [number, number, number] = [120, 120, 120];
 const W = 210;
 const M = 16;
 const FONDO = 262;
+const DX = 9;
 
 export const esportaPreventivoPdf = async (p: Preventivo) => {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
@@ -52,6 +53,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
     if (y + h <= FONDO) return y;
     piede();
     doc.addPage();
+    doc.setTextColor(...NERO).setDrawColor(...NERO);
     return 22;
   };
 
@@ -63,21 +65,25 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
 
   doc.setFontSize(10).setTextColor(...NERO).text(`${STUDIO.luogo}, l\u00ec ${dataLunga(p.data)}`, M, 57);
 
-  const xC = 118;
-  doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...NERO).text('Spett.le', xC - 22, 68);
-  doc.setFont('helvetica', 'bolditalic');
   const nomi = soggetti(p.cliente).map((n) => n.toUpperCase());
+  const righeCliente = [...p.indirizzo_cliente.split('\n'), p.codice_fiscale_cliente].map((r) => r.trim().toUpperCase()).filter(Boolean);
+  doc.setFont('helvetica', 'bolditalic').setFontSize(10);
+  const largNomi = Math.max(0, ...nomi.map((n) => doc.getTextWidth(n)));
+  doc.setFont('helvetica', 'italic').setFontSize(9);
+  const largInd = Math.max(0, ...righeCliente.map((r) => doc.getTextWidth(r)));
+  const xC = Math.max(M + 40, W - M - Math.max(largNomi, largInd));
+  doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...NERO).text('Spett.le', xC - 4, 68, { align: 'right' });
+  doc.setFont('helvetica', 'bolditalic');
   nomi.forEach((n, i) => {
     doc.text(n, xC, 68 + i * 5);
     doc.setLineWidth(0.2).setDrawColor(...NERO).line(xC, 69 + i * 5, xC + doc.getTextWidth(n), 69 + i * 5);
   });
   const yInd = 73.5 + (nomi.length - 1) * 5;
   doc.setFont('helvetica', 'italic').setFontSize(9);
-  const righeCliente = [...p.indirizzo_cliente.split('\n'), p.codice_fiscale_cliente].map((r) => r.trim().toUpperCase()).filter(Boolean);
   righeCliente.forEach((r, i) => doc.text(r, xC, yInd + i * 4.3));
   let y = Math.max(88, yInd + 3.5 + righeCliente.length * 4.3);
 
-  const oggetto = p.oggetto || oggettoAutomatico(p.citta_immobile, p.indirizzo_immobile);
+  const oggetto = oggettoAutomatico(p.citta_immobile, p.indirizzo_immobile);
   doc.setFont('helvetica', 'bold').setFontSize(10.5).text('Oggetto:', M, y);
   doc.setFont('helvetica', 'normal').setFontSize(9.5);
   const righeOgg = doc.splitTextToSize(oggetto, W - 2 * M - 18);
@@ -88,7 +94,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   y += righeOgg.length * 4.5 + 6;
 
   doc.setFont('helvetica', 'italic').setFontSize(9);
-  const intro = doc.splitTextToSize(`${p.saluto || salutoAutomatico(p.cliente)},\nringraziando per la gradita richiesta formulo di seguito la previsione di spesa comprensiva di onorario, cassa di previdenza e assistenza geometri e spese anticipate per Vs conto relativi a quanto riportato di seguito.`, W - 2 * M);
+  const intro = doc.splitTextToSize(`${salutoAutomatico(p.cliente)},\nringraziando per la gradita richiesta formulo di seguito la previsione di spesa comprensiva di onorario, cassa di previdenza e assistenza geometri e spese anticipate per Vs conto relativi a quanto riportato di seguito.`, W - 2 * M);
   doc.text(intro, M, y);
   y += intro.length * 4.2 + 6;
 
@@ -120,23 +126,26 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
     theme: 'plain',
     headStyles: { fillColor: NERO, textColor: 255, fontStyle: 'italic', fontSize: 9, halign: 'center', cellPadding: 1.6 },
     bodyStyles: { fontStyle: 'italic', fontSize: 9.5, textColor: NERO, halign: 'center', cellPadding: 1.3 },
-    columnStyles: { 0: { cellWidth: 70 }, 1: { cellWidth: 'auto' } },
+    columnStyles: { 0: { cellWidth: 58 }, 1: { cellWidth: 'auto', halign: 'right', cellPadding: { top: 1.3, bottom: 1.3, right: DX } } },
+    didParseCell: (d) => { if (d.section === 'head' && d.column.index === 1) { d.cell.styles.halign = 'right'; d.cell.styles.cellPadding = { top: 1.6, bottom: 1.6, right: 3 }; } },
   });
   y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 2;
   doc.setLineWidth(0.5).setDrawColor(...NERO).rect(M, y, W - 2 * M, 7);
-  doc.setFont('helvetica', 'bolditalic').setFontSize(10.5).text('TOTALE PRESTAZIONE', M + 35, y + 5, { align: 'center' });
-  doc.text(`${importo(t.totale)} \u20ac`, (M + 70 + W - M) / 2, y + 5, { align: 'center' });
+  doc.setFont('helvetica', 'bolditalic').setFontSize(10.5).text('TOTALE PRESTAZIONE', M + 29, y + 5, { align: 'center' });
+  doc.text(importo(t.totale), W - M - DX, y + 5, { align: 'right' });
+  doc.text('\u20ac', W - M - DX + 1.2, y + 5);
   y += 15;
 
   doc.setFont('helvetica', 'italic').setFontSize(8.8);
   let sottoVoci = false;
-  p.note.split('\n').map((r) => r.trim()).filter(Boolean).forEach((r) => {
+  const note = p.note.split('\n').map((r) => r.trim()).filter(Boolean).map((r) => {
     const sotto = r.startsWith('-') || sottoVoci;
     if (!sotto && r.endsWith(':')) sottoVoci = true;
-    const testo = sotto ? r.replace(/^-\s*/, '') : r;
     const x = sotto ? M + 18 : M + 8;
-    const righe = doc.splitTextToSize(testo, W - M - x);
-    y = spazio(righe.length * 4.2, y);
+    return { sotto, x, righe: doc.splitTextToSize(sotto ? r.replace(/^-\s*/, '') : r, W - M - x) as string[] };
+  });
+  y = spazio(note.reduce((h, n) => h + n.righe.length * 4.2 + 0.8, 0), y);
+  note.forEach(({ sotto, x, righe }) => {
     if (sotto) doc.text('-', x - 5, y);
     else doc.setFillColor(...NERO).rect(x - 5, y - 2.2, 1.4, 1.4, 'F');
     doc.text(righe, x, y);

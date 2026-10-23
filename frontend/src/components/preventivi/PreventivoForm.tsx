@@ -53,7 +53,7 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
     if (p.voci.length === 0) return toast.error('Aggiungi almeno una prestazione');
     setSalvando(true);
     const { id, ...dati } = p;
-    const payload = { ...dati, cliente: nomi.map((n) => n.trim()).filter(Boolean).join('\n'), updated_at: new Date().toISOString() };
+    const payload = { ...dati, cliente: nomi.map((n) => n.trim()).filter(Boolean).join('\n'), saluto: salutoAutomatico(p.cliente), oggetto: oggettoAutomatico(p.citta_immobile, p.indirizzo_immobile), updated_at: new Date().toISOString() };
     const { data, error } = id
       ? await supabase.from('preventivi').update(payload).eq('id', id).select().single()
       : await supabase.from('preventivi').insert([payload]).select().single();
@@ -100,10 +100,10 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
               <Campo label="Immobile: indirizzo">{input('indirizzo_immobile', 'Indirizzo immobile')}</Campo>
               <Campo label="Immobile: città">{input('citta_immobile', 'Città')}</Campo>
             </div>
-            <Campo label="Saluto nella lettera (automatico, modificabile)" className="md:col-span-3">
-              <input value={p.saluto || salutoAutomatico(p.cliente)} onChange={(e) => set('saluto', e.target.value)} className="input w-full" data-testid="preventivo-saluto-input" />
+            <Campo label="Saluto nella lettera" className="md:col-span-3">
+              <input value={salutoAutomatico(p.cliente)} readOnly tabIndex={-1} className="input w-full cursor-not-allowed bg-gray-100 text-gray-600" data-testid="preventivo-saluto-input" />
             </Campo>
-            <Campo label="Oggetto" className="md:col-span-3"><input value={p.oggetto || oggettoAutomatico(p.citta_immobile, p.indirizzo_immobile)} onChange={(e) => set('oggetto', e.target.value)} className="input w-full" data-testid="preventivo-oggetto-input" /></Campo>
+            <Campo label="Oggetto" className="md:col-span-3"><input value={oggettoAutomatico(p.citta_immobile, p.indirizzo_immobile)} readOnly tabIndex={-1} className="input w-full cursor-not-allowed bg-gray-100 text-gray-600" data-testid="preventivo-oggetto-input" /></Campo>
           </div>
 
           <VociPreventivo voci={p.voci} prestazioni={prestazioni} onChange={(v) => set('voci', v)} />
