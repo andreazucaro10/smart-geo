@@ -78,7 +78,19 @@ export const prossimoNumero = async (userId: string, anno: number) => {
   return `${max + 1}/${anno}`;
 };
 
-export const preventivoVuoto = (numero: string): Preventivo => ({
+const RIGHE_SPESE_DEFAULT = [['comune', 6], ['catasto', 4], ['varie', 6]] as const;
+
+// Garantisce le righe spese minime per categoria e le note senza trattino iniziale
+export const normalizzaPreventivo = (p: Preventivo): Preventivo => {
+  const spese = [...(p.spese_interne || [])];
+  RIGHE_SPESE_DEFAULT.forEach(([categoria, n]) => {
+    for (let i = spese.filter((s) => s.categoria === categoria).length; i < n; i++) spese.push({ categoria, descrizione: '', importo: 0 });
+  });
+  const note = (p.note || NOTE_PREDEFINITE).split('\n').map((r) => r.replace(/^\s*-\s*/, '')).join('\n');
+  return { ...p, spese_interne: spese, note };
+};
+
+export const preventivoVuoto = (numero: string): Preventivo => normalizzaPreventivo({
   numero,
   data: new Date().toISOString().split('T')[0],
   cliente: '',
@@ -90,7 +102,7 @@ export const preventivoVuoto = (numero: string): Preventivo => ({
   indirizzo_immobile: '',
   citta_immobile: '',
   voci: [],
-  spese_interne: ([['comune', 6], ['catasto', 4], ['varie', 6]] as const).flatMap(([categoria, n]) => Array.from({ length: n }, () => ({ categoria, descrizione: '', importo: 0 }))),
+  spese_interne: [],
   bollo: 4,
   note: NOTE_PREDEFINITE,
   stato: 'bozza',

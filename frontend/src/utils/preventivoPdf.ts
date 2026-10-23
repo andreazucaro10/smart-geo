@@ -35,7 +35,7 @@ const GRIGIO: [number, number, number] = [120, 120, 120];
 const W = 210;
 const M = 16;
 const FONDO = 262;
-const DX = 9;
+const DX = 6;
 
 export const esportaPreventivoPdf = async (p: Preventivo) => {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
@@ -71,7 +71,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   const largNomi = Math.max(0, ...nomi.map((n) => doc.getTextWidth(n)));
   doc.setFont('helvetica', 'italic').setFontSize(9);
   const largInd = Math.max(0, ...righeCliente.map((r) => doc.getTextWidth(r)));
-  const xC = Math.max(M + 40, W - M - Math.max(largNomi, largInd));
+  const xC = Math.min(118, Math.max(M + 40, W - M - 12 - Math.max(largNomi, largInd)));
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...NERO).text('Spett.le', xC - 4, 68, { align: 'right' });
   doc.setFont('helvetica', 'bolditalic');
   nomi.forEach((n, i) => {
@@ -94,7 +94,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   y += righeOgg.length * 4.5 + 6;
 
   doc.setFont('helvetica', 'italic').setFontSize(9);
-  const intro = doc.splitTextToSize(`${salutoAutomatico(p.cliente)},\nringraziando per la gradita richiesta formulo di seguito la previsione di spesa comprensiva di onorario, cassa di previdenza e assistenza geometri e spese anticipate per Vs conto relativi a quanto riportato di seguito.`, W - 2 * M);
+  const intro = doc.splitTextToSize(`${salutoAutomatico(p.cliente) ? `${salutoAutomatico(p.cliente)},\n` : ''}ringraziando per la gradita richiesta formulo di seguito la previsione di spesa comprensiva di onorario, cassa di previdenza e assistenza geometri e spese anticipate per Vs conto relativi a quanto riportato di seguito.`, W - 2 * M);
   doc.text(intro, M, y);
   y += intro.length * 4.2 + 6;
 
@@ -124,14 +124,14 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
     head: [['DESCRIZIONE', 'IMPORTO NETTO']],
     body: [['Onorario', importo(t.onorario)], ['C.I.P.A.G. 5%', importo(t.cassa)], ['Spese anticipate per Vs conto', importo(t.spese)], ['Imposta di bollo', importo(t.bollo)]],
     theme: 'plain',
-    headStyles: { fillColor: NERO, textColor: 255, fontStyle: 'italic', fontSize: 9, halign: 'center', cellPadding: 1.6 },
-    bodyStyles: { fontStyle: 'italic', fontSize: 9.5, textColor: NERO, halign: 'center', cellPadding: 1.3 },
-    columnStyles: { 0: { cellWidth: 58 }, 1: { cellWidth: 'auto', halign: 'right', cellPadding: { top: 1.3, bottom: 1.3, right: DX } } },
-    didParseCell: (d) => { if (d.section === 'head' && d.column.index === 1) { d.cell.styles.halign = 'right'; d.cell.styles.cellPadding = { top: 1.6, bottom: 1.6, right: 3 }; } },
+    headStyles: { fillColor: NERO, textColor: 255, fontStyle: 'italic', fontSize: 9, cellPadding: { top: 1.6, bottom: 1.6, left: DX, right: DX } },
+    bodyStyles: { fontStyle: 'italic', fontSize: 9.5, textColor: NERO, cellPadding: { top: 1.3, bottom: 1.3, left: DX, right: DX } },
+    columnStyles: { 0: { cellWidth: 70, halign: 'left' }, 1: { cellWidth: 'auto', halign: 'right' } },
+    didParseCell: (d) => { d.cell.styles.halign = d.column.index === 1 ? 'right' : 'left'; },
   });
   y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 2;
   doc.setLineWidth(0.5).setDrawColor(...NERO).rect(M, y, W - 2 * M, 7);
-  doc.setFont('helvetica', 'bolditalic').setFontSize(10.5).text('TOTALE PRESTAZIONE', M + 29, y + 5, { align: 'center' });
+  doc.setFont('helvetica', 'bolditalic').setFontSize(10.5).text('TOTALE PRESTAZIONE', M + DX, y + 5);
   doc.text(importo(t.totale), W - M - DX, y + 5, { align: 'right' });
   doc.text('\u20ac', W - M - DX + 1.2, y + 5);
   y += 15;

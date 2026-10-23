@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, Save, FileDown } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../services/supabase';
-import { calcolaTotali, STATI_PREVENTIVO, type Preventivo } from '../../utils/preventivi';
+import { calcolaTotali, normalizzaPreventivo, STATI_PREVENTIVO, type Preventivo } from '../../utils/preventivi';
 import { esportaPreventivoPdf } from '../../utils/preventivoPdf';
 import { caricaPrestazioni, type Prestazione } from '../PrestazioniSection';
 import { VociPreventivo } from './VociPreventivo';
@@ -32,7 +32,7 @@ const Campo: React.FC<{ label: string; children: React.ReactNode; className?: st
 );
 
 export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) => {
-  const [p, setP] = useState<Preventivo>(iniziale);
+  const [p, setP] = useState<Preventivo>(() => normalizzaPreventivo(iniziale));
   const [prestazioni, setPrestazioni] = useState<Prestazione[]>([]);
   const [salvando, setSalvando] = useState(false);
   const t = calcolaTotali(p);

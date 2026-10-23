@@ -21,13 +21,13 @@ const conTitolo = (nome: string) => `${genere(nome) === 'F' ? 'Sig.ra' : 'Sig.'}
 export const oggettoAutomatico = (citta: string, indirizzo: string) =>
   `prestazioni professionali relative all'immobile sito in ${[citta.trim(), indirizzo.trim()].filter(Boolean).join(', ')}${citta.trim() || indirizzo.trim() ? '.' : '...'}`;
 
-const societa = (nome: string) => /^soc(\.|iet)/i.test(nome);
+const societa = (nome: string) => /^soc(\.|iet|\s)/i.test(nome.trim());
 
 export const salutoAutomatico = (cliente: string) => {
   const nomi = soggetti(cliente).map((n) => (societa(n) ? n : titolo(n)));
-  if (nomi.length === 0) return 'Gentile';
+  if (nomi.length === 0) return '';
   const elenco = nomi.length === 1 ? nomi[0] : `${nomi.slice(0, -1).join(', ')} e ${nomi[nomi.length - 1]}`;
-  if (nomi.every(societa)) return `${nomi.length === 1 ? 'Spett.le' : 'Spett.li'} ${elenco}`;
+  if (nomi.some(societa)) return `Spett.le ${elenco}`;
   if (nomi.length === 1) return `Gentile ${conTitolo(nomi[0])}`;
   return `Gentili Sigg. ${elenco}`;
 };
