@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 
 interface Props {
@@ -11,8 +11,15 @@ interface Props {
 
 // Attività "consistente in": una riga per voce, salvate come testo separato da a capo
 export const RigheEditor: React.FC<Props> = ({ value, onChange, testId, placeholder = 'descrizione attività', aggiungi = 'Aggiungi attività' }) => {
-  const righe = value === '' ? [] : value.split('\n');
-  const salva = (r: string[]) => onChange(r.join('\n'));
+  const dividi = (v: string) => (v === '' ? [] : v.split('\n'));
+  const [righe, setRighe] = useState(() => dividi(value));
+  useEffect(() => {
+    setRighe((r) => (r.join('\n') === value ? r : dividi(value)));
+  }, [value]);
+  const salva = (r: string[]) => {
+    setRighe(r);
+    onChange(r.join('\n'));
+  };
 
   return (
     <div className="space-y-1" data-testid={testId}>

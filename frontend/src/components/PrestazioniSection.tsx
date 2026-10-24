@@ -61,15 +61,16 @@ export const PrestazioniSection: React.FC = () => {
       <td className="px-6 py-3">
         <input autoFocus value={form.descrizione} onChange={(e) => setForm({ ...form, descrizione: e.target.value })} placeholder="Es. SEGNALAZIONE CERTIFICATA DI INIZIO ATTIVITÀ - S.C.I.A." className="input w-full" data-testid="prestazioni-descrizione-input" />
         <span className="mb-1 mt-3 block text-xs font-medium text-ink-600">Righe di default (consistente in), inserite in automatico nel preventivo</span>
-        <RigheEditor value={form.dettagli} onChange={(d) => setForm({ ...form, dettagli: d })} testId="prestazioni-dettagli" />
+        <RigheEditor value={form.dettagli} onChange={(d) => setForm((f) => ({ ...f, dettagli: d }))} testId="prestazioni-dettagli" />
+        <div className="mt-4 flex gap-2">
+          <button onClick={salva} className="btn btn-primary flex items-center gap-2" data-testid="prestazioni-salva"><Check className="h-4 w-4" /> Salva</button>
+          <button onClick={() => setModifica(null)} className="btn btn-secondary flex items-center gap-2" data-testid="prestazioni-annulla"><X className="h-4 w-4" /> Annulla</button>
+        </div>
       </td>
       <td className="px-6 py-3 align-top">
         <input type="number" step="0.01" min="0" value={form.onorario} onChange={(e) => setForm({ ...form, onorario: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && salva()} placeholder="0,00" className="input w-36" data-testid="prestazioni-onorario-input" />
       </td>
-      <td className="px-6 py-3 text-right">
-        <button onClick={salva} className="mr-3 text-emerald-600 hover:text-emerald-800" title="Salva" data-testid="prestazioni-salva"><Check className="h-4 w-4" /></button>
-        <button onClick={() => setModifica(null)} className="text-ink-400 hover:text-ink-700" title="Annulla" data-testid="prestazioni-annulla"><X className="h-4 w-4" /></button>
-      </td>
+      <td className="px-6 py-3" />
     </tr>
   );
 
