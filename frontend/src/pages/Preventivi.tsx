@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Plus, Edit, Trash2, FileDown, Copy } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Settings, Plus, Edit, Trash2, FileDown, Copy } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
@@ -54,7 +55,10 @@ export const Preventivi: React.FC = () => {
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Preventivi</h1>
           <p className="text-gray-600 dark:text-gray-400">Crea preventivi dalle prestazioni preimpostate ed esportali in PDF</p>
         </div>
-        <button onClick={() => nuovo()} className="btn btn-primary flex items-center gap-2" data-testid="preventivi-nuovo"><Plus className="h-4 w-4" /> Nuovo Preventivo</button>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/parametri#prestazioni" className="btn btn-secondary flex items-center gap-2" data-testid="preventivi-gestisci-prestazioni"><Settings className="h-4 w-4" /> Prestazioni professionali</Link>
+          <button onClick={() => nuovo()} className="btn btn-primary flex items-center gap-2" data-testid="preventivi-nuovo"><Plus className="h-4 w-4" /> Nuovo Preventivo</button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2">

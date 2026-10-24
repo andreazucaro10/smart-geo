@@ -74,13 +74,13 @@ export const PrestazioniSection: React.FC = () => {
   );
 
   return (
-    <div className="card dark:bg-gray-800 dark:border-gray-700" data-testid="sezione-prestazioni">
+    <div id="prestazioni" className="card scroll-mt-4 dark:bg-gray-800 dark:border-gray-700" data-testid="sezione-prestazioni">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Briefcase className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
           <div>
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white">Prestazioni e onorari</h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400">Prestazioni selezionabili nei preventivi, con l'onorario proposto in automatico (modificabile in ogni preventivo).</p>
+            <h2 className="text-xl font-bold text-gray-900 dark:text-white">Prestazioni professionali</h2>
+            <p className="text-sm text-gray-600 dark:text-gray-400">Aggiungi o modifica le prestazioni dei preventivi, con onorario proposto e attività (consistente in) inserite in automatico.</p>
           </div>
         </div>
         <button onClick={() => apri()} className="btn btn-primary flex items-center gap-2" data-testid="prestazioni-nuova">

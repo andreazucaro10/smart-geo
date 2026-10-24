@@ -935,6 +935,8 @@ export const Parametri: React.FC = () => {
         <p className="text-gray-600 dark:text-gray-300">Gestione configurazioni e impostazioni</p>
       </div>
 
+      <PrestazioniSection />
+
       {/* Dati Azienda */}
       <div className="card dark:bg-gray-800 dark:border-gray-700">
         <div className="flex items-center justify-between mb-6">
@@ -1227,8 +1229,6 @@ export const Parametri: React.FC = () => {
           </table>
         </div>
       </div>
-
-      <PrestazioniSection />
 
       <TipiIncaricoVarieSection />
 

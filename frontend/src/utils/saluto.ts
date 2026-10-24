@@ -18,8 +18,10 @@ export const nomeCliente = (cliente: string) => soggetti(cliente).join(' - ');
 
 const conTitolo = (nome: string) => `${genere(nome) === 'F' ? 'Sig.ra' : 'Sig.'} ${nome}`;
 
-export const oggettoAutomatico = (citta: string, indirizzo: string) =>
-  `prestazioni professionali relative all'immobile sito in ${[citta.trim(), indirizzo.trim()].filter(Boolean).join(', ')}${citta.trim() || indirizzo.trim() ? '.' : '...'}`;
+export const oggettoAutomatico = (citta: string, indirizzo: string) => {
+  const luogo = [citta.trim(), indirizzo.trim()].filter(Boolean).join(', ');
+  return luogo ? `prestazioni professionali relative all'immobile sito in ${luogo}.` : '';
+};
 
 const societa = (nome: string) => /^soc(\.|iet|\s)/i.test(nome.trim());
 

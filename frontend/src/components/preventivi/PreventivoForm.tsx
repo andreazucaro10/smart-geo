@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Save, FileDown } from 'lucide-react';
+import { X, Save, FileDown, User, Home } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../services/supabase';
 import { calcolaTotali, normalizzaPreventivo, STATI_PREVENTIVO, type Preventivo } from '../../utils/preventivi';
@@ -43,10 +43,10 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
 
   const set = <K extends keyof Preventivo>(k: K, v: Preventivo[K]) => setP((prev) => ({ ...prev, [k]: v }));
   const input = (k: 'codice_fiscale_cliente' | 'indirizzo_immobile' | 'citta_immobile', placeholder = '') => (
-    <input value={p[k]} onChange={(e) => setP((prev) => ({ ...prev, [k]: e.target.value, ...(k === 'codice_fiscale_cliente' ? {} : { oggetto: '' }) }))} placeholder={placeholder} autoComplete="off" className="input w-full" data-testid={`preventivo-${k}-input`} />
+    <input value={p[k]} onChange={(e) => setP((prev) => ({ ...prev, [k]: k === 'codice_fiscale_cliente' ? e.target.value.toUpperCase() : e.target.value, ...(k === 'codice_fiscale_cliente' ? {} : { oggetto: '' }) }))} placeholder={placeholder} autoComplete="off" className="input w-full" data-testid={`preventivo-${k}-input`} />
   );
   const nomi = [0, 1, 2, 3].map((i) => p.cliente.split('\n')[i] || '');
-  const setNome = (i: number, v: string) => setP((prev) => ({ ...prev, cliente: nomi.map((n, k) => (k === i ? v : n)).join('\n'), saluto: '' }));
+  const setNome = (i: number, v: string) => setP((prev) => ({ ...prev, cliente: nomi.map((n, k) => (k === i ? v.toUpperCase() : n)).join('\n'), saluto: '' }));
 
   const salva = async (poiPdf = false) => {
     if (!p.cliente.trim()) return toast.error('Inserisci il cliente');
@@ -84,26 +84,36 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
             </Campo>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <Campo label="Clienti (fino a 4) *">
-              <div className="space-y-1.5">
-                {nomi.map((n, i) => (
-                  <input key={i} value={n} onChange={(e) => setNome(i, e.target.value)} placeholder={`Nome e cognome cliente ${i + 1}`} autoComplete="off" className="input w-full" data-testid={`preventivo-cliente-${i}-input`} />
-                ))}
-              </div>
-            </Campo>
-            <Campo label="Indirizzo cliente (una riga per voce)">
-              <textarea rows={4} autoComplete="off" value={p.indirizzo_cliente} onChange={(e) => set('indirizzo_cliente', e.target.value)} placeholder={'VIA PO N° 4\n10099 SAN MAURO TORINESE TO'} className="input h-auto w-full text-sm" data-testid="preventivo-indirizzo_cliente-input" />
-            </Campo>
-            <div className="space-y-4">
+          <section className="rounded-xl border-2 border-sky-200 bg-sky-50/50 p-4 dark:border-sky-900 dark:bg-sky-950/20" data-testid="preventivo-sezione-cliente">
+            <h3 className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-sky-800 dark:text-sky-300"><User className="h-4 w-4" /> 1. Dati del cliente (intestatario)</h3>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <Campo label="Clienti (fino a 4) *">
+                <div className="space-y-1.5">
+                  {nomi.map((n, i) => (
+                    <input key={i} value={n} onChange={(e) => setNome(i, e.target.value)} placeholder={`NOME E COGNOME CLIENTE ${i + 1}`} autoComplete="off" className="input w-full uppercase" data-testid={`preventivo-cliente-${i}-input`} />
+                  ))}
+                </div>
+              </Campo>
+              <Campo label="Residenza / sede del cliente (una riga per voce)">
+                <textarea rows={4} autoComplete="off" value={p.indirizzo_cliente} onChange={(e) => set('indirizzo_cliente', e.target.value.toUpperCase())} placeholder={'VIA PO N° 4\n10099 SAN MAURO TORINESE TO'} className="input h-auto w-full text-sm uppercase" data-testid="preventivo-indirizzo_cliente-input" />
+              </Campo>
               <Campo label="Codice fiscale / P.IVA cliente">{input('codice_fiscale_cliente')}</Campo>
-              <Campo label="Immobile: indirizzo">{input('indirizzo_immobile', 'Indirizzo immobile')}</Campo>
-              <Campo label="Immobile: città">{input('citta_immobile', 'Città')}</Campo>
             </div>
-            <Campo label="Saluto nella lettera" className="md:col-span-3">
+          </section>
+
+          <section className="rounded-xl border-2 border-amber-200 bg-amber-50/50 p-4 dark:border-amber-900 dark:bg-amber-950/20" data-testid="preventivo-sezione-immobile">
+            <h3 className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-amber-800 dark:text-amber-300"><Home className="h-4 w-4" /> 2. Immobile oggetto del preventivo</h3>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <Campo label="Città dell'immobile">{input('citta_immobile', 'Città')}</Campo>
+              <Campo label="Indirizzo dell'immobile">{input('indirizzo_immobile', 'Indirizzo immobile')}</Campo>
+            </div>
+          </section>
+
+          <div className="grid grid-cols-1 gap-4">
+            <Campo label="Saluto nella lettera">
               <input value={salutoAutomatico(p.cliente)} readOnly tabIndex={-1} className="input w-full cursor-not-allowed bg-gray-100 text-gray-600" data-testid="preventivo-saluto-input" />
             </Campo>
-            <Campo label="Oggetto" className="md:col-span-3"><input value={oggettoAutomatico(p.citta_immobile, p.indirizzo_immobile)} readOnly tabIndex={-1} className="input w-full cursor-not-allowed bg-gray-100 text-gray-600" data-testid="preventivo-oggetto-input" /></Campo>
+            <Campo label="Oggetto"><input value={oggettoAutomatico(p.citta_immobile, p.indirizzo_immobile)} readOnly tabIndex={-1} className="input w-full cursor-not-allowed bg-gray-100 text-gray-600" data-testid="preventivo-oggetto-input" /></Campo>
           </div>
 
           <VociPreventivo voci={p.voci} prestazioni={prestazioni} onChange={(v) => set('voci', v)} />
