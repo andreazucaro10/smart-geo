@@ -54,6 +54,7 @@ export const NOTE_PREDEFINITE = [
   'sono previsti un acconto pari al 50 % ed un saldo a conclusione delle prestazioni;',
   'dal presente preventivo di spesa sono da intendersi esclusi:',
   'sanzione amministrativa minima pari a 516,00 € per opere riconducibili ad abusi (soggetta ad eventuale conguaglio a seguito di istruttoria);',
+  'sanzione amministrativa pari a 1.000,00 € per opere riconducibili ad abusi;',
   'possibili richieste aggiuntive da parte degli enti preposti che non siano imputabili alla parte;',
   'particolari prestazioni professionali non elencate.',
 ].join('\n');
@@ -91,6 +92,18 @@ export const normalizzaPreventivo = (p: Preventivo): Preventivo => {
   return { ...p, spese_interne: spese, note };
 };
 
+const SPESE_PREDEFINITE: [CategoriaSpesaInterna, string, number][] = [
+  ['comune', 'accesso agli atti', 12.89],
+  ['comune', 'accesso agli atti', 12.89],
+  ['comune', 'accesso agli atti', 12.89],
+  ['comune', 'diritti di segreteria CILA', 57.92],
+  ['catasto', 'unità immobiliare', 70],
+  ['catasto', 'unità immobiliare', 70],
+  ['varie', 'diritti APE', 15],
+  ['varie', 'benzina', 10],
+  ['varie', 'stampa', 10],
+];
+
 export const preventivoVuoto = (numero: string): Preventivo => normalizzaPreventivo({
   numero,
   data: new Date().toISOString().split('T')[0],
@@ -103,7 +116,7 @@ export const preventivoVuoto = (numero: string): Preventivo => normalizzaPrevent
   indirizzo_immobile: '',
   citta_immobile: '',
   voci: [],
-  spese_interne: [],
+  spese_interne: SPESE_PREDEFINITE.map(([categoria, descrizione, importo]) => ({ categoria, descrizione, importo })),
   bollo: 4,
   note: NOTE_PREDEFINITE,
   stato: 'bozza',
