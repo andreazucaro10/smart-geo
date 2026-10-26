@@ -38,6 +38,8 @@ const DX = 6;
 
 export const esportaPreventivoPdf = async (p: Preventivo) => {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  // jsPDF sottostima i caratteri non ASCII (À, °, €): si misura la versione senza accenti
+  const larg = (s: string) => doc.getTextWidth(s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/°/g, 'o').replace(/€/g, 'C'));
   const t = calcolaTotali(p);
   p = { ...p, cliente: pulisci(p.cliente), saluto: pulisci(p.saluto || ''), oggetto: pulisci(p.oggetto), note: pulisci(p.note), indirizzo_cliente: pulisci(p.indirizzo_cliente), voci: p.voci.map((v) => ({ ...v, descrizione: pulisci(v.descrizione), dettagli: pulisci(v.dettagli || '') })) };
   let logo = '';
@@ -47,7 +49,11 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   const piede = () => {
     doc.setDrawColor(...NERO).setLineWidth(0.09).line(M, 264.6, W - M, 264.6);
     doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...NERO);
-    STUDIO.piede.forEach((col, c) => col.forEach((r, i) => doc.text(r, [M, W / 2, W - M][c], 271 + i * 7.9, { align: (['left', 'center', 'right'] as const)[c] })));
+    STUDIO.piede.forEach((col, c) => {
+      const w0 = larg(col[0]);
+      const x = [M + w0 / 2, W / 2, W - M - w0 / 2][c];
+      col.forEach((r, i) => doc.text(r, x, 271 + i * 7.9, { align: 'center' }));
+    });
   };
   const spazio = (h: number, y: number) => {
     if (y + h <= FONDO) return y;
@@ -71,9 +77,9 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
     : [p.indirizzo_immobile, p.citta_immobile];
   const righeCliente = [...residenza, p.codice_fiscale_cliente].map((r) => r.trim().toUpperCase()).filter(Boolean);
   doc.setFont('helvetica', 'bolditalic').setFontSize(10);
-  const largNomi = Math.max(0, ...nomi.map((n) => doc.getTextWidth(n)));
+  const largNomi = Math.max(0, ...nomi.map(larg));
   doc.setFont('helvetica', 'italic').setFontSize(9);
-  const largInd = Math.max(0, ...righeCliente.map((r) => doc.getTextWidth(r)));
+  const largInd = Math.max(0, ...righeCliente.map(larg));
   const xC = Math.max(M + 40, W - M - Math.max(largNomi, largInd));
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...NERO).text('Spett.le', xC - 4, 68, { align: 'right' });
   doc.setFont('helvetica', 'bolditalic');
@@ -82,7 +88,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   const yInd = 68 + nomi.length * PASSO;
   doc.setFont('helvetica', 'italic').setFontSize(9);
   righeCliente.forEach((r, i) => doc.text(r, xC, yInd + i * PASSO));
-  let y = Math.max(88, yInd + 3.5 + righeCliente.length * PASSO);
+  let y = Math.max(88, yInd + 3.5 + righeCliente.length * PASSO) + 5;
 
   const oggetto = oggettoAutomatico(p.citta_immobile, p.indirizzo_immobile);
   doc.setFont('helvetica', 'bold').setFontSize(10.5).text('Oggetto:', M, y);
@@ -90,7 +96,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   const righeOgg = doc.splitTextToSize(oggetto, W - 2 * M - 18);
   righeOgg.forEach((r: string, i: number) => {
     doc.text(r, M + 17, y + i * 4.5);
-    doc.line(M + 17, y + 0.8 + i * 4.5, M + 17 + doc.getTextWidth(r), y + 0.8 + i * 4.5);
+    doc.line(M + 17, y + 0.8 + i * 4.5, M + 17 + larg(r) + 1, y + 0.8 + i * 4.5);
   });
   y += righeOgg.length * 4.5 + 6;
 
@@ -105,7 +111,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
     const titolo = v.descrizione.toUpperCase();
     doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(...NERO).text(titolo, M, y);
     // jsPDF sottostima la larghezza delle maiuscole accentate (À, È…)
-    const larghezza = doc.getTextWidth(titolo) + (titolo.match(/[^\x00-\x7F]/g) || []).length * 2;
+    const larghezza = larg(titolo);
     if (dettagli.length) doc.setFont('helvetica', 'normal').setFontSize(9).text('consistente in:', M + larghezza + 2, y);
     y += 5.5;
     doc.setFont('helvetica', 'italic').setFontSize(8.8);
