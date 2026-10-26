@@ -113,6 +113,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-26: Importo del TOTALE PRESTAZIONE nel PDF più grande (12 pt) rispetto agli importi della tabella (9,5 pt). Blocco cliente già in corsivo (nome grassetto corsivo, dati corsivo), "Spett.le" in tondo
 - 2026-10-26: PDF senza sconto: tabella con sole colonne DESCRIZIONE e IMPORTO NETTO (prezzo unitario mostrato solo se c'è sconto)
 - 2026-10-26: PDF senza sconto: DESCRIZIONE e IMPORTO NETTO nelle stesse posizioni della tabella a 4 colonne (colonne centrali vuote)
+- 2026-10-26: PDF: fascia nera intestazione colonne più sottile (padding 0,9 mm) e riquadro TOTALE PRESTAZIONE più basso (5,8 mm)
+
 
 
 
