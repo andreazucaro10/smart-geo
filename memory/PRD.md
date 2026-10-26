@@ -104,6 +104,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-26: Paese cliente precompilato "ITALIA" nei nuovi preventivi (modificabile); nel PDF il paese compare solo se è compilata la residenza/CAP/città del cliente, altrimenti resta il fallback all'indirizzo dell'immobile
 - 2026-10-26: Nome file PDF "Preventivo Sig./Sig.ra/Sigg. Nome" o "Preventivo Soc. Nome" (nomeFilePreventivo in saluto.ts); CAP, città, provincia e paese su un'unica riga ("10099 SAN MAURO TORINESE TO ITALIA", solo spazio); nome cliente in grassetto non sottolineato; tutti i testi del PDF in nero puro; blocco Spett.le allineato al margine destro
 - 2026-10-26: Azioni nell'elenco preventivi sostituite da pulsanti con icona + testo: Modifica (blu), PDF, Duplica, Elimina (rosso)
+- 2026-10-26: PDF: intestazione copiata dal modello dello studio (logo estratto dal PDF dell'utente → public/logo-preventivo.png, linea sottile 20–190 mm) solo nella prima pagina; piè di pagina dello studio (linea + 3 colonne × 3 righe centrate) solo nell'ultima pagina
+
 
 
 

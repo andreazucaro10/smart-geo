@@ -20,7 +20,7 @@ const dataLunga = (d: string) => {
 };
 
 const caricaLogo = async () => {
-  const blob = await fetch('/logo-az.png').then((r) => r.blob());
+  const blob = await fetch('/logo-preventivo.png').then((r) => r.blob());
   return new Promise<string>((res) => {
     const fr = new FileReader();
     fr.onload = () => res(fr.result as string);
@@ -31,7 +31,6 @@ const caricaLogo = async () => {
 const NERO: [number, number, number] = [0, 0, 0];
 // Helvetica standard non ha apostrofi tipografici
 const pulisci = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, '...');
-const GRIGIO: [number, number, number] = [0, 0, 0];
 const W = 210;
 const M = 16;
 const FONDO = 262;
@@ -44,24 +43,22 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   let logo = '';
   try { logo = await caricaLogo(); } catch { /* logo non disponibile */ }
 
+  // Piè di pagina come nel modello dello studio: solo nell'ultima pagina
   const piede = () => {
-    doc.setDrawColor(190).setLineWidth(0.3).line(M, 272, W - M, 272);
-    doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(...GRIGIO);
-    STUDIO.piede.forEach((col, c) => col.forEach((r, i) => doc.text(r, M + 30 + c * 59, 278 + i * 5, { align: 'center' })));
+    doc.setDrawColor(...NERO).setLineWidth(0.09).line(20, 264.6, 190.1, 264.6);
+    doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...NERO);
+    STUDIO.piede.forEach((col, c) => col.forEach((r, i) => doc.text(r, [48.3, 105, 161.6][c], 271 + i * 7.9, { align: 'center' })));
   };
   const spazio = (h: number, y: number) => {
     if (y + h <= FONDO) return y;
-    piede();
     doc.addPage();
     doc.setTextColor(...NERO).setDrawColor(...NERO);
     return 22;
   };
 
-  if (logo) doc.addImage(logo, 'PNG', W / 2 - 13, 12, 26, 22);
-  doc.setFont('helvetica', 'normal').setFontSize(7.5).setTextColor(...GRIGIO).setCharSpace(1);
-  doc.text('GEOMETRA', W / 2, 38, { align: 'center' });
-  doc.text('ANDREA ZUCARO', W / 2, 42, { align: 'center' });
-  doc.setCharSpace(0).setDrawColor(190).setLineWidth(0.3).line(M, 47, W - M, 47);
+  // Intestazione come nel modello dello studio: solo nella prima pagina
+  if (logo) doc.addImage(logo, 'PNG', 87.8, 4.6, 34.2, 32.7);
+  doc.setDrawColor(...NERO).setLineWidth(0.09).line(20, 44.7, 190.1, 44.7);
 
   doc.setFontSize(10).setTextColor(...NERO).text(`${STUDIO.luogo}, l\u00ec ${dataLunga(p.data)}`, M, 57);
 
