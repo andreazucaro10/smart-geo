@@ -36,6 +36,7 @@ export interface Preventivo {
   voci: VocePreventivo[];
   spese_interne: SpesaInterna[];
   bollo: number;
+  sconto?: number;
   note: string;
   stato: StatoPreventivo;
 }
@@ -67,15 +68,18 @@ const n = (v: unknown) => Number(v) || 0;
 const arrotonda = (v: number) => Math.round(v * 100) / 100;
 
 // Tasse = (onorario + bollo) × 78% × 5%; spese al cliente arrotondate all'euro superiore
-export const calcolaTotali = (p: Pick<Preventivo, 'voci' | 'spese_interne' | 'bollo'>) => {
-  const onorario = arrotonda(p.voci.reduce((t, v) => t + n(v.onorario), 0));
+export const calcolaTotali = (p: Pick<Preventivo, 'voci' | 'spese_interne' | 'bollo'> & { sconto?: number }) => {
+  const onorarioLordo = arrotonda(p.voci.reduce((t, v) => t + n(v.onorario), 0));
+  const scontoPerc = Math.min(100, Math.max(0, n(p.sconto)));
+  const scontoImporto = arrotonda(onorarioLordo * scontoPerc / 100);
+  const onorario = arrotonda(onorarioLordo - scontoImporto);
   const bollo = n(p.bollo);
   const cassa = arrotonda(onorario * 0.05);
   const tasse = arrotonda((onorario + bollo) * 0.78 * 0.05);
   const perCategoria = Object.fromEntries(CATEGORIE_SPESE.map((c) => [c.id, arrotonda((p.spese_interne || []).filter((s) => s.categoria === c.id).reduce((t, s) => t + n(s.importo), 0))])) as Record<CategoriaSpesaInterna, number>;
   const speseEsatte = arrotonda(Object.values(perCategoria).reduce((t, v) => t + v, 0) + tasse);
   const spese = Math.ceil(speseEsatte - 0.0001);
-  return { onorario, cassa, bollo, tasse, perCategoria, speseEsatte, spese, totale: arrotonda(onorario + cassa + spese + bollo) };
+  return { onorarioLordo, scontoPerc, scontoImporto, onorario, cassa, bollo, tasse, perCategoria, speseEsatte, spese, totale: arrotonda(onorario + cassa + spese + bollo) };
 };
 
 export const prossimoNumero = async (userId: string, anno: number) => {
@@ -126,6 +130,7 @@ export const preventivoVuoto = (numero: string): Preventivo => normalizzaPrevent
   voci: [],
   spese_interne: SPESE_PREDEFINITE.map(([categoria, descrizione, importo]) => ({ categoria, descrizione, importo })),
   bollo: 4,
+  sconto: 0,
   note: NOTE_PREDEFINITE,
   stato: 'bozza',
 });

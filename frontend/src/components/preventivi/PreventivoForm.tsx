@@ -141,7 +141,17 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
               <RigheEditor value={p.note} onChange={(v) => set('note', v)} testId="preventivo-note" placeholder="nota" aggiungi="Aggiungi nota" />
             </div>
             <div className="rounded-xl bg-ink-50 p-4 text-sm dark:bg-gray-700/50" data-testid="preventivo-riepilogo">
-              {[['Onorario', t.onorario], ['C.I.P.A.G. 5%', t.cassa], ['Spese anticipate per Vs conto', t.spese]].map(([l, v]) => (
+              <div className="flex items-center justify-between py-1 text-ink-600 dark:text-gray-300"><span>Onorario</span><span className="tabular-nums">{euro(t.onorarioLordo)}</span></div>
+              <div className="flex items-center justify-between gap-2 py-1 text-ink-600 dark:text-gray-300">
+                <span>Sconto onorario</span>
+                <span className="flex items-center gap-1">
+                  <input type="number" min="0" max="100" step="0.5" value={p.sconto || ''} onChange={(e) => set('sconto', Number(e.target.value) || 0)} placeholder="0" className="input w-16 px-2 py-1 text-right text-sm tabular-nums" data-testid="preventivo-sconto-input" />
+                  <span className="text-xs">%</span>
+                  {t.scontoImporto > 0 && <span className="ml-1 tabular-nums text-red-600" data-testid="preventivo-sconto-importo">-{euro(t.scontoImporto)}</span>}
+                </span>
+              </div>
+              {t.scontoImporto > 0 && <div className="flex justify-between py-1 font-medium text-ink-800 dark:text-gray-200"><span>Onorario scontato</span><span className="tabular-nums">{euro(t.onorario)}</span></div>}
+              {[['C.I.P.A.G. 5%', t.cassa], ['Spese anticipate per Vs conto', t.spese]].map(([l, v]) => (
                 <div key={l as string} className="flex justify-between py-1 text-ink-600 dark:text-gray-300"><span>{l}</span><span className="tabular-nums">{euro(v as number)}</span></div>
               ))}
               <div className="py-1" data-testid="preventivo-rate">
