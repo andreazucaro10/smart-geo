@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only test of the quote (preventivo) PDF layout. Logged in, created 2 ZZPROVA quotes through the UI (1 and 4 services, both 2-page PDFs), downloaded them with preventivo-salva-pdf and measured them with PyMuPDF. (1) Footer: thin line runs x=45.35-549.92pt. Col1 'Geometra Andrea Zucaro' starts at x=45.35. Rows 2-3 are centred on row 1 (diff -0.04/-0.03pt). Col3 'studio@...' ends at x=550.61, about 0.7pt past the line end (font-metric difference, not visible). Rows 2-3 are centred on row 1 (+0.04/+0.05pt). Col2 is centred on the page (+0.25pt). (2) Subject underline runs x=93.54-472.48pt; the text box ends at 472.95pt (0.47pt short, inside the 0.5pt tolerance; the full stop and 'n° 10' are visually underlined). The 'Oggetto:' label is Helvetica-Bold and not underlined. (3) Gap from the client tax-code (CF) line bottom to the 'Oggetto:' top is 23.34pt (8.23mm). Baseline to baseline is 37.13pt (13.1mm), against a 13.04pt line spacing in the client block. Logo is drawn only on page 1 and the footer only on the last page. Test quotes were deleted from the UI; only ANDREA ZUCARO 1/2026 remains.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "preventivoPdf.ts service title", "issue": "'ACCERTAMENTO DI COMPATIBILITÀ PAESAGGISTICA' runs into 'consistente in:' with no visible gap. larg() measures À as A, so accented capitals are still under-measured. Existing issue, not part of this request.", "selector": "PDF page 1", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/analyze_preventivo_pdf.py"],
+  "action_items": [
+    "Optional (LOW): add a small fixed gap after service titles containing accented capitals (e.g. +1mm, or measure with the accents kept) so 'consistente in:' does not touch the title.",
+    "Optional: for an exact match, make the subject underline end at text x1 (larg(r)+1.2) and pull footer column 3 in by about 0.7pt; both are within tolerance today."
+  ],
+  "critical_code_review_comments": [
+    "piede() centres rows 2-3 with jsPDF align:center, which is correct. The column anchor uses larg(col[0]), which is also fine.",
+    "PDF image count on page 2 = 1 is only a shared jsPDF resource; get_image_info shows nothing is drawn on page 2."
+  ],
+  "updated_files": ["/app/tests/analyze_preventivo_pdf.py"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "Created 2 quotes, ZZPROVA LAURA NERI SINGLE/MULTI (ids 26, 27), and deleted both from the UI.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Reuse /app/tests/analyze_preventivo_pdf.py <pdf> to check the subject underline, the client-to-subject gap, the footer alignment and the logo/footer placement. Read the login from /app/memory/test_credentials.md. Delete ZZPROVA quotes with preventivo-elimina-<id>; the confirm() dialog must be accepted."
+}

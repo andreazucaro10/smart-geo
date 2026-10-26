@@ -51,7 +51,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
     doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...NERO);
     STUDIO.piede.forEach((col, c) => {
       const w0 = larg(col[0]);
-      const x = [M + w0 / 2, W / 2, W - M - w0 / 2][c];
+      const x = [M + w0 / 2, W / 2, W - M - 0.3 - w0 / 2][c];
       col.forEach((r, i) => doc.text(r, x, 271 + i * 7.9, { align: 'center' }));
     });
   };
@@ -96,7 +96,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   const righeOgg = doc.splitTextToSize(oggetto, W - 2 * M - 18);
   righeOgg.forEach((r: string, i: number) => {
     doc.text(r, M + 17, y + i * 4.5);
-    doc.line(M + 17, y + 0.8 + i * 4.5, M + 17 + larg(r) + 1, y + 0.8 + i * 4.5);
+    doc.line(M + 17, y + 0.8 + i * 4.5, M + 17 + larg(r) + 1.2, y + 0.8 + i * 4.5);
   });
   y += righeOgg.length * 4.5 + 6;
 
@@ -111,7 +111,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
     const titolo = v.descrizione.toUpperCase();
     doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(...NERO).text(titolo, M, y);
     // jsPDF sottostima la larghezza delle maiuscole accentate (À, È…)
-    const larghezza = larg(titolo);
+    const larghezza = doc.getTextWidth(titolo) + (titolo.match(/[^\x00-\x7F]/g) || []).length * 2;
     if (dettagli.length) doc.setFont('helvetica', 'normal').setFontSize(9).text('consistente in:', M + larghezza + 2, y);
     y += 5.5;
     doc.setFont('helvetica', 'italic').setFontSize(8.8);
