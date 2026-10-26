@@ -43,8 +43,9 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
   }, []);
 
   const set = <K extends keyof Preventivo>(k: K, v: Preventivo[K]) => setP((prev) => ({ ...prev, [k]: v }));
-  const input = (k: 'codice_fiscale_cliente' | 'indirizzo_immobile' | 'citta_immobile', placeholder = '') => (
-    <input value={p[k]} onChange={(e) => setP((prev) => ({ ...prev, [k]: k === 'codice_fiscale_cliente' ? e.target.value.toUpperCase() : e.target.value, ...(k === 'codice_fiscale_cliente' ? {} : { oggetto: '' }) }))} placeholder={placeholder} autoComplete="off" className="input w-full" data-testid={`preventivo-${k}-input`} />
+  const MAIUSCOLO = ['codice_fiscale_cliente', 'cap_cliente', 'citta_cliente', 'provincia_cliente', 'paese_cliente'];
+  const input = (k: 'codice_fiscale_cliente' | 'indirizzo_immobile' | 'citta_immobile' | 'cap_cliente' | 'citta_cliente' | 'provincia_cliente' | 'paese_cliente', placeholder = '') => (
+    <input value={p[k] || ''} onChange={(e) => setP((prev) => ({ ...prev, [k]: MAIUSCOLO.includes(k) ? e.target.value.toUpperCase() : e.target.value, ...(MAIUSCOLO.includes(k) ? {} : { oggetto: '' }) }))} placeholder={placeholder} autoComplete="off" className={`input w-full ${MAIUSCOLO.includes(k) ? 'uppercase' : ''}`} data-testid={`preventivo-${k}-input`} />
   );
   const nomi = p.cliente.split('\n');
   const setNomi = (n: string[]) => setP((prev) => ({ ...prev, cliente: n.join('\n'), saluto: '' }));
@@ -98,9 +99,19 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
                   <button type="button" onClick={() => setNomi([...nomi, ''])} className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:text-sky-900" data-testid="preventivo-cliente-aggiungi"><Plus className="h-3.5 w-3.5" /> Aggiungi cliente</button>
                 </div>
               </Campo>
-              <Campo label="Residenza / sede del cliente">
-                <textarea rows={4} autoComplete="off" value={p.indirizzo_cliente} onChange={(e) => set('indirizzo_cliente', e.target.value.toUpperCase())} className="input h-auto w-full text-sm uppercase" data-testid="preventivo-indirizzo_cliente-input" />
-              </Campo>
+              <div className="space-y-3">
+                <Campo label="Residenza / sede del cliente">
+                  <input autoComplete="off" value={p.indirizzo_cliente} onChange={(e) => set('indirizzo_cliente', e.target.value.toUpperCase())} className="input w-full uppercase" data-testid="preventivo-indirizzo_cliente-input" />
+                </Campo>
+                <div className="grid grid-cols-[6rem_1fr] gap-3">
+                  <Campo label="CAP">{input('cap_cliente')}</Campo>
+                  <Campo label="Città">{input('citta_cliente')}</Campo>
+                </div>
+                <div className="grid grid-cols-[6rem_1fr] gap-3">
+                  <Campo label="Provincia">{input('provincia_cliente')}</Campo>
+                  <Campo label="Paese">{input('paese_cliente')}</Campo>
+                </div>
+              </div>
               <Campo label="Codice fiscale / P.IVA cliente">{input('codice_fiscale_cliente')}</Campo>
             </div>
           </section>

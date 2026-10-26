@@ -100,6 +100,10 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-26: Ricerca generale (Header, services/search.ts): placeholder "Ricerca generale"; cerca in Pratiche comunali/catastali, APE, Varie (committente, proprietari, indirizzo, città, telefoni, email, note, n° APE, tipo incarico), Rubrica (nominativo, telefono, email, riferimento), Preventivi (numero, clienti, residenza, immobile, CF) e Spese (descrizione). Cliccando un risultato si apre direttamente la scheda del record (hook useApriDaRicerca con ?apri=id). Preventivi: casella di ricerca per numero, cliente o immobile
 - 2026-10-26: Nuovo preventivo con spese interne precompilate: Comune 3× accesso agli atti 12,89 € + diritti di segreteria CILA 57,92 €; Catasto 2× unità immobiliare 70 €; Varie diritti APE 15 €, benzina 10 €, stampa 10 € (più righe vuote fino a 6/4/6). Nuova nota predefinita tra la 4 e la 5: "sanzione amministrativa pari a 1.000,00 € per opere riconducibili ad abusi;"
 - 2026-10-26: Spese interne: importi in formato italiano con due decimali (70,00 / 12,89) tramite ImportoInput.tsx; la casella descrizione si allarga in sovrapposizione quando è attiva e torna piccola all'uscita
+- 2026-10-26: Dati cliente: dopo "Residenza / sede" aggiunti CAP, Città, Provincia, Paese (MAIUSCOLO; nuove colonne cap_cliente, citta_cliente, provincia_cliente, paese_cliente in preventivi). PDF: riga "CAP CITTÀ PROV" e riga paese sotto la residenza; se tutti vuoti si usa l'indirizzo dell'immobile
+- 2026-10-26: Paese cliente precompilato "ITALIA" nei nuovi preventivi (modificabile); nel PDF il paese compare solo se è compilata la residenza/CAP/città del cliente, altrimenti resta il fallback all'indirizzo dell'immobile
+
+
 
 
 

@@ -25,6 +25,10 @@ export interface Preventivo {
   saluto: string;
   indirizzo_cliente: string;
   codice_fiscale_cliente: string;
+  cap_cliente?: string;
+  citta_cliente?: string;
+  provincia_cliente?: string;
+  paese_cliente?: string;
   email_cliente: string;
   oggetto: string;
   indirizzo_immobile: string;
@@ -111,6 +115,10 @@ export const preventivoVuoto = (numero: string): Preventivo => normalizzaPrevent
   saluto: '',
   indirizzo_cliente: '',
   codice_fiscale_cliente: '',
+  cap_cliente: '',
+  citta_cliente: '',
+  provincia_cliente: '',
+  paese_cliente: 'ITALIA',
   email_cliente: '',
   oggetto: '',
   indirizzo_immobile: '',
