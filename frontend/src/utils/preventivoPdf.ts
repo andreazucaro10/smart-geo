@@ -45,7 +45,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
 
   // Piè di pagina come nel modello dello studio: solo nell'ultima pagina
   const piede = () => {
-    doc.setDrawColor(...NERO).setLineWidth(0.09).line(0, 264.6, W, 264.6);
+    doc.setDrawColor(...NERO).setLineWidth(0.09).line(M, 264.6, W - M, 264.6);
     doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...NERO);
     STUDIO.piede.forEach((col, c) => col.forEach((r, i) => doc.text(r, [48.3, 105, 161.6][c], 271 + i * 7.9, { align: 'center' })));
   };
@@ -58,7 +58,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
 
   // Intestazione come nel modello dello studio: solo nella prima pagina
   if (logo) doc.addImage(logo, 'PNG', 87.8, 4.6, 34.2, 32.7);
-  doc.setDrawColor(...NERO).setLineWidth(0.09).line(0, 44.7, W, 44.7);
+  doc.setDrawColor(...NERO).setLineWidth(0.09).line(M, 44.7, W - M, 44.7);
 
   doc.setFontSize(10).setTextColor(...NERO).text(`${STUDIO.luogo}, l\u00ec ${dataLunga(p.data)}`, M, 57);
 
@@ -104,14 +104,15 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
     y = spazio(8 + Math.min(dettagli.length, 3) * 4.6, y);
     const titolo = v.descrizione.toUpperCase();
     doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(...NERO).text(titolo, M, y);
-    const larghezza = doc.getTextWidth(titolo);
+    // jsPDF sottostima la larghezza delle maiuscole accentate (À, È…)
+    const larghezza = doc.getTextWidth(titolo) + (titolo.match(/[^\x00-\x7F]/g) || []).length * 2;
     if (dettagli.length) doc.setFont('helvetica', 'normal').setFontSize(9).text('consistente in:', M + larghezza + 2, y);
     y += 5.5;
     doc.setFont('helvetica', 'italic').setFontSize(8.8);
     dettagli.forEach((d) => {
       const righe = doc.splitTextToSize(d, W - 2 * M - 8);
       y = spazio(righe.length * 4.3, y);
-      doc.setFillColor(...NERO).triangle(M + 1.2, y - 2.1, M + 1.2, y - 0.7, M + 2.4, y - 1.4, 'F');
+      doc.setFillColor(...NERO).triangle(M + 1.2, y - 1.9, M + 1.2, y - 0.5, M + 2.4, y - 1.2, 'F');
       doc.text(righe, M + 7, y);
       y += righe.length * 4.3 + 0.6;
     });
@@ -148,7 +149,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   y = spazio(note.reduce((h, n) => h + n.righe.length * 4.2 + 0.8, 0), y);
   note.forEach(({ sotto, x, righe }) => {
     if (sotto) doc.text('-', x - 5, y);
-    else doc.setFillColor(...NERO).rect(x - 5, y - 2.2, 1.4, 1.4, 'F');
+    else doc.setFillColor(...NERO).rect(x - 5, y - 1.72, 1.2, 1.2, 'F');
     doc.text(righe, x, y);
     y += righe.length * 4.2 + 0.8;
   });
