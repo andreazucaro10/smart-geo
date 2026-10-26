@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, X, Calendar, Edit, Trash2 } from 'lucide-react';
 import { supabase } from '../services/supabase';
+import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useAuthStore } from '../store/authStore';
 import type { Scadenza } from '../types';
 import toast from 'react-hot-toast';
@@ -167,6 +168,8 @@ export const Spese: React.FC = () => {
       [name]: type === 'checkbox' ? checked : value
     }));
   };
+
+  useApriDaRicerca<Scadenza>('scadenze', (r) => handleEditSpesa(r));
 
   const handleEditSpesa = (spesa: Scadenza) => {
     setEditingSpesa(spesa);

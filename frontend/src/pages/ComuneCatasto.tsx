@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
@@ -1082,6 +1083,8 @@ export const ComuneCatastoPage: React.FC = () => {
       setSubmitting(false);
     }
   };
+
+  useApriDaRicerca<ComuneCatasto>('comune_catasto', (r) => openModal(r));
 
   const openModal = (pratica?: ComuneCatasto) => {
     if (pratica) {

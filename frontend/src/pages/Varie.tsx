@@ -3,6 +3,7 @@ import { Plus, ChevronDown, Edit, Trash2, X, Copy, ArrowRightCircle, User, Searc
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
+import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useAuthStore } from '../store/authStore';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
 import { conMail2, mail2Opzionale } from '../utils/mail2';
@@ -802,6 +803,8 @@ const [columnFilters, setColumnFilters] = useState<{
       setSubmitting(false);
     }
   };
+
+  useApriDaRicerca<Varie>('varie', (r) => openModal(r));
 
   const openModal = (varia?: Varie) => {
     if (varia) {

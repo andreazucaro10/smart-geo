@@ -3,6 +3,7 @@ import { Plus, ChevronDown, Edit, Trash2, Check, X, Save, Copy, ArrowRightCircle
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
+import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useAuthStore } from '../store/authStore';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
 import { conMail2 } from '../utils/mail2';
@@ -185,6 +186,8 @@ export const ApePage: React.FC = () => {
     resetForm();
     setShowModal(true);
   };
+
+  useApriDaRicerca<Ape>('ape', (r) => openEditModal(r));
 
   const openEditModal = (pratica: Ape) => {
     setFormData({

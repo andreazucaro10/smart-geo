@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Menu, LogOut, Settings, Moon, Sun, Search, ChevronRight, Building2, FileCheck, Users, Loader2 } from 'lucide-react';
+import { Menu, LogOut, Settings, Moon, Sun, Search, ChevronRight, Building2, FileCheck, Users, Loader2, FileText, CreditCard, FolderOpen } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { useThemeStore } from '../../store/themeStore';
 import { searchAll, type SearchResult, type SearchTable } from '../../services/search';
@@ -18,22 +18,27 @@ const pageTitles: Record<string, string> = {
   '/contabilita': 'Contabilità',
   '/spese': 'Spese',
   '/rubrica': 'Rubrica',
+  '/preventivi': 'Preventivi',
   '/parametri': 'Parametri di sistema',
   '/user-settings': 'Impostazioni',
 };
 
 const tableLabels: Record<SearchTable, string> = {
-  comune_catasto: 'Comune e Catasto',
-  ape: 'APE',
-  varie: 'Varie',
+  comune_catasto: 'Pratiche comunali e catastali',
+  ape: 'Attestati di Prestazione Energetica',
+  varie: 'Pratiche varie',
   rubrica: 'Rubrica',
+  preventivi: 'Preventivi',
+  scadenze: 'Spese',
 };
 
 const tableIcons: Record<SearchTable, React.ComponentType<{ className?: string }>> = {
   comune_catasto: Building2,
   ape: FileCheck,
-  varie: Building2,
+  varie: FolderOpen,
   rubrica: Users,
+  preventivi: FileText,
+  scadenze: CreditCard,
 };
 
 export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
@@ -192,12 +197,14 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
 
   // Group results by table (preserving table order)
   const groupedResults = (() => {
-    const order: SearchTable[] = ['comune_catasto', 'ape', 'varie', 'rubrica'];
+    const order: SearchTable[] = ['comune_catasto', 'ape', 'varie', 'rubrica', 'preventivi', 'scadenze'];
     const groups: Record<SearchTable, SearchResult[]> = {
       comune_catasto: [],
       ape: [],
       varie: [],
       rubrica: [],
+      preventivi: [],
+      scadenze: [],
     };
     for (const result of searchResults) {
       groups[result.table].push(result);
@@ -266,7 +273,8 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
             onFocus={handleSearchFocus}
             onBlur={handleSearchBlur}
             onKeyDown={handleSearchKeyDown}
-            placeholder="Cerca per committente, indirizzo, proprietario o numero APE"
+            placeholder="Ricerca generale"
+            data-testid="ricerca-generale-input"
             className="w-full pl-10 pr-12 py-2 bg-ink-50 border border-ink-200 rounded-lg text-sm text-ink-700 placeholder:text-ink-400 focus:bg-white focus:border-signal-500 focus:outline-none focus:ring-1 focus:ring-signal-500 transition-all"
           />
           <kbd className="hidden lg:inline-flex absolute right-3 top-1/2 -translate-y-1/2 items-center gap-1 px-2 py-0.5 bg-white border border-ink-200 rounded text-xs font-mono text-ink-500 pointer-events-none">
@@ -301,6 +309,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
                         <button
                           key={item.id}
                           type="button"
+                          data-testid={`ricerca-risultato-${item.id}`}
                           onMouseDown={(e) => {
                             e.preventDefault();
                             handleResultSelect(item);

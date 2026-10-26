@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, X, Phone, Mail, Edit, Trash2, User, RefreshCw } from 'lucide-react';
 import { supabase } from '../services/supabase';
+import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { sincronizzaRubricaDaPratiche } from '../utils/rubricaSync';
 import type { Rubrica as RubricaType } from '../types';
 import toast from 'react-hot-toast';
@@ -113,6 +114,8 @@ export const Rubrica: React.FC = () => {
       [name]: type === 'checkbox' ? checked : value
     }));
   };
+
+  useApriDaRicerca<RubricaType>('rubrica', (r) => handleEditContatto(r));
 
   const handleEditContatto = (contatto: RubricaType) => {
     setEditingContatto(contatto);

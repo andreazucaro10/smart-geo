@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Settings, Plus, Edit, Trash2, FileDown, Copy } from 'lucide-react';
+import { Settings, Plus, Edit, Trash2, FileDown, Copy, Search, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
@@ -9,6 +9,7 @@ import { esportaPreventivoPdf } from '../utils/preventivoPdf';
 import { PreventivoForm } from '../components/preventivi/PreventivoForm';
 import { StatoPreventivoStepper } from '../components/preventivi/StatoPreventivoStepper';
 import { nomeCliente } from '../utils/saluto';
+import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 
 const euro = (v: number) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v);
 
@@ -17,6 +18,8 @@ export const Preventivi: React.FC = () => {
   const [lista, setLista] = useState<Preventivo[]>([]);
   const [aperto, setAperto] = useState<Preventivo | null>(null);
   const [filtroStato, setFiltroStato] = useState<StatoPreventivo | ''>('');
+  const [cerca, setCerca] = useState('');
+  useApriDaRicerca<Preventivo>('preventivi', (r) => setAperto(r));
 
   const ricarica = async () => {
     const { data } = await supabase.from('preventivi').select('*').order('created_at', { ascending: false }).order('id', { ascending: false });
@@ -47,7 +50,11 @@ export const Preventivi: React.FC = () => {
     ricarica();
   };
 
-  const visibili = filtroStato ? lista.filter((p) => p.stato === filtroStato) : lista;
+  const testo = cerca.trim().toLowerCase();
+  const visibili = lista.filter((p) =>
+    (!filtroStato || p.stato === filtroStato) &&
+    (!testo || [p.numero, p.cliente, p.indirizzo_immobile, p.citta_immobile].some((v) => (v || '').toLowerCase().includes(testo))),
+  );
 
   return (
     <div className="space-y-4" data-testid="pagina-preventivi">
@@ -62,10 +69,17 @@ export const Preventivi: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {[{ id: '' as const, label: 'Tutti' }, ...STATI_PREVENTIVO].map((s) => (
-          <button key={s.id} onClick={() => setFiltroStato(s.id)} className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ${filtroStato === s.id ? 'bg-ink-900 text-white ring-ink-900' : 'text-ink-600 ring-ink-200 hover:bg-ink-50'}`} data-testid={`preventivi-filtro-${s.id || 'tutti'}`}>{s.label}</button>
-        ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative w-full sm:w-80">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
+          <input value={cerca} onChange={(e) => setCerca(e.target.value)} placeholder="Cerca per numero, cliente o immobile" className="input w-full pl-9 pr-8" data-testid="preventivi-cerca-input" />
+          {cerca && <button onClick={() => setCerca('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-700" title="Cancella ricerca" data-testid="preventivi-cerca-cancella"><X className="h-4 w-4" /></button>}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {[{ id: '' as const, label: 'Tutti' }, ...STATI_PREVENTIVO].map((s) => (
+            <button key={s.id} onClick={() => setFiltroStato(s.id)} className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ${filtroStato === s.id ? 'bg-ink-900 text-white ring-ink-900' : 'text-ink-600 ring-ink-200 hover:bg-ink-50'}`} data-testid={`preventivi-filtro-${s.id || 'tutti'}`}>{s.label}</button>
+          ))}
+        </div>
       </div>
 
       <div className="card overflow-hidden p-0">
