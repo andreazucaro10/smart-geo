@@ -128,10 +128,10 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   y = spazio(42, y + 4);
   const conSconto = t.scontoImporto > 0;
   const righeTab = [
-    ['Onorario', importo(t.onorarioLordo), conSconto ? `${String(t.scontoPerc).replace('.', ',')} %` : '', importo(t.onorario)],
-    ['C.I.P.A.G. 5%', importo(t.cassa), '', importo(t.cassa)],
-    ['Spese anticipate per Vs conto', importo(t.spese), '', importo(t.spese)],
-    ['Imposta di bollo', importo(t.bollo), '', importo(t.bollo)],
+    ['Onorario', importo(t.onorarioLordo), importo(t.scontoImporto), importo(t.onorario)],
+    ['C.I.P.A.G. 5%', importo(t.cassaLorda), importo(t.scontoCassa), importo(t.cassa)],
+    ['Spese anticipate per Vs conto', importo(t.spese), '-', importo(t.spese)],
+    ['Imposta di bollo', importo(t.bollo), '-', importo(t.bollo)],
   ].map((r) => (conSconto ? r : [r[0], r[1], r[3]]));
   autoTable(doc, {
     startY: y,

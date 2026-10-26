@@ -8,6 +8,7 @@ import { caricaPrestazioni, type Prestazione } from '../PrestazioniSection';
 import { VociPreventivo } from './VociPreventivo';
 import { RigheEditor } from './RigheEditor';
 import { StatoPreventivoStepper } from './StatoPreventivoStepper';
+import { ImportoInput } from './ImportoInput';
 import { SpeseInterne } from './SpeseInterne';
 import { nomeCliente, oggettoAutomatico, salutoAutomatico } from '../../utils/saluto';
 
@@ -145,12 +146,12 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
               <div className="flex items-center justify-between gap-2 py-1 text-ink-600 dark:text-gray-300">
                 <span>Sconto onorario</span>
                 <span className="flex items-center gap-1">
-                  <input type="number" min="0" max="100" step="0.5" value={p.sconto || ''} onChange={(e) => set('sconto', Number(e.target.value) || 0)} placeholder="0" className="input w-16 px-2 py-1 text-right text-sm tabular-nums" data-testid="preventivo-sconto-input" />
-                  <span className="text-xs">%</span>
-                  {t.scontoImporto > 0 && <span className="ml-1 tabular-nums text-red-600" data-testid="preventivo-sconto-importo">-{euro(t.scontoImporto)}</span>}
+                  <ImportoInput valore={p.sconto || 0} onChange={(v) => set('sconto', v)} className="input w-24 px-2 py-1 text-right text-sm tabular-nums" testId="preventivo-sconto-input" />
+                  <span className="text-xs">€</span>
                 </span>
               </div>
-              {t.scontoImporto > 0 && <div className="flex justify-between py-1 font-medium text-ink-800 dark:text-gray-200"><span>Onorario scontato</span><span className="tabular-nums">{euro(t.onorario)}</span></div>}
+              {t.scontoImporto > 0 && <div className="flex justify-between py-1 font-medium text-ink-800 dark:text-gray-200"><span>Onorario scontato</span><span className="tabular-nums" data-testid="preventivo-onorario-scontato">{euro(t.onorario)}</span></div>}
+              {t.scontoImporto > 0 && <div className="flex justify-between py-1 text-xs text-red-600"><span>Sconto C.I.P.A.G.</span><span className="tabular-nums">-{euro(t.scontoCassa)}</span></div>}
               {[['C.I.P.A.G. 5%', t.cassa], ['Spese anticipate per Vs conto', t.spese]].map(([l, v]) => (
                 <div key={l as string} className="flex justify-between py-1 text-ink-600 dark:text-gray-300"><span>{l}</span><span className="tabular-nums">{euro(v as number)}</span></div>
               ))}

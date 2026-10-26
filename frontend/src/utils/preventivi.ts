@@ -70,8 +70,7 @@ const arrotonda = (v: number) => Math.round(v * 100) / 100;
 // Tasse = (onorario + bollo) × 78% × 5%; spese al cliente arrotondate all'euro superiore
 export const calcolaTotali = (p: Pick<Preventivo, 'voci' | 'spese_interne' | 'bollo'> & { sconto?: number }) => {
   const onorarioLordo = arrotonda(p.voci.reduce((t, v) => t + n(v.onorario), 0));
-  const scontoPerc = Math.min(100, Math.max(0, n(p.sconto)));
-  const scontoImporto = arrotonda(onorarioLordo * scontoPerc / 100);
+  const scontoImporto = arrotonda(Math.min(onorarioLordo, Math.max(0, n(p.sconto))));
   const onorario = arrotonda(onorarioLordo - scontoImporto);
   const bollo = n(p.bollo);
   const cassa = arrotonda(onorario * 0.05);
@@ -79,7 +78,8 @@ export const calcolaTotali = (p: Pick<Preventivo, 'voci' | 'spese_interne' | 'bo
   const perCategoria = Object.fromEntries(CATEGORIE_SPESE.map((c) => [c.id, arrotonda((p.spese_interne || []).filter((s) => s.categoria === c.id).reduce((t, s) => t + n(s.importo), 0))])) as Record<CategoriaSpesaInterna, number>;
   const speseEsatte = arrotonda(Object.values(perCategoria).reduce((t, v) => t + v, 0) + tasse);
   const spese = Math.ceil(speseEsatte - 0.0001);
-  return { onorarioLordo, scontoPerc, scontoImporto, onorario, cassa, bollo, tasse, perCategoria, speseEsatte, spese, totale: arrotonda(onorario + cassa + spese + bollo) };
+  const cassaLorda = arrotonda(onorarioLordo * 0.05);
+  return { onorarioLordo, scontoImporto, cassaLorda, scontoCassa: arrotonda(cassaLorda - arrotonda(onorario * 0.05)), onorario, cassa, bollo, tasse, perCategoria, speseEsatte, spese, totale: arrotonda(onorario + cassa + spese + bollo) };
 };
 
 export const prossimoNumero = async (userId: string, anno: number) => {
