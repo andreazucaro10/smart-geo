@@ -3,6 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import type { VocePreventivo } from '../../utils/preventivi';
 import type { Prestazione } from '../PrestazioniSection';
 import { RigheEditor } from './RigheEditor';
+import { PrestazionePicker } from './PrestazionePicker';
 
 interface Props {
   voci: VocePreventivo[];
@@ -14,27 +15,22 @@ export const VociPreventivo: React.FC<Props> = ({ voci, prestazioni, onChange })
   const aggiorna = (i: number, campo: keyof VocePreventivo, valore: string) =>
     onChange(voci.map((v, k) => (k === i ? { ...v, [campo]: campo === 'onorario' ? parseFloat(valore) || 0 : valore } : v)));
 
-  const aggiungiPrestazione = (id: string) => {
-    const p = prestazioni.find((x) => x.id === Number(id));
-    if (p) onChange([...voci, { descrizione: p.descrizione, dettagli: p.dettagli || '', onorario: Number(p.onorario) }]);
-  };
+  const aggiungiPrestazione = (p: Prestazione) =>
+    onChange([...voci, { descrizione: p.descrizione, dettagli: p.dettagli || '', onorario: Number(p.onorario) }]);
 
   return (
     <section data-testid="preventivo-voci">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-600">Prestazioni</h3>
         <div className="flex flex-wrap gap-2">
-          <select value="" onChange={(e) => aggiungiPrestazione(e.target.value)} className="input w-auto py-1.5 text-sm" data-testid="preventivo-aggiungi-prestazione">
-            <option value="">+ Aggiungi prestazione…</option>
-            {prestazioni.map((p) => <option key={p.id} value={p.id}>{p.descrizione}</option>)}
-          </select>
+          <PrestazionePicker prestazioni={prestazioni} onScegli={aggiungiPrestazione} />
           <button type="button" onClick={() => onChange([...voci, { descrizione: '', dettagli: '', onorario: 0 }])} className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-700 ring-1 ring-ink-200 hover:bg-ink-50" data-testid="preventivo-aggiungi-voce-libera">
             <Plus className="h-3.5 w-3.5" /> Voce libera
           </button>
         </div>
       </div>
       <div className="space-y-2">
-        {voci.length === 0 && <p className="rounded-lg border border-dashed border-ink-200 py-4 text-center text-sm text-ink-500">Scegli una prestazione dal menu: l'onorario viene proposto in automatico e puoi modificarlo.</p>}
+        {voci.length === 0 && <p className="rounded-lg border border-dashed border-ink-200 py-4 text-center text-sm text-ink-500">Scegli una prestazione da "Aggiungi prestazione": l'onorario viene proposto in automatico e puoi modificarlo.</p>}
         {voci.map((v, i) => (
           <div key={i} className="flex items-start gap-2 rounded-lg border border-ink-100 p-2 dark:border-gray-700" data-testid={`preventivo-voce-${i}`}>
             <div className="flex-1 space-y-1.5">
