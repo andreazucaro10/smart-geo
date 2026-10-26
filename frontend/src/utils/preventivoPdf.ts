@@ -28,10 +28,10 @@ const caricaLogo = async () => {
   });
 };
 
-const NERO: [number, number, number] = [20, 20, 20];
+const NERO: [number, number, number] = [0, 0, 0];
 // Helvetica standard non ha apostrofi tipografici
 const pulisci = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, '...');
-const GRIGIO: [number, number, number] = [120, 120, 120];
+const GRIGIO: [number, number, number] = [0, 0, 0];
 const W = 210;
 const M = 16;
 const FONDO = 262;
@@ -70,7 +70,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   const datiCliente = [...p.indirizzo_cliente.split('\n'), localita];
   const paese = (p.paese_cliente || '').trim();
   const residenza = datiCliente.some((r) => r.trim())
-    ? [...p.indirizzo_cliente.split('\n'), [localita, paese].filter(Boolean).join(' - ')]
+    ? [...p.indirizzo_cliente.split('\n'), [localita, paese].filter(Boolean).join(' ')]
     : [p.indirizzo_immobile, p.citta_immobile];
   const righeCliente = [...residenza, p.codice_fiscale_cliente].map((r) => r.trim().toUpperCase()).filter(Boolean);
   doc.setFont('helvetica', 'bolditalic').setFontSize(10);
@@ -80,10 +80,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   const xC = Math.max(M + 40, W - M - Math.max(largNomi, largInd));
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...NERO).text('Spett.le', xC - 4, 68, { align: 'right' });
   doc.setFont('helvetica', 'bolditalic');
-  nomi.forEach((n, i) => {
-    doc.text(n, xC, 68 + i * 5);
-    doc.setLineWidth(0.2).setDrawColor(...NERO).line(xC, 69 + i * 5, xC + doc.getTextWidth(n), 69 + i * 5);
-  });
+  nomi.forEach((n, i) => doc.text(n, xC, 68 + i * 5));
   const yInd = 73.5 + (nomi.length - 1) * 5;
   doc.setFont('helvetica', 'italic').setFontSize(9);
   righeCliente.forEach((r, i) => doc.text(r, xC, yInd + i * 4.3));
