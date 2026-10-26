@@ -45,7 +45,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
 
   // Piè di pagina come nel modello dello studio: solo nell'ultima pagina
   const piede = () => {
-    doc.setDrawColor(...NERO).setLineWidth(0.09).line(20, 264.6, 190.1, 264.6);
+    doc.setDrawColor(...NERO).setLineWidth(0.09).line(0, 264.6, W, 264.6);
     doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...NERO);
     STUDIO.piede.forEach((col, c) => col.forEach((r, i) => doc.text(r, [48.3, 105, 161.6][c], 271 + i * 7.9, { align: 'center' })));
   };
@@ -58,7 +58,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
 
   // Intestazione come nel modello dello studio: solo nella prima pagina
   if (logo) doc.addImage(logo, 'PNG', 87.8, 4.6, 34.2, 32.7);
-  doc.setDrawColor(...NERO).setLineWidth(0.09).line(20, 44.7, 190.1, 44.7);
+  doc.setDrawColor(...NERO).setLineWidth(0.09).line(0, 44.7, W, 44.7);
 
   doc.setFontSize(10).setTextColor(...NERO).text(`${STUDIO.luogo}, l\u00ec ${dataLunga(p.data)}`, M, 57);
 
@@ -77,15 +77,16 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   const xC = Math.max(M + 40, W - M - Math.max(largNomi, largInd));
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...NERO).text('Spett.le', xC - 4, 68, { align: 'right' });
   doc.setFont('helvetica', 'bolditalic');
-  nomi.forEach((n, i) => doc.text(n, xC, 68 + i * 5));
-  const yInd = 73.5 + (nomi.length - 1) * 5;
+  const PASSO = 4.6;
+  nomi.forEach((n, i) => doc.text(n, xC, 68 + i * PASSO));
+  const yInd = 68 + nomi.length * PASSO;
   doc.setFont('helvetica', 'italic').setFontSize(9);
-  righeCliente.forEach((r, i) => doc.text(r, xC, yInd + i * 4.3));
-  let y = Math.max(88, yInd + 3.5 + righeCliente.length * 4.3);
+  righeCliente.forEach((r, i) => doc.text(r, xC, yInd + i * PASSO));
+  let y = Math.max(88, yInd + 3.5 + righeCliente.length * PASSO);
 
   const oggetto = oggettoAutomatico(p.citta_immobile, p.indirizzo_immobile);
   doc.setFont('helvetica', 'bold').setFontSize(10.5).text('Oggetto:', M, y);
-  doc.setFont('helvetica', 'normal').setFontSize(9.5);
+  doc.setFont('helvetica', 'normal').setFontSize(9.5).setLineWidth(0.2).setDrawColor(...NERO);
   const righeOgg = doc.splitTextToSize(oggetto, W - 2 * M - 18);
   righeOgg.forEach((r: string, i: number) => {
     doc.text(r, M + 17, y + i * 4.5);
@@ -152,14 +153,16 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
     y += righe.length * 4.2 + 0.8;
   });
 
-  y = spazio(48, y + 10);
+  const firme = Math.max(1, nomi.length);
+  y = spazio(48 + (firme - 1) * 12, y + 10);
   doc.setFont('helvetica', 'bold').setFontSize(10.5).text('FIRMA PER ACCETTAZIONE', W / 2, y, { align: 'center' });
   doc.setFont('helvetica', 'normal').setFontSize(10);
-  doc.text('Il committente', 65, y + 14, { align: 'center' });
+  doc.text(firme > 1 ? 'I committenti' : 'Il committente', 65, y + 14, { align: 'center' });
   doc.text('Il professionista', 145, y + 14, { align: 'center' });
   doc.setFontSize(9.5).text('F.to digitalmente', 145, y + 30, { align: 'center' });
   doc.setFont('helvetica', 'bold').setFontSize(9).text(STUDIO.firma, 145, y + 34.5, { align: 'center' });
-  doc.setLineWidth(0.3).line(36, y + 36, 94, y + 36).line(116, y + 36, 174, y + 36);
+  doc.setLineWidth(0.15).line(116, y + 36, 174, y + 36);
+  for (let i = 0; i < firme; i++) doc.line(36, y + 36 + i * 12, 94, y + 36 + i * 12);
 
   piede();
   doc.save(`${nomeFilePreventivo(p.cliente)}.pdf`);
