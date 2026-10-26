@@ -7,6 +7,7 @@ import { esportaPreventivoPdf } from '../../utils/preventivoPdf';
 import { caricaPrestazioni, type Prestazione } from '../PrestazioniSection';
 import { VociPreventivo } from './VociPreventivo';
 import { RigheEditor } from './RigheEditor';
+import { StatoPreventivoStepper } from './StatoPreventivoStepper';
 import { SpeseInterne } from './SpeseInterne';
 import { nomeCliente, oggettoAutomatico, salutoAutomatico } from '../../utils/saluto';
 
@@ -51,6 +52,8 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
 
   const salva = async (poiPdf = false) => {
     if (!p.cliente.trim()) return toast.error('Inserisci il cliente');
+    if (!p.citta_immobile.trim()) return toast.error("Inserisci la città dell'immobile");
+    if (!p.indirizzo_immobile.trim()) return toast.error("Inserisci l'indirizzo dell'immobile");
     if (p.voci.length === 0) return toast.error('Aggiungi almeno una prestazione');
     setSalvando(true);
     const { id, ...dati } = p;
@@ -77,11 +80,7 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <Campo label="Data"><input type="date" value={p.data} onChange={(e) => set('data', e.target.value)} className="input w-full" data-testid="preventivo-data-input" /></Campo>
             <Campo label="Stato" className="col-span-2 md:col-span-3">
-              <div className="flex flex-wrap gap-1" role="radiogroup">
-                {STATI_PREVENTIVO.map((s) => (
-                  <button key={s.id} type="button" onClick={() => set('stato', s.id)} className={`rounded-md px-3 py-2 text-xs font-semibold transition-colors ${p.stato === s.id ? s.classe + ' ring-1 ring-current' : 'text-ink-500 ring-1 ring-ink-200 hover:bg-ink-50'}`} data-testid={`preventivo-stato-${s.id}`}>{s.label}</button>
-                ))}
-              </div>
+              <StatoPreventivoStepper valore={p.stato} onChange={(s) => set('stato', s)} testId="preventivo-stato" />
             </Campo>
           </div>
 
@@ -109,8 +108,8 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
           <section className="rounded-xl border-2 border-amber-200 bg-amber-50/50 p-4 dark:border-amber-900 dark:bg-amber-950/20" data-testid="preventivo-sezione-immobile">
             <h3 className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-amber-800 dark:text-amber-300"><Home className="h-4 w-4" /> 2. Immobile oggetto del preventivo</h3>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <Campo label="Città dell'immobile">{input('citta_immobile', 'Città')}</Campo>
-              <Campo label="Indirizzo dell'immobile">{input('indirizzo_immobile', 'Indirizzo immobile')}</Campo>
+              <Campo label="Città dell'immobile *">{input('citta_immobile', 'Città')}</Campo>
+              <Campo label="Indirizzo dell'immobile *">{input('indirizzo_immobile', 'Indirizzo immobile')}</Campo>
             </div>
           </section>
 

@@ -7,6 +7,7 @@ import { useAuthStore } from '../store/authStore';
 import { calcolaTotali, prossimoNumero, preventivoVuoto, STATI_PREVENTIVO, type Preventivo, type StatoPreventivo } from '../utils/preventivi';
 import { esportaPreventivoPdf } from '../utils/preventivoPdf';
 import { PreventivoForm } from '../components/preventivi/PreventivoForm';
+import { StatoPreventivoStepper } from '../components/preventivi/StatoPreventivoStepper';
 import { nomeCliente } from '../utils/saluto';
 
 const euro = (v: number) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v);
@@ -84,9 +85,7 @@ export const Preventivi: React.FC = () => {
                   <td className="max-w-xs truncate px-6 py-3 text-sm text-ink-600">{p.oggetto || '-'}</td>
                   <td className="whitespace-nowrap px-6 py-3 text-sm font-semibold tabular-nums text-ink-900 dark:text-white">{euro(calcolaTotali(p).totale)}</td>
                   <td className="px-6 py-3">
-                    <select value={p.stato} onChange={(e) => cambiaStato(p, e.target.value as StatoPreventivo)} className={`rounded-md border-0 px-2 py-1 text-xs font-semibold ${STATI_PREVENTIVO.find((s) => s.id === p.stato)?.classe}`} data-testid={`preventivo-stato-select-${p.id}`}>
-                      {STATI_PREVENTIVO.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-                    </select>
+                    <StatoPreventivoStepper valore={p.stato} onChange={(s) => cambiaStato(p, s)} testId={`preventivo-stato-${p.id}`} />
                   </td>
                   <td className="whitespace-nowrap px-6 py-3 text-right">
                     <button onClick={() => esportaPreventivoPdf(p)} className="mr-3 text-ink-600 hover:text-ink-900" title="Esporta PDF" data-testid={`preventivo-pdf-${p.id}`}><FileDown className="h-4 w-4" /></button>

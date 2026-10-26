@@ -66,7 +66,8 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   doc.setFontSize(10).setTextColor(...NERO).text(`${STUDIO.luogo}, l\u00ec ${dataLunga(p.data)}`, M, 57);
 
   const nomi = soggetti(p.cliente).map((n) => n.toUpperCase());
-  const righeCliente = [...p.indirizzo_cliente.split('\n'), p.codice_fiscale_cliente].map((r) => r.trim().toUpperCase()).filter(Boolean);
+  const residenza = p.indirizzo_cliente.trim() ? p.indirizzo_cliente.split('\n') : [p.indirizzo_immobile, p.citta_immobile];
+  const righeCliente = [...residenza, p.codice_fiscale_cliente].map((r) => r.trim().toUpperCase()).filter(Boolean);
   doc.setFont('helvetica', 'bolditalic').setFontSize(10);
   const largNomi = Math.max(0, ...nomi.map((n) => doc.getTextWidth(n)));
   doc.setFont('helvetica', 'italic').setFontSize(9);

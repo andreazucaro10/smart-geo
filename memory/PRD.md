@@ -93,6 +93,10 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-23: Form preventivo riorganizzato in due riquadri: "1. Dati del cliente" (azzurro: nomi, residenza/sede, CF/P.IVA, tutti in MAIUSCOLO automatico) e "2. Immobile oggetto del preventivo" (giallo: città, indirizzo liberi). Oggetto vuoto finché non si inserisce città/indirizzo. Sezione "Prestazioni professionali" spostata in cima a Parametri e raggiungibile dal pulsante in Preventivi
 - 2026-10-24: Fix "Aggiungi attività" su prestazione nuova (RigheEditor ora tiene stato locale: la prima riga vuota non spariva più); pulsanti Salva/Annulla con testo sotto le attività in Prestazioni professionali. Form preventivo: un solo campo cliente di default + "Aggiungi cliente" illimitato con cestino; tolti "(fino a 4)", "(una riga per voce)" e l'esempio in grigio della residenza
 - 2026-10-26: "Aggiungi prestazione" nel preventivo: menu a tendina sostituito da pannello a due colonne (PrestazionePicker.tsx) "Comune" (C.I.L.A., S.C.I.A., S.C.I.A. alt. P.D.C., P.D.C., S.C.A., C.L.P., Accertamento compatibilità paesaggistica, Definizione di condono edilizio — riconosciute dalla sigla/descrizione) e "Varie" (tutte le altre), con onorario a fianco
+- 2026-10-26: Città e indirizzo dell'immobile obbligatori (non salva/esporta senza). PDF: se la residenza/sede del cliente è vuota, nell'intestazione si usano indirizzo e città dell'immobile in MAIUSCOLO
+- 2026-10-26: Stato preventivo: menu a tendina nell'elenco sostituito da pulsanti a segmenti (StatoPreventivoStepper: Bozza, Inviato, Accettato, Rifiutato) nello stile di Spese, usati anche nel form
+
+
 
 
 
