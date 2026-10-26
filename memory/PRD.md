@@ -106,6 +106,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-26: Azioni nell'elenco preventivi sostituite da pulsanti con icona + testo: Modifica (blu), PDF, Duplica, Elimina (rosso)
 - 2026-10-26: PDF: intestazione copiata dal modello dello studio (logo estratto dal PDF dell'utente → public/logo-preventivo.png, linea sottile 20–190 mm) solo nella prima pagina; piè di pagina dello studio (linea + 3 colonne × 3 righe centrate) solo nell'ultima pagina
 - 2026-10-26: Linee di intestazione e piè di pagina da margine a margine (16–194 mm); triangolini e quadratini 1,2 mm centrati sulla riga di testo; oggetto sottolineato fino al punto ("Oggetto:" in grassetto); interlinea uguale (4,6 mm) tra nomi e dati del cliente; firme: linee più sottili, una linea per il professionista, "I committenti" e una linea per ogni intestatario
+- 2026-10-26: Piè di pagina: prima colonna allineata a sinistra sull'inizio della linea, terza colonna allineata a destra sulla fine della linea, colonna centrale centrata. Tabella importi tenuta nella stessa pagina delle prestazioni se c'è spazio (~42 mm), altrimenti spostata alla pagina successiva
+
 
 
 

@@ -47,7 +47,7 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   const piede = () => {
     doc.setDrawColor(...NERO).setLineWidth(0.09).line(M, 264.6, W - M, 264.6);
     doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...NERO);
-    STUDIO.piede.forEach((col, c) => col.forEach((r, i) => doc.text(r, [48.3, 105, 161.6][c], 271 + i * 7.9, { align: 'center' })));
+    STUDIO.piede.forEach((col, c) => col.forEach((r, i) => doc.text(r, [M, W / 2, W - M][c], 271 + i * 7.9, { align: (['left', 'center', 'right'] as const)[c] })));
   };
   const spazio = (h: number, y: number) => {
     if (y + h <= FONDO) return y;
@@ -119,7 +119,8 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
     y += 4;
   });
 
-  y = spazio(52, y + 4);
+  // Tabella importi (circa 40 mm): resta sotto le prestazioni se ci sta, altrimenti va alla pagina dopo
+  y = spazio(42, y + 4);
   autoTable(doc, {
     startY: y,
     margin: { left: M, right: M },
