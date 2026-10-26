@@ -112,6 +112,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-26: (prima versione) Sconto onorario in % (colonna `sconto` in preventivi): nel form riga "Sconto onorario" con importo scontato; cassa, tasse e totale calcolati sull'onorario scontato. PDF: tabella DESCRIZIONE | PREZZO UNITARIO | SCONTO | IMPORTO NETTO centrata come nel modello dell'utente; colonna SCONTO nascosta se lo sconto è 0; totale centrato sotto IMPORTO NETTO
 - 2026-10-26: Importo del TOTALE PRESTAZIONE nel PDF più grande (12 pt) rispetto agli importi della tabella (9,5 pt). Blocco cliente già in corsivo (nome grassetto corsivo, dati corsivo), "Spett.le" in tondo
 - 2026-10-26: PDF senza sconto: tabella con sole colonne DESCRIZIONE e IMPORTO NETTO (prezzo unitario mostrato solo se c'è sconto)
+- 2026-10-26: PDF senza sconto: DESCRIZIONE e IMPORTO NETTO nelle stesse posizioni della tabella a 4 colonne (colonne centrali vuote)
+
 
 
 
