@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Settings, Plus, Edit, Trash2, FileDown, Copy, Search, X } from 'lucide-react';
+import { Settings, Plus, Pencil, Trash2, Download, CopyPlus, Search, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
@@ -103,10 +103,18 @@ export const Preventivi: React.FC = () => {
                     <StatoPreventivoStepper valore={p.stato} onChange={(s) => cambiaStato(p, s)} testId={`preventivo-stato-${p.id}`} />
                   </td>
                   <td className="whitespace-nowrap px-6 py-3 text-right">
-                    <button onClick={() => esportaPreventivoPdf(p)} className="mr-3 text-ink-600 hover:text-ink-900" title="Esporta PDF" data-testid={`preventivo-pdf-${p.id}`}><FileDown className="h-4 w-4" /></button>
-                    <button onClick={() => nuovo(p)} className="mr-3 text-ink-600 hover:text-ink-900" title="Duplica" data-testid={`preventivo-duplica-${p.id}`}><Copy className="h-4 w-4" /></button>
-                    <button onClick={() => setAperto(p)} className="mr-3 text-blue-600 hover:text-blue-800" title="Modifica" data-testid={`preventivo-modifica-${p.id}`}><Edit className="h-4 w-4" /></button>
-                    <button onClick={() => elimina(p)} className="text-red-600 hover:text-red-800" title="Elimina" data-testid={`preventivo-elimina-${p.id}`}><Trash2 className="h-4 w-4" /></button>
+                    <div className="inline-flex items-center gap-1.5">
+                      {[
+                        { azione: () => setAperto(p), label: 'Modifica', Icona: Pencil, id: 'modifica', stile: 'border-blue-200 text-blue-700 hover:bg-blue-50' },
+                        { azione: () => esportaPreventivoPdf(p), label: 'PDF', Icona: Download, id: 'pdf', stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
+                        { azione: () => nuovo(p), label: 'Duplica', Icona: CopyPlus, id: 'duplica', stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
+                        { azione: () => elimina(p), label: 'Elimina', Icona: Trash2, id: 'elimina', stile: 'border-red-200 text-red-600 hover:bg-red-50' },
+                      ].map(({ azione, label, Icona, id, stile }) => (
+                        <button key={id} onClick={azione} title={`${label} preventivo`} className={`inline-flex items-center gap-1.5 rounded-md border bg-white px-2.5 py-1.5 text-xs font-semibold transition-colors dark:bg-gray-800 ${stile}`} data-testid={`preventivo-${id}-${p.id}`}>
+                          <Icona className="h-4 w-4" /> {label}
+                        </button>
+                      ))}
+                    </div>
                   </td>
                 </tr>
               ))}

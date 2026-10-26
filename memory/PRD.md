@@ -103,6 +103,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-26: Dati cliente: dopo "Residenza / sede" aggiunti CAP, Città, Provincia, Paese (MAIUSCOLO; nuove colonne cap_cliente, citta_cliente, provincia_cliente, paese_cliente in preventivi). PDF: riga "CAP CITTÀ PROV" e riga paese sotto la residenza; se tutti vuoti si usa l'indirizzo dell'immobile
 - 2026-10-26: Paese cliente precompilato "ITALIA" nei nuovi preventivi (modificabile); nel PDF il paese compare solo se è compilata la residenza/CAP/città del cliente, altrimenti resta il fallback all'indirizzo dell'immobile
 - 2026-10-26: Nome file PDF "Preventivo Sig./Sig.ra/Sigg. Nome" o "Preventivo Soc. Nome" (nomeFilePreventivo in saluto.ts); CAP, città, provincia e paese su un'unica riga ("10099 SAN MAURO TORINESE TO ITALIA", solo spazio); nome cliente in grassetto non sottolineato; tutti i testi del PDF in nero puro; blocco Spett.le allineato al margine destro
+- 2026-10-26: Azioni nell'elenco preventivi sostituite da pulsanti con icona + testo: Modifica (blu), PDF, Duplica, Elimina (rosso)
+
 
 
 
