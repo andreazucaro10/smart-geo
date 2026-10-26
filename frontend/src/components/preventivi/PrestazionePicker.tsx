@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Landmark, Layers, Plus } from 'lucide-react';
 import type { Prestazione } from '../PrestazioniSection';
 
-const COMUNE = /\b(CILA|SCIA|PDC|SCA|CLP)\b|permesso di costruire|compatibilit[aà] paesaggistica/i;
+const COMUNE = /\b(CILA|SCIA|PDC|SCA|CLP)\b|permesso di costruire|compatibilit[aà] paesaggistica|condono edilizio/i;
 export const gruppoPrestazione = (descrizione: string) => (COMUNE.test(descrizione.replace(/\./g, '')) ? 'comune' : 'varie');
 
 const euro = (v: number) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v);
@@ -25,8 +25,8 @@ export const PrestazionePicker: React.FC<Props> = ({ prestazioni, onScegli }) =>
   }, []);
 
   const gruppi = [
-    { id: 'comune', titolo: 'Gruppo Comune', Icona: Landmark },
-    { id: 'varie', titolo: 'Gruppo Varie', Icona: Layers },
+    { id: 'comune', titolo: 'Comune', Icona: Landmark },
+    { id: 'varie', titolo: 'Varie', Icona: Layers },
   ];
 
   return (
