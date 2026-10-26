@@ -1,6 +1,7 @@
 import React from 'react';
 import { Plus, Trash2, EyeOff } from 'lucide-react';
 import { CATEGORIE_SPESE, type CategoriaSpesaInterna, type SpesaInterna } from '../../utils/preventivi';
+import { ImportoInput } from './ImportoInput';
 
 const euro = (v: number) => new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
 
@@ -41,8 +42,10 @@ export const SpeseInterne: React.FC<Props> = ({ righe, onChange, perCategoria, t
           <>
             {righe.map((r, i) => r.categoria !== c.id ? null : (
               <div key={i} className="flex items-center gap-1" data-testid={`spesa-interna-riga-${i}`}>
-                <input type="number" step="0.01" min="0" value={r.importo || ''} onChange={(e) => aggiorna(i, 'importo', e.target.value)} placeholder="0,00" className="input w-20 shrink-0 px-2 py-1 text-right text-sm tabular-nums" data-testid={`spesa-interna-importo-${i}`} />
-                <input value={r.descrizione} onChange={(e) => aggiorna(i, 'descrizione', e.target.value)} placeholder="descrizione" className="input min-w-0 flex-1 px-2 py-1 text-sm" data-testid={`spesa-interna-descrizione-${i}`} />
+                <ImportoInput valore={r.importo} onChange={(v) => onChange(righe.map((x, k) => (k === i ? { ...x, importo: v } : x)))} className="input w-20 shrink-0 px-2 py-1 text-right text-sm tabular-nums" testId={`spesa-interna-importo-${i}`} />
+                <div className="relative h-8 min-w-0 flex-1">
+                  <input value={r.descrizione} onChange={(e) => aggiorna(i, 'descrizione', e.target.value)} placeholder="descrizione" title={r.descrizione} className="input absolute inset-y-0 left-0 h-8 w-full px-2 py-1 text-sm transition-[width,box-shadow] duration-150 focus:z-20 focus:w-72 focus:shadow-lg" data-testid={`spesa-interna-descrizione-${i}`} />
+                </div>
                 <button type="button" onClick={() => onChange(righe.filter((_, k) => k !== i))} className="text-red-400 hover:text-red-600" title="Rimuovi"><Trash2 className="h-3.5 w-3.5" /></button>
               </div>
             ))}
