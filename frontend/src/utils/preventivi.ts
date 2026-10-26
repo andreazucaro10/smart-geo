@@ -18,6 +18,7 @@ export type StatoPreventivo = 'bozza' | 'inviato' | 'accettato' | 'rifiutato';
 
 export interface Preventivo {
   id?: number;
+  created_at?: string;
   numero: string;
   data: string;
   cliente: string;

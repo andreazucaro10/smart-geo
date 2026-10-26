@@ -29,7 +29,7 @@ export const Preventivi: React.FC = () => {
   const nuovo = async (base?: Preventivo) => {
     if (!user?.id) return;
     const numero = await prossimoNumero(user.id, new Date().getFullYear());
-    setAperto(base ? { ...base, id: undefined, numero, data: new Date().toISOString().split('T')[0], stato: 'bozza' } : preventivoVuoto(numero));
+    setAperto(base ? { ...base, id: undefined, created_at: undefined, numero, data: new Date().toISOString().split('T')[0], stato: 'bozza' } : preventivoVuoto(numero));
   };
 
   const cambiaStato = async (p: Preventivo, stato: StatoPreventivo) => {
@@ -73,13 +73,14 @@ export const Preventivi: React.FC = () => {
           <table className="w-full">
             <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-600 dark:bg-gray-700">
               <tr>
-                {['Data', 'Cliente', 'Immobile', 'Totale', 'Stato', ''].map((h) => <th key={h} className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{h}</th>)}
+                {['N°', 'Data', 'Cliente', 'Immobile', 'Totale', 'Stato', ''].map((h) => <th key={h} className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{h}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-              {visibili.length === 0 && <tr><td colSpan={6} className="px-6 py-10 text-center text-sm text-ink-500">Nessun preventivo. Prima aggiungi le prestazioni in Parametri di sistema, poi crea il primo preventivo.</td></tr>}
+              {visibili.length === 0 && <tr><td colSpan={7} className="px-6 py-10 text-center text-sm text-ink-500">Nessun preventivo. Prima aggiungi le prestazioni in Parametri di sistema, poi crea il primo preventivo.</td></tr>}
               {visibili.map((p) => (
                 <tr key={p.id} className="hover:bg-ink-50/60 dark:hover:bg-gray-700/50" data-testid={`preventivo-riga-${p.id}`}>
+                  <td className="whitespace-nowrap px-6 py-3 text-sm font-semibold tabular-nums text-ink-900 dark:text-white" data-testid={`preventivo-numero-${p.id}`}>{p.numero}</td>
                   <td className="whitespace-nowrap px-6 py-3 text-sm text-ink-600">{new Date(`${p.data}T00:00:00`).toLocaleDateString('it-IT')}</td>
                   <td className="px-6 py-3 text-sm text-ink-900 dark:text-gray-100">{nomeCliente(p.cliente)}</td>
                   <td className="max-w-xs truncate px-6 py-3 text-sm text-ink-600">{[p.indirizzo_immobile, p.citta_immobile].filter((x) => x?.trim()).join(', ') || '-'}</td>

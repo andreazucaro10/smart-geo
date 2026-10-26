@@ -96,6 +96,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-26: Città e indirizzo dell'immobile obbligatori (non salva/esporta senza). PDF: se la residenza/sede del cliente è vuota, nell'intestazione si usano indirizzo e città dell'immobile in MAIUSCOLO
 - 2026-10-26: Stato preventivo: menu a tendina nell'elenco sostituito da pulsanti a segmenti (StatoPreventivoStepper: Bozza, Inviato, Accettato, Rifiutato) nello stile di Spese, usati anche nel form
 - 2026-10-26: Elenco preventivi ordinato per data di creazione (più recente in cima); colonna "Oggetto" sostituita da "Immobile" con solo indirizzo e città dell'immobile
+- 2026-10-26: Numero progressivo (n/anno, già generato in automatico) mostrato come prima colonna "N°" nell'elenco e nel titolo del form (non nel PDF). Fix: "Duplica" non copia più la data di creazione dell'originale
+
 
 
 
