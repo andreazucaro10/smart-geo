@@ -33,3 +33,7 @@ export const salutoAutomatico = (cliente: string) => {
   if (nomi.length === 1) return `Gentile ${conTitolo(nomi[0])}`;
   return `Gentili Sigg. ${elenco}`;
 };
+
+
+export const nomeFilePreventivo = (cliente: string) =>
+  `Preventivo ${salutoAutomatico(cliente).replace(/^(Gentile|Gentili|Spett\.le)\s+/, '')}`.replace(/[\\/:*?"<>|]/g, '').trim();

@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { calcolaTotali, type Preventivo } from './preventivi';
-import { nomeCliente, oggettoAutomatico, salutoAutomatico, soggetti } from './saluto';
+import { nomeFilePreventivo, oggettoAutomatico, salutoAutomatico, soggetti } from './saluto';
 
 export const STUDIO = {
   firma: 'Geom. Andrea ZUCARO',
@@ -68,13 +68,16 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   const nomi = soggetti(p.cliente).map((n) => n.toUpperCase());
   const localita = [p.cap_cliente, p.citta_cliente, p.provincia_cliente].map((x) => (x || '').trim()).filter(Boolean).join(' ');
   const datiCliente = [...p.indirizzo_cliente.split('\n'), localita];
-  const residenza = datiCliente.some((r) => r.trim()) ? [...datiCliente, p.paese_cliente || ''] : [p.indirizzo_immobile, p.citta_immobile];
+  const paese = (p.paese_cliente || '').trim();
+  const residenza = datiCliente.some((r) => r.trim())
+    ? [...p.indirizzo_cliente.split('\n'), [localita, paese].filter(Boolean).join(' - ')]
+    : [p.indirizzo_immobile, p.citta_immobile];
   const righeCliente = [...residenza, p.codice_fiscale_cliente].map((r) => r.trim().toUpperCase()).filter(Boolean);
   doc.setFont('helvetica', 'bolditalic').setFontSize(10);
   const largNomi = Math.max(0, ...nomi.map((n) => doc.getTextWidth(n)));
   doc.setFont('helvetica', 'italic').setFontSize(9);
   const largInd = Math.max(0, ...righeCliente.map((r) => doc.getTextWidth(r)));
-  const xC = Math.min(118, Math.max(M + 40, W - M - 12 - Math.max(largNomi, largInd)));
+  const xC = Math.max(M + 40, W - M - Math.max(largNomi, largInd));
   doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...NERO).text('Spett.le', xC - 4, 68, { align: 'right' });
   doc.setFont('helvetica', 'bolditalic');
   nomi.forEach((n, i) => {
@@ -165,5 +168,5 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   doc.setLineWidth(0.3).line(36, y + 36, 94, y + 36).line(116, y + 36, 174, y + 36);
 
   piede();
-  doc.save(`Preventivo ${nomeCliente(p.cliente)} ${p.data}.pdf`);
+  doc.save(`${nomeFilePreventivo(p.cliente)}.pdf`);
 };
