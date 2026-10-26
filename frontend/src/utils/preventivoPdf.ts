@@ -132,23 +132,23 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
     ['C.I.P.A.G. 5%', importo(t.cassaLorda), importo(t.scontoCassa), importo(t.cassa)],
     ['Spese anticipate per Vs conto', importo(t.spese), '-', importo(t.spese)],
     ['Imposta di bollo', importo(t.bollo), '-', importo(t.bollo)],
-  ].map((r) => (conSconto ? r : [r[0], r[1], r[3]]));
+  ].map((r) => (conSconto ? r : [r[0], r[3]]));
   autoTable(doc, {
     startY: y,
     margin: { left: M, right: M },
-    head: [conSconto ? ['DESCRIZIONE', 'PREZZO UNITARIO', 'SCONTO', 'IMPORTO NETTO'] : ['DESCRIZIONE', 'PREZZO UNITARIO', 'IMPORTO NETTO']],
+    head: [conSconto ? ['DESCRIZIONE', 'PREZZO UNITARIO', 'SCONTO', 'IMPORTO NETTO'] : ['DESCRIZIONE', 'IMPORTO NETTO']],
     body: righeTab,
     theme: 'plain',
     headStyles: { fillColor: NERO, textColor: 255, fontStyle: 'italic', fontSize: 9, halign: 'center', cellPadding: 1.6 },
     bodyStyles: { fontStyle: 'italic', fontSize: 9.5, textColor: NERO, halign: 'center', cellPadding: 1.3 },
-    columnStyles: conSconto ? { 0: { cellWidth: 52 }, 1: { cellWidth: 42 }, 2: { cellWidth: 40 } } : { 0: { cellWidth: 62 }, 1: { cellWidth: 58 } },
+    columnStyles: conSconto ? { 0: { cellWidth: 52 }, 1: { cellWidth: 42 }, 2: { cellWidth: 40 } } : { 0: { cellWidth: 89 } },
   });
-  const colonne = conSconto ? [52, 42, 40] : [62, 58];
+  const colonne = conSconto ? [52, 42, 40] : [89];
   const xUltima = M + colonne.reduce((a, b) => a + b, 0);
   y = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 2;
   doc.setLineWidth(0.3).setDrawColor(...NERO).rect(M, y, W - 2 * M, 7);
   doc.setFont('helvetica', 'bolditalic').setFontSize(10.5).text('TOTALE PRESTAZIONE', M + colonne[0] / 2, y + 5, { align: 'center' });
-  doc.text(`${importo(t.totale)} \u20ac`, (xUltima + W - M) / 2, y + 5, { align: 'center' });
+  doc.setFontSize(12).text(`${importo(t.totale)} \u20ac`, (xUltima + W - M) / 2, y + 5.2, { align: 'center' });
   y += 15;
 
   doc.setFont('helvetica', 'italic').setFontSize(8.8);
