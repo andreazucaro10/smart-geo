@@ -95,6 +95,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-26: "Aggiungi prestazione" nel preventivo: menu a tendina sostituito da pannello a due colonne (PrestazionePicker.tsx) "Comune" (C.I.L.A., S.C.I.A., S.C.I.A. alt. P.D.C., P.D.C., S.C.A., C.L.P., Accertamento compatibilità paesaggistica, Definizione di condono edilizio — riconosciute dalla sigla/descrizione) e "Varie" (tutte le altre), con onorario a fianco
 - 2026-10-26: Città e indirizzo dell'immobile obbligatori (non salva/esporta senza). PDF: se la residenza/sede del cliente è vuota, nell'intestazione si usano indirizzo e città dell'immobile in MAIUSCOLO
 - 2026-10-26: Stato preventivo: menu a tendina nell'elenco sostituito da pulsanti a segmenti (StatoPreventivoStepper: Bozza, Inviato, Accettato, Rifiutato) nello stile di Spese, usati anche nel form
+- 2026-10-26: Elenco preventivi ordinato per data di creazione (più recente in cima); colonna "Oggetto" sostituita da "Immobile" con solo indirizzo e città dell'immobile
+
 
 
 

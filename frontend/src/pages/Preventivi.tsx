@@ -19,7 +19,7 @@ export const Preventivi: React.FC = () => {
   const [filtroStato, setFiltroStato] = useState<StatoPreventivo | ''>('');
 
   const ricarica = async () => {
-    const { data } = await supabase.from('preventivi').select('*').order('data', { ascending: false }).order('id', { ascending: false });
+    const { data } = await supabase.from('preventivi').select('*').order('created_at', { ascending: false }).order('id', { ascending: false });
     setLista((data as Preventivo[]) || []);
   };
   useEffect(() => {
@@ -73,7 +73,7 @@ export const Preventivi: React.FC = () => {
           <table className="w-full">
             <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-600 dark:bg-gray-700">
               <tr>
-                {['Data', 'Cliente', 'Oggetto', 'Totale', 'Stato', ''].map((h) => <th key={h} className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{h}</th>)}
+                {['Data', 'Cliente', 'Immobile', 'Totale', 'Stato', ''].map((h) => <th key={h} className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{h}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
@@ -82,7 +82,7 @@ export const Preventivi: React.FC = () => {
                 <tr key={p.id} className="hover:bg-ink-50/60 dark:hover:bg-gray-700/50" data-testid={`preventivo-riga-${p.id}`}>
                   <td className="whitespace-nowrap px-6 py-3 text-sm text-ink-600">{new Date(`${p.data}T00:00:00`).toLocaleDateString('it-IT')}</td>
                   <td className="px-6 py-3 text-sm text-ink-900 dark:text-gray-100">{nomeCliente(p.cliente)}</td>
-                  <td className="max-w-xs truncate px-6 py-3 text-sm text-ink-600">{p.oggetto || '-'}</td>
+                  <td className="max-w-xs truncate px-6 py-3 text-sm text-ink-600">{[p.indirizzo_immobile, p.citta_immobile].filter((x) => x?.trim()).join(', ') || '-'}</td>
                   <td className="whitespace-nowrap px-6 py-3 text-sm font-semibold tabular-nums text-ink-900 dark:text-white">{euro(calcolaTotali(p).totale)}</td>
                   <td className="px-6 py-3">
                     <StatoPreventivoStepper valore={p.stato} onChange={(s) => cambiaStato(p, s)} testId={`preventivo-stato-${p.id}`} />
