@@ -35,7 +35,7 @@ const W = 210;
 const M = 16;
 const FONDO = 262;
 
-export const esportaPreventivoPdf = async (p: Preventivo) => {
+export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false) => {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   // jsPDF sottostima i caratteri non ASCII (À, °, €): si misura la versione senza accenti
   const larg = (s: string) => doc.getTextWidth(s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/°/g, 'o').replace(/€/g, 'C'));
@@ -173,9 +173,12 @@ export const esportaPreventivoPdf = async (p: Preventivo) => {
   doc.setFont('helvetica', 'normal').setFontSize(10);
   doc.text(firme > 1 ? 'I committenti' : 'Il committente', 65, y + 14, { align: 'center' });
   doc.text('Il professionista', 145, y + 14, { align: 'center' });
-  doc.setFontSize(9.5).text('F.to digitalmente', 145, y + 30, { align: 'center' });
-  doc.setFont('helvetica', 'bold').setFontSize(9).text(STUDIO.firma, 145, y + 34.5, { align: 'center' });
-  doc.setLineWidth(0.15).line(116, y + 36, 174, y + 36);
+  if (firmaDigitale) {
+    doc.setFontSize(9.5).text('F.to digitalmente', 145, y + 30, { align: 'center' });
+    doc.setFont('helvetica', 'bold').setFontSize(9).text(STUDIO.firma, 145, y + 34.5, { align: 'center' });
+  }
+  doc.setLineWidth(0.15);
+  if (!firmaDigitale) doc.line(116, y + 36, 174, y + 36);
   for (let i = 0; i < firme; i++) doc.line(36, y + 36 + i * 12, 94, y + 36 + i * 12);
 
   piede();

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Settings, Plus, Pencil, Trash2, Download, CopyPlus, Search, X } from 'lucide-react';
+import { Settings, Plus, Pencil, Trash2, Download, CopyPlus, Search, X, PenLine } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
@@ -106,7 +106,8 @@ export const Preventivi: React.FC = () => {
                     <div className="inline-flex items-center gap-1.5">
                       {[
                         { azione: () => setAperto(p), label: 'Modifica', Icona: Pencil, id: 'modifica', stile: 'border-blue-200 text-blue-700 hover:bg-blue-50' },
-                        { azione: () => esportaPreventivoPdf(p), label: 'PDF', Icona: Download, id: 'pdf', stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
+                        { azione: () => esportaPreventivoPdf(p, true), label: 'PDF firmato', Icona: Download, id: 'pdf-firmato', stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
+                        { azione: () => esportaPreventivoPdf(p, false), label: 'PDF da firmare', Icona: PenLine, id: 'pdf-da-firmare', stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
                         { azione: () => nuovo(p), label: 'Duplica', Icona: CopyPlus, id: 'duplica', stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
                         { azione: () => elimina(p), label: 'Elimina', Icona: Trash2, id: 'elimina', stile: 'border-red-200 text-red-600 hover:bg-red-50' },
                       ].map(({ azione, label, Icona, id, stile }) => (

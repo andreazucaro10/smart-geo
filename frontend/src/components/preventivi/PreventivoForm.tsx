@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Save, FileDown, User, Home, Plus, Trash2 } from 'lucide-react';
+import { X, Save, FileDown, User, Home, Plus, Trash2, PenLine } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../services/supabase';
 import { calcolaTotali, normalizzaPreventivo, STATI_PREVENTIVO, type Preventivo } from '../../utils/preventivi';
@@ -52,7 +52,7 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
   const setNomi = (n: string[]) => setP((prev) => ({ ...prev, cliente: n.join('\n'), saluto: '' }));
   const setNome = (i: number, v: string) => setNomi(nomi.map((n, k) => (k === i ? v.toUpperCase() : n)));
 
-  const salva = async (poiPdf = false) => {
+  const salva = async (poiPdf = false, firmaDigitale = false) => {
     if (!p.cliente.trim()) return toast.error('Inserisci il cliente');
     if (!p.citta_immobile.trim()) return toast.error("Inserisci la città dell'immobile");
     if (!p.indirizzo_immobile.trim()) return toast.error("Inserisci l'indirizzo dell'immobile");
@@ -66,7 +66,7 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
     setSalvando(false);
     if (error) return toast.error('Errore nel salvataggio del preventivo');
     toast.success('Preventivo salvato');
-    if (poiPdf) await esportaPreventivoPdf(data as Preventivo);
+    if (poiPdf) await esportaPreventivoPdf(data as Preventivo, firmaDigitale);
     onSaved();
   };
 
@@ -174,7 +174,8 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
 
         <footer className="flex flex-wrap justify-end gap-2 border-t border-ink-100 px-6 py-4 dark:border-gray-700">
           <button onClick={onClose} className="btn btn-secondary" data-testid="preventivo-annulla">Annulla</button>
-          <button onClick={() => salva(true)} disabled={salvando} className="btn btn-secondary flex items-center gap-2" data-testid="preventivo-salva-pdf"><FileDown className="h-4 w-4" /> Salva ed esporta PDF</button>
+          <button onClick={() => salva(true, true)} disabled={salvando} className="btn btn-secondary flex items-center gap-2" data-testid="preventivo-salva-pdf-firmato"><FileDown className="h-4 w-4" /> Salva e PDF firmato</button>
+          <button onClick={() => salva(true, false)} disabled={salvando} className="btn btn-secondary flex items-center gap-2" data-testid="preventivo-salva-pdf-da-firmare"><PenLine className="h-4 w-4" /> Salva e PDF da firmare</button>
           <button onClick={() => salva()} disabled={salvando} className="btn btn-primary flex items-center gap-2" data-testid="preventivo-salva"><Save className="h-4 w-4" /> Salva</button>
         </footer>
       </div>
