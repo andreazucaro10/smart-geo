@@ -141,12 +141,14 @@ const eseguiSync = async (userId: string): Promise<void> => {
     await allineaVoce(userId, VOCE_ACCONTO(2, anno), acconto, scadenzaDa((a) => VOCE_ACCONTO(2, a), anno, anno, '11-30'));
   }
 
+  // Soggettivo e maternità: si riferiscono all'anno in cui si pagano
+  await creaSoggettivoSeManca(userId, VOCE_SOGGETTIVO(annoCorrente), scadenzaDa(VOCE_SOGGETTIVO, annoCorrente, annoCorrente, '09-30'));
+
   for (const anno of anni) {
     if (anno < PRIMO_ANNO_INTEGRATIVO) continue;
     // Contributo integrativo: 5% dell'onorario dell'anno, da versare l'anno successivo
     const scadenzaContributi = scadenzaDa(VOCE_INTEGRATIVO, anno, anno + 1, '09-30');
     await allineaVoce(userId, VOCE_INTEGRATIVO(anno), arrotonda(totaleAnno(anno, 'onorario') * 0.05), scadenzaContributi);
-    await creaSoggettivoSeManca(userId, VOCE_SOGGETTIVO(anno), scadenzaContributi);
     if (anno < PRIMO_ANNO_SALDO) continue;
 
     const { data: acconti, error: errAcc } = await supabase

@@ -311,10 +311,15 @@ export const Spese: React.FC = () => {
 
   const anniDisponibili = [...new Set([new Date().getFullYear(), ...spese.map(annoSpesa)])].sort((a, b) => b - a);
   const speseAnno = annoFiltro ? spese.filter((s) => annoSpesa(s) === Number(annoFiltro)) : spese;
-  const speseOrdinate = GRUPPI.flatMap((g) => {
-    const gruppo = speseAnno.filter((s) => categoriaSpesa(s) === g.id);
-    return g.id === 'variabili' ? [...gruppo].sort((a, b) => ordineVariabile(a.descrizione) - ordineVariabile(b.descrizione)) : gruppo;
-  });
+  const ORDINE_STATO: Record<StatoPagamento, number> = { da_pagare: 0, pronta: 1, pagata: 2 };
+  const speseOrdinate = GRUPPI.flatMap((g) =>
+    speseAnno
+      .filter((s) => categoriaSpesa(s) === g.id)
+      .sort((a, b) =>
+        ORDINE_STATO[statoPagamentoDi(a)] - ORDINE_STATO[statoPagamentoDi(b)] ||
+        (g.id === 'variabili' ? ordineVariabile(a.descrizione) - ordineVariabile(b.descrizione) : 0)
+      )
+  );
   const gruppoDi = (i: number) => categoriaSpesa(speseOrdinate[i] || {});
   const totaleGruppo = (g: CategoriaSpesa) =>
     speseAnno.filter((s) => categoriaSpesa(s) === g).reduce((t, s) => t + s.spese, 0);
@@ -599,7 +604,7 @@ export const Spese: React.FC = () => {
                 speseOrdinate.map((spesa, i) => (
                   <React.Fragment key={spesa.id}>
                   {intestazioneGruppo(i)}
-                  <tr className="hover:bg-gray-50 dark:hover:bg-gray-700">
+                  <tr className="hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer select-none" onDoubleClick={() => handleEditSpesa(spesa)} title="Doppio clic per modificare" data-testid={`spesa-riga-${spesa.id}`}>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatoClass(spesa.data_scadenza || null, spesa.data_pagamento || null)}`}>
                         {getStatoText(spesa.data_scadenza || null, spesa.data_pagamento || null)}
