@@ -170,6 +170,7 @@ export interface Scadenza {
   pagamento_pronto: boolean;
   stato_id?: number;
   categoria?: 'fissi' | 'variabili' | null;
+  maternita?: number | null;
   created_at: string;
   updated_at: string;
   // Joined fields

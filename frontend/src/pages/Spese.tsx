@@ -5,7 +5,7 @@ import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useAuthStore } from '../store/authStore';
 import type { Scadenza } from '../types';
 import toast from 'react-hot-toast';
-import { sincronizzaTasseInSpese, isSpesaTasseAutomatica, isAccontoFuturo, categoriaSpesa, type CategoriaSpesa } from '../utils/tasseSync';
+import { sincronizzaTasseInSpese, isSpesaTasseAutomatica, isAccontoFuturo, categoriaSpesa, isVoceContributoIntegrativo, ordineVariabile, type CategoriaSpesa } from '../utils/tasseSync';
 import { annoSpesa, riproponiCostiFissi } from '../utils/speseRicorrenti';
 import { StatoPagamentoStepper, statoPagamentoDi, type StatoPagamento } from '../components/StatoPagamentoStepper';
 
@@ -34,7 +34,8 @@ export const Spese: React.FC = () => {
     pagamento: false,
     data_pagamento: '',
     pagamento_pronto: false,
-    categoria: 'fissi' as CategoriaSpesa
+    categoria: 'fissi' as CategoriaSpesa,
+    maternita: ''
   });
   const [submitting, setSubmitting] = useState(false);
   const { user } = useAuthStore();
@@ -180,7 +181,8 @@ export const Spese: React.FC = () => {
       pagamento: spesa.pagamento,
       data_pagamento: spesa.data_pagamento || '',
       pagamento_pronto: spesa.pagamento_pronto || false,
-      categoria: categoriaSpesa(spesa)
+      categoria: categoriaSpesa(spesa),
+      maternita: String(spesa.maternita ?? 0)
     });
     setShowModal(true);
   };
@@ -219,7 +221,8 @@ export const Spese: React.FC = () => {
       pagamento: false,
       data_pagamento: '',
       pagamento_pronto: false,
-      categoria: 'fissi'
+      categoria: 'fissi',
+      maternita: ''
     });
     setEditingSpesa(null);
   };
@@ -239,9 +242,14 @@ export const Spese: React.FC = () => {
 
     setSubmitting(true);
     try {
+      const conMaternita = !!editingSpesa && isVoceContributoIntegrativo(editingSpesa.descrizione);
+      const maternita = parseFloat(formData.maternita) || 0;
       const spesaData = {
         descrizione: formData.descrizione.trim(),
-        spese: parseFloat(formData.spese),
+        spese: conMaternita
+          ? Math.round((parseFloat(formData.spese) - (Number(editingSpesa.maternita) || 0) + maternita) * 100) / 100
+          : parseFloat(formData.spese),
+        ...(conMaternita ? { maternita } : {}),
         data_scadenza: formData.data_scadenza || null,
         pagamento: formData.pagamento,
         data_pagamento: formData.pagamento && formData.data_pagamento ? formData.data_pagamento : null,
@@ -303,7 +311,10 @@ export const Spese: React.FC = () => {
 
   const anniDisponibili = [...new Set([new Date().getFullYear(), ...spese.map(annoSpesa)])].sort((a, b) => b - a);
   const speseAnno = annoFiltro ? spese.filter((s) => annoSpesa(s) === Number(annoFiltro)) : spese;
-  const speseOrdinate = GRUPPI.flatMap((g) => speseAnno.filter((s) => categoriaSpesa(s) === g.id));
+  const speseOrdinate = GRUPPI.flatMap((g) => {
+    const gruppo = speseAnno.filter((s) => categoriaSpesa(s) === g.id);
+    return g.id === 'variabili' ? [...gruppo].sort((a, b) => ordineVariabile(a.descrizione) - ordineVariabile(b.descrizione)) : gruppo;
+  });
   const gruppoDi = (i: number) => categoriaSpesa(speseOrdinate[i] || {});
   const totaleGruppo = (g: CategoriaSpesa) =>
     speseAnno.filter((s) => categoriaSpesa(s) === g).reduce((t, s) => t + s.spese, 0);
@@ -748,6 +759,28 @@ export const Spese: React.FC = () => {
                   />
                 </div>
               </div>
+
+              {isVoceContributoIntegrativo(editingSpesa?.descrizione) && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                    Maternità
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400">€</span>
+                    <input
+                      type="number"
+                      name="maternita"
+                      value={formData.maternita}
+                      onChange={handleInputChange}
+                      step="0.01"
+                      min="0"
+                      className="input w-full pl-8"
+                      data-testid="spesa-form-maternita"
+                    />
+                  </div>
+                  <p className="mt-1 text-xs text-ink-500">Il totale è il 5% dell'onorario dell'anno più la maternità.</p>
+                </div>
+              )}
 
               {/* Data Scadenza */}
               <div>
