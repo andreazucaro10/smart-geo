@@ -7,6 +7,7 @@ import type { Fattura } from '../types';
 import toast from 'react-hot-toast';
 import { sincronizzaTasseInSpese } from '../utils/tasseSync';
 import { aliquotaTasse, coefficienteRedditivita, quotaCassa, riallineaTasseFatture } from '../utils/aliquotaTasse';
+import { cfg } from '../services/impostazioni';
 
 export const Contabilita: React.FC = () => {
  const [fatture, setFatture] = useState<Fattura[]>([]);
@@ -344,9 +345,9 @@ setTutteFatture(sortedData);
  const speseNum = parseFloat(spese as string) || 0;
  const cassaGeometri = onorarioNum * quotaCassa();
  
- // Bolli: 2€ solo se fatturato > 77,47€
+ // Bolli: importo e soglia da Parametri
  const fatturatoBase = onorarioNum + speseNum + cassaGeometri;
- const bolli = fatturatoBase > 77.47 ? 2.00 : 0;
+ const bolli = fatturatoBase > cfg().fisco.bolloSoglia ? cfg().fisco.bolloImporto : 0;
  
  const tasse = (onorarioNum + bolli) * coefficienteRedditivita() * aliquotaTasse(Number(formData.anno));
  const fatturato = onorarioNum + speseNum + bolli + cassaGeometri;
@@ -367,9 +368,9 @@ setTutteFatture(sortedData);
  const speseNum = parseFloat(spese as string) || 0;
  const cassaGeometri = onorarioNum * quotaCassa();
  
- // Bolli: 2€ solo se fatturato > 77,47€
+ // Bolli: importo e soglia da Parametri
  const fatturatoBase = onorarioNum + speseNum + cassaGeometri;
- const bolli = fatturatoBase > 77.47 ? 2.00 : 0;
+ const bolli = fatturatoBase > cfg().fisco.bolloSoglia ? cfg().fisco.bolloImporto : 0;
  
  const tasse = (onorarioNum + bolli) * coefficienteRedditivita() * percentuale;
  const fatturato = onorarioNum + speseNum + bolli + cassaGeometri;
@@ -1058,7 +1059,7 @@ setTutteFatture(sortedData);
  className="input bg-ink-50"
  readOnly
  />
- <p className="text-xs text-ink-500 mt-1">2,00€ se fatturato {'>'} 77,47€</p>
+ <p className="text-xs text-ink-500 mt-1">{cfg().fisco.bolloImporto.toLocaleString('it-IT', { minimumFractionDigits: 2 })}€ se fatturato {'>'} {cfg().fisco.bolloSoglia.toLocaleString('it-IT', { minimumFractionDigits: 2 })}€</p>
  </div>
 
  {/* Tasse */}

@@ -34,7 +34,7 @@ export interface DashboardData {
 }
 
 export const giorniFermo = () => cfg().pagine.giorniFermo;
-export const GIORNI_SCADENZE = 30;
+export const giorniScadenze = () => cfg().pagine.giorniScadenzeDashboard;
 const giorniDa = (d?: string) => (d ? Math.floor((Date.now() - new Date(d).getTime()) / 86400000) : 0);
 
 export const MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
@@ -71,7 +71,7 @@ const conta = (pratiche: PraticaDash[]): Conteggi => ({
 export const caricaDashboard = async (userId: string): Promise<DashboardData> => {
   const anno = new Date().getFullYear();
   const campi = 'id, committente, proprieta, indirizzo, citta, created_at, omaggio';
-  const limiteScadenze = new Date(Date.now() + GIORNI_SCADENZE * 86400000).toISOString().split('T')[0];
+  const limiteScadenze = new Date(Date.now() + giorniScadenze() * 86400000).toISOString().split('T')[0];
   const [cc, varie, ape, fatture, prev, scad] = await Promise.all([
     supabase.from('comune_catasto').select(`${campi}, updated_at, stato, acconto, saldo`).eq('user_id', userId).limit(10000),
     supabase.from('varie').select(`${campi}, registrazione, acconto, saldo`).eq('user_id', userId).limit(10000),

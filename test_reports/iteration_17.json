@@ -1,0 +1,32 @@
+{
+  "summary": "Frontend-only test of the editable settings in Parametri ('Regole e testi del gestionale'). All 7 requested flows passed. The 5 cards show default values; Aspetto save shows a toast, updates the sidebar immediately and survives a reload (stored in Supabase). Pagine giorniFermo=90 changes the Dashboard title, and restoring it works. Contabilità formula shows 78% x 5%. Spese loads. The Preventivo form has bollo 4 and pre-filled conditions. All changed settings were restored to defaults (Andrea Zucaro / 60) and checked. No records were created.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "SpeseInterne (Preventivo form)", "issue": "React 'unique key' console warning: colonna() was rendered inside .map without a key. FIXED by tester (React.Fragment key={c.id}).", "selector": "[data-testid=preventivo-spese-interne]", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Preventivo > Calcolo spese uso interno > colonna Tasse", "issue": "Help text is hardcoded '(onorario totale + bolli) × 78% × 5%' (SpeseInterne.tsx line ~54). It does not use cfg().fisco, so it will be wrong if the coefficient or tax rate is changed in Parametri.", "affected_selectors": ["[data-testid=spese-tasse]"]},
+      {"flow": "Dashboard riquadro-scadenze", "issue": "'Spese in scadenza · 30 giorni' uses the hardcoded GIORNI_SCADENZE=30 in dashboardData.ts. It ignores the new giorniAvvisoSpese setting (15), which only drives AvvisoScadenzeSpese. Either link it to the setting or add a separate setting.", "affected_selectors": ["[data-testid=riquadro-scadenze]"]},
+      {"flow": "Contabilità bolli", "issue": "The bollo rule (2€ when fatturato > 77,47€) is still hardcoded in Contabilita.tsx lines 349/372/1061 and is not in the Fisco settings. Optional, if every rule must be editable.", "affected_selectors": []}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Make SpeseInterne 'Tasse' help text dynamic using coefficienteRedditivita()/aliquotaTasse(anno), as Contabilita.tsx does",
+    "Decide whether the Dashboard 'Spese in scadenza' window (GIORNI_SCADENZE=30) should be editable / linked to giorniAvvisoSpese",
+    "Optionally add the bollo threshold (77,47€) and amount (2€) for invoices to the Fisco settings"
+  ],
+  "critical_code_review_comments": [
+    "SchedaGruppo initializes 'bozza' from the store only on mount. If settings change elsewhere (another card save doesn't affect it, fine), the card won't resync. Acceptable because AppLayout loads settings before render.",
+    "'Valori iniziali' only resets the draft. The user must still click Salva. This is fine, but there is no unsaved-changes hint.",
+    "Numeric inputs map an empty value to 0 with no validation (e.g. coefficiente 0 or giorniFermo 0 can be saved silently)."
+  ],
+  "updated_files": ["/app/frontend/src/components/preventivi/SpeseInterne.tsx"],
+  "success_rate": {"backend": "N/A", "frontend": "100% of requested flows (7/7)"},
+  "seed_data_creation": "None. Settings were temporarily changed (aspetto.nome, pagine.giorniFermo) and restored to defaults; verified after the restore.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Settings are stored in the Supabase table 'impostazioni' (dati jsonb), cached in localStorage key 'impostazioni-gestionale'. Test IDs: impostazioni-{gruppo}-{campo}, -salva, -ripristina; sidebar-brand; riquadro-ferme. Login andrea.zucaro10@gmail.com / Geometra00.gest. Real data: do not save invoices/preventivi."
+}

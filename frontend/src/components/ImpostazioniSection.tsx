@@ -15,6 +15,8 @@ const GRUPPI: { id: Gruppo; titolo: string; descrizione: string; campi: Campo[] 
     { k: 'cassa', label: 'Contributo integrativo cassa (%)', tipo: 'numero' },
     { k: 'acconto', label: 'Ciascun acconto tasse (% delle tasse anno precedente)', tipo: 'numero' },
     { k: 'maternita', label: 'Maternità predefinita (€)', tipo: 'numero' },
+    { k: 'bolloImporto', label: 'Bollo sulle fatture (€)', tipo: 'numero' },
+    { k: 'bolloSoglia', label: 'Bollo applicato se il fatturato supera (€)', tipo: 'numero' },
   ] },
   { id: 'scadenze', titolo: 'Date delle scadenze', descrizione: 'Giorno e mese usati quando una voce automatica viene creata per la prima volta', campi: [
     { k: 'acconto1', label: '1° acconto tasse', tipo: 'mese-giorno' },
@@ -36,7 +38,8 @@ const GRUPPI: { id: Gruppo; titolo: string; descrizione: string; campi: Campo[] 
   ] },
   { id: 'pagine', titolo: 'Impostazioni delle pagine', descrizione: 'Soglie usate in Dashboard', campi: [
     { k: 'giorniFermo', label: 'Giorni dopo cui una pratica è «ferma»', tipo: 'numero' },
-    { k: 'giorniAvvisoSpese', label: 'Giorni di preavviso per le spese', tipo: 'numero' },
+    { k: 'giorniAvvisoSpese', label: 'Giorni di preavviso per l\'avviso spese in alto', tipo: 'numero' },
+    { k: 'giorniScadenzeDashboard', label: 'Giorni del riquadro «Spese in scadenza»', tipo: 'numero' },
   ] },
   { id: 'aspetto', titolo: 'Aspetto e logo', descrizione: 'Nome, logo e colore della barra laterale', campi: [
     { k: 'nome', label: 'Nome nella barra laterale' },
@@ -67,7 +70,7 @@ const caricaImmagine = (file: File, fine: (url: string) => void) => {
 };
 
 const CampoInput: React.FC<{ c: Campo; valore: unknown; onChange: (v: unknown) => void; testId: string }> = ({ c, valore, onChange, testId }) => {
-  if (c.tipo === 'area') return <textarea value={String(valore ?? '')} onChange={(e) => onChange(e.target.value)} rows={c.k === 'note' || c.k === 'intro' ? 5 : 3} className="input w-full" data-testid={testId} />;
+  if (c.tipo === 'area') return <textarea value={String(valore ?? '')} onChange={(e) => onChange(e.target.value)} rows={c.k === 'note' || c.k === 'intro' ? 7 : 3} className="input h-auto w-full" data-testid={testId} />;
   if (c.tipo === 'numero') return <input type="number" step="0.01" value={String(valore ?? '')} onChange={(e) => onChange(e.target.value === '' ? 0 : Number(e.target.value))} className="input w-full" data-testid={testId} />;
   if (c.tipo === 'colore') return <input type="color" value={String(valore)} onChange={(e) => onChange(e.target.value)} className="h-10 w-20 cursor-pointer rounded border border-ink-200" data-testid={testId} />;
   if (c.tipo === 'mese-giorno') {

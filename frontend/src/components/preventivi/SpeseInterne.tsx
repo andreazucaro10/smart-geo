@@ -2,6 +2,8 @@ import React from 'react';
 import { Plus, Trash2, EyeOff } from 'lucide-react';
 import { CATEGORIE_SPESE, type CategoriaSpesaInterna, type SpesaInterna } from '../../utils/preventivi';
 import { ImportoInput } from './ImportoInput';
+import { useImpostazioni } from '../../services/impostazioni';
+import { aliquotaTasse } from '../../utils/aliquotaTasse';
 
 const euro = (v: number) => new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
 
@@ -16,6 +18,7 @@ interface Props {
 
 // Calcolo spese ad uso interno: nel PDF compare solo il totale come "Spese anticipate per Vs conto"
 export const SpeseInterne: React.FC<Props> = ({ righe, onChange, perCategoria, tasse, speseEsatte, spese }) => {
+  const { coefficiente } = useImpostazioni().fisco;
   const aggiorna = (i: number, campo: 'descrizione' | 'importo', valore: string) =>
     onChange(righe.map((r, k) => (k === i ? { ...r, [campo]: campo === 'importo' ? parseFloat(valore) || 0 : valore } : r)));
 
@@ -38,7 +41,7 @@ export const SpeseInterne: React.FC<Props> = ({ righe, onChange, perCategoria, t
         <span className="text-xs text-amber-800/80">Non compare nel PDF: al cliente arriva solo il totale arrotondato</span>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {CATEGORIE_SPESE.map((c) => colonna(c.label, `spese-${c.id}`, (
+        {CATEGORIE_SPESE.map((c) => <React.Fragment key={c.id}>{colonna(c.label, `spese-${c.id}`, (
           <>
             {righe.map((r, i) => r.categoria !== c.id ? null : (
               <div key={i} className="flex items-center gap-1" data-testid={`spesa-interna-riga-${i}`}>
@@ -50,8 +53,8 @@ export const SpeseInterne: React.FC<Props> = ({ righe, onChange, perCategoria, t
               </div>
             ))}
           </>
-        ), perCategoria[c.id], () => onChange([...righe, { categoria: c.id, descrizione: '', importo: 0 }])))}
-        {colonna('Tasse', 'spese-tasse', <p className="px-1 text-xs text-ink-500">(onorario totale + bolli) × 78% × 5%, calcolate in automatico</p>, tasse)}
+        ), perCategoria[c.id], () => onChange([...righe, { categoria: c.id, descrizione: '', importo: 0 }]))}</React.Fragment>)}
+        {colonna('Tasse', 'spese-tasse', <p className="px-1 text-xs text-ink-500">(onorario totale + bolli) × {coefficiente}% × {Math.round(aliquotaTasse(new Date().getFullYear()) * 1000) / 10}%, calcolate in automatico</p>, tasse)}
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-end gap-x-6 gap-y-1 rounded-lg border-2 border-amber-400 bg-white px-4 py-2 dark:bg-gray-800" data-testid="spese-interne-riepilogo">
         <span className="text-xs text-ink-500">Totale esatto <span className="ml-1 text-sm font-semibold tabular-nums text-red-600" data-testid="spese-interne-totale-esatto">{euro(speseEsatte)}</span></span>

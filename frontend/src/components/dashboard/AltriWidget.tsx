@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Building2, FileCheck, FolderOpen, FileText, ChevronRight } from 'lucide-react';
 import { STATI_PREVENTIVO } from '../../utils/preventivi';
-import { giorniFermo, GIORNI_SCADENZE, type DashboardData } from '../../utils/dashboardData';
+import { giorniFermo, giorniScadenze, type DashboardData } from '../../utils/dashboardData';
 import { Riquadro, PERCORSO, euro } from './Widgets';
 
 const AZIONI = [
@@ -61,8 +61,8 @@ const giorniA = (d: string) => {
 const quando = (g: number) => (g < 0 ? `Scaduta da ${-g} gg` : g === 0 ? 'Oggi' : `Tra ${g} gg`);
 
 export const ScadenzeProssime: React.FC<{ scadenze: DashboardData['scadenze'] }> = ({ scadenze }) => (
-  <Riquadro titolo={`Spese in scadenza · ${GIORNI_SCADENZE} giorni`} azione={{ label: 'Spese', to: '/spese' }} testId="riquadro-scadenze">
-    {scadenze.length === 0 ? <p className="px-5 py-6 text-sm text-ink-500">Nessuna spesa da pagare nei prossimi {GIORNI_SCADENZE} giorni.</p> : (
+  <Riquadro titolo={`Spese in scadenza · ${giorniScadenze()} giorni`} azione={{ label: 'Spese', to: '/spese' }} testId="riquadro-scadenze">
+    {scadenze.length === 0 ? <p className="px-5 py-6 text-sm text-ink-500">Nessuna spesa da pagare nei prossimi {giorniScadenze()} giorni.</p> : (
       <>
         <ul className="max-h-64 divide-y divide-ink-100 overflow-y-auto dark:divide-gray-700">
           {scadenze.map((s) => {

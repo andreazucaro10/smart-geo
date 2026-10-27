@@ -2,15 +2,15 @@ import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase';
 
 export interface Impostazioni {
-  fisco: { coefficiente: number; cassa: number; acconto: number; maternita: number; aliquotaFino: number; aliquotaDal: number; annoCambio: number };
+  fisco: { coefficiente: number; cassa: number; acconto: number; maternita: number; aliquotaFino: number; aliquotaDal: number; annoCambio: number; bolloImporto: number; bolloSoglia: number };
   scadenze: { acconto1: string; acconto2: string; saldo: string; integrativo: string; soggettivo: string };
   preventivi: { firma: string; luogo: string; piede: string[]; intro: string; note: string; bollo: number; logoPdf: string };
-  pagine: { giorniFermo: number; giorniAvvisoSpese: number };
+  pagine: { giorniFermo: number; giorniAvvisoSpese: number; giorniScadenzeDashboard: number };
   aspetto: { nome: string; sottotitolo: string; nomeCompleto: string; coloreBarra: string; logo: string };
 }
 
 export const PREDEFINITE: Impostazioni = {
-  fisco: { coefficiente: 78, cassa: 5, acconto: 50, maternita: 30, aliquotaFino: 5, aliquotaDal: 15, annoCambio: 2027 },
+  fisco: { coefficiente: 78, cassa: 5, acconto: 50, maternita: 30, aliquotaFino: 5, aliquotaDal: 15, annoCambio: 2027, bolloImporto: 2, bolloSoglia: 77.47 },
   scadenze: { acconto1: '06-30', acconto2: '11-30', saldo: '06-30', integrativo: '09-30', soggettivo: '09-30' },
   preventivi: {
     firma: 'Geom. Andrea ZUCARO',
@@ -33,7 +33,7 @@ export const PREDEFINITE: Impostazioni = {
     bollo: 4,
     logoPdf: '',
   },
-  pagine: { giorniFermo: 60, giorniAvvisoSpese: 15 },
+  pagine: { giorniFermo: 60, giorniAvvisoSpese: 15, giorniScadenzeDashboard: 30 },
   aspetto: { nome: 'Andrea Zucaro', sottotitolo: 'Geometra', nomeCompleto: 'Andrea Zucaro Geometra', coloreBarra: '#171717', logo: '' },
 };
 
