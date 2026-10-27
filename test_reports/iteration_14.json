@@ -1,0 +1,43 @@
+{
+  "summary": "Frontend E2E of the new /planner 'Agenda settimanale' (desktop 1920 + mobile 390) on REAL Supabase data. Read-only checks on the current week; all create/drag/move tests ran on the empty week 15-21 mar 2027 (+20) and 22-28 mar 2027 (+21) using TEST_A..TEST_E. All TEST_ tasks were deleted afterwards (both weeks show total 0). The user's real tasks were not changed. Every requested feature passed.",
+  "verified": [
+    "Title 'Agenda settimanale'. The view toggle works and localStorage 'agenda-vista' keeps the choice after a reload",
+    "Per giorno: 6 columns planner-colonna-monday..saturday. Today's header (tuesday 27 ott) is bg-ink-900. All 9 real tasks show a category label. planner-aggiungi-{day} opens the modal with that day preset (category is always set to the first one, DA FARE)",
+    "Per categoria: 5 rows planner-riga-{6..10}, date headers, today column tinted, same 9 tasks",
+    "Riepilogo: the total (9) equals the visible task count. Category chips 6/0/0/1/2 are correct. Busiest day Lunedi (6). Counts update live after create and move",
+    "DnD Per giorno: dragging onto an empty column moves the task to that day and keeps its category. Dragging onto a task in another day moves it to that day and keeps its category (CONTABILITA' stayed). Reordering within the same day and category works (D,B order persisted)",
+    "DnD Per categoria: dragging onto an empty cell changes category and day (6-wed -> 7-thu). Dragging onto a task in another cell moves it into that cell",
+    "planner-sposta-settimana: the confirm dialog appears and all 4 tasks move to the next week with the same day and category. The view switches to the next week and the old week is empty. A second move added TEST_E after the tasks already there (D,B,E), and this persisted after reload. The button is disabled on an empty week",
+    "Ctrl+Enter in the modal saves the task. Delete with confirm works",
+    "Mobile 390px: the toggle is hidden, 6 day chips work, no horizontal overflow (scrollWidth 390)"
+  ],
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Planner view toggle", "issue": "Duplicate data-testid: the toggle button and the Per giorno grid container are both data-testid='planner-vista-giorni' (same for 'planner-vista-categorie'). Selectors are ambiguous (count=2)", "selector": "[data-testid=planner-vista-giorni]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Sposta confirm", "issues": ["Grammar with 1 task: 'Spostare le 1 attività rimaste...'. Use the singular form when there is one ('Spostare l'attività rimasta...')"]},
+      {"screen": "Planner modal / task card", "issues": ["Modal textarea, selects, Salva/Annulla and the task trash button have no data-testid"]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Rename the toggle button testids (e.g. planner-vista-btn-giorni) or the container testids so they are unique",
+    "Use the singular form in the 'Sposta' confirm and toast when there is 1 task",
+    "Optional: add data-testid to the modal fields and buttons and to the task delete button"
+  ],
+  "critical_code_review_comments": [
+    "Planner.tsx is 1322 lines. Split it into components (DayColumn, GridCell, Riepilogo, TaskModal) and a DnD hook",
+    "spostaAllaSettimanaDopo runs N separate updates with no transaction, so a partial failure leaves the tasks split across two weeks. Consider an RPC or bulk upsert",
+    "Per giorno view: dropping onto a task with the same day but a different category does nothing, so tasks from different categories can't be reordered within a day (acceptable, since the order is grouped by category)",
+    "In the cell-to-cell move branch, Math.max(...[]) cannot happen there, but the cell-drop branch duplicates the order-position logic (DRY)"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "TEST_A..TEST_E were created in weeks 15 mar 2027 and 22 mar 2027 and all were deleted. Nothing remains.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login: input[type=email]/[type=password]/button[type=submit]. Week nav buttons have no testid: use locator('[data-testid=planner-oggi]').locator('xpath=../..').locator(':scope > button').first/.last. Task cards: div[data-testid^=planner-task-]:has-text(...). The trash button is the only button inside a card. Categorie cells: [data-testid=planner-riga-{cat}] > div nth(i+1). Category ids are 6 DA FARE, 7 CHIAMARE, 8 APPUNTAMENTI, 9 CONTABILITA', 10 VARIE. dnd-kit drag works with page.mouse down -> small move -> move steps=20 -> up. The real current week (26 ott 2026) has 9 tasks. Use week +20 for writes."
+}

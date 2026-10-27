@@ -203,6 +203,7 @@ const DraggableTask: React.FC<DraggableTaskProps & { mostraCategoria?: boolean }
               onDelete(task.id);
             }}
             className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400 transition-colors"
+            data-testid={`planner-task-elimina-${task.id}`}
           >
             <Trash2 className="w-3 h-3" />
           </button>
@@ -940,7 +941,8 @@ export const Planner: React.FC = () => {
 
   // Porta tutte le attività rimaste in questa settimana alla successiva (stesso giorno e categoria, in coda)
   const spostaAllaSettimanaDopo = async () => {
-    if (!tasks.length || !confirm(`Spostare le ${tasks.length} attività rimaste alla settimana successiva?`)) return;
+    const n = tasks.length;
+    if (!n || !confirm(n === 1 ? "Spostare l'attività rimasta alla settimana successiva?" : `Spostare le ${n} attività rimaste alla settimana successiva?`)) return;
     setSpostando(true);
     try {
       const dopo = new Date(currentWeekStart);
@@ -961,7 +963,7 @@ export const Planner: React.FC = () => {
         return supabase.from('planner_tasks').update({ week_start_date: dopoStr, order_position: pos }).eq('id', t.id);
       }));
       if (risultati.some(r => r.error)) throw risultati.find(r => r.error)!.error;
-      toast.success(`${ordinate.length} attività spostate alla settimana successiva`);
+      toast.success(ordinate.length === 1 ? 'Attività spostata alla settimana successiva' : `${ordinate.length} attività spostate alla settimana successiva`);
       setCurrentWeekStart(dopo);
     } catch (error) {
       console.error('Errore spostamento settimana:', error);
@@ -1031,7 +1033,7 @@ export const Planner: React.FC = () => {
           {!isMobile && (
             <div className="inline-flex rounded-lg border border-ink-200 bg-white p-0.5 dark:border-gray-600 dark:bg-gray-800" data-testid="planner-vista-switch">
               {([['giorni', 'Per giorno', Columns3], ['categorie', 'Per categoria', LayoutGrid]] as const).map(([v, label, Icona]) => (
-                <button key={v} onClick={() => cambiaVista(v)} className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${vista === v ? 'bg-ink-900 text-white' : 'text-ink-600 hover:text-ink-900 dark:text-gray-300'}`} data-testid={`planner-vista-${v}`}>
+                <button key={v} onClick={() => cambiaVista(v)} className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${vista === v ? 'bg-ink-900 text-white' : 'text-ink-600 hover:text-ink-900 dark:text-gray-300'}`} data-testid={`planner-switch-${v}`}>
                   <Icona className="h-3.5 w-3.5" /> {label}
                 </button>
               ))}
@@ -1258,6 +1260,7 @@ export const Planner: React.FC = () => {
                   className="input w-full resize-none"
                   rows={3}
                   placeholder="Descrizione della task"
+                  data-testid="planner-modal-descrizione"
                 />
               </div>
 
@@ -1270,6 +1273,7 @@ export const Planner: React.FC = () => {
                     value={formData.category}
                     onChange={(e) => setFormData(prev => ({ ...prev, category: parseInt(e.target.value) }))}
                     className="input w-full"
+                    data-testid="planner-modal-categoria"
                   >
                     {categories.map((category) => (
                       <option key={category.id} value={category.id}>
@@ -1287,6 +1291,7 @@ export const Planner: React.FC = () => {
                     value={formData.day}
                     onChange={(e) => setFormData(prev => ({ ...prev, day: e.target.value }))}
                     className="input w-full"
+                    data-testid="planner-modal-giorno"
                   >
                     {DAYS_OF_WEEK.map((day) => (
                       <option key={day.key} value={day.key}>
@@ -1304,6 +1309,7 @@ export const Planner: React.FC = () => {
               <button
                 onClick={() => setShowModal(false)}
                 className="btn btn-outline"
+                data-testid="planner-modal-annulla"
               >
                 Annulla
               </button>
@@ -1311,6 +1317,7 @@ export const Planner: React.FC = () => {
                 onClick={handleSaveTask}
                 className="btn btn-primary"
                 disabled={!formData.description.trim()}
+                data-testid="planner-modal-salva"
               >
                 {editingTask ? 'Modifica' : 'Salva'}
               </button>

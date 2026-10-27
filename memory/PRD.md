@@ -162,6 +162,13 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 
 
 - 2026-10-27: Accesso rapido uses the same icons as the sidebar (Building2, FolderOpen, FileCheck, FileText). Pratiche ferme now has 3 groups (Comunali e catastali, Pratiche varie, APE) and no internal scroll, so the whole page scrolls.
+- 2026-10-27: The weekly agenda has been redesigned.
+  - A toggle switches between "Per giorno" (6 day columns, each task tagged with its category, an "Aggiungi" button per day) and "Per categoria" (the renewed category × day grid). The choice is saved in localStorage 'agenda-vista'.
+  - Day headers show the date, and today is highlighted.
+  - A weekly summary shows the total, the count per category and the busiest day.
+  - "Sposta alla settimana dopo" moves every remaining task to the next week, keeping day and category and appending them after the tasks already there.
+  - Drag and drop in "Per giorno" changes only the day.
+
 
 
 
