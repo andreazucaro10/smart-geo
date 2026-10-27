@@ -165,7 +165,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-27: The weekly agenda has been redesigned.
   - A toggle switches between "Per giorno" (6 day columns, each task tagged with its category, an "Aggiungi" button per day) and "Per categoria" (the renewed category × day grid). The choice is saved in localStorage 'agenda-vista'.
   - Day headers show the date, and today is highlighted.
-  - A weekly summary shows the total, the count per category and the busiest day.
+  - The weekly summary was later removed at the user's request.
+  - Tasks are now added by double-clicking a cell (Per categoria) or a day column (Per giorno, first category). The "Aggiungi"/"+" buttons were removed on desktop; mobile keeps the + button.
   - "Sposta alla settimana dopo" moves every remaining task to the next week, keeping day and category and appending them after the tasks already there.
   - Drag and drop in "Per giorno" changes only the day.
 

@@ -275,6 +275,9 @@ const GridCell: React.FC<GridCellProps> = ({ category, day, tasks, onEdit, onDel
   return (
     <div 
       ref={setNodeRef}
+      onDoubleClick={() => window.dispatchEvent(new CustomEvent('addTaskToCell', { detail: { categoryId: category.id, day } }))}
+      title="Doppio clic per aggiungere un'attività"
+      data-testid={`planner-cella-${category.id}-${day}`}
       className={`
         group p-2 border-b border-r border-ink-100 dark:border-gray-700 transition-colors duration-200
         relative flex flex-col
@@ -282,8 +285,8 @@ const GridCell: React.FC<GridCellProps> = ({ category, day, tasks, onEdit, onDel
       `}
       style={{ minHeight: compatta ? Math.max(64, tasks.length * 45 + 48) + 'px' : Math.max(84, tasks.length * 45 + 44) + 'px' }}
     >
-      {/* Bottone + per aggiungere task */}
-      <button
+      {/* Bottone + per aggiungere task (solo smartphone, dove il doppio clic non è comodo) */}
+      {compatta && <button
         onClick={(e) => {
           e.stopPropagation();
           // Chiama la funzione per aggiungere task con categoria e giorno preimpostati
@@ -302,7 +305,7 @@ const GridCell: React.FC<GridCellProps> = ({ category, day, tasks, onEdit, onDel
         title="Aggiungi task"
       >
         +
-      </button>
+      </button>}
 
       <SortableContext items={tasks.map(t => t.id.toString())} strategy={verticalListSortingStrategy}>
         <div className="space-y-1 flex-1 min-h-0">
@@ -330,7 +333,7 @@ const GridCell: React.FC<GridCellProps> = ({ category, day, tasks, onEdit, onDel
 const DayColumn: React.FC<{ day: typeof DAYS_OF_WEEK[number]; date: Date; oggi: boolean; tasks: PlannerTask[]; categories: PlannerCategory[]; onEdit: (t: PlannerTask) => void; onDelete: (id: number) => void; onAdd: () => void }> = ({ day, date, oggi, tasks, categories, onEdit, onDelete, onAdd }) => {
   const { setNodeRef, isOver, active } = useDroppable({ id: `day-${day.key}` });
   return (
-    <div ref={setNodeRef} className={`flex min-h-[460px] flex-col border-r border-ink-100 last:border-r-0 dark:border-gray-700 ${isOver && active ? 'bg-blue-50 dark:bg-blue-900/20' : oggi ? 'bg-amber-50/40 dark:bg-gray-800' : 'bg-white dark:bg-gray-800'}`} data-testid={`planner-colonna-${day.key}`}>
+    <div ref={setNodeRef} onDoubleClick={onAdd} title="Doppio clic per aggiungere un'attività" className={`flex min-h-[460px] flex-col border-r border-ink-100 last:border-r-0 dark:border-gray-700 ${isOver && active ? 'bg-blue-50 dark:bg-blue-900/20' : oggi ? 'bg-amber-50/40 dark:bg-gray-800' : 'bg-white dark:bg-gray-800'}`} data-testid={`planner-colonna-${day.key}`}>
       <IntestazioneGiorno day={day} date={date} oggi={oggi} conteggio={tasks.length} />
       <SortableContext items={tasks.map(t => t.id.toString())} strategy={verticalListSortingStrategy}>
         <div className="flex-1 space-y-1 p-2">
@@ -339,9 +342,6 @@ const DayColumn: React.FC<{ day: typeof DAYS_OF_WEEK[number]; date: Date; oggi: 
           ))}
         </div>
       </SortableContext>
-      <button onClick={onAdd} className="mx-2 mb-2 flex items-center justify-center gap-1 rounded-md border border-dashed border-ink-200 py-1.5 text-xs font-medium text-ink-400 transition-colors hover:border-ink-400 hover:text-ink-700 dark:border-gray-600" data-testid={`planner-aggiungi-${day.key}`}>
-        <Plus className="h-3.5 w-3.5" /> Aggiungi
-      </button>
     </div>
   );
 };
@@ -355,32 +355,6 @@ const IntestazioneGiorno: React.FC<{ day: typeof DAYS_OF_WEEK[number]; date: Dat
     {conteggio > 0 && <span className={`rounded-full px-1.5 text-[10px] font-semibold tabular-nums ${oggi ? 'bg-white/20' : 'bg-white text-ink-500 dark:bg-gray-800'}`}>{conteggio}</span>}
   </div>
 );
-
-// Riepilogo: totale settimana, task per categoria e giorno più carico
-const RiepilogoSettimana: React.FC<{ tasks: PlannerTask[]; categories: PlannerCategory[] }> = ({ tasks, categories }) => {
-  const perGiorno = DAYS_OF_WEEK.map(d => ({ d, n: tasks.filter(t => t.day === d.key).length }));
-  const carico = perGiorno.reduce((a, b) => (b.n > a.n ? b : a), perGiorno[0]);
-  return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-ink-100 px-5 py-3 dark:border-gray-700" data-testid="planner-riepilogo">
-      <div className="flex items-baseline gap-2" data-testid="planner-riepilogo-totale">
-        <span className="text-2xl font-bold tabular-nums text-ink-900 dark:text-white">{tasks.length}</span>
-        <span className="text-xs font-semibold uppercase tracking-wider text-ink-500">attività in settimana</span>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {categories.map(c => (
-          <span key={c.id} className="inline-flex items-center gap-1.5 rounded-full border border-ink-100 px-2.5 py-1 text-xs text-ink-700 dark:border-gray-700 dark:text-gray-300" data-testid={`planner-riepilogo-categoria-${c.id}`}>
-            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: c.color }} />
-            {c.name}
-            <span className="font-semibold tabular-nums text-ink-900 dark:text-white">{tasks.filter(t => t.category === c.id).length}</span>
-          </span>
-        ))}
-      </div>
-      {carico.n > 0 && (
-        <span className="ml-auto text-xs text-ink-500" data-testid="planner-riepilogo-carico">Giorno più impegnato: <strong className="text-ink-800 dark:text-gray-100">{carico.d.label}</strong> ({carico.n})</span>
-      )}
-    </div>
-  );
-};
 
 export const Planner: React.FC = () => {
   const { user } = useAuthStore();
@@ -1085,8 +1059,6 @@ export const Planner: React.FC = () => {
             <ChevronRight className="w-5 h-5 text-gray-600 dark:text-gray-400" />
           </button>
         </div>
-
-        {categories.length > 0 && <RiepilogoSettimana tasks={tasks} categories={categories} />}
 
         {categories.length === 0 ? (
           <div className="text-center py-8">
