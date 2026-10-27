@@ -87,7 +87,6 @@ export const ScadenzeProssime: React.FC<{ scadenze: DashboardData['scadenze'] }>
   </Riquadro>
 );
 
-const ETICHETTE = { comune: 'Comunale/Catastale', varie: 'Varia', ape: 'APE' } as const;
 const ORDINE_GRUPPI = ['Comunali', 'Comunali e catastali', 'Catastali', 'Pratiche varie', 'APE'];
 
 const RigaFerma: React.FC<{ p: DashboardData['ferme'][number] }> = ({ p }) => {

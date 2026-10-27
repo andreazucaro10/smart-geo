@@ -154,6 +154,12 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-27: The euro sign in the PDF has exactly one space before and one after ("516,00 € per"). The previous double space was removed, and the PDF also collapses any extra spaces around €. The digital signature button now uses a document-with-check icon (FileCheck), so it is distinct from the Modifica pencil.
 - 2026-10-27: Quote PDF header logo replaced with the customer's higher-resolution "logo con nome" file (1240x1186 instead of 620x593), at the same size on the page. It is embedded with compression so the PDF stays around 290 KB.
 - 2026-10-27: The visible "Smart-Geo" branding has been replaced with "Andrea Zucaro Geometra" on the login page, the header breadcrumb, the sidebar footer, the browser tab title and the meta description. The internal storage key names are unchanged so existing logins keep working.
+- 2026-10-27: Dashboard work.
+  - KPI section lines are underlined links that open the section with the dashboard filter applied: ?stato=, plus ?incassare=1 for the unpaid preset.
+  - New dashboard boxes: Accesso rapido (?nuovo=1 opens the new-record form), Riepilogo preventivi, Spese in scadenza (30 days), and Pratiche ferme (>60 days in Da fare or In istruttoria). Pratiche ferme is grouped as Comunali / Comunali e catastali / Catastali / Varie / APE and sorted by days without changes.
+  - Fixed the intermittent filter: an unfiltered load (initial or StrictMode double effect) could finish after the filtered one and overwrite it. fetchData now ignores stale responses through a request counter, and the initial load is skipped when the page is opened from the dashboard.
+  - APE "Reset filtri" now also clears "Non pagate".
+
 
 
 

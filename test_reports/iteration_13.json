@@ -1,0 +1,24 @@
+{
+  "summary": "Frontend-only retest of the dashboard KPI filter links (race fix), the APE reset, the grouped 'Pratiche ferme' box and the mobile Accesso rapido. KPI links: 48/48 iterations correct (6 links x 8, alternating page.goto('/') and sidebar Dashboard clicks, clicking as soon as the link appeared, count read at 1.2s/3s and again 1.5s later to catch late stale responses). In every case 'Mostrando ... di N' equalled the dashboard number, the stato select was 3 or 1, and the 'Non pagate' checkbox was checked only for the incassare links. Istruttoria links for CC and Varie were also correct (6/6, stato=5). APE reset works: 18 -> 421, chip cleared, stato cleared, badge counts 2 (stato + Non pagate) and 1 when only the chip is on. Ferme box: 16 rows in sections ferme-gruppo-comunali(4), comunali-e-catastali(2), pratiche-varie(7), ape(3); there is no Catastali group because no data qualifies. Headers are sticky with counts, each group is sorted by days descending, and the section row counts add up to the title count. Clicking a row opened the correct record modal (BIANCHIN); nothing was saved. Mobile 390px: Accesso rapido is a single 358px column, no label is truncated, and there is no horizontal overflow. Nothing was created or modified.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional/minor: the 'varie' table has no updated_at column, so in dashboardData.ts giorniFermo for Pratiche varie is days since created_at, not true inactivity. All 7 varie ferme show 289 days because they share the import created_at of 2026-01-10. If real inactivity is needed, add an updated_at column with a trigger to varie (as on ape/comune_catasto) and select it."
+  ],
+  "critical_code_review_comments": [
+    "dashboardData.ts line 76: the varie select does not include updated_at (the column does not exist in the DB), so the inactivity sort for varie is based on creation date.",
+    "The Non pagate chips in Ape/Varie/ComuneCatasto and the Reset filtri buttons have no data-testid; tests used text selectors and the input checked state.",
+    "The APE 'In istruttoria' KPI row has no link (ape: null), which is consistent with APE having no istruttoria status."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Real Supabase data, never save. Login with input[type=email]/[type=password]/button[type=submit]. Sidebar dashboard is nav a[href='/']. Check the Non pagate state with label:has-text('Non pagate') input .is_checked() (the active color differs: APE bg-signal-500, CC/Varie bg-red-500). The first select on a list page is the stato filter. Dashboard counts at test time: incassare APE 18 / Varie 5 / CC 2; da fare APE 6 / Varie 2 / CC 6; istruttoria Varie 13 / CC 6; ferme 16. APE total 421."
+}
