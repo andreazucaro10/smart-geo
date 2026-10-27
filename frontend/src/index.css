@@ -301,6 +301,17 @@
     @apply px-4 py-3 text-left;
   }
 
+  /* Elenchi pratiche: ogni valore su una sola riga (i due proprietari restano uno sotto l'altro) */
+  .tabella-distesa th,
+  .tabella-distesa td,
+  .tabella-distesa td > span {
+    white-space: nowrap;
+  }
+  .tabella-distesa .table-cell {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
   /* Modal Styles */
   .modal-overlay {
     @apply fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/45 backdrop-blur-sm;

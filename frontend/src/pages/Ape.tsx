@@ -248,12 +248,12 @@ export const ApePage: React.FC = () => {
   };
 
   // Funzione per combinare le proprietà
-  const combineProprieta = (proprieta1: string | null | undefined, proprieta2: string | null | undefined): string => {
+  const combineProprieta = (proprieta1: string | null | undefined, proprieta2: string | null | undefined): React.ReactNode => {
     if (!proprieta1 && !proprieta2) return '-';
     if (!proprieta2) return proprieta1 || '-';
     if (!proprieta1) return proprieta2 || '-';
     
-    return `${proprieta1} / ${proprieta2}`;
+    return <><span className="block">{proprieta1}</span><span className="block">{proprieta2}</span></>;
   };
 
   const handleInputChange = async (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -1178,7 +1178,7 @@ export const ApePage: React.FC = () => {
         /* Tabella */
         <div className="card card-flush p-0 flex-1" style={{ height: 'calc(100vh - 300px)', overflow: 'hidden' }}>
           <div className="overflow-x-auto h-full overflow-y-auto">
-            <table className="w-full" style={{ minHeight: '400px' }}>
+            <table className="w-full tabella-distesa" style={{ minHeight: '400px' }}>
               <thead className="table-header">
                 <tr>
                   <th className="table-cell text-left">
