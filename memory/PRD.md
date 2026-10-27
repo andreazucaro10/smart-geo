@@ -171,6 +171,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
   - Completed tasks: new column planner_tasks.completata (boolean, default false). The round checkbox on each task toggles it. Completed tasks are faded, struck through and moved to the bottom; counters count only open tasks. "Sposta alla settimana dopo" moves only open tasks.
   - The checkbox clickable area is now 32px (16px circle with padding and a hover background). The week date range text in the header was removed at the user's request.
   - "Sposta alla settimana dopo" moves every remaining task to the next week, keeping day and category and appending them after the tasks already there.
+- 2026-10-27: Comune/Catasto and Varie ordering inside each status group. New column stato_modificato_at on comune_catasto and varie, filled by a DB trigger on insert and whenever stato/registrazione changes; existing rows were backfilled with created_at. Lists order by status, then stato_modificato_at desc, then created_at desc, so a practice that changes status goes to the top of its new group.
+
   - Drag and drop in "Per giorno" changes only the day.
 
 

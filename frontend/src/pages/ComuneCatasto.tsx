@@ -244,6 +244,7 @@ export const ComuneCatastoPage: React.FC = () => {
         `)
         .eq('user_id', user?.id)
         .order('stato_info(ordinamento)', { ascending: true })
+        .order('stato_modificato_at', { ascending: false, nullsFirst: false })
         .order('created_at', { ascending: false });
 
       const searchParts: string[] = [];

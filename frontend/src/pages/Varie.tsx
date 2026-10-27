@@ -251,6 +251,7 @@ const [columnFilters, setColumnFilters] = useState<{
         `)
         .eq('user_id', user?.id)
         .order('registrazione_info(ordinamento)', { ascending: true })
+        .order('stato_modificato_at', { ascending: false, nullsFirst: false })
         .order('created_at', { ascending: false });
 
       if (searchParts.length > 0) {
