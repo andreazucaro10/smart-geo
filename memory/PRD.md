@@ -213,6 +213,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
   - Cron: .emergent/crons.yml, Monday 9:00 Europe/Rome → POST /api/cron/backup-settimanale (Bearer WEBHOOK_CRON_SECRET).
   - Test send 2026-10-27: 202 Accepted, 1815 records. Delivery of the attachments still has to be confirmed by the user.
   - The cron only runs once the app is deployed on Emergent.
+- 2026-10-27: Following the user's choice, the weekly email and Excel export were removed. Removed .emergent/crons.yml and backend/backup_email.py; the email env keys are still in .env but unused. The Parametri button now downloads a single complete file copia-gestionale-DATA.json with all 25 Supabase tables.
+
 
   - Test: iteration_18 5/5.
 

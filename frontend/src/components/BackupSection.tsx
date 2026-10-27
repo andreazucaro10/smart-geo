@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Download, ShieldCheck } from 'lucide-react';
 import { supabase } from '../services/supabase';
-import * as XLSX from 'xlsx';
 
 const TABELLE = [
   'comune_catasto', 'ape', 'varie', 'rubrica', 'fatture', 'scadenze', 'preventivi', 'prestazioni',
@@ -41,14 +40,6 @@ export const BackupSection: React.FC = () => {
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
     scaricaFile(file, `copia-gestionale-${oggi}.json`);
-    const wb = XLSX.utils.book_new();
-    Object.entries(copia).forEach(([t, righe]) => {
-      const celle = (righe as Record<string, unknown>[]).map((r) =>
-        Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v !== null && typeof v === 'object' ? JSON.stringify(v) : v]))
-      );
-      XLSX.utils.book_append_sheet(wb, celle.length ? XLSX.utils.json_to_sheet(celle) : XLSX.utils.aoa_to_sheet([['(nessun dato)']]), t.slice(0, 31));
-    });
-    scaricaFile(new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `copia-gestionale-${oggi}.xlsx`);
     const totale = Object.values(copia).reduce((s, r) => s + r.length, 0);
     setStato(`Copia scaricata: ${totale} record${errori.length ? ` · non lette: ${errori.join(', ')}` : ''}`);
     if (errori.length) toast.error(`Alcune tabelle non sono state lette: ${errori.join(', ')}`);
@@ -62,7 +53,7 @@ export const BackupSection: React.FC = () => {
           <ShieldCheck className="mt-0.5 h-6 w-6 text-emerald-600" />
           <div>
             <h2 className="text-xl font-bold text-gray-900 dark:text-white">Copia di sicurezza dei dati</h2>
-            <p className="text-sm text-ink-500">Scarica in due file (Excel e .json) tutti i dati del gestionale: pratiche, rubrica, fatture, spese, preventivi, agenda e parametri. Ogni lunedì alle 9:00 la copia arriva anche via mail.</p>
+            <p className="text-sm text-ink-500">Scarica in un unico file completo tutti i dati del gestionale: pratiche, rubrica, fatture, spese, preventivi, agenda, parametri e impostazioni. Conservalo su una chiavetta o sul NAS.</p>
             {stato && <p className="mt-1 text-xs text-ink-600" data-testid="backup-stato">{stato}</p>}
           </div>
         </div>

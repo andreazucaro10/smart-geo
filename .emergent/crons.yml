@@ -1,9 +1,0 @@
-crons:
-  - name: backup-settimanale
-    description: "Sends a copy of all the management data (Excel + JSON) every Monday at 9:00 Italian time"
-    cron: "0 9 * * 1"
-    timezone: "Europe/Rome"
-    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
-    endpoint: "{{BASE_URL}}/api/cron/backup-settimanale"
-    method: POST
-    enabled: true

@@ -68,8 +68,6 @@ async def get_status_checks():
 
 # Include the router in the main app
 app.include_router(api_router)
-from backup_email import router as backup_router  # noqa: E402
-app.include_router(backup_router, prefix="/api")
 
 app.add_middleware(
     CORSMiddleware,
