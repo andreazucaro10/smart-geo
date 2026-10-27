@@ -554,6 +554,7 @@
   :is(table.tabella-distesa, table.tabella-mobile) > :is(tbody, tfoot) { display: block; width: 100% !important; min-width: 0 !important; min-height: 0 !important; }
   :is(table.tabella-distesa, table.tabella-mobile) thead { display: block; position: static; }
   :is(table.tabella-distesa, table.tabella-mobile) tfoot { position: static; }
+  [data-testid="fatture-scroll"] table.tabella-mobile > tfoot { position: sticky; bottom: 0; z-index: 10; }
   :is(table.tabella-distesa, table.tabella-mobile) thead tr:not(.riga-filtri) { display: none; }
   :is(table.tabella-distesa, table.tabella-mobile) thead tr.riga-filtri { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; }
   :is(table.tabella-distesa, table.tabella-mobile) thead tr.riga-filtri > * { display: block; padding: 0 !important; width: auto !important; min-width: 0 !important; }

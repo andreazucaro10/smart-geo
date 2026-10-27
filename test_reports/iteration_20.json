@@ -1,0 +1,31 @@
+{
+  "summary": "Frontend-only test at mobile 390x760 and desktop 1920x800, using real data. All Supabase /rest/v1 writes were route-blocked, but none were attempted. Modals were closed with Annulla and delete confirms were dismissed. PASS (1) Mobile search: before the tap, ricerca-generale-input is hidden. Tapping ricerca-mobile-btn shows it over the header (x=8, w=374) and focuses it. Typing 'marrone' gives 2 results grouped under 'Attestati di Prestazione Energetica' and 'Pratiche varie', in a dropdown 8-382px wide that fits the viewport. Tapping a result navigates to /ape and opens Modifica Pratica APE with MARRONE, and the search hides. Blurring hides the search again. (2) Cards: Preventivi, Contabilità (131 cards), Spese (13) and Rubrica (257) render tabella-mobile rows as 340px grid cards. Each td has a 10px uppercase ::before label matching its column header. main.scrollWidth = document scrollWidth = 390 = viewport, and no inner element overflows on x. (3) Contabilità: the monthly total rows ('Totale Ottobre 2026', 9 fatture, every amount labelled) and the 'Totale anno 2026' bar are readable cards with the full-width title spanning both columns. (4) Spese: tapping the card description opens Modifica Scadenza, and Annulla closes it. Tapping the Stato cell does not open it. The Modifica icon opens only the modal. The Elimina icon shows only the confirm dialog, which was dismissed. Group header and subtotal rows render correctly. Rubrica: tapping a card opens Modifica Contatto, and Annulla closes it. The Modifica icon opens the modal, and Elimina shows only the confirm dialog, which was dismissed. Preventivi: all 9 buttons per card can be hit (elementFromPoint). Tapping the card opens nothing, as there is no row handler. preventivo-modifica opens preventivo-form, and preventivo-annulla closes it. (5) Mobile regression for Comune e Catasto, APE and Varie: the filter row ::before shows labels (Stato, Committente, ...). Tapping a card opens Modifica Pratica / Modifica Pratica APE / Modifica Varia. Tapping the status badge no longer opens the modal, so the iteration_19 bugs are fixed. (6) Desktop: all 7 tables have display table and table-row, header rows are visible, and there are no ::before labels. The Contabilità tfoot is still sticky. A single click on a Rubrica row opens nothing. The mobile button is hidden. The desktop search returns 2 results, Ctrl+K focuses the input, and blur/Escape leave the input visible. Only minor design notes remain.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Contabilità (mobile)", "issues": ["The cards still sit in the nested scroll box [data-testid=fatture-scroll] (max-height 616px, scrollHeight about 37,000px), so the page scrolls inside a scroll. On mobile the tfoot 'Totale anno' is position static, so the annual total is visible only at the very end of the inner scroll. On desktop it is sticky. Consider removing the max-height on mobile, or keeping the annual bar sticky or moving it to the top.", "Tapping a fattura card does nothing. Edit/delete are reachable only through the context menu (long press). This matches the existing behaviour but is not obvious on a phone."]},
+      {"screen": "Rubrica (mobile)", "issues": ["The search input in the filter bar is squeezed to about 118px next to 'Solo attivi' and the X button. Consider making it full-width on its own line."]},
+      {"screen": "Preventivi (mobile)", "issues": ["The status segmented buttons in the card are only 24px tall, which is a small tap target.", "In the Preventivo edit modal, the 'Stato' segmented row reaches the right edge: 'Rifiutato' touches or overflows the modal padding at 390px."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/mobile_tabelle_iter20.py"],
+  "action_items": [
+    "Optional: on mobile, remove the max-height of fatture-scroll or make the Totale anno bar sticky or visible without scrolling 37k px",
+    "Optional: make the Rubrica mobile search input full width",
+    "Optional: give the Preventivi status buttons larger tap targets and wrap the Stato segment in the Preventivo modal at 390px"
+  ],
+  "critical_code_review_comments": [
+    "TabelleMobili: the MutationObserver on document.body (subtree) still re-runs etichetta() over every row of every table on any DOM mutation, including keystrokes in modals. Rubrica has 257 rows and APE/Varie have more than 420. Gate it with innerWidth < 768, or scope the observer to the tables.",
+    "TabelleMobili: the tap handler excludes cells whose label matches /stato/i, so on Spese the whole 'Stato pagamento' cell, including its empty area, never opens the card. This is acceptable, but note it.",
+    "Header: on mobile, handleResultSelect does not call setRicercaMobile(false) directly; it relies on the blur timeout. This works in testing, but setting it explicitly would be more robust."
+  ],
+  "updated_files": ["/app/tests/mobile_tabelle_iter20.py"],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% of requested checks passed; minor design notes only"},
+  "seed_data_creation": "None. No records were created or modified; writes were route-blocked and none were attempted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login: andrea.zucaro10@gmail.com / Geometra00.gest (real data). Navigate inside the SPA with history.pushState + popstate to avoid 429s. Route-abort POST/PATCH/PUT/DELETE to /rest/v1/ and dismiss dialogs (window.confirm is used for deletions). Do not include '/' in screenshot path names: the tool rewrites the path argument. Row testids: spesa-riga-*, riga-contatto-*, preventivo-riga-*, totale-mese-*, totale-anno-row, spese-gruppo-*, spese-subtotale-*.",
+  "rca of the issue": "No functional bugs were found."
+}
