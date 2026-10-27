@@ -176,6 +176,12 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-27: Rubrica: double-clicking a contact opens it for editing. At the user's request, contacts with neither phone nor email were deleted: first 110 with empty fields, then those whose fields held only "-" placeholders. Deleted rows are backed up in /app/memory/backup_rubrica_senza_contatti.json and backup_rubrica_senza_contatti_2.json.
 - 2026-10-27: Editing a contact in Rubrica (name, phone or email) now updates every practice in comune_catasto, ape and varie where that name is Proprietario 1 or 2. Matching ignores case, and phone/email are carried over only when filled in (propagaContattoAPratiche in rubricaSync.ts). Right-click > Contatto opens ContattiPraticaModal, with one card per owner (Proprietario 1 and, if present, Proprietario 2) and clickable phone/email. The RubricaAutocomplete dropdown now closes on blur.
 - 2026-10-27: In the Comune/Catasto, APE and Varie lists, the two owners are shown on separate lines instead of "A / B". Every cell is on a single line (CSS class .tabella-distesa with nowrap and tighter padding); the table scrolls horizontally if needed.
+- 2026-10-27: Owner data cleanup and table spacing.
+  - Legacy owners stored as "A - B" in proprieta were split into proprieta/proprieta2 (6 Comune/Catasto practices); the phone and email of owner 2 were filled in from Rubrica.
+  - CHIAREL was renamed to CHIAREL PAOLA FRANCA in 4 practices.
+  - The changed rows are backed up in /app/memory/backup_pratiche_proprietari.json.
+  - In the practice tables, flag columns are narrower, there is more space after Committente, and address and notes are no longer truncated.
+
 
 
 

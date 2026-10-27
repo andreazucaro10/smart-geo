@@ -1715,13 +1715,13 @@ export const ComuneCatastoPage: React.FC = () => {
                       <td className="table-cell text-ink-600">
                         {combineProprieta(pratica.proprieta, pratica.proprieta2)}
                       </td>
-                      <td className="table-cell text-ink-600 max-w-xs truncate">
+                      <td className="table-cell text-ink-600">
                         {pratica.citta || '-'}
                       </td>
-                      <td className="table-cell text-ink-600 max-w-xs truncate">
+                      <td className="table-cell text-ink-600">
                         {pratica.indirizzo || '-'}
                       </td>
-                      <td className="table-cell text-ink-600 max-w-xs truncate">
+                      <td className="table-cell text-ink-600">
                         {pratica.note || '-'}
                       </td>
                       <td className="table-cell text-ink-600">

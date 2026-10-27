@@ -311,6 +311,14 @@
     padding-left: 0.75rem;
     padding-right: 0.75rem;
   }
+  /* colonne dei flag (centrate) un po' pi\00F9 strette, pi\00F9 aria tra committente e proprietario */
+  .tabella-distesa .table-cell.text-center {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  .tabella-distesa tr > :nth-child(2) {
+    padding-right: 2rem;
+  }
 
   /* Modal Styles */
   .modal-overlay {
