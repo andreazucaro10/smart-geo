@@ -192,6 +192,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-27 (rework): Variable costs restructured. "Contributo integrativo maturato nell'anno X" is now its own item: 5% of year X onorario, automatic from 2025, paid in X+1. "Contributo soggettivo e maternità maturati nell'anno X" is entered by hand, created automatically with 30 € maternità; the Maternità field in the modal updates the total. Every item recalculated from invoices (acconti, integrativo, saldo) shows the "Automatica" badge. Data: 2025 → integrativo 2,501.44 + soggettivo/maternità 1,124.86; 2026 → integrativo 3,104.25 + soggettivo/maternità 30.
 - 2026-10-27: Spese rows open the editor on double click. Inside each group rows are always sorted by status (Da pagare → Pronta → Pagata), and Costi variabili then follow the fixed item order. Soggettivo e maternità now refers to the year it is paid in: the current-year item is created automatically, due 30/09 of the same year. Removed the duplicate 30 € items (ids 30 and 31).
 - 2026-10-27: Saldo tasse for year X (paid in X+1) is also shown in the year X view of Spese, with the badge "Da accantonare · si paga nel X+1" and counted in that year's totals, so the money can be set aside. It still appears in the X+1 view as well.
+- 2026-10-27: Removed the "Da accantonare" badge in Spese (the saldo is simply shown in both years). In Contabilità the invoice table scrolls inside its card (max-h calc(100vh-21rem)), with the column header pinned at the top and the "Totale anno" bar always pinned at the bottom.
+
 
 
 

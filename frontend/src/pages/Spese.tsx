@@ -619,11 +619,6 @@ export const Spese: React.FC = () => {
                           Automatica
                         </span>
                       )}
-                      {annoFiltro && annoSpesa(spesa) > Number(annoFiltro) && (
-                        <span className="ml-2 inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700 ring-1 ring-amber-200 dark:bg-transparent dark:text-amber-300 dark:ring-amber-800" data-testid={`spesa-accantonare-${spesa.id}`}>
-                          Da accantonare · si paga nel {annoSpesa(spesa)}
-                        </span>
-                      )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900 dark:text-gray-100">
                       {formatCurrency(spesa.spese)}

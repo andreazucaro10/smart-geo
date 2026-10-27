@@ -720,9 +720,9 @@ setTutteFatture(sortedData);
 
  {/* Tabella Fatture */}
  <div className="card p-0 overflow-hidden">
- <div className="overflow-x-auto">
+ <div className="overflow-auto max-h-[calc(100vh-21rem)] min-h-[16rem]" data-testid="fatture-scroll">
  <table className="w-full">
- <thead className="bg-ink-50 border-b border-ink-200">
+ <thead className="sticky top-0 z-10 bg-ink-50 border-b border-ink-200">
  <tr>
  <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
  Mese
@@ -897,7 +897,7 @@ setTutteFatture(sortedData);
  </tbody>
  {/* Totalizzatore */}
  {fatture.length > 0 && (
-  <tfoot className="bg-signal-200 dark:bg-signal-800 border-t-2 border-signal-400" data-testid="totale-anno-row">
+  <tfoot className="sticky bottom-0 z-10 bg-signal-200 dark:bg-signal-800 border-t-2 border-signal-400 shadow-[0_-2px_6px_rgba(0,0,0,0.08)]" data-testid="totale-anno-row">
  <tr>
  <td className="px-6 py-4 text-[15px] font-bold [-webkit-text-stroke:0.5px_currentColor] uppercase tracking-wide text-signal-900 dark:text-white border-l-4 border-signal-600" colSpan={3}>
  {filtroAnno ? `Totale anno ${filtroAnno}` : 'Totale complessivo'}
