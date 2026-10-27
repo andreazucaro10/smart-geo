@@ -1211,7 +1211,7 @@ const [columnFilters, setColumnFilters] = useState<{
                 </tr>
               ) : (
                 varie.map((varia) => (
-                  <tr key={varia.id} className="table-row hover:bg-ink-50" onContextMenu={(e) => handleContextMenu(e, varia)}>
+                  <tr key={varia.id} className="table-row cursor-pointer hover:bg-ink-50" onContextMenu={(e) => handleContextMenu(e, varia)} onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, select, textarea')) openModal(varia); }} title="Doppio clic per modificare" data-testid={`riga-varia-${varia.id}`}>
                     <td className="table-cell">
                       <span
                         className={`inline-flex px-2 py-1 text-xs font-semibold rounded ${getStatoStyle(varia.registrazione_info)}`}
@@ -1591,20 +1591,6 @@ const [columnFilters, setColumnFilters] = useState<{
       {/* Menu Contestuale */}
       {contextMenu.varia && (
         <ContextMenu x={contextMenu.x} y={contextMenu.y}>
-          <button
-            onClick={() => handleContextMenuAction('edit', contextMenu.varia!)}
-            className="context-menu-item"
-          >
-            <Edit className="w-4 h-4 text-signal-500" />
-            Modifica
-          </button>
-          <button
-            onClick={() => handleContextMenuAction('status', contextMenu.varia!)}
-            className="context-menu-item"
-          >
-            <ArrowRightCircle className="w-4 h-4 text-warning-500" />
-            Cambia stato
-          </button>
           <button
             onClick={() => handleContextMenuAction('contact', contextMenu.varia!)}
             className="context-menu-item"

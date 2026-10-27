@@ -172,6 +172,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
   - The checkbox clickable area is now 32px (16px circle with padding and a hover background). The week date range text in the header was removed at the user's request.
   - "Sposta alla settimana dopo" moves every remaining task to the next week, keeping day and category and appending them after the tasks already there.
 - 2026-10-27: Comune/Catasto and Varie ordering inside each status group. New column stato_modificato_at on comune_catasto and varie, filled by a DB trigger on insert and whenever stato/registrazione changes; existing rows were backfilled with created_at. Lists order by status, then stato_modificato_at desc, then created_at desc, so a practice that changes status goes to the top of its new group.
+- 2026-10-27: Comune/Catasto, APE and Varie right-click menu reduced to Contatto, Duplica, Elimina ("Modifica" and "Cambia stato" removed). Double-clicking a row opens the record editor; double-clicks on buttons or fields inside the row are ignored.
+
 
   - Drag and drop in "Per giorno" changes only the day.
 

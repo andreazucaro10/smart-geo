@@ -1699,7 +1699,7 @@ export const ComuneCatastoPage: React.FC = () => {
                   </tr>
                 ) : (
                   pratiche.map((pratica) => (
-                    <tr key={pratica.id} className="table-row hover:bg-ink-50" onContextMenu={(e) => handleContextMenu(e, pratica)}>
+                    <tr key={pratica.id} className="table-row cursor-pointer hover:bg-ink-50" onContextMenu={(e) => handleContextMenu(e, pratica)} onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, select, textarea')) openModal(pratica); }} title="Doppio clic per modificare" data-testid={`riga-pratica-${pratica.id}`}>
                       <td className="px-4 py-3">
                         <span
                           className={`inline-flex px-2 py-1 text-xs font-semibold rounded ${getStatoStyle(pratica.stato_info)}`}
@@ -2270,20 +2270,6 @@ export const ComuneCatastoPage: React.FC = () => {
       {/* Menu Contestuale */}
       {contextMenu.pratica && (
         <ContextMenu x={contextMenu.x} y={contextMenu.y}>
-          <button
-            onClick={() => handleContextMenuAction('edit', contextMenu.pratica!)}
-            className="context-menu-item"
-          >
-            <Edit className="w-4 h-4 text-signal-500" />
-            Modifica
-          </button>
-          <button
-            onClick={() => handleContextMenuAction('status', contextMenu.pratica!)}
-            className="context-menu-item"
-          >
-            <ArrowRightCircle className="w-4 h-4 text-warning-500" />
-            Cambia stato
-          </button>
           <button
             onClick={() => handleContextMenuAction('contact', contextMenu.pratica!)}
             className="context-menu-item"
