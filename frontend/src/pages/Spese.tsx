@@ -5,7 +5,7 @@ import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useAuthStore } from '../store/authStore';
 import type { Scadenza } from '../types';
 import toast from 'react-hot-toast';
-import { sincronizzaTasseInSpese, isSpesaTasseAutomatica, isAccontoFuturo, categoriaSpesa, isVoceSoggettivoMaternita, ordineVariabile, type CategoriaSpesa } from '../utils/tasseSync';
+import { sincronizzaTasseInSpese, isSpesaTasseAutomatica, isAccontoFuturo, categoriaSpesa, isVoceSoggettivoMaternita, ordineVariabile, annoMaturazioneSaldo, type CategoriaSpesa } from '../utils/tasseSync';
 import { annoSpesa, riproponiCostiFissi } from '../utils/speseRicorrenti';
 import { StatoPagamentoStepper, statoPagamentoDi, type StatoPagamento } from '../components/StatoPagamentoStepper';
 
@@ -310,7 +310,9 @@ export const Spese: React.FC = () => {
   };
 
   const anniDisponibili = [...new Set([new Date().getFullYear(), ...spese.map(annoSpesa)])].sort((a, b) => b - a);
-  const speseAnno = annoFiltro ? spese.filter((s) => annoSpesa(s) === Number(annoFiltro)) : spese;
+  const speseAnno = annoFiltro
+    ? spese.filter((s) => annoSpesa(s) === Number(annoFiltro) || annoMaturazioneSaldo(s.descrizione) === Number(annoFiltro))
+    : spese;
   const ORDINE_STATO: Record<StatoPagamento, number> = { da_pagare: 0, pronta: 1, pagata: 2 };
   const speseOrdinate = GRUPPI.flatMap((g) =>
     speseAnno
@@ -615,6 +617,11 @@ export const Spese: React.FC = () => {
                       {isSpesaTasseAutomatica(spesa.descrizione) && (
                         <span className="ml-2 inline-flex items-center rounded-full border border-ink-300 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-500" data-testid={`spesa-tasse-auto-${spesa.id}`}>
                           Automatica
+                        </span>
+                      )}
+                      {annoFiltro && annoSpesa(spesa) > Number(annoFiltro) && (
+                        <span className="ml-2 inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-700 ring-1 ring-amber-200 dark:bg-transparent dark:text-amber-300 dark:ring-amber-800" data-testid={`spesa-accantonare-${spesa.id}`}>
+                          Da accantonare · si paga nel {annoSpesa(spesa)}
                         </span>
                       )}
                     </td>

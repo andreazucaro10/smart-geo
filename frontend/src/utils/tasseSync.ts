@@ -35,6 +35,10 @@ const spostaAnno = (data: string, anni: number) => {
   return `${Number(data.slice(0, 4)) + anni}-${md}`;
 };
 
+// Saldo tasse: anno di maturazione (si mostra anche in quell'anno per accantonare i soldi)
+export const annoMaturazioneSaldo = (descrizione?: string | null) =>
+  descrizione && RE_SALDO.test(descrizione) ? Number(descrizione.slice(-4)) : null;
+
 // Voci ricalcolate a ogni sincronizzazione con Contabilità
 export const isSpesaTasseAutomatica = (descrizione?: string | null) => {
   if (!descrizione) return false;
