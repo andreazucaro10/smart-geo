@@ -4,6 +4,7 @@ import { CommittenteSelect } from '../components/CommittenteSelect';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
+import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDashboard';
 import { useAuthStore } from '../store/authStore';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
 import { conMail2 } from '../utils/mail2';
@@ -188,6 +189,18 @@ export const ApePage: React.FC = () => {
   };
 
   useApriDaRicerca<Ape>('ape', (r) => openEditModal(r));
+  useFiltroDashboard(!!user?.id && !authLoading, ({ stato, incassare, nuovo }) => {
+    if (nuovo) {
+      openCreateModal();
+      return;
+    }
+    const cf = { ...columnFilters, stato };
+    const fa = { ...filtriAttivi, soloNonPagate: incassare };
+    setColumnFilters(cf);
+    setFiltriAttivi(fa);
+    setCurrentPage(1);
+    fetchData({ columnFilters: cf, filtriAttivi: fa, page: 1 });
+  });
 
   const openEditModal = (pratica: Ape) => {
     setFormData({
@@ -674,6 +687,7 @@ export const ApePage: React.FC = () => {
     }
   };
 
+  const daDashboard = React.useRef(filtroDashboardInUrl());
   useEffect(() => {
     const initializeData = async () => {
       if (authLoading) {
@@ -683,7 +697,7 @@ export const ApePage: React.FC = () => {
 
       if (user?.id) {
         console.log('User autenticato, caricamento dati...');
-        await fetchData();
+        if (!daDashboard.current) await fetchData();
       }
       else if (user === null) {
         console.warn('User non autenticato');

@@ -3,12 +3,17 @@ import { useAuthStore } from '../store/authStore';
 import { AvvisoScadenzeSpese } from '../components/AvvisoScadenzeSpese';
 import { caricaDashboard, type DashboardData, type Conteggi } from '../utils/dashboardData';
 import { Kpi, Riquadro, GraficoMesi, euro } from '../components/dashboard/Widgets';
+import { AccessoRapido, RiepilogoPreventivi, ScadenzeProssime, PraticheFerme } from '../components/dashboard/AltriWidget';
 
-const perSezione = (c: Conteggi) => [
-  { label: 'Pratiche comunali e catastali', valore: c.comune },
-  { label: 'Pratiche varie', valore: c.varie },
-  { label: 'Attestati di Prestazione Energetica', valore: c.ape },
+// filtro: query string applicata alla sezione (null = nessun collegamento)
+const perSezione = (c: Conteggi, filtro: { comune: string; varie: string; ape: string | null }) => [
+  { label: 'Pratiche comunali e catastali', valore: c.comune, to: `/comune-catasto?${filtro.comune}` },
+  { label: 'Pratiche varie', valore: c.varie, to: `/varie?${filtro.varie}` },
+  { label: 'Attestati di Prestazione Energetica', valore: c.ape, to: filtro.ape ? `/ape?${filtro.ape}` : undefined },
 ];
+const DA_FARE = { comune: 'stato=1', varie: 'stato=1', ape: 'stato=1' };
+const ISTRUTTORIA = { comune: 'stato=5', varie: 'stato=5', ape: null };
+const INCASSARE = { comune: 'stato=3&incassare=1', varie: 'stato=3&incassare=1', ape: 'stato=3&incassare=1' };
 
 export const Dashboard: React.FC = () => {
   const { user } = useAuthStore();
@@ -39,9 +44,9 @@ export const Dashboard: React.FC = () => {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Kpi label="Pratiche da fare" valore={dati.daFare.totale} dettaglio={perSezione(dati.daFare)} to="/comune-catasto" accento="bg-yellow-500" testId="kpi-da-fare" />
-            <Kpi label="In istruttoria" valore={dati.inIstruttoria.totale} dettaglio={perSezione(dati.inIstruttoria)} to="/comune-catasto" accento="bg-red-600" testId="kpi-istruttoria" />
-            <Kpi label="Da incassare" valore={dati.daIncassare.totale} dettaglio={perSezione(dati.daIncassare)} to="/varie" accento="bg-emerald-500" testId="kpi-da-incassare" />
+            <Kpi label="Pratiche da fare" valore={dati.daFare.totale} dettaglio={perSezione(dati.daFare, DA_FARE)} to="/comune-catasto" accento="bg-yellow-500" testId="kpi-da-fare" />
+            <Kpi label="In istruttoria" valore={dati.inIstruttoria.totale} dettaglio={perSezione(dati.inIstruttoria, ISTRUTTORIA)} to="/comune-catasto" accento="bg-red-600" testId="kpi-istruttoria" />
+            <Kpi label="Da incassare" valore={dati.daIncassare.totale} dettaglio={perSezione(dati.daIncassare, INCASSARE)} to="/varie" accento="bg-emerald-500" testId="kpi-da-incassare" />
             <Kpi
               label={`Fatturato ${anno}`}
               valore={euro(dati.fatturatoAnno)}
@@ -52,9 +57,18 @@ export const Dashboard: React.FC = () => {
             />
           </div>
 
+          <AccessoRapido />
+
           <Riquadro titolo={`Fatturato mensile ${anno}`} azione={{ label: 'Contabilità', to: '/contabilita' }} testId="riquadro-fatturato">
             <GraficoMesi anno={dati.fatturatoMesi.anno} precedente={dati.fatturatoMesi.precedente} annoCorrente={anno} />
           </Riquadro>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <RiepilogoPreventivi dati={dati.preventivi} anno={anno} />
+            <ScadenzeProssime scadenze={dati.scadenze} />
+          </div>
+
+          <PraticheFerme pratiche={dati.ferme} />
         </>
       )}
     </div>

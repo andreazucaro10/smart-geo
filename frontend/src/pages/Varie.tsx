@@ -4,6 +4,7 @@ import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
+import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDashboard';
 import { useAuthStore } from '../store/authStore';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
 import { conMail2, mail2Opzionale } from '../utils/mail2';
@@ -333,6 +334,7 @@ const [columnFilters, setColumnFilters] = useState<{
     }
   };
 
+  const daDashboard = React.useRef(filtroDashboardInUrl());
   useEffect(() => {
     // Aspetta che l'autenticazione sia inizializzata
     const initializeData = async () => {
@@ -345,7 +347,7 @@ const [columnFilters, setColumnFilters] = useState<{
       // Se c'è un user, carica i dati
       if (user?.id) {
         console.log('User autenticato, caricamento dati...');
-        await fetchData();
+        if (!daDashboard.current) await fetchData();
       }
       // Se l'user è null ma lo store ha finito di caricare, significa che non è autenticato
       else if (user === null) {
@@ -805,6 +807,18 @@ const [columnFilters, setColumnFilters] = useState<{
   };
 
   useApriDaRicerca<Varie>('varie', (r) => openModal(r));
+  useFiltroDashboard(!!user?.id && !authLoading, ({ stato, incassare, nuovo }) => {
+    if (nuovo) {
+      openModal();
+      return;
+    }
+    const cf = { ...columnFilters, stato };
+    const pf = { ...presetFilters, nonPagate: incassare };
+    setColumnFilters(cf);
+    setPresetFilters(pf);
+    setCurrentPage(1);
+    fetchData({ columnFilters: cf, presetFilters: pf, page: 1 });
+  });
 
   const openModal = (varia?: Varie) => {
     if (varia) {

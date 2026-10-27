@@ -26,23 +26,32 @@ export const Riquadro: React.FC<{ titolo: string; azione?: { label: string; to: 
   );
 };
 
-export const Kpi: React.FC<{ label: string; valore: string | number; nota?: string; dettaglio?: { label: string; valore: string | number }[]; to: string; accento: string; testId: string }> = ({ label, valore, nota, dettaglio, to, accento, testId }) => {
+export const Kpi: React.FC<{ label: string; valore: string | number; nota?: string; dettaglio?: { label: string; valore: string | number; to?: string }[]; to: string; accento: string; testId: string }> = ({ label, valore, nota, dettaglio, to, accento, testId }) => {
   const navigate = useNavigate();
   return (
-    <button onClick={() => navigate(to)} className="card group text-left transition-shadow hover:shadow-md" data-testid={testId}>
-      <div className="flex items-center gap-2">
-        <span className={`h-2 w-2 rounded-full ${accento}`} />
-        <span className="text-xs font-semibold uppercase tracking-wider text-ink-500">{label}</span>
-      </div>
-      <div className="mt-3 text-3xl font-bold tabular-nums text-ink-900 dark:text-white">{valore}</div>
+    <div className="card group text-left transition-shadow hover:shadow-md" data-testid={testId}>
+      <button onClick={() => navigate(to)} className="block w-full text-left" data-testid={`${testId}-apri`}>
+        <div className="flex items-center gap-2">
+          <span className={`h-2 w-2 rounded-full ${accento}`} />
+          <span className="text-xs font-semibold uppercase tracking-wider text-ink-500">{label}</span>
+        </div>
+        <div className="mt-3 text-3xl font-bold tabular-nums text-ink-900 dark:text-white">{valore}</div>
+      </button>
       {dettaglio && (
         <dl className="mt-3 space-y-1 border-t border-ink-100 pt-3 dark:border-gray-700">
-          {dettaglio.map((d) => (
-            <div key={d.label} className="flex items-center justify-between text-xs" data-testid={`${testId}-${d.label.toLowerCase().replace(/[^a-z]+/g, '-')}`}>
-              <dt className="text-ink-500">{d.label}</dt>
-              <dd className="font-semibold tabular-nums text-ink-800 dark:text-gray-200">{d.valore}</dd>
-            </div>
-          ))}
+          {dettaglio.map((d) => {
+            const id = `${testId}-${d.label.toLowerCase().replace(/[^a-z]+/g, '-')}`;
+            return (
+              <div key={d.label} className="flex items-center justify-between text-xs" data-testid={id}>
+                <dt>
+                  {d.to ? (
+                    <button onClick={() => navigate(d.to!)} className="text-left text-ink-600 underline decoration-ink-300 underline-offset-2 transition-colors hover:text-ink-900 hover:decoration-ink-700 dark:text-gray-300" data-testid={`${id}-link`}>{d.label}</button>
+                  ) : <span className="text-ink-500">{d.label}</span>}
+                </dt>
+                <dd className="font-semibold tabular-nums text-ink-800 dark:text-gray-200">{d.valore}</dd>
+              </div>
+            );
+          })}
         </dl>
       )}
       {nota && (
@@ -51,7 +60,7 @@ export const Kpi: React.FC<{ label: string; valore: string | number; nota?: stri
         <ChevronRight className="h-4 w-4 opacity-0 transition-opacity group-hover:opacity-100" />
       </div>
       )}
-    </button>
+    </div>
   );
 };
 

@@ -1,4 +1,6 @@
 import { supabase } from '../services/supabase';
+import { calcolaTotali, type Preventivo, type StatoPreventivo } from './preventivi';
+import type { Scadenza } from '../types';
 
 export type Sezione = 'comune' | 'varie' | 'ape';
 
@@ -12,6 +14,7 @@ export interface PraticaDash {
   stato: string;
   created_at: string;
   acconto: boolean;
+  giorniFermo: number;
 }
 
 export type Conteggi = Record<Sezione, number> & { totale: number };
@@ -23,7 +26,14 @@ export interface DashboardData {
   fatturatoAnno: number;
   onorarioAnno: number;
   fatturatoMesi: { anno: number[]; precedente: number[] };
+  ferme: PraticaDash[];
+  preventivi: { conteggi: Record<StatoPreventivo, number>; accettatiAnno: number; inAttesa: number };
+  scadenze: Scadenza[];
 }
+
+export const GIORNI_FERMO = 60;
+export const GIORNI_SCADENZE = 30;
+const giorniDa = (d?: string) => (d ? Math.floor((Date.now() - new Date(d).getTime()) / 86400000) : 0);
 
 export const MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
 
@@ -43,6 +53,7 @@ const mappa = (r: Riga, sezione: Sezione, statoId: number, etichette: Record<num
   stato: etichette[statoId] || '-',
   created_at: r.created_at,
   acconto: !!r.acconto,
+  giorniFermo: giorniDa(r.updated_at || r.created_at),
 });
 
 const somma = (righe: Riga[], campo: string) => righe.reduce((t, r) => t + (Number(r[campo]) || 0), 0);
@@ -57,12 +68,19 @@ const conta = (pratiche: PraticaDash[]): Conteggi => ({
 export const caricaDashboard = async (userId: string): Promise<DashboardData> => {
   const anno = new Date().getFullYear();
   const campi = 'id, committente, proprieta, indirizzo, citta, created_at, omaggio';
-  const [cc, varie, ape, fatture] = await Promise.all([
-    supabase.from('comune_catasto').select(`${campi}, stato, acconto, saldo`).eq('user_id', userId).limit(10000),
+  const limiteScadenze = new Date(Date.now() + GIORNI_SCADENZE * 86400000).toISOString().split('T')[0];
+  const [cc, varie, ape, fatture, prev, scad] = await Promise.all([
+    supabase.from('comune_catasto').select(`${campi}, updated_at, stato, acconto, saldo`).eq('user_id', userId).limit(10000),
     supabase.from('varie').select(`${campi}, registrazione, acconto, saldo`).eq('user_id', userId).limit(10000),
-    supabase.from('ape').select(`${campi}, registrazione, pagamento`).eq('user_id', userId).limit(10000),
+    supabase.from('ape').select(`${campi}, updated_at, registrazione, pagamento`).eq('user_id', userId).limit(10000),
     supabase.from('fatture').select('anno_fattura, mese_fattura, fatturato, onorario').eq('user_id', userId).gte('anno_fattura', anno - 1).limit(10000),
+    supabase.from('preventivi').select('data, stato, voci, spese_interne, bollo, sconto').eq('user_id', userId).limit(10000),
+    supabase.from('scadenze').select('*').eq('user_id', userId).eq('pagamento', false).not('data_scadenza', 'is', null).lte('data_scadenza', limiteScadenze).order('data_scadenza', { ascending: true }),
   ]);
+  const preventivi = (prev.data || []) as Preventivo[];
+  const conteggi = { bozza: 0, inviato: 0, accettato: 0, rifiutato: 0 } as Record<StatoPreventivo, number>;
+  preventivi.forEach((p) => { conteggi[p.stato] = (conteggi[p.stato] || 0) + 1; });
+  const totale = (l: Preventivo[]) => l.reduce((t, p) => t + calcolaTotali(p).totale, 0);
 
   const rCC = (cc.data || []).map((r) => ({ r, p: mappa(r, 'comune', r.stato, STATI_CC) }));
   const rVarie = (varie.data || []).map((r) => ({ r, p: mappa(r, 'varie', r.registrazione, STATI_VARIE) }));
@@ -85,5 +103,12 @@ export const caricaDashboard = async (userId: string): Promise<DashboardData> =>
     fatturatoAnno: somma(fattAnno, 'fatturato'),
     onorarioAnno: somma(fattAnno, 'onorario'),
     fatturatoMesi: { anno: perMese(anno), precedente: perMese(anno - 1) },
+    ferme: tutte.map(({ p }) => p).filter((p) => (p.stato === 'Da fare' || p.stato === 'In istruttoria') && p.giorniFermo >= GIORNI_FERMO).sort((a, b) => b.giorniFermo - a.giorniFermo),
+    preventivi: {
+      conteggi,
+      accettatiAnno: totale(preventivi.filter((p) => p.stato === 'accettato' && p.data?.startsWith(String(anno)))),
+      inAttesa: totale(preventivi.filter((p) => p.stato === 'inviato')),
+    },
+    scadenze: (scad.data || []) as Scadenza[],
   };
 };

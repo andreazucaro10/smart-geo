@@ -10,6 +10,7 @@ import { PreventivoForm } from '../components/preventivi/PreventivoForm';
 import { StatoPreventivoStepper } from '../components/preventivi/StatoPreventivoStepper';
 import { nomeCliente } from '../utils/saluto';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
+import { useFiltroDashboard } from '../hooks/useFiltroDashboard';
 
 const euro = (v: number) => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v);
 
@@ -20,6 +21,9 @@ export const Preventivi: React.FC = () => {
   const [filtroStato, setFiltroStato] = useState<StatoPreventivo | ''>('');
   const [cerca, setCerca] = useState('');
   useApriDaRicerca<Preventivo>('preventivi', (r) => setAperto(r));
+  useFiltroDashboard(!!user?.id, ({ nuovo: crea }) => {
+    if (crea) nuovo();
+  });
 
   const ricarica = async () => {
     const { data } = await supabase.from('preventivi').select('*').order('created_at', { ascending: false }).order('id', { ascending: false });

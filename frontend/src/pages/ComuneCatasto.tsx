@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
+import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDashboard';
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
@@ -384,8 +385,9 @@ export const ComuneCatastoPage: React.FC = () => {
     }
   };
 
+  const daDashboard = React.useRef(filtroDashboardInUrl());
   useEffect(() => {
-    if (user?.id) {
+    if (user?.id && !daDashboard.current) {
       fetchData();
     }
   }, [user?.id]);
@@ -1085,6 +1087,18 @@ export const ComuneCatastoPage: React.FC = () => {
   };
 
   useApriDaRicerca<ComuneCatasto>('comune_catasto', (r) => openModal(r));
+  useFiltroDashboard(!!user?.id, ({ stato, incassare, nuovo }) => {
+    if (nuovo) {
+      openModal();
+      return;
+    }
+    const cf = { ...columnFilters, stato };
+    const pf = { ...presetFilters, nonPagate: incassare };
+    setColumnFilters(cf);
+    setPresetFilters(pf);
+    setCurrentPage(1);
+    fetchData({ columnFilters: cf, presetFilters: pf, page: 1 });
+  });
 
   const openModal = (pratica?: ComuneCatasto) => {
     if (pratica) {
