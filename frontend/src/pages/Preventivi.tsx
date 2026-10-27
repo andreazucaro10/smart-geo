@@ -103,7 +103,7 @@ export const Preventivi: React.FC = () => {
                     <StatoPreventivoStepper valore={p.stato} onChange={(s) => cambiaStato(p, s)} testId={`preventivo-stato-${p.id}`} />
                   </td>
                   <td className="whitespace-nowrap px-6 py-3 text-right">
-                    <div className="inline-flex items-center gap-1.5">
+                    <div className="ml-auto flex max-w-[17rem] flex-wrap justify-end gap-1.5">
                       {[
                         { azione: () => setAperto(p), label: 'Modifica', Icona: Pencil, id: 'modifica', stile: 'border-blue-200 text-blue-700 hover:bg-blue-50' },
                         { azione: () => esportaPreventivoPdf(p, true), label: 'PDF firmato', Icona: Download, id: 'pdf-firmato', stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },

@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend test of the two Preventivo PDF variants. Logged in, opened /preventivi (1 real quote, 1/2026). Both buttons preventivo-pdf-firmato-{id} and preventivo-pdf-da-firmare-{id} exist and each triggers a PDF download. Checked the PDFs with PyMuPDF (text plus vector lines) and by rendering the last page to PNG. 'PDF firmato': 'F.to digitalmente' and 'Geom. Andrea ZUCARO' (STUDIO.firma) appear under 'Il professionista', there is NO professional signature line, and the committente line is still there. 'PDF da firmare': no 'F.to digitalmente' and no name in the signature block (the name appears only in the footer, as before), and there are two lines (committente x=102-266 and professionista x=329-493 at the same y). In the edit form preventivo-salva-pdf-firmato and preventivo-salva-pdf-da-firmare are present and preventivo-salva-pdf is gone. These were only checked for presence and not clicked. No data was changed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Preventivi list (1920px)", "issues": ["With the extra PDF button the actions cell is wider. The 'Elimina' button is cut off at the right edge of the table and needs a horizontal scroll to reach. Consider icon-only buttons or a wrapping or dropdown layout."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: make the Elimina button fully visible in the Preventivi row (actions overflow at 1920px).",
+    "Optional: give the two PDF variants different filenames (e.g. suffix ' - da firmare'). Right now both use the same 'Preventivo <cliente>.pdf'."
+  ],
+  "critical_code_review_comments": [
+    "preventivoPdf.ts L176-182 logic is correct and simple: the professional line is drawn only when !firmaDigitale.",
+    "The PreventivoForm salva(poiPdf, firmaDigitale) wiring passes the flag correctly."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Real customer data in Supabase; do not create/edit/delete. Login with creds from /app/memory/test_credentials.md via input[type=email]/[type=password]/button[type=submit]. Use page.expect_download for PDF buttons and pymupdf for inspection (get_drawings for lines)."
+}
