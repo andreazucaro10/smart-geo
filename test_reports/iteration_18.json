@@ -1,0 +1,31 @@
+{
+  "summary": "Frontend-only test of the backup card, the extended Aspetto/Menu/Pagine settings and a page regression. All 5 requested flows passed. (1) The backup card is at the top of /parametri. Clicking 'Scarica tutti i dati' downloaded copia-gestionale-2026-10-27.json, which has creato_il plus a tabelle object with 22 tables: comune_catasto 142, ape 421, varie 427, rubrica 257, fatture 382, scadenze 19, preventivi 1, prestazioni 12, planner_tasks 59, and others. The status line said 'Copia scaricata: 1779 record' with no tables listed as not read. A success toast was shown. (2) The Aspetto card has titoloScheda, coloreBottoni, coloreSfondo and dimensioneTesto (all default). Saving 115 set the html fontSize to 115% (computed 18.4px). Ripristina + Salva brought it back to 100%. (3) Setting the Menu Rubrica entry to 'Contatti TEST' and saving updated the sidebar right away; ripristina + salva brought back 'Rubrica'. (4) Pagine shows righePratiche 1000, mappaLat 45.0703, mappaLon 7.6869. (5) Dashboard, Comune e Catasto, APE, Varie, Contabilità, Spese and Preventivi all render. On Comune e Catasto > Nuova pratica, 'via monte grappa' shows 'DALLA MAPPA' with 6 results (San Mauro Torinese first) plus 'GIÀ USATI'. The city field also gives 6 map results. The form was closed without saving. Final state was checked in the Supabase DB: impostazioni has dimensioneTesto 100 and menu./rubrica 'Rubrica', and every pagine value is at its default.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Ape.tsx year group header (line ~1408)", "issue": "Console warning 'Encountered two children with the same key year-Senza progressivo'. Pratiche without a progressivo are interleaved with the dated ones in the sorted list, so the 'Senza progressivo' header row is rendered more than once with the same key. Each copy also shows the full total count. This is not caused by this change, but it is the only console error seen in the regression.", "selector": "tbody tr.bg-ink-100", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Backup completeness", "issue": "The DB has tables that are missing from the TABELLE list in BackupSection.tsx: fatture_non_contabilizzate (29 rows), tipologia_contatti (0) and tipologie_appartenenza (0). The app does not use them at the moment, but a full safety copy should include fatture_non_contabilizzate.", "affected_selectors": ["[data-testid=backup-scarica]"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Add fatture_non_contabilizzate (and optionally tipologia_contatti and tipologie_appartenenza) to TABELLE in BackupSection.tsx",
+    "Fix the duplicate year-group header and key for 'Senza progressivo' in Ape.tsx, either by grouping or sorting the undated APE at the end, or by using a unique key"
+  ],
+  "critical_code_review_comments": [
+    "BackupSection: the button is not disabled while the download runs, so a double click starts two parallel exports. Add a 'busy' state.",
+    "BackupSection leggiTutto pages with .range() but no .order(). Postgres does not guarantee a stable order, so tables with more than 1000 rows could get duplicated or skipped rows. Add .order('id') or a primary key order. No table has more than 1000 rows today.",
+    "ImpostazioniSection testId: the menu key '/' becomes 'impostazioni-menu--', so the `|| 'home'` fallback never applies. Cosmetic.",
+    "'Valori iniziali' on Aspetto also clears logo. A user who uploaded a logo loses it on restore + save. Consider keeping the logo or warning the user.",
+    "The color inputs show #fafafa after normalization while PREDEFINITE uses #FAFAFA. This is harmless."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100% of requested flows (5/5)"},
+  "seed_data_creation": "None. dimensioneTesto (115) and menu /rubrica ('Contatti TEST') were changed temporarily and restored to defaults; the DB was checked after the restore. No records were created.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Settings are in the Supabase table impostazioni (dati jsonb). Test IDs: impostazioni-{gruppo}-{campo}; menu paths become impostazioni-menu--rubrica etc. Backup: backup-section, backup-scarica, backup-stato. Address suggestions: pratica-indirizzo-input(-lista, -mappa-N). Login andrea.zucaro10@gmail.com / Geometra00.gest. Real data: do not save records."
+}

@@ -12,7 +12,7 @@ const StileImpostazioni: React.FC = () => {
     document.title = aspetto.titoloScheda;
   }, [aspetto.dimensioneTesto, aspetto.titoloScheda]);
   return (
-    <style>{`.btn-primary{background-color:${aspetto.coloreBottoni}!important;border-color:${aspetto.coloreBottoni}!important}
+    <style>{`html:not(.dark) .btn-primary{background-color:${aspetto.coloreBottoni}!important;border-color:${aspetto.coloreBottoni}!important}
 html:not(.dark) .app-sfondo{background-color:${aspetto.coloreSfondo}!important}`}</style>
   );
 };

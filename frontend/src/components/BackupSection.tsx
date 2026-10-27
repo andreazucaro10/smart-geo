@@ -7,7 +7,7 @@ const TABELLE = [
   'comune_catasto', 'ape', 'varie', 'rubrica', 'fatture', 'scadenze', 'preventivi', 'prestazioni',
   'planner_tasks', 'planner_categories', 'parametri_azienda', 'parametri_fatturazione', 'tipi_incarico',
   'tipi_incarico_varie', 'tipi_pratica', 'stati_ape', 'stati_generali', 'stati_varie', 'stati_scadenze',
-  'committenti_nascosti', 'impostazioni', 'profiles',
+  'committenti_nascosti', 'impostazioni', 'profiles', 'fatture_non_contabilizzate', 'tipologia_contatti', 'tipologie_appartenenza',
 ];
 
 const leggiTutto = async (tabella: string) => {

@@ -1405,7 +1405,7 @@ export const ApePage: React.FC = () => {
                       currentYear = year;
                       const count = yearCounts[year];
                       rows.push(
-                        <tr key={`year-${year}`} className="bg-ink-100">
+                        <tr key={`year-${year}-${pratica.id}`} className="bg-ink-100">
                           <td colSpan={9} className="px-4 py-2">
                             <div className="flex items-center gap-3">
                               <span className="text-sm font-bold text-ink-700">{year}</span>

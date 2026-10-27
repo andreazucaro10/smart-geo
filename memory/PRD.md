@@ -201,6 +201,14 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
   - Pages: days for a practice to count as "ferma", days for the expense alert, days for the dashboard "Spese in scadenza" box.
   - Look: sidebar name, subtitle, full name, sidebar colour, logo.
   Wired into tasseSync, aliquotaTasse, Contabilità, preventivi/PDF, SpeseInterne, Dashboard, Sidebar/Header/Login. NAS guide added in /app/GUIDA_NAS.md. Test: iteration_17 passed 7/7; the 3 hardcoded leftovers it flagged were fixed afterwards.
+- 2026-10-27: More parameters.
+  - Look: browser tab title, primary button colour, page background colour, text size (%).
+  - New "Nomi del menu" card: labels for every sidebar item and group.
+  - Pages: default number of rows in Comune/APE/Varie, centre (lat/lon) for map suggestions.
+  - Parametri → "Copia di sicurezza dei dati" (BackupSection.tsx): downloads every Supabase table into copia-gestionale-YYYY-MM-DD.json.
+  - Fixed a duplicate React key in the APE year rows.
+  - Test: iteration_18 5/5.
+
 
 
 
