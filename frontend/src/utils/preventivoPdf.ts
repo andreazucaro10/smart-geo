@@ -107,11 +107,14 @@ export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false)
   p.voci.forEach((v) => {
     const dettagli = (v.dettagli || '').split('\n').map((r) => r.trim().replace(/[;.,:]+$/, '')).filter(Boolean).map((r, k, a) => r.charAt(0).toLowerCase() + r.slice(1) + (k === a.length - 1 ? '.' : ';'));
     y = spazio(8 + Math.min(dettagli.length, 3) * 4.6, y);
-    const titolo = v.descrizione.toUpperCase();
-    doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(...NERO).text(titolo, M, y);
-    // jsPDF sottostima la larghezza delle maiuscole accentate (À, È…)
-    const larghezza = doc.getTextWidth(titolo) + (titolo.match(/[^\x00-\x7F]/g) || []).length * 2;
-    if (dettagli.length) doc.setFont('helvetica', 'normal').setFontSize(9).text('consistente in:', M + larghezza + 2, y);
+    const titolo = v.descrizione.trim().replace(/\s+/g, ' ').toUpperCase();
+    doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(...NERO);
+    const righeTitolo = doc.splitTextToSize(titolo, W - 2 * M - (dettagli.length ? 25 : 0)) as string[];
+    doc.text(righeTitolo, M, y);
+    y += (righeTitolo.length - 1) * 4.6;
+    // somma carattere per carattere: getTextWidth applica il kerning che il PDF non usa
+    const larghezza = [...righeTitolo[righeTitolo.length - 1]].reduce((s, c) => s + doc.getTextWidth(c), 0);
+    if (dettagli.length) doc.setFont('helvetica', 'normal').setFontSize(9).text('consistente in:', M + larghezza + 1.8, y);
     y += 5.5;
     doc.setFont('helvetica', 'italic').setFontSize(8.8);
     dettagli.forEach((d) => {
