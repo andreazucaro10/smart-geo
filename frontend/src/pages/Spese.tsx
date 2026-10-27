@@ -560,8 +560,8 @@ export const Spese: React.FC = () => {
       </div>
 
       {/* Tabella Spese */}
-      <div className="card p-0 overflow-hidden">
-        <div className="overflow-x-auto">
+      <div className="card p-0" data-testid="spese-elenco">
+        <div className="md:overflow-x-auto">
           <table className="w-full tabella-mobile">
             <thead className="bg-gray-50 dark:bg-gray-700 border-b border-gray-200 dark:border-gray-600">
               <tr>
