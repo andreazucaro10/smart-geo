@@ -7,7 +7,8 @@ import {
   X,
   Columns3,
   LayoutGrid,
-  Forward
+  Forward,
+  Check
 } from 'lucide-react';
 import {
   DndContext,
@@ -48,7 +49,62 @@ interface PlannerTask {
   category: number; // ID della categoria
   week_start_date: string; // YYYY-MM-DD
   order_position: number;
+  completata: boolean;
 }
+
+// Azioni condivise dalle celle: inserimento rapido e spunta «fatta»
+interface AgendaAzioni {
+  bozza: { categoryId: number; day: string } | null;
+  chiudiBozza: () => void;
+  salvaRapida: (descrizione: string, categoryId: number, day: string) => Promise<void>;
+  toggle: (task: PlannerTask) => void;
+  categories: PlannerCategory[];
+}
+const AgendaCtx = React.createContext<AgendaAzioni | null>(null);
+const useAgenda = () => React.useContext(AgendaCtx)!;
+
+// Prima le attività da fare, in fondo quelle completate
+const perStato = (a: PlannerTask, b: PlannerTask) => Number(a.completata) - Number(b.completata);
+
+const QuickAdd: React.FC<{ categoryId: number; day: string; scegliCategoria?: boolean }> = ({ categoryId, day, scegliCategoria }) => {
+  const { chiudiBozza, salvaRapida, categories } = useAgenda();
+  const [testo, setTesto] = useState('');
+  const [cat, setCat] = useState(categoryId);
+  const salva = async () => {
+    const t = testo.trim();
+    chiudiBozza();
+    if (t) await salvaRapida(t, cat, day);
+  };
+  return (
+    <div onDoubleClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()} className="rounded-md border border-ink-300 bg-white p-1.5 shadow-sm dark:border-gray-500 dark:bg-gray-800" data-testid="planner-rapida">
+      <textarea
+        autoFocus
+        rows={2}
+        value={testo}
+        onChange={(e) => setTesto(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); salva(); }
+          if (e.key === 'Escape') chiudiBozza();
+        }}
+        onBlur={salva}
+        placeholder="Scrivi e premi Invio"
+        className="w-full resize-none bg-transparent text-xs leading-relaxed text-ink-900 outline-none placeholder:text-ink-300 dark:text-white"
+        data-testid="planner-rapida-testo"
+      />
+      {scegliCategoria && (
+        <div className="mt-1 flex flex-wrap gap-1">
+          {categories.map((c) => (
+            <button key={c.id} type="button" onMouseDown={(e) => { e.preventDefault(); setCat(c.id); }}
+              className={`rounded-full border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider transition-colors ${cat === c.id ? 'text-white' : 'border-ink-100 text-ink-500 hover:border-ink-300'}`}
+              style={cat === c.id ? { backgroundColor: c.color, borderColor: c.color } : undefined} data-testid={`planner-rapida-cat-${c.id}`}>
+              {c.name}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 // Giorni della settimana
 const DAYS_OF_WEEK = [
@@ -137,6 +193,7 @@ interface DraggableTaskProps {
 }
 
 const DraggableTask: React.FC<DraggableTaskProps & { mostraCategoria?: boolean }> = ({ task, category, onEdit, onDelete, mostraCategoria }) => {
+  const agenda = React.useContext(AgendaCtx);
   const isMobile = useIsMobile();
   const {
     attributes,
@@ -175,8 +232,9 @@ const DraggableTask: React.FC<DraggableTaskProps & { mostraCategoria?: boolean }
       }}
 
       className={`
-        group bg-white dark:bg-gray-800 rounded-md mb-1 border border-ink-100 dark:border-gray-700
-        cursor-grab active:cursor-grabbing hover:border-ink-300 hover:shadow-sm transition-[box-shadow,border-color] duration-200 text-xs
+        group rounded-md mb-1 border dark:border-gray-700
+        cursor-grab active:cursor-grabbing transition-[box-shadow,border-color,opacity] duration-200 text-xs
+        ${task.completata ? 'border-transparent bg-ink-50/70 opacity-60 hover:opacity-90 dark:bg-gray-900/40' : 'border-ink-100 bg-white hover:border-ink-300 hover:shadow-sm dark:bg-gray-800'}
         ${isDragging ? 'opacity-50 rotate-1 scale-105' : ''}
         relative overflow-hidden touch-manipulation select-none
       `}
@@ -184,15 +242,25 @@ const DraggableTask: React.FC<DraggableTaskProps & { mostraCategoria?: boolean }
       {/* Striscetta colorata a sinistra */}
       <div 
         className="absolute left-0 top-0 bottom-0 w-1"
-        style={{ backgroundColor: category.color }}
+        style={{ backgroundColor: task.completata ? '#d4d4d8' : category.color }}
       ></div>
       
-      <div className="flex items-start justify-between p-2 pl-3">
+      <div className="flex items-start justify-between gap-1.5 p-2 pl-3">
+        <button
+          onPointerDown={(e) => e.stopPropagation()}
+          onDoubleClick={(e) => e.stopPropagation()}
+          onClick={(e) => { e.stopPropagation(); agenda?.toggle(task); }}
+          className={`mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border transition-colors ${task.completata ? 'border-ink-400 bg-ink-400 text-white' : 'border-ink-300 hover:border-ink-700'}`}
+          title={task.completata ? 'Segna come da fare' : 'Segna come fatta'}
+          data-testid={`planner-task-fatta-${task.id}`}
+        >
+          {task.completata && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
+        </button>
         <div className="flex-1 min-w-0 pr-2">
           {mostraCategoria && (
-            <span className="mb-0.5 block text-[9px] font-semibold uppercase tracking-wider" style={{ color: category.color }} data-testid={`planner-task-categoria-${task.id}`}>{category.name}</span>
+            <span className="mb-0.5 block text-[9px] font-semibold uppercase tracking-wider" style={{ color: task.completata ? '#a1a1aa' : category.color }} data-testid={`planner-task-categoria-${task.id}`}>{category.name}</span>
           )}
-          <p className="font-medium text-gray-900 dark:text-white text-xs leading-relaxed break-words select-none">
+          <p className={`font-medium text-xs leading-relaxed break-words select-none ${task.completata ? 'text-ink-400 line-through' : 'text-gray-900 dark:text-white'}`}>
             {task.description}
           </p>
         </div>
@@ -265,6 +333,8 @@ interface GridCellProps {
 }
 
 const GridCell: React.FC<GridCellProps> = ({ category, day, tasks, onEdit, onDelete, compatta, oggi }: GridCellProps) => {
+  const { bozza } = useAgenda();
+  const inScrittura = bozza?.categoryId === category.id && bozza.day === day;
   const { setNodeRef, isOver, active } = useDroppable({
     id: `${category.id}-${day}`,
   });
@@ -318,6 +388,7 @@ const GridCell: React.FC<GridCellProps> = ({ category, day, tasks, onEdit, onDel
               onDelete={onDelete}
             />
           ))}
+          {inScrittura && <QuickAdd categoryId={category.id} day={day} />}
           
           {/* Area di drop invisibile che occupa tutto lo spazio rimanente */}
           {canDrop && (
@@ -332,14 +403,16 @@ const GridCell: React.FC<GridCellProps> = ({ category, day, tasks, onEdit, onDel
 // Vista per giorno: una colonna per giorno, le task portano l'etichetta della categoria
 const DayColumn: React.FC<{ day: typeof DAYS_OF_WEEK[number]; date: Date; oggi: boolean; tasks: PlannerTask[]; categories: PlannerCategory[]; onEdit: (t: PlannerTask) => void; onDelete: (id: number) => void; onAdd: () => void }> = ({ day, date, oggi, tasks, categories, onEdit, onDelete, onAdd }) => {
   const { setNodeRef, isOver, active } = useDroppable({ id: `day-${day.key}` });
+  const { bozza } = useAgenda();
   return (
     <div ref={setNodeRef} onDoubleClick={onAdd} title="Doppio clic per aggiungere un'attività" className={`flex min-h-[460px] flex-col border-r border-ink-100 last:border-r-0 dark:border-gray-700 ${isOver && active ? 'bg-blue-50 dark:bg-blue-900/20' : oggi ? 'bg-amber-50/40 dark:bg-gray-800' : 'bg-white dark:bg-gray-800'}`} data-testid={`planner-colonna-${day.key}`}>
-      <IntestazioneGiorno day={day} date={date} oggi={oggi} conteggio={tasks.length} />
+      <IntestazioneGiorno day={day} date={date} oggi={oggi} conteggio={tasks.filter(t => !t.completata).length} />
       <SortableContext items={tasks.map(t => t.id.toString())} strategy={verticalListSortingStrategy}>
         <div className="flex-1 space-y-1 p-2">
           {tasks.map((task) => (
             <DraggableTask key={task.id} task={task} category={categories.find(c => c.id === task.category) || categories[0]} onEdit={onEdit} onDelete={onDelete} mostraCategoria />
           ))}
+          {bozza?.day === day.key && <QuickAdd categoryId={bozza.categoryId} day={day.key} scegliCategoria />}
         </div>
       </SortableContext>
     </div>
@@ -799,15 +872,35 @@ export const Planner: React.FC = () => {
     setShowModal(true);
   };
 
-  // Gestione task con parametri preimpostati
+  // Doppio clic su una cella: casella di scrittura rapida al posto della finestra
+  const [bozza, setBozza] = useState<{ categoryId: number; day: string } | null>(null);
   const handleAddTaskToCell = (categoryId: number, day: string) => {
-    setEditingTask(null);
-    setFormData({
-      description: '',
-      category: categoryId,
-      day: day,
-    });
-    setShowModal(true);
+    setBozza({ categoryId, day });
+  };
+
+  const salvaRapida = async (descrizione: string, categoryId: number, day: string) => {
+    const weekStartStr = formatDateLocal(currentWeekStart);
+    const posizioni = tasks.filter(t => t.category === categoryId && t.day === day).map(t => t.order_position);
+    const { data, error } = await supabase
+      .from('planner_tasks')
+      .insert([{ description: descrizione, category: categoryId, day, week_start_date: weekStartStr, order_position: posizioni.length ? Math.max(...posizioni) + 1 : 0, user_id: user?.id }])
+      .select()
+      .single();
+    if (error) {
+      toast.error('Errore nel salvataggio della task');
+      return;
+    }
+    setTasks(prev => [...prev, data]);
+  };
+
+  const toggleFatta = async (task: PlannerTask) => {
+    const completata = !task.completata;
+    setTasks(prev => prev.map(t => (t.id === task.id ? { ...t, completata } : t)));
+    const { error } = await supabase.from('planner_tasks').update({ completata }).eq('id', task.id);
+    if (error) {
+      toast.error('Errore nel salvataggio');
+      loadTasks();
+    }
   };
 
   const handleEditTask = (task: PlannerTask) => {
@@ -913,9 +1006,10 @@ export const Planner: React.FC = () => {
     }
   };
 
-  // Porta tutte le attività rimaste in questa settimana alla successiva (stesso giorno e categoria, in coda)
+  // Porta le attività ancora da fare alla settimana successiva (stesso giorno e categoria, in coda); le completate restano
   const spostaAllaSettimanaDopo = async () => {
-    const n = tasks.length;
+    const daFare = tasks.filter(t => !t.completata);
+    const n = daFare.length;
     if (!n || !confirm(n === 1 ? "Spostare l'attività rimasta alla settimana successiva?" : `Spostare le ${n} attività rimaste alla settimana successiva?`)) return;
     setSpostando(true);
     try {
@@ -929,7 +1023,7 @@ export const Planner: React.FC = () => {
         const k = `${t.category}-${t.day}`;
         prossima[k] = Math.max(prossima[k] ?? 0, t.order_position + 1);
       });
-      const ordinate = [...tasks].sort((a, b) => a.order_position - b.order_position);
+      const ordinate = [...daFare].sort((a, b) => a.order_position - b.order_position);
       const risultati = await Promise.all(ordinate.map(t => {
         const k = `${t.category}-${t.day}`;
         const pos = prossima[k] ?? 0;
@@ -957,7 +1051,7 @@ export const Planner: React.FC = () => {
   const tasksDelGiorno = (day: string) => tasks.filter(t => t.day === day).sort((a, b) => {
     const ca = categories.findIndex(c => c.id === a.category);
     const cb = categories.findIndex(c => c.id === b.category);
-    return ca - cb || a.order_position - b.order_position;
+    return perStato(a, b) || ca - cb || a.order_position - b.order_position;
   });
 
   // Navigazione settimana
@@ -982,7 +1076,7 @@ export const Planner: React.FC = () => {
   const getTasksForCategoryAndDay = (categoryId: number, day: string) => {
     return tasks
       .filter(task => task.category === categoryId && task.day === day)
-      .sort((a, b) => a.order_position - b.order_position);
+      .sort((a, b) => perStato(a, b) || a.order_position - b.order_position);
   };
 
   // Formatta data settimana
@@ -1013,7 +1107,7 @@ export const Planner: React.FC = () => {
               ))}
             </div>
           )}
-          <button onClick={spostaAllaSettimanaDopo} disabled={!tasks.length || spostando} className="btn btn-secondary flex items-center gap-2 disabled:opacity-50" data-testid="planner-sposta-settimana" title="Porta le attività rimaste alla settimana successiva">
+          <button onClick={spostaAllaSettimanaDopo} disabled={!tasks.some(t => !t.completata) || spostando} className="btn btn-secondary flex items-center gap-2 disabled:opacity-50" data-testid="planner-sposta-settimana" title="Porta le attività rimaste alla settimana successiva">
             <Forward className="w-4 h-4" />
             {spostando ? 'Spostamento…' : 'Sposta alla settimana dopo'}
           </button>
@@ -1067,6 +1161,7 @@ export const Planner: React.FC = () => {
             </p>
           </div>
         ) : (
+          <AgendaCtx.Provider value={{ bozza, chiudiBozza: () => setBozza(null), salvaRapida, toggle: toggleFatta, categories }}>
           <DndContext
             sensors={sensors}
             collisionDetection={pointerWithin}
@@ -1103,7 +1198,7 @@ export const Planner: React.FC = () => {
                           day={day}
                           date={data}
                           selected={giornoMobile === day.key}
-                          count={tasks.filter(t => t.day === day.key).length}
+                          count={tasks.filter(t => t.day === day.key && !t.completata).length}
                           dragging={activeId !== null}
                           onSelect={() => setGiornoMobile(day.key)}
                         />
@@ -1148,7 +1243,7 @@ export const Planner: React.FC = () => {
                     Categoria
                   </div>
                   {DAYS_OF_WEEK.map((day, i) => (
-                    <IntestazioneGiorno key={day.key} day={day} date={dataGiorno(i)} oggi={formatDateLocal(dataGiorno(i)) === oggiStr} conteggio={tasks.filter(t => t.day === day.key).length} />
+                    <IntestazioneGiorno key={day.key} day={day} date={dataGiorno(i)} oggi={formatDateLocal(dataGiorno(i)) === oggiStr} conteggio={tasks.filter(t => t.day === day.key && !t.completata).length} />
                   ))}
                 </div>
 
@@ -1160,7 +1255,7 @@ export const Planner: React.FC = () => {
                       <span className="text-xs font-semibold uppercase tracking-wider text-ink-800 dark:text-white">
                         {category.name}
                       </span>
-                      <span className="ml-auto text-[10px] font-semibold tabular-nums text-ink-400">{tasks.filter(t => t.category === category.id).length || ''}</span>
+                      <span className="ml-auto text-[10px] font-semibold tabular-nums text-ink-400">{tasks.filter(t => t.category === category.id && !t.completata).length || ''}</span>
                     </div>
                     
                     {/* Celle giorni */}
@@ -1196,6 +1291,7 @@ export const Planner: React.FC = () => {
               ) : null}
             </DragOverlay>
           </DndContext>
+          </AgendaCtx.Provider>
         )}
       </div>
 
