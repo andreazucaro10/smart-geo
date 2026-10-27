@@ -1969,6 +1969,7 @@ export const ComuneCatastoPage: React.FC = () => {
                         campo="indirizzo"
                         value={formData.indirizzo}
                         onChange={(v) => setFormData((prev) => ({ ...prev, indirizzo: v }))}
+                        onCitta={(c) => setFormData((prev) => ({ ...prev, citta: c }))}
                         testId="pratica-indirizzo-input"
                         placeholder="Indirizzo"
                       />

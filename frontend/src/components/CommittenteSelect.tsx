@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, MapPin } from 'lucide-react';
 import { supabase } from '../services/supabase';
+import { cercaSuMappa, conCivico, type SuggerimentoMappa } from '../services/mappe';
 
 const TABELLE = ['varie', 'ape', 'comune_catasto'] as const;
 
@@ -37,9 +38,31 @@ interface Props {
   testId: string;
   placeholder?: string;
   campo?: Campo;
+  onCitta?: (citta: string) => void;
+  obbligatorio?: boolean;
 }
 
-export const CommittenteSelect: React.FC<Props> = ({ value, onChange, testId, placeholder = 'Nome committente', campo = 'committente' }) => {
+// Per indirizzo e città aggiunge i suggerimenti della mappa (prima quelli vicini a Torino)
+const useMappa = (campo: Campo, testo: string, attivo: boolean) => {
+  const [risultati, setRisultati] = useState<SuggerimentoMappa[]>([]);
+  useEffect(() => {
+    if (!attivo || (campo !== 'indirizzo' && campo !== 'citta') || testo.trim().length < 3) {
+      setRisultati([]);
+      return;
+    }
+    const ctrl = new AbortController();
+    const t = setTimeout(() => {
+      cercaSuMappa(testo, campo, ctrl.signal).then(setRisultati).catch(() => {});
+    }, 300);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [campo, testo, attivo]);
+  return risultati;
+};
+
+export const CommittenteSelect: React.FC<Props> = ({ value, onChange, testId, placeholder = 'Nome committente', campo = 'committente', onCitta, obbligatorio = true }) => {
   const [opzioni, setOpzioni] = useState<string[]>([]);
   const [aperto, setAperto] = useState(false);
   const [filtro, setFiltro] = useState('');
@@ -57,13 +80,19 @@ export const CommittenteSelect: React.FC<Props> = ({ value, onChange, testId, pl
     return () => document.removeEventListener('mousedown', chiudi);
   }, []);
 
-  const visibili = filtro ? opzioni.filter((o) => o.toLowerCase().includes(filtro.toLowerCase())) : opzioni;
+  const visibili = filtro ? opzioni.filter((o) => o.toLowerCase().includes(filtro.toLowerCase())).slice(0, filtro.length >= 3 && (campo === 'indirizzo' || campo === 'citta') ? 5 : undefined) : opzioni;
+  const mappa = useMappa(campo, filtro, aperto);
+  const scegliMappa = (s: SuggerimentoMappa) => {
+    onChange(campo === 'indirizzo' ? conCivico(filtro, s.nome) : s.nome);
+    if (campo === 'indirizzo' && s.citta) onCitta?.(s.citta);
+    setAperto(false);
+  };
 
   return (
     <div className="relative" ref={box}>
       <input
         type="text"
-        required
+        required={obbligatorio}
         value={value}
         onChange={(e) => { onChange(e.target.value); setFiltro(e.target.value); setAperto(true); }}
         onFocus={() => { setFiltro(''); setAperto(true); }}
@@ -81,8 +110,23 @@ export const CommittenteSelect: React.FC<Props> = ({ value, onChange, testId, pl
       >
         <ChevronDown className={`h-4 w-4 transition-transform ${aperto ? 'rotate-180' : ''}`} />
       </button>
-      {aperto && visibili.length > 0 && (
-        <ul className="absolute z-30 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-600 dark:bg-gray-800" data-testid={`${testId}-lista`}>
+      {aperto && (visibili.length > 0 || mappa.length > 0) && (
+        <ul className="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-600 dark:bg-gray-800" data-testid={`${testId}-lista`}>
+          {mappa.length > 0 && (
+            <>
+              <li className="px-3 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-400">Dalla mappa</li>
+              {mappa.map((s, i) => (
+                <li key={`m-${s.nome}-${s.citta}`}>
+                  <button type="button" onClick={() => scegliMappa(s)} className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700" data-testid={`${testId}-mappa-${i}`}>
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-ink-400" />
+                    <span className="truncate">{s.nome}</span>
+                    <span className="ml-auto shrink-0 text-xs text-ink-400">{campo === 'indirizzo' ? s.citta : s.provincia}</span>
+                  </button>
+                </li>
+              ))}
+              {visibili.length > 0 && <li className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-ink-400">Già usati</li>}
+            </>
+          )}
           {visibili.map((o) => (
             <li key={o}>
               <button
