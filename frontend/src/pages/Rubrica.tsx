@@ -389,7 +389,7 @@ export const Rubrica: React.FC = () => {
                 </tr>
               ) : (
                 contatti.map((contatto) => (
-                  <tr key={contatto.id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
+                  <tr key={contatto.id} className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700" onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, select, textarea')) handleEditContatto(contatto); }} title="Doppio clic per aprire il contatto" data-testid={`riga-contatto-${contatto.id}`}>
                     <td className="px-6 py-4 text-sm font-medium text-gray-900 dark:text-gray-100">
                       <div className="flex items-center gap-2">
                         <User className="w-4 h-4 text-gray-400" />
