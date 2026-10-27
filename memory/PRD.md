@@ -223,6 +223,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
   - Test: iteration_19, 2 issues fixed afterwards.
 - 2026-10-27: Mobile cards extended to Preventivi, Contabilità, Spese and Rubrica (class tabella-mobile; TabelleMobili handles colspan, filter rows and tfoot). Contabilità annual total stays sticky at the bottom on mobile too. Global search works on the phone: the magnifier opens the field over the header. Test: iteration_20 100%.
 - 2026-10-27: Spese: removed the overflow wrapper around the list (horizontal overflow only from md up), so only the page itself scrolls.
+- 2026-10-27: Contabilità on mobile: no inner scroll box (the fatture-scroll max-height is removed under 768px), so the whole page scrolls. The "Totale anno" bar stays sticky at the bottom in a compact 3-column layout. Desktop unchanged.
+
 
 
 

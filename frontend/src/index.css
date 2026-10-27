@@ -546,7 +546,8 @@
 /* Telefono: finestre entro lo schermo visibile e tabelle pratiche a schede */
 @media (max-width: 767px) {
   .max-h-\[90vh\], .max-h-\[95vh\], .max-h-\[85vh\] { max-height: calc(100dvh - 2rem) !important; }
-  [data-testid="fatture-scroll"] { max-height: calc(100dvh - 9rem) !important; }
+  [data-testid="fatture-scroll"] { max-height: none !important; overflow: visible !important; }
+  :has(> [data-testid="fatture-scroll"]) { overflow: visible !important; }
   .modal-overlay { padding: 0.5rem; }
   .modal-header, .modal-body, .modal-footer { padding-left: 1rem; padding-right: 1rem; }
 
@@ -555,6 +556,9 @@
   :is(table.tabella-distesa, table.tabella-mobile) thead { display: block; position: static; }
   :is(table.tabella-distesa, table.tabella-mobile) tfoot { position: static; }
   [data-testid="fatture-scroll"] table.tabella-mobile > tfoot { position: sticky; bottom: 0; z-index: 10; }
+  [data-testid="fatture-scroll"] table.tabella-mobile > tfoot > tr.riga-scheda { margin: 0; border-radius: 0; padding: 0.5rem 0.75rem; grid-template-columns: repeat(3, 1fr); gap: 0.1rem 0.5rem; }
+  [data-testid="fatture-scroll"] table.tabella-mobile > tfoot > tr.riga-scheda > td { font-size: 12px !important; -webkit-text-stroke: 0 !important; }
+  [data-testid="fatture-scroll"] table.tabella-mobile > tfoot > tr.riga-scheda > td::before { font-size: 9px !important; margin-bottom: 0 !important; }
   :is(table.tabella-distesa, table.tabella-mobile) thead tr:not(.riga-filtri) { display: none; }
   :is(table.tabella-distesa, table.tabella-mobile) thead tr.riga-filtri { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; }
   :is(table.tabella-distesa, table.tabella-mobile) thead tr.riga-filtri > * { display: block; padding: 0 !important; width: auto !important; min-width: 0 !important; }
