@@ -1,0 +1,34 @@
+{
+  "summary": "Frontend E2E (Playwright desktop 1920) for syncing Rubrica edits into practices and the two-owner Contatto modal. Created a TEST varia (id 1582) via the Nuova Varia UI with P1 TEST_ROSSI/333 111 2222 and P2 TEST_BIANCHI/333 444 5555, both rubrica checkboxes ticked, which created rubrica 532/533. Renamed each in Rubrica and changed the phone: toast 'Contatto modificato e aggiornato in 1 pratica' both times. Varie row and DB show TEST_ROSSI_MOD/333 999 8888 (proprieta/telefono) and TEST_BIANCHI_MOD/333 777 6666 (proprieta2/telefono2). Editing only riferimento showed 'Contatto modificato con successo' and left the practice unchanged. Contatto modal checked read-only on varie 1562, comune_catasto 169, ape 26 (2 cards each) and ape 15 (1 card); closes via X and backdrop. All TEST data deleted. Everything requested PASSES.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Nuova Varia - Proprietario autocomplete", "issues": ["The 'Nessun contatto trovato' dropdown stays open while the user fills the other fields with the keyboard (it closes only on an outside click). It covers the 'Aggiungi Proprietario 1/2 in rubrica' checkboxes. Consider closing it on blur/Escape."]}
+    ]
+  },
+  "passed_tests": [
+    "Nuova Varia with 2 owners + rubrica checkboxes -> practice saved, both contacts in rubrica with phones and riferimento=committente",
+    "Rubrica dblclick riga-contatto-532, rename to TEST_ROSSI_MOD + phone 333 999 8888 -> toast 'aggiornato in 1 pratica'; varie.proprieta/telefono updated",
+    "Rubrica edit of TEST_BIANCHI (P2) -> proprieta2/telefono2 updated, toast 'aggiornato in 1 pratica'",
+    "Riferimento-only edit -> plain success toast, practice untouched",
+    "contatti-pratica-modal shows contatto-proprietario-1 and -2 with updated data for the TEST varia",
+    "Read-only: varie 1562 CHIAREL/CALABRO' 2 cards (phone '-' -> 'Non indicato'); comune_catasto 169 INFEDE/VOLPE 2 cards; ape 26 LEONE/GIACCONE 2 cards with phone/email; ape 15 ROSSINI 1 card only",
+    "Close via contatti-pratica-chiudi and via backdrop"
+  ],
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "propagaContattoAPratiche matches on an exact case-insensitive name across ALL practices (no user_id filter, so it relies on RLS). Common surnames that appear as several different people (e.g. 'BIANCHI') all get renamed and their phone overwritten when one rubrica entry is edited. Consider a confirmation listing the affected practices before propagating.",
+    "Clearing a phone/email in Rubrica is not propagated, because null values are skipped. This is probably intended, but it is not obvious to the user.",
+    "The rubrica update and the practice updates are not atomic. If propagation fails, the contact is renamed but the practices keep the old name (an error toast is shown). After that, re-editing the contact will not find those practices by the old name.",
+    "RubricaAutocomplete input has no data-testid (it was selected via placeholder)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "None persisted. TEST varia 1582 and rubrica 532/533 were deleted. Pre-existing rubrica contact id 373 'TEST' belongs to the user and was left untouched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Login: input[type=email]/[type=password]/button[type=submit]. DB queries via psycopg2 with the pooler credentials in /app/memory/test_credentials.md (helper /tmp/q.py). The Nuova Varia owner fields use the placeholders 'Nome proprietario' / 'Nome secondo proprietario'. Click the modal heading to close the autocomplete dropdown before checking contatti-rubrica-N-checkbox (or use force). Rubrica search: input[placeholder='Cerca contatto...']. Context menu: right-click a row td, then get_by_role('button', name='Contatto'). Two-owner records: varie 1562, comune_catasto 169, ape 26. Single owner: ape 15."
+}

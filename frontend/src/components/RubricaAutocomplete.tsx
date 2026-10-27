@@ -152,6 +152,7 @@ export const RubricaAutocomplete: React.FC<RubricaAutocompleteProps> = ({
             }
           }}
           onKeyDown={handleKeyDown}
+          onBlur={() => setTimeout(() => setShowDropdown(false), 150)}
           placeholder={placeholder}
           className={`input w-full pl-10 ${className}`}
           autoComplete="off"

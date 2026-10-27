@@ -174,6 +174,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-27: Comune/Catasto and Varie ordering inside each status group. New column stato_modificato_at on comune_catasto and varie, filled by a DB trigger on insert and whenever stato/registrazione changes; existing rows were backfilled with created_at. Lists order by status, then stato_modificato_at desc, then created_at desc, so a practice that changes status goes to the top of its new group.
 - 2026-10-27: Comune/Catasto, APE and Varie right-click menu reduced to Contatto, Duplica, Elimina ("Modifica" and "Cambia stato" removed). Double-clicking a row opens the record editor; double-clicks on buttons or fields inside the row are ignored.
 - 2026-10-27: Rubrica: double-clicking a contact opens it for editing. At the user's request, contacts with neither phone nor email were deleted: first 110 with empty fields, then those whose fields held only "-" placeholders. Deleted rows are backed up in /app/memory/backup_rubrica_senza_contatti.json and backup_rubrica_senza_contatti_2.json.
+- 2026-10-27: Editing a contact in Rubrica (name, phone or email) now updates every practice in comune_catasto, ape and varie where that name is Proprietario 1 or 2. Matching ignores case, and phone/email are carried over only when filled in (propagaContattoAPratiche in rubricaSync.ts). Right-click > Contatto opens ContattiPraticaModal, with one card per owner (Proprietario 1 and, if present, Proprietario 2) and clickable phone/email. The RubricaAutocomplete dropdown now closes on blur.
+
 
 
 
