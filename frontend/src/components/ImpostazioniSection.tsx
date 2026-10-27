@@ -36,26 +36,39 @@ const GRUPPI: { id: Gruppo; titolo: string; descrizione: string; campi: Campo[] 
     { k: 'bollo', label: 'Bollo predefinito (€)', tipo: 'numero' },
     { k: 'logoPdf', label: 'Logo in alto nel PDF', tipo: 'immagine', aiuto: 'Se vuoto si usa il logo attuale' },
   ] },
-  { id: 'pagine', titolo: 'Impostazioni delle pagine', descrizione: 'Soglie usate in Dashboard', campi: [
+  { id: 'pagine', titolo: 'Impostazioni delle pagine', descrizione: 'Soglie della Dashboard, elenchi e suggerimenti degli indirizzi', campi: [
     { k: 'giorniFermo', label: 'Giorni dopo cui una pratica è «ferma»', tipo: 'numero' },
     { k: 'giorniAvvisoSpese', label: 'Giorni di preavviso per l\'avviso spese in alto', tipo: 'numero' },
     { k: 'giorniScadenzeDashboard', label: 'Giorni del riquadro «Spese in scadenza»', tipo: 'numero' },
+    { k: 'righePratiche', label: 'Righe mostrate di base in Comune/Catasto, APE e Varie', tipo: 'numero' },
+    { k: 'mappaLat', label: 'Centro suggerimenti indirizzi · latitudine (Torino 45.0703)', tipo: 'numero' },
+    { k: 'mappaLon', label: 'Centro suggerimenti indirizzi · longitudine (Torino 7.6869)', tipo: 'numero' },
   ] },
-  { id: 'aspetto', titolo: 'Aspetto e logo', descrizione: 'Nome, logo e colore della barra laterale', campi: [
+  { id: 'aspetto', titolo: 'Aspetto e logo', descrizione: 'Nome, logo, colori e dimensione del testo', campi: [
     { k: 'nome', label: 'Nome nella barra laterale' },
     { k: 'sottotitolo', label: 'Sottotitolo nella barra laterale' },
     { k: 'nomeCompleto', label: 'Nome completo (accesso e intestazioni)' },
+    { k: 'titoloScheda', label: 'Titolo della scheda del browser' },
     { k: 'coloreBarra', label: 'Colore della barra laterale', tipo: 'colore' },
+    { k: 'coloreBottoni', label: 'Colore dei pulsanti principali', tipo: 'colore' },
+    { k: 'coloreSfondo', label: 'Colore dello sfondo delle pagine (tema chiaro)', tipo: 'colore' },
+    { k: 'dimensioneTesto', label: 'Dimensione del testo (%, 100 = normale)', tipo: 'numero' },
     { k: 'logo', label: 'Logo del gestionale', tipo: 'immagine', aiuto: 'Se vuoto si usa il logo AZ' },
+  ] },
+  { id: 'menu', titolo: 'Nomi del menu', descrizione: 'Testi delle voci e dei gruppi nella barra laterale', campi: [
+    { k: 'gruppoPratiche', label: 'Gruppo «Pratiche»' },
+    { k: 'gruppoAmministrazione', label: 'Gruppo «Amministrazione»' },
+    { k: 'gruppoConfigurazione', label: 'Gruppo «Configurazione»' },
+    ...['/', '/planner', '/comune-catasto', '/ape', '/varie', '/preventivi', '/contabilita', '/spese', '/rubrica', '/parametri'].map((k) => ({ k, label: `Voce «${PREDEFINITE.menu[k]}»` })),
   ] },
 ];
 
 const leggi = (o: Record<string, unknown>, k: string) => {
-  const [a, b] = k.split('.');
+  const [a, b] = k.startsWith('/') ? [k] : k.split('.');
   return b === undefined ? o[a] : (o[a] as unknown[])[Number(b)];
 };
 const scrivi = (o: Record<string, unknown>, k: string, v: unknown) => {
-  const [a, b] = k.split('.');
+  const [a, b] = k.startsWith('/') ? [k] : k.split('.');
   if (b === undefined) return { ...o, [a]: v };
   const arr = [...(o[a] as unknown[])];
   arr[Number(b)] = v;
@@ -127,7 +140,7 @@ const SchedaGruppo: React.FC<{ g: typeof GRUPPI[number] }> = ({ g }) => {
         {g.campi.map((c) => (
           <label key={c.k} className={`block ${c.tipo === 'area' || c.tipo === 'immagine' ? 'md:col-span-2' : ''}`}>
             <span className="mb-1 block text-sm font-medium text-ink-700 dark:text-gray-300">{c.label}</span>
-            <CampoInput c={c} valore={leggi(bozza, c.k)} onChange={(v) => setBozza((b) => scrivi(b, c.k, v))} testId={`impostazioni-${g.id}-${c.k.replace('.', '-')}`} />
+            <CampoInput c={c} valore={leggi(bozza, c.k)} onChange={(v) => setBozza((b) => scrivi(b, c.k, v))} testId={`impostazioni-${g.id}-${c.k.replace(/[./]/g, '-') || 'home'}`} />
           </label>
         ))}
       </div>

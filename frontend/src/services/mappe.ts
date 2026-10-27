@@ -1,5 +1,7 @@
 // Suggerimenti di vie e comuni dal servizio mappe gratuito Photon (OpenStreetMap), centrati su Torino
-const TORINO = { lat: 45.0703, lon: 7.6869 };
+import { cfg } from './impostazioni';
+
+const TORINO = () => ({ lat: cfg().pagine.mappaLat, lon: cfg().pagine.mappaLon });
 
 export interface SuggerimentoMappa { nome: string; citta: string; provincia: string; cap: string }
 
@@ -9,7 +11,7 @@ export const siglaProvincia = (p: string) => SIGLE[p.toLowerCase()] || p;
 export const cercaSuMappa = async (testo: string, tipo: 'indirizzo' | 'citta', segnale?: AbortSignal): Promise<SuggerimentoMappa[]> => {
   const q = testo.replace(/\s+n[°º.]?\s*\d+.*$/i, '').replace(/[\s,]+\d+\w*\s*$/, '').trim();
   if (q.length < 3) return [];
-  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${TORINO.lat}&lon=${TORINO.lon}&limit=10&layer=${tipo === 'indirizzo' ? 'street' : 'city'}&lang=default`;
+  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${TORINO().lat}&lon=${TORINO().lon}&limit=10&layer=${tipo === 'indirizzo' ? 'street' : 'city'}&lang=default`;
   const r = await fetch(url, { signal: segnale });
   if (!r.ok) return [];
   const { features = [] } = await r.json();

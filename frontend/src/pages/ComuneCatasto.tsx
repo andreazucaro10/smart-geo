@@ -6,6 +6,7 @@ import { Plus, ChevronDown, Edit, Trash2, Check, X, Copy, ArrowRightCircle, User
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { supabase } from '../services/supabase';
+import { cfg } from '../services/impostazioni';
 import { useAuthStore } from '../store/authStore';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
 import { conMail2, mail2Opzionale } from '../utils/mail2';
@@ -88,7 +89,7 @@ export const ComuneCatastoPage: React.FC = () => {
         return parsed;
       }
     }
-    return 1000;
+    return cfg().pagine.righePratiche;
   });
   const [totalRecords, setTotalRecords] = useState(0);
   const [showModal, setShowModal] = useState(false);

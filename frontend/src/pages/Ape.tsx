@@ -3,6 +3,7 @@ import { Plus, ChevronDown, Edit, Trash2, Check, X, Save, Copy, ArrowRightCircle
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
+import { cfg } from '../services/impostazioni';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDashboard';
 import { useAuthStore } from '../store/authStore';
@@ -76,7 +77,7 @@ export const ApePage: React.FC = () => {
         return parsed;
       }
     }
-    return 1000;
+    return cfg().pagine.righePratiche;
   });
   const [totalRecords, setTotalRecords] = useState(0);
   const [showModal, setShowModal] = useState(false);

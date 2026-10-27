@@ -3,6 +3,7 @@ import { Plus, ChevronDown, Edit, Trash2, X, Copy, ArrowRightCircle, User, Searc
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
+import { cfg } from '../services/impostazioni';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDashboard';
 import { useAuthStore } from '../store/authStore';
@@ -66,7 +67,7 @@ const [columnFilters, setColumnFilters] = useState<{
         return parsed;
       }
     }
-    return 1000;
+    return cfg().pagine.righePratiche;
   });
   const [totalRecords, setTotalRecords] = useState(0);
   const [showModal, setShowModal] = useState(false);

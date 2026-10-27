@@ -5,8 +5,9 @@ export interface Impostazioni {
   fisco: { coefficiente: number; cassa: number; acconto: number; maternita: number; aliquotaFino: number; aliquotaDal: number; annoCambio: number; bolloImporto: number; bolloSoglia: number };
   scadenze: { acconto1: string; acconto2: string; saldo: string; integrativo: string; soggettivo: string };
   preventivi: { firma: string; luogo: string; piede: string[]; intro: string; note: string; bollo: number; logoPdf: string };
-  pagine: { giorniFermo: number; giorniAvvisoSpese: number; giorniScadenzeDashboard: number };
-  aspetto: { nome: string; sottotitolo: string; nomeCompleto: string; coloreBarra: string; logo: string };
+  pagine: { giorniFermo: number; giorniAvvisoSpese: number; giorniScadenzeDashboard: number; righePratiche: number; mappaLat: number; mappaLon: number };
+  aspetto: { nome: string; sottotitolo: string; nomeCompleto: string; coloreBarra: string; logo: string; coloreBottoni: string; coloreSfondo: string; dimensioneTesto: number; titoloScheda: string };
+  menu: Record<string, string>;
 }
 
 export const PREDEFINITE: Impostazioni = {
@@ -33,8 +34,17 @@ export const PREDEFINITE: Impostazioni = {
     bollo: 4,
     logoPdf: '',
   },
-  pagine: { giorniFermo: 60, giorniAvvisoSpese: 15, giorniScadenzeDashboard: 30 },
-  aspetto: { nome: 'Andrea Zucaro', sottotitolo: 'Geometra', nomeCompleto: 'Andrea Zucaro Geometra', coloreBarra: '#171717', logo: '' },
+  pagine: { giorniFermo: 60, giorniAvvisoSpese: 15, giorniScadenzeDashboard: 30, righePratiche: 1000, mappaLat: 45.0703, mappaLon: 7.6869 },
+  aspetto: {
+    nome: 'Andrea Zucaro', sottotitolo: 'Geometra', nomeCompleto: 'Andrea Zucaro Geometra', coloreBarra: '#171717', logo: '',
+    coloreBottoni: '#262626', coloreSfondo: '#FAFAFA', dimensioneTesto: 100, titoloScheda: 'Andrea Zucaro Geometra · Gestionale Studio Tecnico',
+  },
+  menu: {
+    gruppoPratiche: 'Pratiche', gruppoAmministrazione: 'Amministrazione', gruppoConfigurazione: 'Configurazione',
+    '/': 'Dashboard', '/planner': 'Agenda settimanale', '/comune-catasto': 'Pratiche comunali e catastali',
+    '/ape': 'Attestati di Prestazione Energetica', '/varie': 'Pratiche varie', '/preventivi': 'Preventivi',
+    '/contabilita': 'Contabilità', '/spese': 'Spese', '/rubrica': 'Rubrica', '/parametri': 'Parametri di sistema',
+  },
 };
 
 const CHIAVE = 'impostazioni-gestionale';
