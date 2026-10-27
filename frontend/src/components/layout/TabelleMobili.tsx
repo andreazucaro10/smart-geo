@@ -11,7 +11,7 @@ const etichetta = () => {
       const testo = (th.textContent || '').trim();
       for (let i = 0; i < ((th as HTMLTableCellElement).colSpan || 1); i++) intestazioni.push(testo);
     });
-    t.querySelectorAll('thead tr:last-child > th').forEach((th, i) => {
+    t.querySelectorAll('thead tr:last-child > *').forEach((th, i) => {
       if (intestazioni[i] && th.getAttribute('data-label') !== intestazioni[i]) th.setAttribute('data-label', intestazioni[i]);
     });
     t.querySelectorAll('tbody tr.table-row').forEach((tr) => {
@@ -37,7 +37,7 @@ export const TabelleMobili: React.FC = () => {
       if (window.innerWidth >= 768) return;
       const el = e.target as HTMLElement;
       const riga = el.closest('table.tabella-distesa tr.table-row');
-      if (!riga || el.closest(INTERATTIVI)) return;
+      if (!riga || el.closest(INTERATTIVI) || /stato/i.test(el.closest('td')?.getAttribute('data-label') || '')) return;
       riga.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     };
     document.addEventListener('click', tocco);

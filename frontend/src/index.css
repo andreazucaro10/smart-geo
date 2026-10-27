@@ -546,6 +546,7 @@
 /* Telefono: finestre entro lo schermo visibile e tabelle pratiche a schede */
 @media (max-width: 767px) {
   .max-h-\[90vh\], .max-h-\[95vh\], .max-h-\[85vh\] { max-height: calc(100dvh - 2rem) !important; }
+  [data-testid="fatture-scroll"] { max-height: calc(100dvh - 9rem) !important; }
   .modal-overlay { padding: 0.5rem; }
   .modal-header, .modal-body, .modal-footer { padding-left: 1rem; padding-right: 1rem; }
 
@@ -553,9 +554,9 @@
   table.tabella-distesa thead { display: block; }
   table.tabella-distesa thead tr:first-child { display: none; }
   table.tabella-distesa thead tr:last-child { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; }
-  table.tabella-distesa thead tr:last-child > th { display: block; padding: 0 !important; width: auto !important; min-width: 0 !important; }
-  table.tabella-distesa thead tr:last-child > th:empty { display: none; }
-  table.tabella-distesa thead tr:last-child > th[data-label]::before {
+  table.tabella-distesa thead tr:last-child > * { display: block; padding: 0 !important; width: auto !important; min-width: 0 !important; }
+  table.tabella-distesa thead tr:last-child > *:empty { display: none; }
+  table.tabella-distesa thead tr:last-child > *[data-label]::before {
     content: attr(data-label); display: block; font-size: 10px; font-weight: 600;
     text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-500); margin-bottom: 2px;
   }

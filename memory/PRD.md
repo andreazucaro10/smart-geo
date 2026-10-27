@@ -214,6 +214,14 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
   - Test send 2026-10-27: 202 Accepted, 1815 records. Delivery of the attachments still has to be confirmed by the user.
   - The cron only runs once the app is deployed on Emergent.
 - 2026-10-27: Following the user's choice, the weekly email and Excel export were removed. Removed .emergent/crons.yml and backend/backup_email.py; the email env keys are still in .env but unused. The Parametri button now downloads a single complete file copia-gestionale-DATA.json with all 25 Supabase tables.
+- 2026-10-27: Phone fixes.
+  - App root uses h-[100dvh], so every page scrolls to the bottom.
+  - .modal has max-height calc(100dvh-2rem) with internal scroll; on mobile max-h-[90vh] modals become dvh, so Salva/Annulla are always reachable.
+  - Comune/APE/Varie on mobile (<768px): tables become 2-column cards with labels from the header (TabelleMobili.tsx sets data-label, CSS @media at the end of index.css); filters sit in a labelled 2-column grid.
+  - A single tap on a card opens the editor, but not on the status badge or buttons.
+  - Contabilità mobile scroll box uses dvh.
+  - Test: iteration_19, 2 issues fixed afterwards.
+
 
 
   - Test: iteration_18 5/5.

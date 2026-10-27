@@ -1,0 +1,31 @@
+{
+  "summary": "Frontend-only mobile UX testing (390x760 and 375x667) and a desktop check at 1920x800. No data was saved: every modal was closed with Annulla. During the flag-tap test, all Supabase /rest/v1 write requests were blocked (3 PATCH requests were aborted). PASS: (1) All 10 pages (Dashboard, Comune e Catasto, APE, Varie, Preventivi, Contabilità, Spese, Rubrica, Parametri, Agenda/planner) scroll to the real bottom of main at both phone sizes. The bottom of main's content equals the bottom of main, which equals the viewport height, and the document never overflows. (2) All 7 'new' modals (Nuova Pratica, Nuova Pratica APE, Nuova Varia, Nuovo Contatto, Nuova Fattura, Nuova Scadenza, Nuovo Preventivo) open with the header visible (top 37-46px) and fit inside the viewport. Their content scrolls internally, and after scrolling, Annulla and Salva/Crea are in view and are the topmost element at their centre. Annulla closes each one. (3) Cards: the table, tbody and rows become blocks/grids (rows are 2-column grids, 12px radius, 340px wide). The first header row is hidden. Each td shows its header label in 10px uppercase, and wide fields span the full width. There is no horizontal scroll in main or the document. A single tap on a card opens the Modifica modal, and tapping an enabled flag button does not open it. (4) Desktop: the 3 pages still render as normal tables with no labels, a single click does nothing, double click opens Modifica, and the Nuova modals fit and close with Annulla. FAIL: (a) The filters are in a 2-column grid but have NO labels, because the filter cells are <td> and the CSS/JS only target <th>. (b) Tapping the status badge DOES open the edit modal in all 3 pages, because the badge is a plain <span>.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "TabelleMobili.tsx + index.css mobile filter row (Comune e Catasto, APE, Varie)", "issue": "Mobile filters show no labels. getComputedStyle(cell,'::before').content is 'none' for every filter cell. The filter row (<tr className='bg-ink-100 ...'> inside <thead>) uses <td> cells, but TabelleMobili sets data-label only on 'thead tr:last-child > th' and the CSS rule is 'thead tr:last-child > th[data-label]::before'. Fix: change both selectors (and the th display/:empty rules) to '> th, > td' or '> *'.", "selector": "table.tabella-distesa thead tr:last-child > td", "priority": "MEDIUM"},
+      {"component": "Status badge in the mobile cards (all 3 pages)", "issue": "Tapping the status badge opens the edit modal (Modifica Pratica / Modifica Pratica APE / Modifica Varia), but the request says it must not. The badge is a non-interactive <span>, so INTERATTIVI in TabelleMobili.tsx does not exclude it. Fix: give the badge a marker (e.g. data-no-open or role='button') and add it to INTERATTIVI, or exclude the first (Stato) td.", "selector": "tbody tr.table-row > td:first-child span", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Contabilità (mobile)", "issues": ["The table sits in a nested scroll box 'overflow-auto max-h-[calc(100vh-21rem)]' (about 424px tall at 760px height, and 646px of horizontal overflow). It uses vh, not dvh, and creates scroll-inside-scroll on the phone. It still works, but it is awkward."]},
+      {"screen": "Preventivi / Spese / Rubrica / Parametri (mobile)", "issues": ["Their tables still scroll horizontally (overflow-x-auto 287-900px). This is outside the requested scope, which covered only the practice lists; noted for consistency."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/mobile_modals_check.py"],
+  "action_items": [
+    "Make the mobile filter labels work: target 'thead tr:last-child > td' (or '> *') in both TabelleMobili.tsx etichetta() and the index.css @media (max-width:767px) rules",
+    "Stop a tap on the status badge from opening the modal on mobile: exclude the badge span or the Stato cell in TabelleMobili's click handler"
+  ],
+  "critical_code_review_comments": [
+    "TabelleMobili: the MutationObserver watches document.body (subtree) and re-runs etichetta() over every row of every tabella-distesa on each DOM mutation anywhere in the app, including typing in modals, toasts and realtime updates. With 400+ rows this is wasteful. Scope the observer to the table, or only run it when innerWidth < 768.",
+    "TabelleMobili: the single tap is turned into a synthetic dblclick on the row. This works, but it relies on each page's onDoubleClick guard. The status badge and other plain spans are not excluded."
+  ],
+  "updated_files": ["/app/tests/mobile_modals_check.py"],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "90% (2 sub-checks failed: filter labels, badge tap)"},
+  "seed_data_creation": "None. No records were created or modified.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login: andrea.zucaro10@gmail.com / Geometra00.gest (real data, do not save). Reloading many pages in a row with page.goto on the Vite dev preview causes 429 rate limits and a blank page, so navigate inside the SPA with history.pushState + a popstate event. To test flag taps safely, route-abort POST/PATCH/PUT/DELETE requests to supabase /rest/v1/. Modals are .modal-overlay > first child (Preventivi uses [data-testid=preventivo-form]). APE's submit button is labelled 'Crea', not 'Salva'.",
+  "rca of the issue": "Missing filter labels: the inline filter row is the last <tr> in <thead> but its cells are <td>. TabelleMobili.tsx line 14 and index.css lines 556-558 select only '> th', so no data-label is set and no ::before is shown. Badge tap: the click handler skips only button/a/input/select/textarea/label/[role=button]. The badge is a <span>, so the tap is passed to the row as a dblclick and the row opens the modal."
+}
