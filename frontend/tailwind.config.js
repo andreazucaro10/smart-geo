@@ -1,4 +1,17 @@
 /** @type {import('tailwindcss').Config} */
+// Tema grigio/nero coordinato con la barra laterale
+const grafite = {
+  50: '#F5F5F5',
+  100: '#E5E5E5',
+  200: '#D4D4D4',
+  300: '#A3A3A3',
+  400: '#737373',
+  500: '#262626',
+  600: '#171717',
+  700: '#171717',
+  800: '#0A0A0A',
+  900: '#0A0A0A',
+};
 export default {
   content: [
     "./index.html",
@@ -10,30 +23,21 @@ export default {
       colors: {
         // Ink Neutrals (Datum v2)
         ink: {
-          50: '#F8FAFC',
-          100: '#F1F5F9',
-          200: '#E2E8F0',
-          300: '#CBD5E1',
-          400: '#94A3B8',
-          500: '#64748B',
-          600: '#475569',
-          700: '#273449',
-          800: '#13203A',
-          900: '#0B1424',
+          50: '#FAFAFA',
+          100: '#F5F5F5',
+          200: '#E5E5E5',
+          300: '#D4D4D4',
+          400: '#A3A3A3',
+          500: '#737373',
+          600: '#525252',
+          700: '#404040',
+          800: '#262626',
+          900: '#171717',
         },
-        // Blu istituzionale (Primary Action)
-        signal: {
-          50: '#EFF5FF',
-          100: '#DCE8FD',
-          200: '#BCD3FB',
-          300: '#8DB4F7',
-          400: '#5A8EF0',
-          500: '#1F5BD6',
-          600: '#1A4BB3',
-          700: '#163D91',
-          800: '#132F6E',
-          900: '#0E1F47',
-        },
+        signal: grafite,
+        blue: grafite,
+        sky: grafite,
+        indigo: grafite,
         // Topographic Teal (Secondary/Success)
         topo: {
           50: '#F0FDFA',
@@ -64,9 +68,9 @@ export default {
           600: '#B45309',
         },
         info: {
-          50: '#EFF6FF',
-          500: '#2563EB',
-          600: '#1D4ED8',
+          50: '#F5F5F5',
+          500: '#262626',
+          600: '#171717',
         },
         // Legacy sidebar colors (maintain compatibility)
         sidebar: {

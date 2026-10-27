@@ -186,6 +186,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-27: Address and city suggestions from the free OpenStreetMap map service (Photon), biased towards Torino (services/mappe.ts). They are built into CommittenteSelect for the indirizzo/citta fields of Comune/Catasto, APE, Varie and the Preventivo property fields. Picking a street keeps the house number already typed ("Via X n° 7") and fills in the city automatically. Addresses already used still appear under "Già usati".
 - 2026-10-27: Map suggestions now also on the client's address and city in Preventivi. Text stays in capitals. Picking a suggestion fills in city, CAP and province (sigla). Place names are now always in Italian (lang=default: Torino, not Turin).
 - 2026-10-27: Sidebar changed from near-black (neutral-900) to deep blue #16395a, with sky-tinted text and labels (Sidebar.tsx, index.css .sidebar-item), to match the light-blue theme.
+- 2026-10-27: Sidebar back to black (neutral-900) at the user's request. Instead, the app theme now matches the sidebar: in tailwind.config.js and design-tokens.css the ink neutrals went from bluish slate to pure greys, and signal/blue/sky/indigo/info now map to the graphite scale (#262626/#171717). Buttons, links, chart and accents are black/grey. Dark mode not touched (still navy). Status colours (yellow/red/green), the amber property box and the green "Prestazioni professionali" button are unchanged.
+
 
 
 

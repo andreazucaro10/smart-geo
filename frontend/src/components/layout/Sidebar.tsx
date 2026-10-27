@@ -121,7 +121,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
       )}
       <item.icon className={clsx(
         'w-5 h-5 flex-shrink-0',
-        isActive(item.path) ? 'text-white' : 'text-sky-200/80 group-hover:text-white'
+        isActive(item.path) ? 'text-white' : 'text-neutral-400 group-hover:text-white'
       )} />
       <span className="sidebar-label leading-tight">{item.label}</span>
     </NavLink>
@@ -139,7 +139,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
 
       {/* Sidebar */}
       <aside className={clsx(
-        'fixed inset-y-0 left-0 z-40 flex flex-col bg-[#16395a] transition-all duration-200',
+        'fixed inset-y-0 left-0 z-40 flex flex-col bg-neutral-900 transition-all duration-200',
         'w-sidebar lg:relative',
         isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       )}>
@@ -149,12 +149,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
             <img src="/logo-az.png" alt="Logo Andrea Zucaro" className="h-9 w-auto object-contain" data-testid="sidebar-logo" />
             <div className="leading-tight" data-testid="sidebar-brand">
               <div className="font-display text-base font-bold text-white tracking-tight">Andrea Zucaro</div>
-              <div className="text-[11px] font-medium text-sky-200/80 uppercase tracking-[0.14em]">Geometra</div>
+              <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-[0.14em]">Geometra</div>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="lg:hidden p-1 rounded-md text-sky-200/80 hover:text-white hover:bg-white/10 transition-colors"
+            className="lg:hidden p-1 rounded-md text-neutral-400 hover:text-white hover:bg-white/10 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -165,7 +165,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
           {/* Navigazione */}
           <div>
             <div className="px-3 mb-2">
-              <span className="text-xs font-medium text-sky-300/60 uppercase tracking-wider">
+              <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider">
                 Pratiche
               </span>
             </div>
@@ -179,7 +179,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
           {/* Strumenti */}
           <div>
             <div className="px-3 mb-2">
-              <span className="text-xs font-medium text-sky-300/60 uppercase tracking-wider">
+              <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider">
                 Amministrazione
               </span>
             </div>
@@ -193,7 +193,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
           {/* Impostazioni */}
           <div>
             <div className="px-3 mb-2">
-              <span className="text-xs font-medium text-sky-300/60 uppercase tracking-wider">
+              <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider">
                 Configurazione
               </span>
             </div>
@@ -207,8 +207,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
 
         {/* Footer */}
         <div className="px-5 py-4 border-t border-white/10">
-          <div className="text-[11px] text-sky-200/70 leading-relaxed">
-            <div className="font-medium text-sky-100">Andrea Zucaro Geometra</div>
+          <div className="text-[11px] text-neutral-400 leading-relaxed">
+            <div className="font-medium text-neutral-300">Andrea Zucaro Geometra</div>
             <div>© {new Date().getFullYear()} · Area riservata</div>
           </div>
         </div>
