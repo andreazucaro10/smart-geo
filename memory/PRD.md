@@ -207,6 +207,13 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
   - Pages: default number of rows in Comune/APE/Varie, centre (lat/lon) for map suggestions.
   - Parametri → "Copia di sicurezza dei dati" (BackupSection.tsx): downloads every Supabase table into copia-gestionale-YYYY-MM-DD.json.
   - Fixed a duplicate React key in the APE year rows.
+- 2026-10-27: Backup in Excel and JSON.
+  - The Parametri button downloads copia-gestionale-DATA.json + .xlsx (one sheet per table, via the xlsx library).
+  - Weekly email: backend/backup_email.py reads every public Supabase table via SUPABASE_DB_URL (psycopg2), builds the xlsx (openpyxl) and json, and sends both as attachments to BACKUP_EMAIL_TO=studio@geometrazucaro.it through Emergent managed Resend.
+  - Cron: .emergent/crons.yml, Monday 9:00 Europe/Rome → POST /api/cron/backup-settimanale (Bearer WEBHOOK_CRON_SECRET).
+  - Test send 2026-10-27: 202 Accepted, 1815 records. Delivery of the attachments still has to be confirmed by the user.
+  - The cron only runs once the app is deployed on Emergent.
+
   - Test: iteration_18 5/5.
 
 
