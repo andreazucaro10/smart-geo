@@ -13,6 +13,7 @@ import { useConfermaRubrica } from '../components/ConfermaRubrica';
 import { ContextMenu } from '../components/ContextMenu';
 import type { Ape, StatoApe } from '../types';
 import toast from 'react-hot-toast';
+import { ContattiPraticaModal } from '../components/ContattiPraticaModal';
 
 
 interface ApeFormData {
@@ -1884,44 +1885,7 @@ export const ApePage: React.FC = () => {
 
       {/* Modal Contatto da Menu Contestuale */}
       {showContextMenuActionModal === 'contatto' && selectedPraticaForContextMenu && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md shadow-xl">
-            <h3 className="text-lg font-semibold text-ink-900 mb-4">
-              Contatto - {selectedPraticaForContextMenu.committente}
-            </h3>
-            <div className="space-y-3">
-              <div>
-                <label className="block text-sm font-medium text-ink-700 mb-1">Proprietario</label>
-                <p className="text-ink-900">{selectedPraticaForContextMenu.proprieta || '-'}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-ink-700 mb-1">Telefono</label>
-                <p className="text-ink-900">{selectedPraticaForContextMenu.telefono || '-'}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-ink-700 mb-1">Email</label>
-                <p className="text-ink-900">{selectedPraticaForContextMenu.mail || '-'}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-ink-700 mb-1">Indirizzo</label>
-                <p className="text-ink-900">
-                  {selectedPraticaForContextMenu.indirizzo || '-'}{selectedPraticaForContextMenu.citta ? `, ${selectedPraticaForContextMenu.citta}` : ''}
-                </p>
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 mt-6">
-              <button
-                onClick={() => {
-                  setShowContextMenuActionModal(null);
-                  setSelectedPraticaForContextMenu(null);
-                }}
-                className="px-4 py-2 text-sm font-medium text-ink-700 bg-white border border-ink-300 rounded-md hover:bg-ink-50 transition-colors"
-              >
-                Chiudi
-              </button>
-            </div>
-          </div>
-        </div>
+        <ContattiPraticaModal pratica={selectedPraticaForContextMenu} onClose={() => { setShowContextMenuActionModal(null); setSelectedPraticaForContextMenu(null); }} />
       )}
     </div>
   );

@@ -16,6 +16,7 @@ import type { Varie, StatoVarie, TipoIncarico } from '../types';
 import toast from 'react-hot-toast';
 
 import { caricaTipiIncaricoVarie, type TipoIncaricoVarie } from '../components/TipiIncaricoVarieSection';
+import { ContattiPraticaModal } from '../components/ContattiPraticaModal';
 
 
 export const VariePage: React.FC = () => {
@@ -1662,45 +1663,7 @@ const [columnFilters, setColumnFilters] = useState<{
 
       {/* Modal Contatto da Menu Contestuale */}
       {showContextMenuActionModal === 'contatto' && selectedVariaForContextMenu && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md shadow-xl">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              Contatto - {selectedVariaForContextMenu.committente}
-            </h3>
-            <div className="space-y-3">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Proprietario</label>
-                <p className="text-gray-900">{selectedVariaForContextMenu.proprieta || '-'}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Telefono</label>
-                <p className="text-gray-900">{selectedVariaForContextMenu.telefono || '-'}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                <p className="text-gray-900">{selectedVariaForContextMenu.mail || '-'}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Indirizzo</label>
-                <p className="text-gray-900">
-                  {selectedVariaForContextMenu.indirizzo || '-'}{selectedVariaForContextMenu.citta ? `, ${selectedVariaForContextMenu.citta}` : ''}
-                </p>
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 mt-6">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowContextMenuActionModal(null);
-                  setSelectedVariaForContextMenu(null);
-                }}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors"
-              >
-                Chiudi
-              </button>
-            </div>
-          </div>
-        </div>
+        <ContattiPraticaModal pratica={selectedVariaForContextMenu} onClose={() => { setShowContextMenuActionModal(null); setSelectedVariaForContextMenu(null); }} />
       )}
     </div>
   </div>

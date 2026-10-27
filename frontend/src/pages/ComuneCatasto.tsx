@@ -14,6 +14,7 @@ import { useConfermaRubrica } from '../components/ConfermaRubrica';
 import { ContextMenu } from '../components/ContextMenu';
 import type { ComuneCatasto, StatoGenerale, TipoIncarico, TipoPratica } from '../types';
 import toast from 'react-hot-toast';
+import { ContattiPraticaModal } from '../components/ContattiPraticaModal';
 
 const TriStateFilter = ({ value, onChange, testId }: {
   value: 'all' | 'yes' | 'no';
@@ -2345,49 +2346,7 @@ export const ComuneCatastoPage: React.FC = () => {
 
       {/* Modal Contatto da Menu Contestuale */}
       {showContextMenuActionModal === 'contatto' && selectedPraticaForContextMenu && (
-        <div className="modal-overlay">
-          <div className="modal w-full max-w-md">
-            <div className="modal-header">
-              <h3 className="text-lg font-display font-semibold text-ink-700">
-                Contatto - {selectedPraticaForContextMenu.committente}
-              </h3>
-            </div>
-            <div className="modal-body">
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">Proprietario</label>
-                  <p className="text-ink-700">{selectedPraticaForContextMenu.proprieta || '-'}</p>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">Telefono</label>
-                  <p className="text-ink-700 font-mono">{selectedPraticaForContextMenu.telefono || '-'}</p>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">Email</label>
-                  <p className="text-ink-700">{selectedPraticaForContextMenu.mail || '-'}</p>
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">Indirizzo</label>
-                  <p className="text-ink-700">
-                    {selectedPraticaForContextMenu.indirizzo || '-'}{selectedPraticaForContextMenu.citta ? `, ${selectedPraticaForContextMenu.citta}` : ''}
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div className="modal-footer">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowContextMenuActionModal(null);
-                  setSelectedPraticaForContextMenu(null);
-                }}
-                className="btn btn-ghost"
-              >
-                Chiudi
-              </button>
-            </div>
-          </div>
-        </div>
+        <ContattiPraticaModal pratica={selectedPraticaForContextMenu} onClose={() => { setShowContextMenuActionModal(null); setSelectedPraticaForContextMenu(null); }} />
       )}
     </div>
   );

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Plus, Search, X, Phone, Mail, Edit, Trash2, User, RefreshCw } from 'lucide-react';
 import { supabase } from '../services/supabase';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
-import { sincronizzaRubricaDaPratiche } from '../utils/rubricaSync';
+import { sincronizzaRubricaDaPratiche, propagaContattoAPratiche } from '../utils/rubricaSync';
 import type { Rubrica as RubricaType } from '../types';
 import toast from 'react-hot-toast';
 
@@ -193,7 +193,18 @@ export const Rubrica: React.FC = () => {
           return;
         }
 
-        toast.success('Contatto modificato con successo');
+        const cambiato = editingContatto.nominativo !== contattoData.nominativo || (editingContatto.telefono || null) !== contattoData.telefono || (editingContatto.email || null) !== contattoData.email;
+        if (cambiato) {
+          try {
+            const n = await propagaContattoAPratiche(editingContatto.nominativo, contattoData);
+            toast.success(n ? `Contatto modificato e aggiornato in ${n} ${n === 1 ? 'pratica' : 'pratiche'}` : 'Contatto modificato con successo');
+          } catch (err) {
+            console.error('Errore aggiornamento pratiche:', err);
+            toast.error('Contatto modificato, ma non è stato possibile aggiornare le pratiche');
+          }
+        } else {
+          toast.success('Contatto modificato con successo');
+        }
       } else {
         // Crea nuovo contatto
         const { error } = await supabase

@@ -148,3 +148,25 @@ export const syncRubricaFromPratica = async (
   await syncContatto(proprieta, telefono, mail, committente);
   await syncContatto(proprieta2, telefono2, mail2, committente);
 };
+
+
+// Modifica in rubrica: riporta nome, telefono ed email nelle pratiche con quel proprietario (1 o 2)
+export const propagaContattoAPratiche = async (
+  vecchioNome: string,
+  nuovo: { nominativo: string; telefono: string | null; email: string | null }
+): Promise<number> => {
+  const nome = vecchioNome.trim().replace(/[%_]/g, (c) => `\\${c}`);
+  if (!nome) return 0;
+  let aggiornate = 0;
+  for (const tabella of ['comune_catasto', 'ape', 'varie']) {
+    for (const [campoNome, campoTel, campoMail] of [['proprieta', 'telefono', 'mail'], ['proprieta2', 'telefono2', 'mail2']]) {
+      const dati: Record<string, string> = { [campoNome]: nuovo.nominativo };
+      if (nuovo.telefono) dati[campoTel] = nuovo.telefono;
+      if (nuovo.email) dati[campoMail] = nuovo.email;
+      const { data, error } = await supabase.from(tabella).update(dati).ilike(campoNome, nome).select('id');
+      if (error) throw error;
+      aggiornate += data?.length || 0;
+    }
+  }
+  return aggiornate;
+};
