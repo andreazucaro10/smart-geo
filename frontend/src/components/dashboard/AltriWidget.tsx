@@ -1,14 +1,14 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FilePlus2, FileText, Leaf, FolderPlus, ChevronRight } from 'lucide-react';
+import { Building2, FileCheck, FolderOpen, FileText, ChevronRight } from 'lucide-react';
 import { STATI_PREVENTIVO } from '../../utils/preventivi';
 import { GIORNI_FERMO, GIORNI_SCADENZE, type DashboardData } from '../../utils/dashboardData';
 import { Riquadro, PERCORSO, euro } from './Widgets';
 
 const AZIONI = [
-  { label: 'Pratica comunale / catastale', to: '/comune-catasto?nuovo=1', Icona: FilePlus2, id: 'comune' },
-  { label: 'Pratica varia', to: '/varie?nuovo=1', Icona: FolderPlus, id: 'varie' },
-  { label: 'Attestato APE', to: '/ape?nuovo=1', Icona: Leaf, id: 'ape' },
+  { label: 'Pratica comunale / catastale', to: '/comune-catasto?nuovo=1', Icona: Building2, id: 'comune' },
+  { label: 'Pratica varia', to: '/varie?nuovo=1', Icona: FolderOpen, id: 'varie' },
+  { label: 'Attestato APE', to: '/ape?nuovo=1', Icona: FileCheck, id: 'ape' },
   { label: 'Preventivo', to: '/preventivi?nuovo=1', Icona: FileText, id: 'preventivo' },
 ];
 
@@ -87,7 +87,7 @@ export const ScadenzeProssime: React.FC<{ scadenze: DashboardData['scadenze'] }>
   </Riquadro>
 );
 
-const ORDINE_GRUPPI = ['Comunali', 'Comunali e catastali', 'Catastali', 'Pratiche varie', 'APE'];
+const ORDINE_GRUPPI = ['Comunali e catastali', 'Pratiche varie', 'APE'];
 
 const RigaFerma: React.FC<{ p: DashboardData['ferme'][number] }> = ({ p }) => {
   const navigate = useNavigate();
@@ -110,10 +110,10 @@ export const PraticheFerme: React.FC<{ pratiche: DashboardData['ferme'] }> = ({ 
   return (
     <Riquadro titolo={`Pratiche ferme da oltre ${GIORNI_FERMO} giorni · ${pratiche.length}`} testId="riquadro-ferme">
       {pratiche.length === 0 ? <p className="px-5 py-6 text-sm text-ink-500">Nessuna pratica ferma: tutto procede.</p> : (
-        <div className="max-h-[28rem] overflow-y-auto">
+        <div>
           {gruppi.map(({ g, righe }) => (
             <section key={g} data-testid={`ferme-gruppo-${g.toLowerCase().replace(/[^a-z]+/g, '-')}`}>
-              <h3 className="sticky top-0 z-10 flex items-center justify-between border-y border-ink-100 bg-ink-50 px-5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-600 dark:border-gray-700 dark:bg-gray-700 dark:text-gray-300">
+              <h3 className="flex items-center justify-between border-y border-ink-100 bg-ink-50 px-5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-600 dark:border-gray-700 dark:bg-gray-700 dark:text-gray-300">
                 {g}<span className="tabular-nums text-ink-400">{righe.length}</span>
               </h3>
               <ul className="divide-y divide-ink-100 dark:divide-gray-700">{righe.map((p) => <RigaFerma key={`${p.sezione}-${p.id}`} p={p} />)}</ul>

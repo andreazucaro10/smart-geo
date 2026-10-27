@@ -161,6 +161,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
   - APE "Reset filtri" now also clears "Non pagate".
 
 
+- 2026-10-27: Accesso rapido uses the same icons as the sidebar (Building2, FolderOpen, FileCheck, FileText). Pratiche ferme now has 3 groups (Comunali e catastali, Pratiche varie, APE) and no internal scroll, so the whole page scrolls.
+
 
 
 
