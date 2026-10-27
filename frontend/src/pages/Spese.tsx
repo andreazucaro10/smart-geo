@@ -5,7 +5,7 @@ import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useAuthStore } from '../store/authStore';
 import type { Scadenza } from '../types';
 import toast from 'react-hot-toast';
-import { sincronizzaTasseInSpese, isSpesaTasseAutomatica, isAccontoFuturo, categoriaSpesa, isVoceContributoIntegrativo, ordineVariabile, type CategoriaSpesa } from '../utils/tasseSync';
+import { sincronizzaTasseInSpese, isSpesaTasseAutomatica, isAccontoFuturo, categoriaSpesa, isVoceSoggettivoMaternita, ordineVariabile, type CategoriaSpesa } from '../utils/tasseSync';
 import { annoSpesa, riproponiCostiFissi } from '../utils/speseRicorrenti';
 import { StatoPagamentoStepper, statoPagamentoDi, type StatoPagamento } from '../components/StatoPagamentoStepper';
 
@@ -242,7 +242,7 @@ export const Spese: React.FC = () => {
 
     setSubmitting(true);
     try {
-      const conMaternita = !!editingSpesa && isVoceContributoIntegrativo(editingSpesa.descrizione);
+      const conMaternita = !!editingSpesa && isVoceSoggettivoMaternita(editingSpesa.descrizione);
       const maternita = parseFloat(formData.maternita) || 0;
       const spesaData = {
         descrizione: formData.descrizione.trim(),
@@ -706,7 +706,7 @@ export const Spese: React.FC = () => {
                   required
                 />
                 {isSpesaTasseAutomatica(editingSpesa?.descrizione) && (
-                  <p className="mt-1 text-xs text-ink-500">Importo calcolato automaticamente dal totale tasse in Contabilità.</p>
+                  <p className="mt-1 text-xs text-ink-500">Importo calcolato e aggiornato automaticamente dalle fatture in Contabilità.</p>
                 )}
               </div>
 
@@ -760,7 +760,7 @@ export const Spese: React.FC = () => {
                 </div>
               </div>
 
-              {isVoceContributoIntegrativo(editingSpesa?.descrizione) && (
+              {isVoceSoggettivoMaternita(editingSpesa?.descrizione) && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     Maternità
@@ -778,7 +778,7 @@ export const Spese: React.FC = () => {
                       data-testid="spesa-form-maternita"
                     />
                   </div>
-                  <p className="mt-1 text-xs text-ink-500">Il totale è il 5% dell'onorario dell'anno più la maternità.</p>
+                  <p className="mt-1 text-xs text-ink-500">Il totale è il contributo soggettivo più la maternità: se cambi la maternità, il totale si aggiorna.</p>
                 </div>
               )}
 

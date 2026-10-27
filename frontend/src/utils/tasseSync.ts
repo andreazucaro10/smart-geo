@@ -1,19 +1,25 @@
 import { supabase } from '../services/supabase';
 
-const RE_AUTOMATICHE = /^(Saldo tasse maturate|Contributo integrativo e maternità maturati) nell'anno \d{4}$/;
+const RE_SALDO = /^Saldo tasse maturate nell'anno \d{4}$/;
+const RE_INTEGRATIVO = /^Contributo integrativo maturato nell'anno \d{4}$/;
 const RE_ACCONTI = /^[12]° acconto tasse maturate nell'anno \d{4}$/;
 // Acconti automatici (50% delle tasse dell'anno precedente) dal 2026
 const PRIMO_ANNO_ACCONTI = 2026;
+// Contributo integrativo automatico dal 2025, saldo dal 2026 (il saldo 2025 resta manuale)
+const PRIMO_ANNO_INTEGRATIVO = 2025;
+const PRIMO_ANNO_SALDO = 2026;
 const MATERNITA_PREDEFINITA = 30;
 
 // Voci di Spese calcolate dai totali di Contabilità (saldo = tasse dell'anno meno acconti pagati)
 const VOCE_SALDO = (anno: number) => `Saldo tasse maturate nell'anno ${anno}`;
-const VOCE_CONTRIBUTO = (anno: number) => `Contributo integrativo e maternità maturati nell'anno ${anno}`;
-const VOCE_SOGGETTIVO = (anno: number) => `Contributo soggettivo maturato nell'anno ${anno}`;
+const VOCE_INTEGRATIVO = (anno: number) => `Contributo integrativo maturato nell'anno ${anno}`;
+const VOCE_SOGGETTIVO = (anno: number) => `Contributo soggettivo e maternità maturati nell'anno ${anno}`;
+const VOCE_ACCONTO = (n: 1 | 2, anno: number) => `${n}° acconto tasse maturate nell'anno ${anno}`;
+const arrotonda = (n: number) => Math.round(n * 100) / 100;
 
-export const isVoceContributoIntegrativo = (descrizione?: string | null) => !!descrizione?.startsWith('Contributo integrativo e maternità');
+export const isVoceSoggettivoMaternita = (descrizione?: string | null) => !!descrizione?.startsWith('Contributo soggettivo e maternità');
 
-// Ordine delle spese variabili: acconti, integrativo e maternità, soggettivo, saldo
+// Ordine delle spese variabili: acconti, integrativo, soggettivo e maternità, saldo
 export const ordineVariabile = (descrizione?: string | null) => {
   const d = descrizione || '';
   if (d.startsWith('1° acconto')) return 0;
@@ -23,24 +29,23 @@ export const ordineVariabile = (descrizione?: string | null) => {
   if (d.startsWith('Saldo tasse')) return 4;
   return 5;
 };
-const VOCE_ACCONTO = (n: 1 | 2, anno: number) => `${n}° acconto tasse maturate nell'anno ${anno}`;
-const arrotonda = (n: number) => Math.round(n * 100) / 100;
-// Saldo e contributo automatici dal 2026 (il saldo 2025 resta manuale)
-const PRIMO_ANNO_SALDO = 2026;
 
 const spostaAnno = (data: string, anni: number) => {
   const md = data.slice(5) === '02-29' ? '02-28' : data.slice(5);
   return `${Number(data.slice(0, 4)) + anni}-${md}`;
 };
 
+// Voci ricalcolate a ogni sincronizzazione con Contabilità
 export const isSpesaTasseAutomatica = (descrizione?: string | null) => {
   if (!descrizione) return false;
   const anno = Number(descrizione.slice(-4));
-  if (RE_ACCONTI.test(descrizione)) return anno >= PRIMO_ANNO_ACCONTI && anno >= new Date().getFullYear();
-  return RE_AUTOMATICHE.test(descrizione) && anno >= Math.max(PRIMO_ANNO_SALDO, new Date().getFullYear() - 1);
+  const annoCorrente = new Date().getFullYear();
+  if (RE_ACCONTI.test(descrizione)) return anno >= PRIMO_ANNO_ACCONTI && anno >= annoCorrente;
+  if (RE_INTEGRATIVO.test(descrizione)) return anno >= Math.max(PRIMO_ANNO_INTEGRATIVO, annoCorrente - 1);
+  return RE_SALDO.test(descrizione) && anno >= Math.max(PRIMO_ANNO_SALDO, annoCorrente - 1);
 };
 
-// Acconti dal 2027 visibili solo dall'anno in cui vanno pagati
+// Acconti visibili solo dall'anno in cui vanno pagati
 export const isAccontoFuturo = (descrizione?: string | null) =>
   !!descrizione && RE_ACCONTI.test(descrizione) && Number(descrizione.slice(-4)) > new Date().getFullYear();
 
@@ -54,7 +59,7 @@ export const categoriaSpesa = (s: { descrizione?: string | null; categoria?: str
 
 let inCorso: Promise<void> | null = null;
 
-// Allinea in Spese tasse e contributo integrativo dell'anno in corso e dei successivi
+// Allinea in Spese tasse e contributi dell'anno precedente, in corso e successivi
 export const sincronizzaTasseInSpese = (userId: string): Promise<void> => {
   if (!inCorso) {
     inCorso = eseguiSync(userId).finally(() => { inCorso = null; });
@@ -62,11 +67,10 @@ export const sincronizzaTasseInSpese = (userId: string): Promise<void> => {
   return inCorso;
 };
 
-// conMaternita: all'importo calcolato si aggiunge la maternità scritta a mano sulla voce
-const allineaVoce = async (userId: string, descrizione: string, calcolato: number, scadenza: string | null, conMaternita = false) => {
+const allineaVoce = async (userId: string, descrizione: string, importo: number, scadenza: string | null) => {
   const { data: esistenti, error: errCerca } = await supabase
     .from('scadenze')
-    .select('id, spese, data_scadenza, maternita')
+    .select('id, spese, data_scadenza')
     .eq('user_id', userId)
     .eq('descrizione', descrizione)
     .order('id', { ascending: true });
@@ -77,8 +81,6 @@ const allineaVoce = async (userId: string, descrizione: string, calcolato: numbe
     const { error: errDel } = await supabase.from('scadenze').delete().in('id', doppioni.map((d) => d.id)).eq('user_id', userId);
     if (errDel) throw errDel;
   }
-  const maternita = conMaternita ? (esistente ? Number(esistente.maternita) || 0 : MATERNITA_PREDEFINITA) : 0;
-  const importo = arrotonda(calcolato + maternita);
   if (esistente) {
     const aggiorna: Record<string, unknown> = {};
     if (Number(esistente.spese) !== importo) aggiorna.spese = importo;
@@ -89,19 +91,20 @@ const allineaVoce = async (userId: string, descrizione: string, calcolato: numbe
   } else if (importo > 0) {
     const { error: errIns } = await supabase
       .from('scadenze')
-      .insert([{ descrizione, spese: importo, maternita, data_scadenza: scadenza, categoria: 'variabili', pagamento: false, pagamento_pronto: false }]);
+      .insert([{ descrizione, spese: importo, data_scadenza: scadenza, categoria: 'variabili', pagamento: false, pagamento_pronto: false }]);
     if (errIns) throw errIns;
   }
 };
 
-// Voce con importo scritto a mano: viene solo creata se manca
-const creaSeManca = async (userId: string, descrizione: string, scadenza: string) => {
+// Soggettivo e maternità: importo scritto a mano, la voce viene solo creata se manca
+const creaSoggettivoSeManca = async (userId: string, descrizione: string, scadenza: string) => {
   const { data, error } = await supabase.from('scadenze').select('id').eq('user_id', userId).eq('descrizione', descrizione).limit(1);
   if (error) throw error;
   if (data && data.length > 0) return;
-  const { error: errIns } = await supabase
-    .from('scadenze')
-    .insert([{ descrizione, spese: 0, data_scadenza: scadenza, categoria: 'variabili', pagamento: false, pagamento_pronto: false }]);
+  const { error: errIns } = await supabase.from('scadenze').insert([{
+    descrizione, spese: MATERNITA_PREDEFINITA, maternita: MATERNITA_PREDEFINITA, data_scadenza: scadenza,
+    categoria: 'variabili', pagamento: false, pagamento_pronto: false,
+  }]);
   if (errIns) throw errIns;
 };
 
@@ -139,12 +142,12 @@ const eseguiSync = async (userId: string): Promise<void> => {
   }
 
   for (const anno of anni) {
+    if (anno < PRIMO_ANNO_INTEGRATIVO) continue;
+    // Contributo integrativo: 5% dell'onorario dell'anno, da versare l'anno successivo
+    const scadenzaContributi = scadenzaDa(VOCE_INTEGRATIVO, anno, anno + 1, '09-30');
+    await allineaVoce(userId, VOCE_INTEGRATIVO(anno), arrotonda(totaleAnno(anno, 'onorario') * 0.05), scadenzaContributi);
+    await creaSoggettivoSeManca(userId, VOCE_SOGGETTIVO(anno), scadenzaContributi);
     if (anno < PRIMO_ANNO_SALDO) continue;
-    // Contributo integrativo (5% dell'onorario) + maternità, da versare l'anno successivo
-    const scadenzaContributi = scadenzaDa(VOCE_CONTRIBUTO, anno, anno + 1, '09-30');
-    await allineaVoce(userId, VOCE_CONTRIBUTO(anno), totaleAnno(anno, 'onorario') * 0.05, scadenzaContributi, true);
-    // Contributo soggettivo: importo scritto a mano ogni anno
-    await creaSeManca(userId, VOCE_SOGGETTIVO(anno), scadenzaContributi);
 
     const { data: acconti, error: errAcc } = await supabase
       .from('scadenze')
