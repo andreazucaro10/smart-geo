@@ -184,6 +184,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 
 - 2026-10-27: Rubrica shows a contact counter (data-testid rubrica-contatore). New invoices have a locked number field; the number is always auto-assigned on save, and when editing the existing number is kept. Tax preview uses the invoice year: (onorario + bolli) × 78% × 5% up to 2026 and × 15% from 2027 (aliquotaTasse).
 - 2026-10-27: Address and city suggestions from the free OpenStreetMap map service (Photon), biased towards Torino (services/mappe.ts). They are built into CommittenteSelect for the indirizzo/citta fields of Comune/Catasto, APE, Varie and the Preventivo property fields. Picking a street keeps the house number already typed ("Via X n° 7") and fills in the city automatically. Addresses already used still appear under "Già usati".
+- 2026-10-27: Map suggestions now also on the client's address and city in Preventivi. Text stays in capitals. Picking a suggestion fills in city, CAP and province (sigla). Place names are now always in Italian (lang=default: Torino, not Turin).
+
 
 
 

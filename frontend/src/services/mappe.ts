@@ -1,12 +1,15 @@
 // Suggerimenti di vie e comuni dal servizio mappe gratuito Photon (OpenStreetMap), centrati su Torino
 const TORINO = { lat: 45.0703, lon: 7.6869 };
 
-export interface SuggerimentoMappa { nome: string; citta: string; provincia: string }
+export interface SuggerimentoMappa { nome: string; citta: string; provincia: string; cap: string }
+
+const SIGLE: Record<string, string> = { torino: 'TO', cuneo: 'CN', asti: 'AT', alessandria: 'AL', biella: 'BI', novara: 'NO', vercelli: 'VC', aosta: 'AO', milano: 'MI', genova: 'GE', roma: 'RM', 'verbano-cusio-ossola': 'VB' };
+export const siglaProvincia = (p: string) => SIGLE[p.toLowerCase()] || p;
 
 export const cercaSuMappa = async (testo: string, tipo: 'indirizzo' | 'citta', segnale?: AbortSignal): Promise<SuggerimentoMappa[]> => {
   const q = testo.replace(/\s+n[°º.]?\s*\d+.*$/i, '').replace(/[\s,]+\d+\w*\s*$/, '').trim();
   if (q.length < 3) return [];
-  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${TORINO.lat}&lon=${TORINO.lon}&limit=10&layer=${tipo === 'indirizzo' ? 'street' : 'city'}`;
+  const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${TORINO.lat}&lon=${TORINO.lon}&limit=10&layer=${tipo === 'indirizzo' ? 'street' : 'city'}&lang=default`;
   const r = await fetch(url, { signal: segnale });
   if (!r.ok) return [];
   const { features = [] } = await r.json();
@@ -14,7 +17,7 @@ export const cercaSuMappa = async (testo: string, tipo: 'indirizzo' | 'citta', s
   return features
     .map((f: { properties: Record<string, string> }) => f.properties)
     .filter((p: Record<string, string>) => p.countrycode === 'IT' && p.name)
-    .map((p: Record<string, string>) => ({ nome: p.name, citta: tipo === 'citta' ? p.name : p.city || p.town || p.village || p.district || '', provincia: p.county || '' }))
+    .map((p: Record<string, string>) => ({ nome: p.name, citta: tipo === 'citta' ? p.name : p.city || p.town || p.village || p.district || '', provincia: p.county || '', cap: p.postcode || '' }))
     .filter((s: SuggerimentoMappa) => {
       const k = `${s.nome}|${s.citta}`.toLowerCase();
       if (visti.has(k)) return false;

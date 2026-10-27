@@ -12,6 +12,7 @@ import { ImportoInput } from './ImportoInput';
 import { SpeseInterne } from './SpeseInterne';
 import { nomeCliente, oggettoAutomatico, salutoAutomatico } from '../../utils/saluto';
 import { CommittenteSelect } from '../CommittenteSelect';
+import { siglaProvincia, type SuggerimentoMappa } from '../../services/mappe';
 
 
 const RATE = [
@@ -46,6 +47,12 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
   }, []);
 
   const set = <K extends keyof Preventivo>(k: K, v: Preventivo[K]) => setP((prev) => ({ ...prev, [k]: v }));
+  const localitaCliente = (s: SuggerimentoMappa) => setP((prev) => ({
+    ...prev,
+    citta_cliente: (s.citta || prev.citta_cliente || '').toUpperCase(),
+    cap_cliente: s.cap || prev.cap_cliente,
+    provincia_cliente: s.provincia ? siglaProvincia(s.provincia).toUpperCase() : prev.provincia_cliente,
+  }));
   const MAIUSCOLO = ['codice_fiscale_cliente', 'cap_cliente', 'citta_cliente', 'provincia_cliente', 'paese_cliente'];
   const input = (k: 'codice_fiscale_cliente' | 'indirizzo_immobile' | 'citta_immobile' | 'cap_cliente' | 'citta_cliente' | 'provincia_cliente' | 'paese_cliente', placeholder = '') => (
     <input value={p[k] || ''} onChange={(e) => setP((prev) => ({ ...prev, [k]: MAIUSCOLO.includes(k) ? e.target.value.toUpperCase() : e.target.value, ...(MAIUSCOLO.includes(k) ? {} : { oggetto: '' }) }))} placeholder={placeholder} autoComplete="off" className={`input w-full ${MAIUSCOLO.includes(k) ? 'uppercase' : ''}`} data-testid={`preventivo-${k}-input`} />
@@ -104,11 +111,11 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
               </Campo>
               <div className="space-y-3">
                 <Campo label="Residenza / sede del cliente">
-                  <input autoComplete="off" value={p.indirizzo_cliente} onChange={(e) => set('indirizzo_cliente', e.target.value.toUpperCase())} className="input w-full uppercase" data-testid="preventivo-indirizzo_cliente-input" />
+                  <CommittenteSelect campo="indirizzo" maiuscolo obbligatorio={false} value={p.indirizzo_cliente || ''} onChange={(v) => set('indirizzo_cliente', v)} onScelta={localitaCliente} testId="preventivo-indirizzo_cliente-input" placeholder="" />
                 </Campo>
                 <div className="grid grid-cols-[6rem_1fr] gap-3">
                   <Campo label="CAP">{input('cap_cliente')}</Campo>
-                  <Campo label="Città">{input('citta_cliente')}</Campo>
+                  <Campo label="Città"><CommittenteSelect campo="citta" maiuscolo obbligatorio={false} value={p.citta_cliente || ''} onChange={(v) => set('citta_cliente', v)} onScelta={localitaCliente} testId="preventivo-citta_cliente-input" placeholder="" /></Campo>
                 </div>
                 <div className="grid grid-cols-[6rem_1fr] gap-3">
                   <Campo label="Provincia">{input('provincia_cliente')}</Campo>

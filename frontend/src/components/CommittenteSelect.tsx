@@ -39,7 +39,9 @@ interface Props {
   placeholder?: string;
   campo?: Campo;
   onCitta?: (citta: string) => void;
+  onScelta?: (s: SuggerimentoMappa) => void;
   obbligatorio?: boolean;
+  maiuscolo?: boolean;
 }
 
 // Per indirizzo e città aggiunge i suggerimenti della mappa (prima quelli vicini a Torino)
@@ -62,7 +64,7 @@ const useMappa = (campo: Campo, testo: string, attivo: boolean) => {
   return risultati;
 };
 
-export const CommittenteSelect: React.FC<Props> = ({ value, onChange, testId, placeholder = 'Nome committente', campo = 'committente', onCitta, obbligatorio = true }) => {
+export const CommittenteSelect: React.FC<Props> = ({ value, onChange, testId, placeholder = 'Nome committente', campo = 'committente', onCitta, onScelta, obbligatorio = true, maiuscolo = false }) => {
   const [opzioni, setOpzioni] = useState<string[]>([]);
   const [aperto, setAperto] = useState(false);
   const [filtro, setFiltro] = useState('');
@@ -83,8 +85,10 @@ export const CommittenteSelect: React.FC<Props> = ({ value, onChange, testId, pl
   const visibili = filtro ? opzioni.filter((o) => o.toLowerCase().includes(filtro.toLowerCase())).slice(0, filtro.length >= 3 && (campo === 'indirizzo' || campo === 'citta') ? 5 : undefined) : opzioni;
   const mappa = useMappa(campo, filtro, aperto);
   const scegliMappa = (s: SuggerimentoMappa) => {
-    onChange(campo === 'indirizzo' ? conCivico(filtro, s.nome) : s.nome);
+    const v = campo === 'indirizzo' ? conCivico(filtro, s.nome) : s.nome;
+    onChange(maiuscolo ? v.toUpperCase() : v);
     if (campo === 'indirizzo' && s.citta) onCitta?.(s.citta);
+    onScelta?.(s);
     setAperto(false);
   };
 
@@ -94,10 +98,10 @@ export const CommittenteSelect: React.FC<Props> = ({ value, onChange, testId, pl
         type="text"
         required={obbligatorio}
         value={value}
-        onChange={(e) => { onChange(e.target.value); setFiltro(e.target.value); setAperto(true); }}
+        onChange={(e) => { onChange(maiuscolo ? e.target.value.toUpperCase() : e.target.value); setFiltro(e.target.value); setAperto(true); }}
         onFocus={() => { setFiltro(''); setAperto(true); }}
         placeholder={placeholder}
-        className="input w-full pr-9"
+        className={`input w-full pr-9 ${maiuscolo ? 'uppercase' : ''}`}
         autoComplete="off"
         data-testid={testId}
       />
@@ -131,7 +135,7 @@ export const CommittenteSelect: React.FC<Props> = ({ value, onChange, testId, pl
             <li key={o}>
               <button
                 type="button"
-                onClick={() => { onChange(o); setAperto(false); }}
+                onClick={() => { onChange(maiuscolo ? o.toUpperCase() : o); setAperto(false); }}
                 className={`block w-full px-3 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 ${o === value ? 'font-semibold' : ''}`}
               >
                 {o}
