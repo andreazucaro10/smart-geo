@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { caricaImpostazioni, useImpostazioni } from '../../services/impostazioni';
+import { TabelleMobili } from './TabelleMobili';
 
 // Applica colori, dimensione del testo e titolo scelti in Parametri
 const StileImpostazioni: React.FC = () => {
@@ -27,15 +28,16 @@ export const AppLayout: React.FC = () => {
 
   if (!pronto) {
     return (
-      <div className="flex h-screen items-center justify-center bg-ink-50">
+      <div className="flex h-[100dvh] items-center justify-center bg-ink-50">
         <div className="h-8 w-8 animate-spin rounded-full border-b-2 border-signal-500" />
       </div>
     );
   }
 
   return (
-    <div className="app-sfondo flex h-screen max-h-screen overflow-hidden bg-ink-50">
+    <div className="app-sfondo flex h-[100dvh] max-h-[100dvh] overflow-hidden bg-ink-50">
       <StileImpostazioni />
+      <TabelleMobili />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header onMenuClick={() => setSidebarOpen(true)} />

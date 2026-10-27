@@ -343,7 +343,8 @@
   }
   
   .modal {
-    @apply bg-white rounded-lg shadow-xl border border-ink-200 animate-scale-in;
+    @apply bg-white rounded-lg shadow-xl border border-ink-200 animate-scale-in overflow-y-auto;
+    max-height: calc(100dvh - 2rem);
   }
   
   .modal-header {
@@ -541,3 +542,37 @@
     linear-gradient(to bottom, var(--ink-200) 1px, transparent 1px);
   background-size: 22px 22px;
 }
+
+/* Telefono: finestre entro lo schermo visibile e tabelle pratiche a schede */
+@media (max-width: 767px) {
+  .max-h-\[90vh\], .max-h-\[95vh\], .max-h-\[85vh\] { max-height: calc(100dvh - 2rem) !important; }
+  .modal-overlay { padding: 0.5rem; }
+  .modal-header, .modal-body, .modal-footer { padding-left: 1rem; padding-right: 1rem; }
+
+  table.tabella-distesa, table.tabella-distesa tbody { display: block; width: 100%; min-height: 0 !important; }
+  table.tabella-distesa thead { display: block; }
+  table.tabella-distesa thead tr:first-child { display: none; }
+  table.tabella-distesa thead tr:last-child { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; }
+  table.tabella-distesa thead tr:last-child > th { display: block; padding: 0 !important; width: auto !important; min-width: 0 !important; }
+  table.tabella-distesa thead tr:last-child > th:empty { display: none; }
+  table.tabella-distesa thead tr:last-child > th[data-label]::before {
+    content: attr(data-label); display: block; font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-500); margin-bottom: 2px;
+  }
+  table.tabella-distesa tbody tr { display: block; }
+  table.tabella-distesa tbody tr.table-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem 0.75rem;
+    margin: 0.5rem; padding: 0.75rem; border: 1px solid var(--ink-200); border-radius: 0.75rem;
+  }
+  table.tabella-distesa tbody tr.table-row > td {
+    display: block; padding: 0.15rem 0 !important; width: auto !important; min-width: 0 !important;
+    max-width: none !important; white-space: normal !important; border: 0 !important; text-align: left !important;
+  }
+  table.tabella-distesa tbody tr.table-row > td[data-label]::before {
+    content: attr(data-label); display: block; font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-400); margin-bottom: 2px;
+  }
+  table.tabella-distesa tbody tr.table-row > td.campo-largo { grid-column: 1 / -1; }
+  table.tabella-distesa tbody tr > td[colspan] { display: block; }
+}
+
