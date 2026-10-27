@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, Save, User, Home, Plus, Trash2, Printer, PenTool } from 'lucide-react';
+import { X, Save, User, Home, Plus, Trash2, Printer, FileCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../services/supabase';
 import { calcolaTotali, normalizzaPreventivo, STATI_PREVENTIVO, type Preventivo } from '../../utils/preventivi';
@@ -174,7 +174,7 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
 
         <footer className="flex flex-wrap justify-end gap-2 border-t border-ink-100 px-6 py-4 dark:border-gray-700">
           <button onClick={onClose} className="btn btn-secondary" data-testid="preventivo-annulla">Annulla</button>
-          <button onClick={() => salva(true, true)} disabled={salvando} className="btn btn-secondary flex items-center gap-2" data-testid="preventivo-salva-pdf-firmato"><PenTool className="h-4 w-4" /> Salva e PDF firma digitale</button>
+          <button onClick={() => salva(true, true)} disabled={salvando} className="btn btn-secondary flex items-center gap-2" data-testid="preventivo-salva-pdf-firmato"><FileCheck className="h-4 w-4" /> Salva e PDF firma digitale</button>
           <button onClick={() => salva(true, false)} disabled={salvando} className="btn btn-secondary flex items-center gap-2" data-testid="preventivo-salva-pdf-da-firmare"><Printer className="h-4 w-4" /> Salva e PDF firma a mano</button>
           <button onClick={() => salva()} disabled={salvando} className="btn btn-primary flex items-center gap-2" data-testid="preventivo-salva"><Save className="h-4 w-4" /> Salva</button>
         </footer>
