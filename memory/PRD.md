@@ -148,6 +148,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 
 - 2026-10-27: Two PDF download variants for quotes. "PDF firmato" prints "F.to digitalmente" and the professional's name with no signature line. "PDF da firmare" prints only the professional's signature line. Both are available in the list and in the form (Salva e PDF firmato / Salva e PDF da firmare). The action buttons in the list now wrap so they fit the screen.
 - 2026-10-27: PDF spacing between the bold service title and "consistente in:" is now uniform for every service. The width is measured without kerning, the old accent workaround is removed, and extra spaces in the title are trimmed. Titles that are too long now wrap onto a second line instead of running past the page margin.
+- 2026-10-27: Quote list actions now sit on one horizontal row, in order: Modifica (icon), PDF firma digitale, PDF firma a mano, Duplica (icon), Elimina (icon). The form buttons use the same names. In the form editor, notes that follow a note ending with ":" appear as indented sub-items a), b), c), d), matching the PDF.
+
 
 
 ## Prioritized backlog

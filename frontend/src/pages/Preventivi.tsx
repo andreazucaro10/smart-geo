@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Settings, Plus, Pencil, Trash2, Download, CopyPlus, Search, X, PenLine } from 'lucide-react';
+import { Settings, Plus, Pencil, Trash2, CopyPlus, Search, X, PenLine, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
@@ -103,16 +103,16 @@ export const Preventivi: React.FC = () => {
                     <StatoPreventivoStepper valore={p.stato} onChange={(s) => cambiaStato(p, s)} testId={`preventivo-stato-${p.id}`} />
                   </td>
                   <td className="whitespace-nowrap px-6 py-3 text-right">
-                    <div className="ml-auto flex max-w-[17rem] flex-wrap justify-end gap-1.5">
+                    <div className="flex items-center justify-end gap-1.5">
                       {[
-                        { azione: () => setAperto(p), label: 'Modifica', Icona: Pencil, id: 'modifica', stile: 'border-blue-200 text-blue-700 hover:bg-blue-50' },
-                        { azione: () => esportaPreventivoPdf(p, true), label: 'PDF firmato', Icona: Download, id: 'pdf-firmato', stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
-                        { azione: () => esportaPreventivoPdf(p, false), label: 'PDF da firmare', Icona: PenLine, id: 'pdf-da-firmare', stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
-                        { azione: () => nuovo(p), label: 'Duplica', Icona: CopyPlus, id: 'duplica', stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
-                        { azione: () => elimina(p), label: 'Elimina', Icona: Trash2, id: 'elimina', stile: 'border-red-200 text-red-600 hover:bg-red-50' },
-                      ].map(({ azione, label, Icona, id, stile }) => (
-                        <button key={id} onClick={azione} title={`${label} preventivo`} className={`inline-flex items-center gap-1.5 rounded-md border bg-white px-2.5 py-1.5 text-xs font-semibold transition-colors dark:bg-gray-800 ${stile}`} data-testid={`preventivo-${id}-${p.id}`}>
-                          <Icona className="h-4 w-4" /> {label}
+                        { azione: () => setAperto(p), label: 'Modifica', Icona: Pencil, id: 'modifica', icona: true, stile: 'border-blue-200 text-blue-700 hover:bg-blue-50' },
+                        { azione: () => esportaPreventivoPdf(p, true), label: 'PDF firma digitale', Icona: ShieldCheck, id: 'pdf-firmato', stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
+                        { azione: () => esportaPreventivoPdf(p, false), label: 'PDF firma a mano', Icona: PenLine, id: 'pdf-da-firmare', stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
+                        { azione: () => nuovo(p), label: 'Duplica', Icona: CopyPlus, id: 'duplica', icona: true, stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
+                        { azione: () => elimina(p), label: 'Elimina', Icona: Trash2, id: 'elimina', icona: true, stile: 'border-red-200 text-red-600 hover:bg-red-50' },
+                      ].map(({ azione, label, Icona, id, icona, stile }) => (
+                        <button key={id} onClick={azione} title={label} aria-label={label} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border bg-white px-2.5 py-1.5 text-xs font-semibold transition-colors dark:bg-gray-800 ${stile}`} data-testid={`preventivo-${id}-${p.id}`}>
+                          <Icona className="h-4 w-4" /> {!icona && label}
                         </button>
                       ))}
                     </div>
