@@ -30,7 +30,7 @@ const caricaLogo = async () => {
 
 const NERO: [number, number, number] = [0, 0, 0];
 // Helvetica standard non ha apostrofi tipografici
-const pulisci = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, '...').replace(/(\d)[ \u00a0]€/g, '$1  €');
+const pulisci = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, '...').replace(/(\d)[ \u00a0]+€/g, '$1 €').replace(/€[ \u00a0]+/g, '€ ');
 const W = 210;
 const M = 16;
 const FONDO = 262;
