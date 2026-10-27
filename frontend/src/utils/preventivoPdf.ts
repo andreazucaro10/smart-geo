@@ -62,7 +62,7 @@ export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false)
   };
 
   // Intestazione come nel modello dello studio: solo nella prima pagina
-  if (logo) doc.addImage(logo, 'PNG', 87.8, 4.6, 34.2, 32.7);
+  if (logo) doc.addImage(logo, 'PNG', 87.8, 4.6, 34.2, 32.7, 'logo', 'FAST');
   doc.setDrawColor(...NERO).setLineWidth(0.09).line(M, 44.7, W - M, 44.7);
 
   doc.setFontSize(10).setTextColor(...NERO).text(`${STUDIO.luogo}, l\u00ec ${dataLunga(p.data)}`, M, 57);

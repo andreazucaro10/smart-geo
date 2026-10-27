@@ -152,6 +152,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-27: All quote list actions are icon-only with tooltips. The two PDF buttons are "PDF con firma digitale" (shield icon) and "PDF da firmare a mano" (signature icon). In the conditions editor, "Aggiungi condizione" and "Aggiungi sottovoce" add rows, an arrow button switches a row between main condition and sub-item, drag and drop reorders rows, and long rows expand on focus. Sub-items are stored with a "- " prefix, and older quotes are converted automatically.
 - 2026-10-27: In the PDF, the gap between an amount and "€" now looks the same as the gap after it (in Chrome/pdfium viewers the € glyph sat too close to the number). PDF button icons changed: digital signature uses a pen, hand signature uses a printer, in both the list and the form.
 - 2026-10-27: The euro sign in the PDF has exactly one space before and one after ("516,00 € per"). The previous double space was removed, and the PDF also collapses any extra spaces around €. The digital signature button now uses a document-with-check icon (FileCheck), so it is distinct from the Modifica pencil.
+- 2026-10-27: Quote PDF header logo replaced with the customer's higher-resolution "logo con nome" file (1240x1186 instead of 620x593), at the same size on the page. It is embedded with compression so the PDF stays around 290 KB.
+
 
 
 
