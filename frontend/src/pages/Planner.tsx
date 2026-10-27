@@ -4,7 +4,10 @@ import {
   ChevronLeft, 
   ChevronRight, 
   Trash2,
-  X
+  X,
+  Columns3,
+  LayoutGrid,
+  Forward
 } from 'lucide-react';
 import {
   DndContext,
@@ -133,7 +136,7 @@ interface DraggableTaskProps {
   onDelete: (taskId: number) => void;
 }
 
-const DraggableTask: React.FC<DraggableTaskProps> = ({ task, category, onEdit, onDelete }: DraggableTaskProps) => {
+const DraggableTask: React.FC<DraggableTaskProps & { mostraCategoria?: boolean }> = ({ task, category, onEdit, onDelete, mostraCategoria }) => {
   const isMobile = useIsMobile();
   const {
     attributes,
@@ -172,8 +175,8 @@ const DraggableTask: React.FC<DraggableTaskProps> = ({ task, category, onEdit, o
       }}
 
       className={`
-        group bg-white dark:bg-gray-800 rounded-lg mb-1 shadow-sm border border-gray-200 dark:border-gray-700
-        cursor-grab active:cursor-grabbing hover:shadow-md transition-all duration-200 text-xs
+        group bg-white dark:bg-gray-800 rounded-md mb-1 border border-ink-100 dark:border-gray-700
+        cursor-grab active:cursor-grabbing hover:border-ink-300 hover:shadow-sm transition-[box-shadow,border-color] duration-200 text-xs
         ${isDragging ? 'opacity-50 rotate-1 scale-105' : ''}
         relative overflow-hidden touch-manipulation select-none
       `}
@@ -186,6 +189,9 @@ const DraggableTask: React.FC<DraggableTaskProps> = ({ task, category, onEdit, o
       
       <div className="flex items-start justify-between p-2 pl-3">
         <div className="flex-1 min-w-0 pr-2">
+          {mostraCategoria && (
+            <span className="mb-0.5 block text-[9px] font-semibold uppercase tracking-wider" style={{ color: category.color }} data-testid={`planner-task-categoria-${task.id}`}>{category.name}</span>
+          )}
           <p className="font-medium text-gray-900 dark:text-white text-xs leading-relaxed break-words select-none">
             {task.description}
           </p>
@@ -254,9 +260,10 @@ interface GridCellProps {
   onEdit: (task: PlannerTask) => void;
   onDelete: (taskId: number) => void;
   compatta?: boolean;
+  oggi?: boolean;
 }
 
-const GridCell: React.FC<GridCellProps> = ({ category, day, tasks, onEdit, onDelete, compatta }: GridCellProps) => {
+const GridCell: React.FC<GridCellProps> = ({ category, day, tasks, onEdit, onDelete, compatta, oggi }: GridCellProps) => {
   const { setNodeRef, isOver, active } = useDroppable({
     id: `${category.id}-${day}`,
   });
@@ -268,13 +275,11 @@ const GridCell: React.FC<GridCellProps> = ({ category, day, tasks, onEdit, onDel
     <div 
       ref={setNodeRef}
       className={`
-        group p-2 border border-gray-200 dark:border-gray-700 transition-all duration-200
-        bg-white dark:bg-gray-800 relative flex flex-col
-        ${isOver && canDrop ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-300 dark:border-blue-600 border-2' : ''}
-        ${canDrop && !isOver ? 'border-dashed border-gray-400 dark:border-gray-500' : ''}
-        min-h-[64px] md:min-h-[120px]
+        group p-2 border-b border-r border-ink-100 dark:border-gray-700 transition-colors duration-200
+        relative flex flex-col
+        ${isOver && canDrop ? 'bg-blue-50 dark:bg-blue-900/20 ring-2 ring-inset ring-blue-300' : oggi ? 'bg-amber-50/40 dark:bg-gray-800' : 'bg-white dark:bg-gray-800'}
       `}
-      style={{ minHeight: compatta ? Math.max(64, tasks.length * 45 + 48) + 'px' : Math.max(120, tasks.length * 45 + 60) + 'px' }}
+      style={{ minHeight: compatta ? Math.max(64, tasks.length * 45 + 48) + 'px' : Math.max(84, tasks.length * 45 + 44) + 'px' }}
     >
       {/* Bottone + per aggiungere task */}
       <button
@@ -316,6 +321,62 @@ const GridCell: React.FC<GridCellProps> = ({ category, day, tasks, onEdit, onDel
           )}
         </div>
       </SortableContext>
+    </div>
+  );
+};
+
+// Vista per giorno: una colonna per giorno, le task portano l'etichetta della categoria
+const DayColumn: React.FC<{ day: typeof DAYS_OF_WEEK[number]; date: Date; oggi: boolean; tasks: PlannerTask[]; categories: PlannerCategory[]; onEdit: (t: PlannerTask) => void; onDelete: (id: number) => void; onAdd: () => void }> = ({ day, date, oggi, tasks, categories, onEdit, onDelete, onAdd }) => {
+  const { setNodeRef, isOver, active } = useDroppable({ id: `day-${day.key}` });
+  return (
+    <div ref={setNodeRef} className={`flex min-h-[460px] flex-col border-r border-ink-100 last:border-r-0 dark:border-gray-700 ${isOver && active ? 'bg-blue-50 dark:bg-blue-900/20' : oggi ? 'bg-amber-50/40 dark:bg-gray-800' : 'bg-white dark:bg-gray-800'}`} data-testid={`planner-colonna-${day.key}`}>
+      <IntestazioneGiorno day={day} date={date} oggi={oggi} conteggio={tasks.length} />
+      <SortableContext items={tasks.map(t => t.id.toString())} strategy={verticalListSortingStrategy}>
+        <div className="flex-1 space-y-1 p-2">
+          {tasks.map((task) => (
+            <DraggableTask key={task.id} task={task} category={categories.find(c => c.id === task.category) || categories[0]} onEdit={onEdit} onDelete={onDelete} mostraCategoria />
+          ))}
+        </div>
+      </SortableContext>
+      <button onClick={onAdd} className="mx-2 mb-2 flex items-center justify-center gap-1 rounded-md border border-dashed border-ink-200 py-1.5 text-xs font-medium text-ink-400 transition-colors hover:border-ink-400 hover:text-ink-700 dark:border-gray-600" data-testid={`planner-aggiungi-${day.key}`}>
+        <Plus className="h-3.5 w-3.5" /> Aggiungi
+      </button>
+    </div>
+  );
+};
+
+const IntestazioneGiorno: React.FC<{ day: typeof DAYS_OF_WEEK[number]; date: Date; oggi: boolean; conteggio: number }> = ({ day, date, oggi, conteggio }) => (
+  <div className={`flex items-center justify-between border-b border-ink-100 px-3 py-2.5 dark:border-gray-700 ${oggi ? 'bg-ink-900 text-white' : 'bg-ink-50 text-ink-700 dark:bg-gray-700 dark:text-gray-200'}`}>
+    <div className="flex items-baseline gap-2">
+      <span className="text-xl font-bold tabular-nums leading-none">{date.getDate()}</span>
+      <span className="text-[11px] font-semibold uppercase tracking-wider">{day.label}</span>
+    </div>
+    {conteggio > 0 && <span className={`rounded-full px-1.5 text-[10px] font-semibold tabular-nums ${oggi ? 'bg-white/20' : 'bg-white text-ink-500 dark:bg-gray-800'}`}>{conteggio}</span>}
+  </div>
+);
+
+// Riepilogo: totale settimana, task per categoria e giorno più carico
+const RiepilogoSettimana: React.FC<{ tasks: PlannerTask[]; categories: PlannerCategory[] }> = ({ tasks, categories }) => {
+  const perGiorno = DAYS_OF_WEEK.map(d => ({ d, n: tasks.filter(t => t.day === d.key).length }));
+  const carico = perGiorno.reduce((a, b) => (b.n > a.n ? b : a), perGiorno[0]);
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-ink-100 px-5 py-3 dark:border-gray-700" data-testid="planner-riepilogo">
+      <div className="flex items-baseline gap-2" data-testid="planner-riepilogo-totale">
+        <span className="text-2xl font-bold tabular-nums text-ink-900 dark:text-white">{tasks.length}</span>
+        <span className="text-xs font-semibold uppercase tracking-wider text-ink-500">attività in settimana</span>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {categories.map(c => (
+          <span key={c.id} className="inline-flex items-center gap-1.5 rounded-full border border-ink-100 px-2.5 py-1 text-xs text-ink-700 dark:border-gray-700 dark:text-gray-300" data-testid={`planner-riepilogo-categoria-${c.id}`}>
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: c.color }} />
+            {c.name}
+            <span className="font-semibold tabular-nums text-ink-900 dark:text-white">{tasks.filter(t => t.category === c.id).length}</span>
+          </span>
+        ))}
+      </div>
+      {carico.n > 0 && (
+        <span className="ml-auto text-xs text-ink-500" data-testid="planner-riepilogo-carico">Giorno più impegnato: <strong className="text-ink-800 dark:text-gray-100">{carico.d.label}</strong> ({carico.n})</span>
+      )}
     </div>
   );
 };
@@ -391,6 +452,12 @@ export const Planner: React.FC = () => {
   );
   const isMobile = useIsMobile();
   const [giornoMobile, setGiornoMobile] = useState(giornoDiOggi);
+  const [vista, setVista] = useState<'giorni' | 'categorie'>(() => (localStorage.getItem('agenda-vista') === 'categorie' ? 'categorie' : 'giorni'));
+  const cambiaVista = (v: 'giorni' | 'categorie') => {
+    setVista(v);
+    localStorage.setItem('agenda-vista', v);
+  };
+  const [spostando, setSpostando] = useState(false);
 
   // Carica categorie dal database
   const loadCategories = async () => {
@@ -553,10 +620,13 @@ export const Planner: React.FC = () => {
     const activeId = Number(active.id);
     const overId = over.id as string;
 
-    // Smartphone: rilascio su una linguetta giorno
-    if (overId.startsWith('daychip-')) {
-      const nuovoGiorno = overId.replace('daychip-', '');
-      const task = tasks.find(t => t.id === activeId);
+    // Vista per giorno: rilascio su un'altra task sposta solo il giorno (la categoria resta)
+    const overTaskGiorni = vista === 'giorni' && !isMobile && !overId.includes('-') ? tasks.find(t => t.id === Number(overId)) : undefined;
+    const taskAttiva = tasks.find(t => t.id === activeId);
+    const versoGiorno = overId.startsWith('daychip-') || overId.startsWith('day-') || (overTaskGiorni && taskAttiva && (overTaskGiorni.day !== taskAttiva.day || overTaskGiorni.category !== taskAttiva.category));
+    if (versoGiorno) {
+      const nuovoGiorno = overTaskGiorni ? overTaskGiorni.day : overId.replace(/^(daychip|day)-/, '');
+      const task = taskAttiva;
       if (task && task.day !== nuovoGiorno) {
         const posizioni = tasks.filter(t => t.category === task.category && t.day === nuovoGiorno).map(t => t.order_position);
         const nextPosition = posizioni.length ? Math.max(...posizioni) + 1 : 0;
@@ -868,6 +938,52 @@ export const Planner: React.FC = () => {
     }
   };
 
+  // Porta tutte le attività rimaste in questa settimana alla successiva (stesso giorno e categoria, in coda)
+  const spostaAllaSettimanaDopo = async () => {
+    if (!tasks.length || !confirm(`Spostare le ${tasks.length} attività rimaste alla settimana successiva?`)) return;
+    setSpostando(true);
+    try {
+      const dopo = new Date(currentWeekStart);
+      dopo.setDate(dopo.getDate() + 7);
+      const dopoStr = formatDateLocal(dopo);
+      const { data: esistenti, error } = await supabase.from('planner_tasks').select('category, day, order_position').eq('user_id', user?.id).eq('week_start_date', dopoStr);
+      if (error) throw error;
+      const prossima: Record<string, number> = {};
+      (esistenti || []).forEach(t => {
+        const k = `${t.category}-${t.day}`;
+        prossima[k] = Math.max(prossima[k] ?? 0, t.order_position + 1);
+      });
+      const ordinate = [...tasks].sort((a, b) => a.order_position - b.order_position);
+      const risultati = await Promise.all(ordinate.map(t => {
+        const k = `${t.category}-${t.day}`;
+        const pos = prossima[k] ?? 0;
+        prossima[k] = pos + 1;
+        return supabase.from('planner_tasks').update({ week_start_date: dopoStr, order_position: pos }).eq('id', t.id);
+      }));
+      if (risultati.some(r => r.error)) throw risultati.find(r => r.error)!.error;
+      toast.success(`${ordinate.length} attività spostate alla settimana successiva`);
+      setCurrentWeekStart(dopo);
+    } catch (error) {
+      console.error('Errore spostamento settimana:', error);
+      toast.error('Errore nello spostamento delle attività');
+      loadTasks();
+    } finally {
+      setSpostando(false);
+    }
+  };
+
+  const dataGiorno = (i: number) => {
+    const d = new Date(currentWeekStart);
+    d.setDate(currentWeekStart.getDate() + i);
+    return d;
+  };
+  const oggiStr = formatDateLocal(new Date());
+  const tasksDelGiorno = (day: string) => tasks.filter(t => t.day === day).sort((a, b) => {
+    const ca = categories.findIndex(c => c.id === a.category);
+    const cb = categories.findIndex(c => c.id === b.category);
+    return ca - cb || a.order_position - b.order_position;
+  });
+
   // Navigazione settimana
   const navigateWeek = (direction: 'prev' | 'next') => {
     setCurrentWeekStart(prev => {
@@ -908,22 +1024,38 @@ export const Planner: React.FC = () => {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Planner</h1>
-          <p className="text-gray-600 dark:text-gray-300">Gestione settimanale delle attività</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Agenda settimanale</h1>
+          <p className="text-gray-600 dark:text-gray-300">Organizza le attività della settimana</p>
         </div>
-        <button
-          onClick={handleAddTask}
-          className="btn btn-primary flex items-center gap-2"
-          disabled={categories.length === 0}
-        >
-          <Plus className="w-4 h-4" />
-          Aggiungi task
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {!isMobile && (
+            <div className="inline-flex rounded-lg border border-ink-200 bg-white p-0.5 dark:border-gray-600 dark:bg-gray-800" data-testid="planner-vista-switch">
+              {([['giorni', 'Per giorno', Columns3], ['categorie', 'Per categoria', LayoutGrid]] as const).map(([v, label, Icona]) => (
+                <button key={v} onClick={() => cambiaVista(v)} className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${vista === v ? 'bg-ink-900 text-white' : 'text-ink-600 hover:text-ink-900 dark:text-gray-300'}`} data-testid={`planner-vista-${v}`}>
+                  <Icona className="h-3.5 w-3.5" /> {label}
+                </button>
+              ))}
+            </div>
+          )}
+          <button onClick={spostaAllaSettimanaDopo} disabled={!tasks.length || spostando} className="btn btn-secondary flex items-center gap-2 disabled:opacity-50" data-testid="planner-sposta-settimana" title="Porta le attività rimaste alla settimana successiva">
+            <Forward className="w-4 h-4" />
+            {spostando ? 'Spostamento…' : 'Sposta alla settimana dopo'}
+          </button>
+          <button
+            onClick={handleAddTask}
+            className="btn btn-primary flex items-center gap-2"
+            disabled={categories.length === 0}
+            data-testid="planner-aggiungi-task"
+          >
+            <Plus className="w-4 h-4" />
+            Nuova attività
+          </button>
+        </div>
       </div>
 
       {/* Controlli settimana */}
-      <div className="card">
-        <div className="flex items-center justify-between mb-4">
+      <div className="card overflow-hidden p-0">
+        <div className="flex items-center justify-between border-b border-ink-100 px-4 py-3 dark:border-gray-700">
           <button
             onClick={() => navigateWeek('prev')}
             className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
@@ -937,9 +1069,10 @@ export const Planner: React.FC = () => {
             </h2>
             <button
               onClick={goToCurrentWeek}
-              className="px-3 py-1 text-sm bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors"
+              className="rounded-md border border-ink-200 px-3 py-1 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
+              data-testid="planner-oggi"
             >
-              Oggi
+              Settimana corrente
             </button>
           </div>
           
@@ -950,6 +1083,8 @@ export const Planner: React.FC = () => {
             <ChevronRight className="w-5 h-5 text-gray-600 dark:text-gray-400" />
           </button>
         </div>
+
+        {categories.length > 0 && <RiepilogoSettimana tasks={tasks} categories={categories} />}
 
         {categories.length === 0 ? (
           <div className="text-center py-8">
@@ -983,7 +1118,7 @@ export const Planner: React.FC = () => {
               {/* Griglia planner */}
               {/* Smartphone: un giorno alla volta */}
               {isMobile ? (
-                <div data-testid="planner-vista-mobile">
+                <div data-testid="planner-vista-mobile" className="p-3">
                   <div className="sticky top-0 z-30 -mx-1 mb-3 flex gap-1 bg-white px-1 pb-2 dark:bg-gray-800">
                     {DAYS_OF_WEEK.map((day, i) => {
                       const data = new Date(currentWeekStart);
@@ -1021,40 +1156,41 @@ export const Planner: React.FC = () => {
                     ))}
                   </div>
                 </div>
+              ) : vista === 'giorni' ? (
+                <div className="overflow-x-auto" data-testid="planner-vista-giorni">
+                  <div className="grid min-w-[900px] grid-cols-6">
+                    {DAYS_OF_WEEK.map((day, i) => (
+                      <DayColumn key={day.key} day={day} date={dataGiorno(i)} oggi={formatDateLocal(dataGiorno(i)) === oggiStr} tasks={tasksDelGiorno(day.key)} categories={categories}
+                        onEdit={handleEditTask} onDelete={handleDeleteTask} onAdd={() => handleAddTaskToCell(categories[0].id, day.key)} />
+                    ))}
+                  </div>
+                </div>
               ) : (
-              <div className="overflow-x-auto" style={{ minHeight: '600px' }}>
-                <div className="min-w-[800px]">
+              <div className="overflow-x-auto" data-testid="planner-vista-categorie">
+                <div className="min-w-[900px]">
                 {/* Header giorni */}
-                <div className="grid grid-cols-7 gap-0">
-                  <div className="p-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 font-medium text-gray-700 dark:text-gray-300">
+                <div className="grid grid-cols-[11rem_repeat(6,minmax(0,1fr))]">
+                  <div className="border-b border-r border-ink-100 bg-ink-50 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-ink-500 dark:border-gray-700 dark:bg-gray-700">
                     Categoria
                   </div>
-                  {DAYS_OF_WEEK.map((day) => (
-                    <div key={day.key} className="p-3 text-center bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 font-medium text-gray-700 dark:text-gray-300">
-                      <div className="hidden sm:block">{day.label}</div>
-                      <div className="sm:hidden">{day.short}</div>
-                    </div>
+                  {DAYS_OF_WEEK.map((day, i) => (
+                    <IntestazioneGiorno key={day.key} day={day} date={dataGiorno(i)} oggi={formatDateLocal(dataGiorno(i)) === oggiStr} conteggio={tasks.filter(t => t.day === day.key).length} />
                   ))}
                 </div>
 
                 {/* Righe categorie */}
                 {categories.map((category) => (
-                  <div key={category.id} className="grid grid-cols-7 gap-0">
+                  <div key={category.id} className="grid grid-cols-[11rem_repeat(6,minmax(0,1fr))]" data-testid={`planner-riga-${category.id}`}>
                     {/* Nome categoria */}
-                    <div className="p-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 flex items-center">
-                      <div className="flex items-center gap-2">
-                        <div 
-                          className="w-3 h-3 rounded-full flex-shrink-0" 
-                          style={{ backgroundColor: category.color }}
-                        ></div>
-                        <span className="font-medium text-gray-900 dark:text-white text-sm">
-                          {category.name}
-                        </span>
-                      </div>
+                    <div className="flex items-center gap-2 border-b border-r border-ink-100 bg-ink-50/60 px-3 py-2 dark:border-gray-700 dark:bg-gray-700" style={{ boxShadow: `inset 3px 0 0 ${category.color}` }}>
+                      <span className="text-xs font-semibold uppercase tracking-wider text-ink-800 dark:text-white">
+                        {category.name}
+                      </span>
+                      <span className="ml-auto text-[10px] font-semibold tabular-nums text-ink-400">{tasks.filter(t => t.category === category.id).length || ''}</span>
                     </div>
                     
                     {/* Celle giorni */}
-                    {DAYS_OF_WEEK.map((day) => (
+                    {DAYS_OF_WEEK.map((day, i) => (
                       <GridCell
                         key={`${category.slug}-${day.key}`}
                         category={category}
@@ -1062,6 +1198,7 @@ export const Planner: React.FC = () => {
                         tasks={getTasksForCategoryAndDay(category.id, day.key)}
                         onEdit={handleEditTask}
                         onDelete={handleDeleteTask}
+                        oggi={formatDateLocal(dataGiorno(i)) === oggiStr}
                       />
                     ))}
                   </div>
@@ -1079,6 +1216,7 @@ export const Planner: React.FC = () => {
                     category={categories.find(c => c.id === activeTask.category) || categories[0]}
                     onEdit={() => {}}
                     onDelete={() => {}}
+                    mostraCategoria={vista === 'giorni'}
                   />
                 </div>
               ) : null}
@@ -1093,7 +1231,7 @@ export const Planner: React.FC = () => {
           <div className="bg-white dark:bg-gray-800 rounded-lg w-full max-w-md">
             <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
               <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                {editingTask ? 'Modifica Task' : 'Nuova Task'}
+                {editingTask ? 'Modifica attività' : 'Nuova attività'}
               </h3>
               <button
                 onClick={() => setShowModal(false)}
