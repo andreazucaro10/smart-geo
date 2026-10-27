@@ -58,10 +58,10 @@ export const NOTE_PREDEFINITE = [
   'suddetto preventivo di spesa ha una validità temporanea pari a trenta giorni;',
   'sono previsti un acconto pari al 50 % ed un saldo a conclusione delle prestazioni;',
   'dal presente preventivo di spesa sono da intendersi esclusi:',
-  'sanzione amministrativa minima pari a 516,00 € per opere riconducibili ad abusi (soggetta ad eventuale conguaglio a seguito di istruttoria);',
-  'sanzione amministrativa pari a 1.000,00 € per opere riconducibili ad abusi;',
-  'possibili richieste aggiuntive da parte degli enti preposti che non siano imputabili alla parte;',
-  'particolari prestazioni professionali non elencate.',
+  '- sanzione amministrativa minima pari a 516,00 € per opere riconducibili ad abusi (soggetta ad eventuale conguaglio a seguito di istruttoria);',
+  '- sanzione amministrativa pari a 1.000,00 € per opere riconducibili ad abusi;',
+  '- possibili richieste aggiuntive da parte degli enti preposti che non siano imputabili alla parte;',
+  '- particolari prestazioni professionali non elencate.',
 ].join('\n');
 
 const n = (v: unknown) => Number(v) || 0;
@@ -90,13 +90,19 @@ export const prossimoNumero = async (userId: string, anno: number) => {
 
 const RIGHE_SPESE_DEFAULT = [['comune', 6], ['catasto', 4], ['varie', 6]] as const;
 
-// Garantisce le righe spese minime per categoria e le note senza trattino iniziale
+// Sottovoci delle note marcate con "- "; le note vecchie senza marcatori: sottovoci dopo una riga con ":"
 export const normalizzaPreventivo = (p: Preventivo): Preventivo => {
   const spese = [...(p.spese_interne || [])];
   RIGHE_SPESE_DEFAULT.forEach(([categoria, n]) => {
     for (let i = spese.filter((s) => s.categoria === categoria).length; i < n; i++) spese.push({ categoria, descrizione: '', importo: 0 });
   });
-  const note = (p.note || NOTE_PREDEFINITE).split('\n').map((r) => r.replace(/^\s*-\s*/, '')).join('\n');
+  const righe = (p.note || NOTE_PREDEFINITE).split('\n');
+  let dopoDuePunti = false;
+  const note = righe.some((r) => /^\s*-/.test(r)) ? righe.join('\n') : righe.map((r) => {
+    const sotto = dopoDuePunti;
+    if (r.trim().endsWith(':')) dopoDuePunti = true;
+    return sotto && r.trim() ? `- ${r.trim()}` : r;
+  }).join('\n');
   return { ...p, spese_interne: spese, note };
 };
 

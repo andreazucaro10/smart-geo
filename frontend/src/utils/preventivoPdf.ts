@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { calcolaTotali, type Preventivo } from './preventivi';
+import { calcolaTotali, normalizzaPreventivo, type Preventivo } from './preventivi';
 import { nomeFilePreventivo, oggettoAutomatico, salutoAutomatico, soggetti } from './saluto';
 
 export const STUDIO = {
@@ -155,10 +155,8 @@ export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false)
   y += 15;
 
   doc.setFont('helvetica', 'italic').setFontSize(8.8);
-  let sottoVoci = false;
-  const note = p.note.split('\n').map((r) => r.trim()).filter(Boolean).map((r) => {
-    const sotto = r.startsWith('-') || sottoVoci;
-    if (!sotto && r.endsWith(':')) sottoVoci = true;
+  const note = normalizzaPreventivo(p).note.split('\n').map((r) => r.trim()).filter((r) => r.replace(/^-\s*/, '')).map((r) => {
+    const sotto = r.startsWith('-');
     const x = sotto ? M + 18 : M + 8;
     return { sotto, x, righe: doc.splitTextToSize(sotto ? r.replace(/^-\s*/, '') : r, W - M - x) as string[] };
   });

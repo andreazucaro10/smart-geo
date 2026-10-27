@@ -138,8 +138,8 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
             <div>
-              <span className="mb-1 block text-xs font-medium text-ink-600 dark:text-gray-300">Note e condizioni (compaiono nel PDF; le righe dopo una nota che finisce con ":" sono sotto-voci)</span>
-              <RigheEditor value={p.note} onChange={(v) => set('note', v)} testId="preventivo-note" placeholder="nota" aggiungi="Aggiungi nota" sottovoci />
+              <span className="mb-1 block text-xs font-medium text-ink-600 dark:text-gray-300">Note e condizioni (compaiono nel PDF; trascina per riordinare, usa la freccia per trasformare una condizione in sottovoce)</span>
+              <RigheEditor value={p.note} onChange={(v) => set('note', v)} testId="preventivo-note" placeholder="nota" aggiungi="Aggiungi condizione" sottovoci />
             </div>
             <div className="rounded-xl bg-ink-50 p-4 text-sm dark:bg-gray-700/50" data-testid="preventivo-riepilogo">
               <div className="flex items-center justify-between py-1 text-ink-600 dark:text-gray-300"><span>Onorario</span><span className="tabular-nums">{euro(t.onorarioLordo)}</span></div>
