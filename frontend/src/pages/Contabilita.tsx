@@ -348,7 +348,7 @@ setTutteFatture(sortedData);
  const fatturatoBase = onorarioNum + speseNum + cassaGeometri;
  const bolli = fatturatoBase > 77.47 ? 2.00 : 0;
  
- const tasse = (onorarioNum + bolli) * 0.78 * parametroTasse;
+ const tasse = (onorarioNum + bolli) * 0.78 * aliquotaTasse(Number(formData.anno));
  const fatturato = onorarioNum + speseNum + bolli + cassaGeometri;
  const guadagnoNetto = fatturato - tasse - cassaGeometri - bolli - speseNum;
 
@@ -458,17 +458,12 @@ setTutteFatture(sortedData);
  const calculatedValues = calculateValuesWithPercent(formData.onorario, formData.spese, percentualeTasse);
  setFormData(prev => ({ ...prev, ...calculatedValues }));
 
- // Determina il numero fattura: usa quello inserito dall'utente se presente, altrimenti auto-genera
+ // Nuova fattura: numero sempre automatico; in modifica resta quello della fattura
  const isEditing = !!editingId;
- const userInsertedNumber = formData.numeroFattura ? formData.numeroFattura.toString() : null;
  let numeroFattura: string;
 
  if (isEditing) {
  numeroFattura = formData.numeroFattura.toString();
- console.log('[DEBUG FATTURA] Modifica - Numero:', numeroFattura, 'Anno:', formData.anno);
- } else if (userInsertedNumber) {
- numeroFattura = userInsertedNumber;
- console.log('[DEBUG FATTURA] Inserimento manuale - Numero:', numeroFattura, 'Anno:', formData.anno);
  } else {
  const autoNumber = await getNextNumeroFattura(formData.anno);
  numeroFattura = autoNumber.toString();
@@ -997,10 +992,12 @@ setTutteFatture(sortedData);
  </label>
  <input
  type="text"
- value={formData.numeroFattura}
+ value={editingId ? formData.numeroFattura : ''}
  onChange={(e) => handleFormChange('numeroFattura', e.target.value)}
- placeholder="Numero generato automaticamente al salvataggio"
- className="input"
+ placeholder="Assegnato automaticamente al salvataggio"
+ readOnly={!editingId}
+ className={`input ${editingId ? '' : 'cursor-not-allowed bg-ink-50 text-ink-400'}`}
+ data-testid="fattura-numero"
  />
  </div>
 
@@ -1077,7 +1074,7 @@ setTutteFatture(sortedData);
  readOnly
  />
  <p className="text-xs text-ink-500 mt-1">
- (Onorario + bolli) × 0,78 × {(parametroTasse * 100).toFixed(0)}%
+ (Onorario + bolli) × 0,78 × {(aliquotaTasse(Number(formData.anno)) * 100).toFixed(0)}%
  </p>
  </div>
 

@@ -268,6 +268,9 @@ export const Rubrica: React.FC = () => {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Rubrica contatti</h1>
           <p className="text-gray-600 dark:text-gray-300">Proprietari, committenti e riferimenti dello studio</p>
+          <span className="mt-2 inline-flex items-baseline gap-1.5 rounded-full border border-ink-200 bg-white px-3 py-1 text-xs text-ink-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300" data-testid="rubrica-contatore">
+            <strong className="text-sm tabular-nums text-ink-900 dark:text-white">{contatti.length}</strong> {contatti.length === 1 ? 'contatto' : 'contatti'}{searchTerm ? ' trovati' : ' in rubrica'}
+          </span>
         </div>
         <div className="flex items-center gap-2">
           <button

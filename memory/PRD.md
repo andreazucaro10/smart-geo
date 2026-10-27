@@ -182,6 +182,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
   - The changed rows are backed up in /app/memory/backup_pratiche_proprietari.json.
   - In the practice tables, flag columns are narrower, there is more space after Committente, and address and notes are no longer truncated.
 
+- 2026-10-27: Rubrica shows a contact counter (data-testid rubrica-contatore). New invoices have a locked number field; the number is always auto-assigned on save, and when editing the existing number is kept. Tax preview uses the invoice year: (onorario + bolli) × 78% × 5% up to 2026 and × 15% from 2027 (aliquotaTasse).
+
 
 
 
