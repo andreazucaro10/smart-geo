@@ -15,6 +15,7 @@ export interface PraticaDash {
   created_at: string;
   acconto: boolean;
   giorniFermo: number;
+  gruppo: string;
 }
 
 export type Conteggi = Record<Sezione, number> & { totale: number };
@@ -54,6 +55,7 @@ const mappa = (r: Riga, sezione: Sezione, statoId: number, etichette: Record<num
   created_at: r.created_at,
   acconto: !!r.acconto,
   giorniFermo: giorniDa(r.updated_at || r.created_at),
+  gruppo: sezione === 'varie' ? 'Pratiche varie' : sezione === 'ape' ? 'APE' : r.comune && r.catasto ? 'Comunali e catastali' : r.catasto ? 'Catastali' : 'Comunali',
 });
 
 const somma = (righe: Riga[], campo: string) => righe.reduce((t, r) => t + (Number(r[campo]) || 0), 0);
@@ -70,7 +72,7 @@ export const caricaDashboard = async (userId: string): Promise<DashboardData> =>
   const campi = 'id, committente, proprieta, indirizzo, citta, created_at, omaggio';
   const limiteScadenze = new Date(Date.now() + GIORNI_SCADENZE * 86400000).toISOString().split('T')[0];
   const [cc, varie, ape, fatture, prev, scad] = await Promise.all([
-    supabase.from('comune_catasto').select(`${campi}, updated_at, stato, acconto, saldo`).eq('user_id', userId).limit(10000),
+    supabase.from('comune_catasto').select(`${campi}, updated_at, stato, acconto, saldo, comune, catasto`).eq('user_id', userId).limit(10000),
     supabase.from('varie').select(`${campi}, registrazione, acconto, saldo`).eq('user_id', userId).limit(10000),
     supabase.from('ape').select(`${campi}, updated_at, registrazione, pagamento`).eq('user_id', userId).limit(10000),
     supabase.from('fatture').select('anno_fattura, mese_fattura, fatturato, onorario').eq('user_id', userId).gte('anno_fattura', anno - 1).limit(10000),

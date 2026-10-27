@@ -1,0 +1,29 @@
+{
+  "summary": "Frontend-only test of the new Dashboard features: KPI links, Accesso rapido, Preventivi summary, upcoming expenses and stale practices, plus mobile at 390px. All 8 KPI links (APE in istruttoria correctly has no link) open the right section. The 'Mostrando 1 - N di N' count equals the dashboard number in every case: Da fare CC 6 / Varie 2 / APE 6; In istruttoria CC 6 / Varie 13; Da incassare CC 2 / Varie 5 / APE 18. The stato select shows the right state and 'Non pagate' is active for incassare. The URL query is removed afterwards. The card headers (kpi-*-apri) go to their default sections (/comune-catasto, /comune-catasto, /varie, /contabilita). Accesso rapido opens Nuova Pratica / Nuova Varia / Nuova Pratica APE / Nuovo preventivo n° 2/2026. Nothing was saved; the quote count is still 1. riquadro-preventivi shows Bozza 1 and 0 for the others, with amounts at 0,00 €. riquadro-scadenze shows the empty message. riquadro-ferme lists 16 rows; clicking ferma-comune-77, ferma-varie-1149 and ferma-ape-379 opened the edit modal of the right record, closed without saving. Reset filtri works on CC and Varie but not fully on APE (see bug). Mobile has no horizontal overflow.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Ape.tsx Reset filtri", "issue": "After coming from Da incassare -> APE (stato=Completata + Non pagate), Reset filtri clears the stato filter but NOT 'Non pagate' (filtriAttivi.soloNonPagate). The list stays at 18 of 18 instead of 421, and the Reset button then disappears, so the user must click the chip manually. handleResetFilters (line ~838) only resets columnFilters/presetFilters, not filtriAttivi. activeFilterCount also ignores filtriAttivi, so the badge shows 1 instead of 2. Probably pre-existing, but it is now exposed by the dashboard link.", "selector": "button:has-text('Reset filtri') on /ape", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dashboard mobile 390px - Accesso rapido", "issues": ["2-column grid truncates the labels to 'Pratica ...', 'Pratica ...', 'Attesta...', 'Prevent...', so the two 'Pratica' buttons look the same. Use grid-cols-1 on mobile, shorter labels, or allow wrapping instead of truncate."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Ape.tsx handleResetFilters: also reset filtriAttivi (soloNonPagate/omaggio) and pass them to fetchData; include filtriAttivi in activeFilterCount",
+    "Accesso rapido mobile: avoid heavy truncation of the labels (single column or wrap)"
+  ],
+  "critical_code_review_comments": [
+    "dashboardData.ts: the varie query does not select updated_at, so giorniFermo for Varie is based on created_at only. A recently edited Varia may still show as 'ferma'. Add updated_at if the column exists.",
+    "dashboardData.ts: the comune_catasto query uses a client-side .limit(10000) and fetches all rows. This is fine for the current volume (around 140/430/420 rows).",
+    "The CC 'Non pagate' preset uses .eq('saldo', false), while the dashboard uses !r.saldo, which also counts null. The counts matched today, but null saldo values would make them diverge."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "None - no records created/modified",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Real data in Supabase, never save. Log in with input[type=email]/[type=password]/button[type=submit] (creds in /app/memory/test_credentials.md). The browser date is Oct 2026. Counts: APE total 421, CC 142, Varie 427. Read the 'Mostrando' text about 2.5s after navigation."
+}

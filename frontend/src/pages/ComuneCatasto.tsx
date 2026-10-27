@@ -213,12 +213,14 @@ export const ComuneCatastoPage: React.FC = () => {
     };
   }, [contextMenu.pratica]);
 
+  const ultimaRichiesta = React.useRef(0);
   const fetchData = async (customFilters?: {
     columnFilters?: typeof columnFilters;
     presetFilters?: typeof presetFilters;
     page?: number;
     perPage?: number;
   }) => {
+    const mia = ++ultimaRichiesta.current;
     try {
       setLoading(true);
 
@@ -349,7 +351,7 @@ export const ComuneCatastoPage: React.FC = () => {
       if (countError) {
         console.error('Errore nel conteggio:', countError);
       } else {
-        setTotalRecords(count || 0);
+        if (mia === ultimaRichiesta.current) setTotalRecords(count || 0);
       }
 
       const from = (currentPageParam - 1) * currentPerPage;
@@ -376,6 +378,8 @@ export const ComuneCatastoPage: React.FC = () => {
         if (!tipiPraticaResult.error) setTipiPratica(tipiPraticaResult.data || []);
       }
 
+      // una risposta più vecchia non deve sovrascrivere quella dell'ultimo filtro scelto
+      if (mia !== ultimaRichiesta.current) return;
       setPratiche(praticheData || []);
     } catch (error) {
       console.error('Errore:', error);

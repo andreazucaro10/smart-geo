@@ -149,12 +149,14 @@ const [columnFilters, setColumnFilters] = useState<{
     };
   }, [contextMenu.varia]);
 
+  const ultimaRichiesta = React.useRef(0);
   const fetchData = async (customFilters?: {
     columnFilters?: typeof columnFilters;
     presetFilters?: typeof presetFilters;
     page?: number;
     perPage?: number;
   }) => {
+    const mia = ++ultimaRichiesta.current;
     try {
       setLoading(true);
 
@@ -238,7 +240,7 @@ const [columnFilters, setColumnFilters] = useState<{
           toast.error('Sessione scaduta. Effettua nuovamente il login.');
         }
       } else {
-        setTotalRecords(count || 0);
+        if (mia === ultimaRichiesta.current) setTotalRecords(count || 0);
       }
 
       let query = supabase
@@ -325,6 +327,8 @@ const [columnFilters, setColumnFilters] = useState<{
         setTipiIncarico(tipiData || []);
       }
 
+      // una risposta più vecchia non deve sovrascrivere quella dell'ultimo filtro scelto
+      if (mia !== ultimaRichiesta.current) return;
       setVarie(varieData || []);
     } catch (error) {
       console.error('Errore:', error);

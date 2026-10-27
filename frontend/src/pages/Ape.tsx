@@ -107,7 +107,7 @@ export const ApePage: React.FC = () => {
   const activeFilterCount = Object.entries(columnFilters).filter(([key, val]) => {
     if (key === 'pagamento') return val !== 'all';
     return val !== '';
-  }).length + Object.values(presetFilters).filter(Boolean).length;
+  }).length + Object.values(presetFilters).filter(Boolean).length + Object.values(filtriAttivi).filter(Boolean).length;
 
   // Protezione contro errori delle estensioni del browser
   useEffect(() => {
@@ -506,6 +506,7 @@ export const ApePage: React.FC = () => {
     }
   };
 
+  const ultimaRichiesta = React.useRef(0);
   const fetchData = async (customFilters?: {
     columnFilters?: typeof columnFilters;
     filtriAttivi?: typeof filtriAttivi;
@@ -513,6 +514,7 @@ export const ApePage: React.FC = () => {
     page?: number;
     perPage?: number;
   }) => {
+    const mia = ++ultimaRichiesta.current;
     try {
       setLoading(true);
       
@@ -597,7 +599,7 @@ export const ApePage: React.FC = () => {
           toast.error('Sessione scaduta. Effettua nuovamente il login.');
         }
       } else {
-        setTotalRecords(count || 0);
+        if (mia === ultimaRichiesta.current) setTotalRecords(count || 0);
       }
       
       let query = supabase
@@ -678,6 +680,8 @@ export const ApePage: React.FC = () => {
         return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
       });
 
+      // una risposta più vecchia non deve sovrascrivere quella dell'ultimo filtro scelto
+      if (mia !== ultimaRichiesta.current) return;
       setPratiche(sortedData);
     } catch (error) {
       console.error('Errore:', error);
@@ -840,10 +844,12 @@ export const ApePage: React.FC = () => {
       stato: '', committente: '', proprieta: '', indirizzo: '', citta: '', note: '', progressivo: '', pagamento: 'all'
     };
     const defaultPresetFilters = { omaggio: false };
+    const defaultFiltriAttivi = { soloNonPagate: false };
     setColumnFilters(defaultFilters);
     setPresetFilters(defaultPresetFilters);
+    setFiltriAttivi(defaultFiltriAttivi);
     setCurrentPage(1);
-    fetchData({ columnFilters: defaultFilters, presetFilters: defaultPresetFilters, page: 1 });
+    fetchData({ columnFilters: defaultFilters, presetFilters: defaultPresetFilters, filtriAttivi: defaultFiltriAttivi, page: 1 });
   };
 
   const handleFilterToggle = (filterName: keyof typeof filtriAttivi) => {

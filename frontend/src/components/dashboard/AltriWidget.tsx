@@ -15,7 +15,7 @@ const AZIONI = [
 export const AccessoRapido: React.FC = () => {
   const navigate = useNavigate();
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" data-testid="accesso-rapido">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="accesso-rapido">
       {AZIONI.map(({ label, to, Icona, id }) => (
         <button key={id} onClick={() => navigate(to)} className="group flex items-center gap-3 rounded-xl border border-ink-100 bg-white px-4 py-3 text-left transition-[border-color,box-shadow] hover:border-ink-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-800" data-testid={`accesso-rapido-${id}`}>
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink-50 text-ink-700 dark:bg-gray-700 dark:text-gray-200"><Icona className="h-[18px] w-[18px]" /></span>
@@ -88,27 +88,39 @@ export const ScadenzeProssime: React.FC<{ scadenze: DashboardData['scadenze'] }>
 );
 
 const ETICHETTE = { comune: 'Comunale/Catastale', varie: 'Varia', ape: 'APE' } as const;
+const ORDINE_GRUPPI = ['Comunali', 'Comunali e catastali', 'Catastali', 'Pratiche varie', 'APE'];
+
+const RigaFerma: React.FC<{ p: DashboardData['ferme'][number] }> = ({ p }) => {
+  const navigate = useNavigate();
+  return (
+    <li>
+      <button onClick={() => navigate(`${PERCORSO[p.sezione]}?apri=${p.id}`)} className="grid w-full grid-cols-[1fr_auto] items-center gap-3 px-5 py-2.5 text-left hover:bg-ink-50 dark:hover:bg-gray-700/50 sm:grid-cols-[1fr_9rem_6rem]" data-testid={`ferma-${p.sezione}-${p.id}`}>
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-medium text-ink-900 dark:text-white">{p.proprieta} · {p.committente}</span>
+          <span className="block truncate text-xs text-ink-500">{p.indirizzo}{p.citta ? `, ${p.citta}` : ''}</span>
+        </span>
+        <span className="hidden text-xs text-ink-600 sm:block">{p.stato}</span>
+        <span className="text-right text-xs font-semibold tabular-nums text-amber-700">{p.giorniFermo} giorni</span>
+      </button>
+    </li>
+  );
+};
 
 export const PraticheFerme: React.FC<{ pratiche: DashboardData['ferme'] }> = ({ pratiche }) => {
-  const navigate = useNavigate();
+  const gruppi = ORDINE_GRUPPI.map((g) => ({ g, righe: pratiche.filter((p) => p.gruppo === g).sort((a, b) => b.giorniFermo - a.giorniFermo) })).filter((x) => x.righe.length);
   return (
     <Riquadro titolo={`Pratiche ferme da oltre ${GIORNI_FERMO} giorni · ${pratiche.length}`} testId="riquadro-ferme">
       {pratiche.length === 0 ? <p className="px-5 py-6 text-sm text-ink-500">Nessuna pratica ferma: tutto procede.</p> : (
-        <ul className="max-h-80 divide-y divide-ink-100 overflow-y-auto dark:divide-gray-700">
-          {pratiche.map((p) => (
-            <li key={`${p.sezione}-${p.id}`}>
-              <button onClick={() => navigate(`${PERCORSO[p.sezione]}?apri=${p.id}`)} className="grid w-full grid-cols-[1fr_auto] items-center gap-3 px-5 py-2.5 text-left hover:bg-ink-50 dark:hover:bg-gray-700/50 sm:grid-cols-[1fr_9rem_7rem_6rem]" data-testid={`ferma-${p.sezione}-${p.id}`}>
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-ink-900 dark:text-white">{p.proprieta} · {p.committente}</span>
-                  <span className="block truncate text-xs text-ink-500">{p.indirizzo}{p.citta ? `, ${p.citta}` : ''}</span>
-                </span>
-                <span className="hidden text-xs text-ink-500 sm:block">{ETICHETTE[p.sezione]}</span>
-                <span className="hidden text-xs text-ink-600 sm:block">{p.stato}</span>
-                <span className="text-right text-xs font-semibold tabular-nums text-amber-700">{p.giorniFermo} giorni</span>
-              </button>
-            </li>
+        <div className="max-h-[28rem] overflow-y-auto">
+          {gruppi.map(({ g, righe }) => (
+            <section key={g} data-testid={`ferme-gruppo-${g.toLowerCase().replace(/[^a-z]+/g, '-')}`}>
+              <h3 className="sticky top-0 z-10 flex items-center justify-between border-y border-ink-100 bg-ink-50 px-5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-600 dark:border-gray-700 dark:bg-gray-700 dark:text-gray-300">
+                {g}<span className="tabular-nums text-ink-400">{righe.length}</span>
+              </h3>
+              <ul className="divide-y divide-ink-100 dark:divide-gray-700">{righe.map((p) => <RigaFerma key={`${p.sezione}-${p.id}`} p={p} />)}</ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
     </Riquadro>
   );
