@@ -1,0 +1,23 @@
+{
+  "summary": "Frontend test of the Preventivi icon-only actions, the notes editor (main conditions and sub-items, drag and drop, expanding textareas) and the PDF notes rendering. At 1920px the 5 row actions are icon-only with empty text, have the correct titles, are each 38x30px and sit on one row (same y). They end at x=1879 with no table overflow, so the iteration_10 'Elimina cut off' issue is fixed. Both PDF buttons download. In a new quote (never saved) the notes editor shows 1., 2., 3. and then a) to d) as indented -sotto rows (textarea x 520 vs 552). 'Aggiungi condizione' adds '4.' and 'Aggiungi sottovoce' adds 'a)'. The sotto toggle converts main to sub and back, and labels renumber correctly. A dnd-kit pointer drag of row 0 below row 2 reordered the rows and renumbered them. Delete works. On a 1100px viewport a long textarea is 32px when collapsed, grows to 58px on focus (full text wrapped) and goes back to 32px on blur. The service activities editor (preventivo-voce-dettagli-0) supports add, edit, drag reorder and delete, and has no sub-item buttons. Checked the PDF of the existing quote with PyMuPDF: the 3 main conditions have square bullets at x=53.9pt, and the 4 sub-items are indented with '-' at x=82.2pt and text at 96.4pt under condition 3. The legacy notes were converted correctly. The form was closed with Annulla and no data was changed (still 1 quote).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Note e condizioni editor", "issues": ["Minor edge case: if the first row is set as a sub-item, etichette() labels it '1.' (since n==0) but it is still shown indented, and the PDF draws it with '-'. Consider blocking the toggle on row 0 or showing it as main.", "Dragging a main condition moves it alone. Its sub-items stay where they are and attach to whatever main row is now above them. This is expected for a flat list but may surprise the user."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: handle the edge case of a sub-item in first position (label and indent mismatch)."],
+  "critical_code_review_comments": [
+    "RigheEditor.tsx is clean. The useEffect sync guards against loops via unisci(r)===value. The PointerSensor distance 4 lets clicks in the textarea still work.",
+    "TestoEspandibile removes newlines on input. This is intended because each row is one line in storage."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Real data in Supabase; never save. Login via input[type=email]/[type=password]/button[type=submit] with creds in /app/memory/test_credentials.md. Existing quote id 36. Drag with page.mouse down, a small move of more than 4px, then a move with steps."
+}

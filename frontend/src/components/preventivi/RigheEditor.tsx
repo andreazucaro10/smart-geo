@@ -21,7 +21,7 @@ const dividi = (v: string, sottovoci: boolean): Riga[] => (v === '' ? [] : v.spl
   const sotto = sottovoci && /^\s*-/.test(r);
   return { id: ++seq, testo: sotto ? r.replace(/^\s*-\s?/, '') : r, sotto };
 }));
-const unisci = (r: Riga[]) => r.map((x) => (x.sotto ? `- ${x.testo}` : x.testo)).join('\n');
+const unisci = (r: Riga[]) => r.map((x, i) => (x.sotto && i > 0 ? `- ${x.testo}` : x.testo)).join('\n');
 
 const etichette = (righe: Riga[]) => {
   let n = 0;
@@ -87,7 +87,7 @@ export const RigheEditor: React.FC<Props> = ({ value, onChange, testId, placehol
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={fineTrascina}>
         <SortableContext items={righe.map((r) => r.id)} strategy={verticalListSortingStrategy}>
           {righe.map((r, i) => (
-            <RigaOrdinabile key={r.id} riga={r} etichetta={nomi[i]} testId={testId} i={i} placeholder={placeholder} sottovoci={sottovoci}
+            <RigaOrdinabile key={r.id} riga={i === 0 ? { ...r, sotto: false } : r} etichetta={nomi[i]} testId={testId} i={i} placeholder={placeholder} sottovoci={sottovoci}
               onTesto={(testo) => modifica(r.id, { testo })} onSotto={() => modifica(r.id, { sotto: !r.sotto })} onElimina={() => salva(righe.filter((x) => x.id !== r.id))} />
           ))}
         </SortableContext>
