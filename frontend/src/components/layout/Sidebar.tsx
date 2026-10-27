@@ -14,6 +14,7 @@ import {
   X
 } from 'lucide-react';
 import { clsx } from 'clsx';
+import { useImpostazioni } from '../../services/impostazioni';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -95,6 +96,7 @@ const menuItems: MenuItem[] = [
 
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProps) => {
   const location = useLocation();
+  const { aspetto } = useImpostazioni();
 
   const navigazioneItems = menuItems.filter(item => item.category === 'pratiche');
   const strumentiItems = menuItems.filter(item => item.category === 'amministrazione');
@@ -142,14 +144,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
         'fixed inset-y-0 left-0 z-40 flex flex-col bg-neutral-900 transition-all duration-200',
         'w-sidebar lg:relative',
         isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-      )}>
+      )} style={{ backgroundColor: aspetto.coloreBarra }}>
         {/* Logo */}
         <div className="flex items-center justify-between h-16 px-4 border-b border-white/10">
           <div className="flex items-center gap-3">
-            <img src="/logo-az.png" alt="Logo Andrea Zucaro" className="h-9 w-auto object-contain" data-testid="sidebar-logo" />
+            <img src={aspetto.logo || '/logo-az.png'} alt={`Logo ${aspetto.nome}`} className="h-9 w-auto object-contain" data-testid="sidebar-logo" />
             <div className="leading-tight" data-testid="sidebar-brand">
-              <div className="font-display text-base font-bold text-white tracking-tight">Andrea Zucaro</div>
-              <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-[0.14em]">Geometra</div>
+              <div className="font-display text-base font-bold text-white tracking-tight">{aspetto.nome}</div>
+              <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-[0.14em]">{aspetto.sottotitolo}</div>
             </div>
           </div>
           <button
@@ -208,7 +210,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
         {/* Footer */}
         <div className="px-5 py-4 border-t border-white/10">
           <div className="text-[11px] text-neutral-400 leading-relaxed">
-            <div className="font-medium text-neutral-300">Andrea Zucaro Geometra</div>
+            <div className="font-medium text-neutral-300">{aspetto.nomeCompleto}</div>
             <div>© {new Date().getFullYear()} · Area riservata</div>
           </div>
         </div>

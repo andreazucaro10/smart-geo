@@ -1,6 +1,7 @@
 import { supabase } from '../services/supabase';
 import { calcolaTotali, type Preventivo, type StatoPreventivo } from './preventivi';
 import type { Scadenza } from '../types';
+import { cfg } from '../services/impostazioni';
 
 export type Sezione = 'comune' | 'varie' | 'ape';
 
@@ -32,7 +33,7 @@ export interface DashboardData {
   scadenze: Scadenza[];
 }
 
-export const GIORNI_FERMO = 60;
+export const giorniFermo = () => cfg().pagine.giorniFermo;
 export const GIORNI_SCADENZE = 30;
 const giorniDa = (d?: string) => (d ? Math.floor((Date.now() - new Date(d).getTime()) / 86400000) : 0);
 
@@ -105,7 +106,7 @@ export const caricaDashboard = async (userId: string): Promise<DashboardData> =>
     fatturatoAnno: somma(fattAnno, 'fatturato'),
     onorarioAnno: somma(fattAnno, 'onorario'),
     fatturatoMesi: { anno: perMese(anno), precedente: perMese(anno - 1) },
-    ferme: tutte.map(({ p }) => p).filter((p) => (p.stato === 'Da fare' || p.stato === 'In istruttoria') && p.giorniFermo >= GIORNI_FERMO).sort((a, b) => b.giorniFermo - a.giorniFermo),
+    ferme: tutte.map(({ p }) => p).filter((p) => (p.stato === 'Da fare' || p.stato === 'In istruttoria') && p.giorniFermo >= giorniFermo()).sort((a, b) => b.giorniFermo - a.giorniFermo),
     preventivi: {
       conteggi,
       accettatiAnno: totale(preventivi.filter((p) => p.stato === 'accettato' && p.data?.startsWith(String(anno)))),

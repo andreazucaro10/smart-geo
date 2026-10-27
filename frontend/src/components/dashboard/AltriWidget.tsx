@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Building2, FileCheck, FolderOpen, FileText, ChevronRight } from 'lucide-react';
 import { STATI_PREVENTIVO } from '../../utils/preventivi';
-import { GIORNI_FERMO, GIORNI_SCADENZE, type DashboardData } from '../../utils/dashboardData';
+import { giorniFermo, GIORNI_SCADENZE, type DashboardData } from '../../utils/dashboardData';
 import { Riquadro, PERCORSO, euro } from './Widgets';
 
 const AZIONI = [
@@ -108,7 +108,7 @@ const RigaFerma: React.FC<{ p: DashboardData['ferme'][number] }> = ({ p }) => {
 export const PraticheFerme: React.FC<{ pratiche: DashboardData['ferme'] }> = ({ pratiche }) => {
   const gruppi = ORDINE_GRUPPI.map((g) => ({ g, righe: pratiche.filter((p) => p.gruppo === g).sort((a, b) => b.giorniFermo - a.giorniFermo) })).filter((x) => x.righe.length);
   return (
-    <Riquadro titolo={`Pratiche ferme da oltre ${GIORNI_FERMO} giorni · ${pratiche.length}`} testId="riquadro-ferme">
+    <Riquadro titolo={`Pratiche ferme da oltre ${giorniFermo()} giorni · ${pratiche.length}`} testId="riquadro-ferme">
       {pratiche.length === 0 ? <p className="px-5 py-6 text-sm text-ink-500">Nessuna pratica ferma: tutto procede.</p> : (
         <div>
           {gruppi.map(({ g, righe }) => (

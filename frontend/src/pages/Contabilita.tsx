@@ -6,7 +6,7 @@ import { ContextMenu } from '../components/ContextMenu';
 import type { Fattura } from '../types';
 import toast from 'react-hot-toast';
 import { sincronizzaTasseInSpese } from '../utils/tasseSync';
-import { aliquotaTasse, riallineaTasseFatture } from '../utils/aliquotaTasse';
+import { aliquotaTasse, coefficienteRedditivita, quotaCassa, riallineaTasseFatture } from '../utils/aliquotaTasse';
 
 export const Contabilita: React.FC = () => {
  const [fatture, setFatture] = useState<Fattura[]>([]);
@@ -342,13 +342,13 @@ setTutteFatture(sortedData);
  const calculateValues = (onorario: number | string, spese: number | string) => {
  const onorarioNum = parseFloat(onorario as string) || 0;
  const speseNum = parseFloat(spese as string) || 0;
- const cassaGeometri = onorarioNum * 0.05; // 5% dell'onorario
+ const cassaGeometri = onorarioNum * quotaCassa();
  
  // Bolli: 2€ solo se fatturato > 77,47€
  const fatturatoBase = onorarioNum + speseNum + cassaGeometri;
  const bolli = fatturatoBase > 77.47 ? 2.00 : 0;
  
- const tasse = (onorarioNum + bolli) * 0.78 * aliquotaTasse(Number(formData.anno));
+ const tasse = (onorarioNum + bolli) * coefficienteRedditivita() * aliquotaTasse(Number(formData.anno));
  const fatturato = onorarioNum + speseNum + bolli + cassaGeometri;
  const guadagnoNetto = fatturato - tasse - cassaGeometri - bolli - speseNum;
 
@@ -365,13 +365,13 @@ setTutteFatture(sortedData);
  const calculateValuesWithPercent = (onorario: number | string, spese: number | string, percentuale: number) => {
  const onorarioNum = parseFloat(onorario as string) || 0;
  const speseNum = parseFloat(spese as string) || 0;
- const cassaGeometri = onorarioNum * 0.05; // 5% dell'onorario
+ const cassaGeometri = onorarioNum * quotaCassa();
  
  // Bolli: 2€ solo se fatturato > 77,47€
  const fatturatoBase = onorarioNum + speseNum + cassaGeometri;
  const bolli = fatturatoBase > 77.47 ? 2.00 : 0;
  
- const tasse = (onorarioNum + bolli) * 0.78 * percentuale;
+ const tasse = (onorarioNum + bolli) * coefficienteRedditivita() * percentuale;
  const fatturato = onorarioNum + speseNum + bolli + cassaGeometri;
  const guadagnoNetto = fatturato - tasse - cassaGeometri - bolli - speseNum;
 
@@ -1074,7 +1074,7 @@ setTutteFatture(sortedData);
  readOnly
  />
  <p className="text-xs text-ink-500 mt-1">
- (Onorario + bolli) × 0,78 × {(aliquotaTasse(Number(formData.anno)) * 100).toFixed(0)}%
+ (Onorario + bolli) × {(coefficienteRedditivita() * 100).toLocaleString('it-IT')}% × {(aliquotaTasse(Number(formData.anno)) * 100).toFixed(0)}%
  </p>
  </div>
 

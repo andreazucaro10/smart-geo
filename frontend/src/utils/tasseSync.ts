@@ -1,4 +1,5 @@
 import { supabase } from '../services/supabase';
+import { cfg } from '../services/impostazioni';
 
 const RE_SALDO = /^Saldo tasse maturate nell'anno \d{4}$/;
 const RE_INTEGRATIVO = /^Contributo integrativo maturato nell'anno \d{4}$/;
@@ -8,7 +9,6 @@ const PRIMO_ANNO_ACCONTI = 2026;
 // Contributo integrativo automatico dal 2025, saldo dal 2026 (il saldo 2025 resta manuale)
 const PRIMO_ANNO_INTEGRATIVO = 2025;
 const PRIMO_ANNO_SALDO = 2026;
-const MATERNITA_PREDEFINITA = 30;
 
 // Voci di Spese calcolate dai totali di Contabilità (saldo = tasse dell'anno meno acconti pagati)
 const VOCE_SALDO = (anno: number) => `Saldo tasse maturate nell'anno ${anno}`;
@@ -106,7 +106,7 @@ const creaSoggettivoSeManca = async (userId: string, descrizione: string, scaden
   if (error) throw error;
   if (data && data.length > 0) return;
   const { error: errIns } = await supabase.from('scadenze').insert([{
-    descrizione, spese: MATERNITA_PREDEFINITA, maternita: MATERNITA_PREDEFINITA, data_scadenza: scadenza,
+    descrizione, spese: cfg().fisco.maternita, maternita: cfg().fisco.maternita, data_scadenza: scadenza,
     categoria: 'variabili', pagamento: false, pagamento_pronto: false,
   }]);
   if (errIns) throw errIns;
@@ -137,22 +137,23 @@ const eseguiSync = async (userId: string): Promise<void> => {
     return `${annoPagamento}-${predefinita}`;
   };
 
-  // 1° e 2° acconto: 50% delle tasse dell'anno precedente (anno in corso e successivo)
+  const { fisco, scadenze: date } = cfg();
+  // 1° e 2° acconto: percentuale delle tasse dell'anno precedente (anno in corso e successivo)
   for (const anno of [annoCorrente, annoCorrente + 1]) {
     if (anno < PRIMO_ANNO_ACCONTI) continue;
-    const acconto = Math.round(Math.round(totaleAnno(anno - 1, 'tasse') * 100) / 2) / 100;
-    await allineaVoce(userId, VOCE_ACCONTO(1, anno), acconto, scadenzaDa((a) => VOCE_ACCONTO(1, a), anno, anno, '06-30'));
-    await allineaVoce(userId, VOCE_ACCONTO(2, anno), acconto, scadenzaDa((a) => VOCE_ACCONTO(2, a), anno, anno, '11-30'));
+    const acconto = arrotonda(totaleAnno(anno - 1, 'tasse') * fisco.acconto / 100);
+    await allineaVoce(userId, VOCE_ACCONTO(1, anno), acconto, scadenzaDa((a) => VOCE_ACCONTO(1, a), anno, anno, date.acconto1));
+    await allineaVoce(userId, VOCE_ACCONTO(2, anno), acconto, scadenzaDa((a) => VOCE_ACCONTO(2, a), anno, anno, date.acconto2));
   }
 
   // Soggettivo e maternità: si riferiscono all'anno in cui si pagano
-  await creaSoggettivoSeManca(userId, VOCE_SOGGETTIVO(annoCorrente), scadenzaDa(VOCE_SOGGETTIVO, annoCorrente, annoCorrente, '09-30'));
+  await creaSoggettivoSeManca(userId, VOCE_SOGGETTIVO(annoCorrente), scadenzaDa(VOCE_SOGGETTIVO, annoCorrente, annoCorrente, date.soggettivo));
 
   for (const anno of anni) {
     if (anno < PRIMO_ANNO_INTEGRATIVO) continue;
     // Contributo integrativo: 5% dell'onorario dell'anno, da versare l'anno successivo
-    const scadenzaContributi = scadenzaDa(VOCE_INTEGRATIVO, anno, anno + 1, '09-30');
-    await allineaVoce(userId, VOCE_INTEGRATIVO(anno), arrotonda(totaleAnno(anno, 'onorario') * 0.05), scadenzaContributi);
+    const scadenzaContributi = scadenzaDa(VOCE_INTEGRATIVO, anno, anno + 1, date.integrativo);
+    await allineaVoce(userId, VOCE_INTEGRATIVO(anno), arrotonda(totaleAnno(anno, 'onorario') * fisco.cassa / 100), scadenzaContributi);
     if (anno < PRIMO_ANNO_SALDO) continue;
 
     const { data: acconti, error: errAcc } = await supabase
@@ -163,6 +164,6 @@ const eseguiSync = async (userId: string): Promise<void> => {
       .in('descrizione', [VOCE_ACCONTO(1, anno), VOCE_ACCONTO(2, anno)]);
     if (errAcc) throw errAcc;
     const accontiPagati = (acconti || []).reduce((s, a) => s + (Number(a.spese) || 0), 0);
-    await allineaVoce(userId, VOCE_SALDO(anno), Math.max(0, arrotonda(totaleAnno(anno, 'tasse') - accontiPagati)), scadenzaDa(VOCE_SALDO, anno, anno + 1, '06-30'));
+    await allineaVoce(userId, VOCE_SALDO(anno), Math.max(0, arrotonda(totaleAnno(anno, 'tasse') - accontiPagati)), scadenzaDa(VOCE_SALDO, anno, anno + 1, date.saldo));
   }
 };

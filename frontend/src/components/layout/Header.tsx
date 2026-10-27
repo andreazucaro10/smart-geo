@@ -4,6 +4,7 @@ import { Menu, LogOut, Settings, Moon, Sun, Search, ChevronRight, Building2, Fil
 import { useAuthStore } from '../../store/authStore';
 import { useThemeStore } from '../../store/themeStore';
 import { searchAll, type SearchResult, type SearchTable } from '../../services/search';
+import { useImpostazioni } from '../../services/impostazioni';
 
 interface HeaderProps {
   onMenuClick: () => void;
@@ -42,6 +43,7 @@ const tableIcons: Record<SearchTable, React.ComponentType<{ className?: string }
 };
 
 export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
+  const nomeStudio = useImpostazioni().aspetto.nomeCompleto;
   const navigate = useNavigate();
   const location = useLocation();
   const currentPage = pageTitles[location.pathname] || 'Dashboard';
@@ -255,7 +257,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
         
         {/* Breadcrumb */}
         <div className="hidden sm:flex items-center gap-2 text-sm text-ink-500">
-          <span className="text-ink-400">Andrea Zucaro Geometra</span>
+          <span className="text-ink-400">{nomeStudio}</span>
           <ChevronRight className="w-4 h-4 text-ink-300" />
           <span className="text-ink-700 font-medium">{currentPage}</span>
         </div>

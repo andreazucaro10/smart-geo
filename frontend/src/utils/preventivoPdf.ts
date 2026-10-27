@@ -2,15 +2,11 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { calcolaTotali, normalizzaPreventivo, type Preventivo } from './preventivi';
 import { nomeFilePreventivo, oggettoAutomatico, salutoAutomatico, soggetti } from './saluto';
+import { cfg } from '../services/impostazioni';
 
-export const STUDIO = {
-  firma: 'Geom. Andrea ZUCARO',
-  luogo: 'San Mauro Torinese',
-  piede: [
-    ['Geometra Andrea Zucaro', 'Via Monte Grappa n\u00b0 10', 'San Mauro Torinese (TO)'],
-    ['C.F. ZCRNDR00D10L219O', 'Partita IVA: 12658470013', 'N\u00b0 iscrizione albo: 10347'],
-    ['studio@geometrazucaro.it', 'andrea.zucaro@geopec.it', 'Cellulare: 371 361 7406'],
-  ],
+const studio = () => {
+  const p = cfg().preventivi;
+  return { firma: p.firma, luogo: p.luogo, piede: p.piede.map((c) => c.split('\n').filter(Boolean)) };
 };
 
 const importo = (v: number) => new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
@@ -20,6 +16,7 @@ const dataLunga = (d: string) => {
 };
 
 const caricaLogo = async () => {
+  if (cfg().preventivi.logoPdf) return cfg().preventivi.logoPdf;
   const blob = await fetch('/logo-preventivo.png').then((r) => r.blob());
   return new Promise<string>((res) => {
     const fr = new FileReader();
@@ -48,8 +45,8 @@ export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false)
   const piede = () => {
     doc.setDrawColor(...NERO).setLineWidth(0.09).line(M, 264.6, W - M, 264.6);
     doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...NERO);
-    STUDIO.piede.forEach((col, c) => {
-      const w0 = larg(col[0]);
+    studio().piede.forEach((col, c) => {
+      const w0 = larg(col[0] || '');
       const x = [M + w0 / 2, W / 2, W - M - 0.3 - w0 / 2][c];
       col.forEach((r, i) => doc.text(r, x, 271 + i * 7.9, { align: 'center' }));
     });
@@ -65,7 +62,7 @@ export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false)
   if (logo) doc.addImage(logo, 'PNG', 87.8, 4.6, 34.2, 32.7, 'logo', 'FAST');
   doc.setDrawColor(...NERO).setLineWidth(0.09).line(M, 44.7, W - M, 44.7);
 
-  doc.setFontSize(10).setTextColor(...NERO).text(`${STUDIO.luogo}, l\u00ec ${dataLunga(p.data)}`, M, 57);
+  doc.setFontSize(10).setTextColor(...NERO).text(`${studio().luogo}, l\u00ec ${dataLunga(p.data)}`, M, 57);
 
   const nomi = soggetti(p.cliente).map((n) => n.toUpperCase());
   const localita = [p.cap_cliente, p.citta_cliente, p.provincia_cliente].map((x) => (x || '').trim()).filter(Boolean).join(' ');
@@ -100,7 +97,7 @@ export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false)
   y += righeOgg.length * 4.5 + 6;
 
   doc.setFont('helvetica', 'italic').setFontSize(9);
-  const intro = doc.splitTextToSize(`${salutoAutomatico(p.cliente) ? `${salutoAutomatico(p.cliente)},\n` : ''}ringraziando per la gradita richiesta formulo di seguito la previsione di spesa comprensiva di onorario, cassa di previdenza e assistenza geometri e spese anticipate per Vs conto relativi a quanto riportato di seguito.`, W - 2 * M);
+  const intro = doc.splitTextToSize(`${salutoAutomatico(p.cliente) ? `${salutoAutomatico(p.cliente)},\n` : ''}${cfg().preventivi.intro}`, W - 2 * M);
   doc.text(intro, M, y);
   y += intro.length * 4.2 + 6;
 
@@ -176,7 +173,7 @@ export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false)
   doc.text('Il professionista', 145, y + 14, { align: 'center' });
   if (firmaDigitale) {
     doc.setFontSize(9.5).text('F.to digitalmente', 145, y + 30, { align: 'center' });
-    doc.setFont('helvetica', 'bold').setFontSize(9).text(STUDIO.firma, 145, y + 34.5, { align: 'center' });
+    doc.setFont('helvetica', 'bold').setFontSize(9).text(studio().firma, 145, y + 34.5, { align: 'center' });
   }
   doc.setLineWidth(0.15);
   if (!firmaDigitale) doc.line(116, y + 36, 174, y + 36);

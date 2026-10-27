@@ -1,4 +1,6 @@
 import { supabase } from '../services/supabase';
+import { cfg } from '../services/impostazioni';
+import { aliquotaTasse } from './aliquotaTasse';
 
 export interface VocePreventivo {
   descrizione: string;
@@ -54,32 +56,26 @@ export const CATEGORIE_SPESE: { id: CategoriaSpesaInterna; label: string }[] = [
   { id: 'varie', label: 'Varie' },
 ];
 
-export const NOTE_PREDEFINITE = [
-  'suddetto preventivo di spesa ha una validità temporanea pari a trenta giorni;',
-  'sono previsti un acconto pari al 50 % ed un saldo a conclusione delle prestazioni;',
-  'dal presente preventivo di spesa sono da intendersi esclusi:',
-  '- sanzione amministrativa minima pari a 516,00 € per opere riconducibili ad abusi (soggetta ad eventuale conguaglio a seguito di istruttoria);',
-  '- sanzione amministrativa pari a 1.000,00 € per opere riconducibili ad abusi;',
-  '- possibili richieste aggiuntive da parte degli enti preposti che non siano imputabili alla parte;',
-  '- particolari prestazioni professionali non elencate.',
-].join('\n');
+export const notePredefinite = () => cfg().preventivi.note;
 
 const n = (v: unknown) => Number(v) || 0;
 const arrotonda = (v: number) => Math.round(v * 100) / 100;
 
-// Tasse = (onorario + bollo) × 78% × 5%; spese al cliente arrotondate all'euro superiore
+// Tasse = (onorario + bollo) × coefficiente × aliquota dell'anno; spese al cliente arrotondate all'euro superiore
 export const calcolaTotali = (p: Pick<Preventivo, 'voci' | 'spese_interne' | 'bollo'> & { sconto?: number }) => {
+  const { cassa: pCassa, coefficiente } = cfg().fisco;
+  const quotaCassa = pCassa / 100;
   const onorarioLordo = arrotonda(p.voci.reduce((t, v) => t + n(v.onorario), 0));
   const scontoImporto = arrotonda(Math.min(onorarioLordo, Math.max(0, n(p.sconto))));
   const onorario = arrotonda(onorarioLordo - scontoImporto);
   const bollo = n(p.bollo);
-  const cassa = arrotonda(onorario * 0.05);
-  const tasse = arrotonda((onorario + bollo) * 0.78 * 0.05);
+  const cassa = arrotonda(onorario * quotaCassa);
+  const tasse = arrotonda((onorario + bollo) * (coefficiente / 100) * aliquotaTasse(new Date().getFullYear()));
   const perCategoria = Object.fromEntries(CATEGORIE_SPESE.map((c) => [c.id, arrotonda((p.spese_interne || []).filter((s) => s.categoria === c.id).reduce((t, s) => t + n(s.importo), 0))])) as Record<CategoriaSpesaInterna, number>;
   const speseEsatte = arrotonda(Object.values(perCategoria).reduce((t, v) => t + v, 0) + tasse);
   const spese = Math.ceil(speseEsatte - 0.0001);
-  const cassaLorda = arrotonda(onorarioLordo * 0.05);
-  return { onorarioLordo, scontoImporto, cassaLorda, scontoCassa: arrotonda(cassaLorda - arrotonda(onorario * 0.05)), onorario, cassa, bollo, tasse, perCategoria, speseEsatte, spese, totale: arrotonda(onorario + cassa + spese + bollo) };
+  const cassaLorda = arrotonda(onorarioLordo * quotaCassa);
+  return { onorarioLordo, scontoImporto, cassaLorda, scontoCassa: arrotonda(cassaLorda - arrotonda(onorario * quotaCassa)), onorario, cassa, bollo, tasse, perCategoria, speseEsatte, spese, totale: arrotonda(onorario + cassa + spese + bollo) };
 };
 
 export const prossimoNumero = async (userId: string, anno: number) => {
@@ -96,7 +92,7 @@ export const normalizzaPreventivo = (p: Preventivo): Preventivo => {
   RIGHE_SPESE_DEFAULT.forEach(([categoria, n]) => {
     for (let i = spese.filter((s) => s.categoria === categoria).length; i < n; i++) spese.push({ categoria, descrizione: '', importo: 0 });
   });
-  const righe = (p.note || NOTE_PREDEFINITE).split('\n');
+  const righe = (p.note || notePredefinite()).split('\n');
   let dopoDuePunti = false;
   const note = righe.some((r) => /^\s*-/.test(r)) ? righe.join('\n') : righe.map((r) => {
     const sotto = dopoDuePunti;
@@ -135,8 +131,8 @@ export const preventivoVuoto = (numero: string): Preventivo => normalizzaPrevent
   citta_immobile: '',
   voci: [],
   spese_interne: SPESE_PREDEFINITE.map(([categoria, descrizione, importo]) => ({ categoria, descrizione, importo })),
-  bollo: 4,
+  bollo: cfg().preventivi.bollo,
   sconto: 0,
-  note: NOTE_PREDEFINITE,
+  note: notePredefinite(),
   stato: 'bozza',
 });

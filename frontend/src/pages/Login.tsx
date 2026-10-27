@@ -7,6 +7,7 @@ import { Mail, Lock, Eye, EyeOff, Sun, Moon } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { useThemeStore } from '../store/themeStore';
 import { clsx } from 'clsx';
+import { cfg } from '../services/impostazioni';
 
 const loginSchema = z.object({
   email: z.string().email('Inserisci un email valida'),
@@ -61,9 +62,9 @@ export const Login: React.FC = () => {
         <div className="text-center">
           <div className="flex justify-center">
             <div className="flex items-center gap-3">
-              <img src="/logo-az.png" alt="Logo Andrea Zucaro" className="h-12 w-auto object-contain" data-testid="login-logo" />
+              <img src={cfg().aspetto.logo || '/logo-az.png'} alt="Logo" className="h-12 w-auto object-contain" data-testid="login-logo" />
               <div className="text-left leading-tight">
-                <div className="font-display text-xl font-bold text-ink-700">Andrea Zucaro Geometra</div>
+                <div className="font-display text-xl font-bold text-ink-700">{cfg().aspetto.nomeCompleto}</div>
                 <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-500">Studio Tecnico</div>
               </div>
             </div>

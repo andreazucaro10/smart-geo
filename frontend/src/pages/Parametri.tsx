@@ -4,6 +4,7 @@ import { supabase } from '../services/supabase';
 import { TipiIncaricoVarieSection } from '../components/TipiIncaricoVarieSection';
 import { CommittentiSection } from '../components/CommittentiSection';
 import { PrestazioniSection } from '../components/PrestazioniSection';
+import { ImpostazioniSection } from '../components/ImpostazioniSection';
 import { useAuthStore } from '../store/authStore';
 import toast from 'react-hot-toast';
 import type { StatoVarie } from '../types';
@@ -934,6 +935,8 @@ export const Parametri: React.FC = () => {
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Parametri</h1>
         <p className="text-gray-600 dark:text-gray-300">Gestione configurazioni e impostazioni</p>
       </div>
+
+      <ImpostazioniSection />
 
       <PrestazioniSection />
 

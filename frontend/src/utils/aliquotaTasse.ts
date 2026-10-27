@@ -1,6 +1,12 @@
 import { supabase } from '../services/supabase';
+import { cfg } from '../services/impostazioni';
 
-export const aliquotaTasse = (anno: number) => (anno >= 2027 ? 0.15 : 0.05);
+export const aliquotaTasse = (anno: number) => {
+  const f = cfg().fisco;
+  return (anno >= f.annoCambio ? f.aliquotaDal : f.aliquotaFino) / 100;
+};
+export const coefficienteRedditivita = () => cfg().fisco.coefficiente / 100;
+export const quotaCassa = () => cfg().fisco.cassa / 100;
 
 const arrotonda = (n: number) => Math.round(n * 100) / 100;
 
@@ -17,7 +23,7 @@ export const riallineaTasseFatture = async (userId: string) => {
     .map((f) => {
       const onorario = Number(f.onorario) || 0;
       const bolli = Number(f.bolli) || 0;
-      const tasse = arrotonda((onorario + bolli) * 0.78 * aliquotaTasse(f.anno_fattura));
+      const tasse = arrotonda((onorario + bolli) * coefficienteRedditivita() * aliquotaTasse(f.anno_fattura));
       const guadagno = arrotonda(
         (Number(f.fatturato) || 0) - tasse - (Number(f.cassa_geometri) || 0) - bolli - (Number(f.spese) || 0)
       );
