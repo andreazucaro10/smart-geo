@@ -176,7 +176,9 @@ export const Spese: React.FC = () => {
     setEditingSpesa(spesa);
     setFormData({
       descrizione: spesa.descrizione,
-      spese: spesa.spese.toString(),
+      spese: (isVoceSoggettivoMaternita(spesa.descrizione)
+        ? Math.round((Number(spesa.spese) - (Number(spesa.maternita) || 0)) * 100) / 100
+        : spesa.spese).toString(),
       data_scadenza: spesa.data_scadenza || '',
       pagamento: spesa.pagamento,
       data_pagamento: spesa.data_pagamento || '',
@@ -247,7 +249,7 @@ export const Spese: React.FC = () => {
       const spesaData = {
         descrizione: formData.descrizione.trim(),
         spese: conMaternita
-          ? Math.round((parseFloat(formData.spese) - (Number(editingSpesa.maternita) || 0) + maternita) * 100) / 100
+          ? Math.round(((parseFloat(formData.spese) || 0) + maternita) * 100) / 100
           : parseFloat(formData.spese),
         ...(conMaternita ? { maternita } : {}),
         data_scadenza: formData.data_scadenza || null,
@@ -749,7 +751,7 @@ export const Spese: React.FC = () => {
               {/* Spese */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  Spese
+                  {isVoceSoggettivoMaternita(editingSpesa?.descrizione) ? 'Contributo soggettivo' : 'Spese'}
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 dark:text-gray-400">€</span>
@@ -785,7 +787,9 @@ export const Spese: React.FC = () => {
                       data-testid="spesa-form-maternita"
                     />
                   </div>
-                  <p className="mt-1 text-xs text-ink-500">Il totale è il contributo soggettivo più la maternità: se cambi la maternità, il totale si aggiorna.</p>
+                  <p className="mt-1 text-xs text-ink-500" data-testid="spesa-form-totale-soggettivo">
+                    Totale della voce: {formatCurrency(Math.round(((parseFloat(formData.spese) || 0) + (parseFloat(formData.maternita) || 0)) * 100) / 100)} (contributo soggettivo + maternità)
+                  </p>
                 </div>
               )}
 
