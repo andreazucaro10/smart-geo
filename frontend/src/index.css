@@ -550,30 +550,33 @@
   .modal-overlay { padding: 0.5rem; }
   .modal-header, .modal-body, .modal-footer { padding-left: 1rem; padding-right: 1rem; }
 
-  table.tabella-distesa, table.tabella-distesa tbody { display: block; width: 100%; min-height: 0 !important; }
-  table.tabella-distesa thead { display: block; }
-  table.tabella-distesa thead tr:first-child { display: none; }
-  table.tabella-distesa thead tr:last-child { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; }
-  table.tabella-distesa thead tr:last-child > * { display: block; padding: 0 !important; width: auto !important; min-width: 0 !important; }
-  table.tabella-distesa thead tr:last-child > *:empty { display: none; }
-  table.tabella-distesa thead tr:last-child > *[data-label]::before {
+  :is(table.tabella-distesa, table.tabella-mobile),
+  :is(table.tabella-distesa, table.tabella-mobile) > :is(tbody, tfoot) { display: block; width: 100% !important; min-width: 0 !important; min-height: 0 !important; }
+  :is(table.tabella-distesa, table.tabella-mobile) thead { display: block; position: static; }
+  :is(table.tabella-distesa, table.tabella-mobile) tfoot { position: static; }
+  :is(table.tabella-distesa, table.tabella-mobile) thead tr:not(.riga-filtri) { display: none; }
+  :is(table.tabella-distesa, table.tabella-mobile) thead tr.riga-filtri { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.5rem; }
+  :is(table.tabella-distesa, table.tabella-mobile) thead tr.riga-filtri > * { display: block; padding: 0 !important; width: auto !important; min-width: 0 !important; }
+  :is(table.tabella-distesa, table.tabella-mobile) thead tr.riga-filtri > *:empty { display: none; }
+  :is(table.tabella-distesa, table.tabella-mobile) thead tr.riga-filtri > *[data-label]::before {
     content: attr(data-label); display: block; font-size: 10px; font-weight: 600;
     text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-500); margin-bottom: 2px;
   }
-  table.tabella-distesa tbody tr { display: block; }
-  table.tabella-distesa tbody tr.table-row {
+  :is(table.tabella-distesa, table.tabella-mobile) > :is(tbody, tfoot) > tr { display: block; }
+  :is(table.tabella-distesa, table.tabella-mobile) > :is(tbody, tfoot) > tr.riga-scheda {
     display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem 0.75rem;
     margin: 0.5rem; padding: 0.75rem; border: 1px solid var(--ink-200); border-radius: 0.75rem;
   }
-  table.tabella-distesa tbody tr.table-row > td {
+  :is(table.tabella-distesa, table.tabella-mobile) > :is(tbody, tfoot) > tr.riga-scheda > td {
     display: block; padding: 0.15rem 0 !important; width: auto !important; min-width: 0 !important;
     max-width: none !important; white-space: normal !important; border: 0 !important; text-align: left !important;
   }
-  table.tabella-distesa tbody tr.table-row > td[data-label]::before {
+  :is(table.tabella-distesa, table.tabella-mobile) > :is(tbody, tfoot) > tr.riga-scheda > td[data-label]::before {
     content: attr(data-label); display: block; font-size: 10px; font-weight: 600;
     text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-400); margin-bottom: 2px;
   }
-  table.tabella-distesa tbody tr.table-row > td.campo-largo { grid-column: 1 / -1; }
-  table.tabella-distesa tbody tr > td[colspan] { display: block; }
+  :is(table.tabella-distesa, table.tabella-mobile) > :is(tbody, tfoot) > tr.riga-scheda > td.campo-largo { grid-column: 1 / -1; }
+  :is(table.tabella-distesa, table.tabella-mobile) > :is(tbody, tfoot) > tr > td[colspan] { display: block; }
+  :is(table.tabella-distesa, table.tabella-mobile) > :is(tbody, tfoot) > tr.riga-scheda > td > div { justify-content: flex-start; flex-wrap: wrap; }
 }
 

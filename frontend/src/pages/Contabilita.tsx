@@ -722,7 +722,7 @@ setTutteFatture(sortedData);
  {/* Tabella Fatture */}
  <div className="card p-0 overflow-hidden">
  <div className="overflow-auto max-h-[calc(100vh-21rem)] min-h-[16rem]" data-testid="fatture-scroll">
- <table className="w-full">
+ <table className="w-full tabella-mobile">
  <thead className="sticky top-0 z-10 bg-ink-50 border-b border-ink-200">
  <tr>
  <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">

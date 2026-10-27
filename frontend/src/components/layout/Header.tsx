@@ -54,6 +54,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
 
   // Inline search state
   const [searchQuery, setSearchQuery] = useState('');
+  const [ricercaMobile, setRicercaMobile] = useState(false);
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -156,6 +157,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
     // Delay to allow click on dropdown items
     blurTimeoutRef.current = setTimeout(() => {
       setIsDropdownOpen(false);
+      setRicercaMobile(false);
     }, 150);
   };
 
@@ -244,7 +246,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
   }, [isAnimatingOut]);
 
   return (
-    <header className="h-16 bg-white border-b border-ink-200 px-6 flex items-center justify-between flex-shrink-0">
+    <header className="relative h-16 bg-white border-b border-ink-200 px-6 flex items-center justify-between flex-shrink-0">
       {/* Left Side */}
       <div className="flex items-center gap-3">
         {/* Mobile Menu Button */}
@@ -264,7 +266,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
       </div>
 
       {/* Center - Inline Search */}
-      <div ref={searchWrapperRef} className="hidden md:block relative flex-1 max-w-xl mx-auto">
+      <div ref={searchWrapperRef} className={`${ricercaMobile ? 'absolute inset-x-2 top-1/2 -translate-y-1/2 z-50 block' : 'hidden'} md:relative md:inset-auto md:top-auto md:translate-y-0 md:block flex-1 max-w-xl mx-auto`}>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400 pointer-events-none" />
           <input
@@ -348,12 +350,10 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
         {/* Mobile Search Button - toggles inline search by focusing it (visible only on mobile where center input is hidden) */}
         <button
           onClick={() => {
-            const input = searchInputRef.current;
-            if (input) {
-              input.focus();
-              input.scrollIntoView({ block: 'nearest' });
-            }
+            setRicercaMobile(true);
+            setTimeout(() => searchInputRef.current?.focus(), 0);
           }}
+          data-testid="ricerca-mobile-btn"
           className="md:hidden p-2 rounded-md text-ink-500 hover:text-ink-700 hover:bg-ink-100 transition-colors"
         >
           <Search className="w-5 h-5" />

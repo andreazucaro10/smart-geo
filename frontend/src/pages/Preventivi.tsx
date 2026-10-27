@@ -88,7 +88,7 @@ export const Preventivi: React.FC = () => {
 
       <div className="card overflow-hidden p-0">
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full tabella-mobile">
             <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-600 dark:bg-gray-700">
               <tr>
                 {['N°', 'Data', 'Cliente', 'Immobile', 'Totale', 'Stato', ''].map((h) => <th key={h} className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{h}</th>)}
