@@ -255,7 +255,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
         
         {/* Breadcrumb */}
         <div className="hidden sm:flex items-center gap-2 text-sm text-ink-500">
-          <span className="text-ink-400">Smart-Geo</span>
+          <span className="text-ink-400">Andrea Zucaro Geometra</span>
           <ChevronRight className="w-4 h-4 text-ink-300" />
           <span className="text-ink-700 font-medium">{currentPage}</span>
         </div>

@@ -208,7 +208,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
         {/* Footer */}
         <div className="px-5 py-4 border-t border-white/10">
           <div className="text-[11px] text-neutral-400 leading-relaxed">
-            <div className="font-medium text-neutral-300">Smart-Geo Gestionale</div>
+            <div className="font-medium text-neutral-300">Andrea Zucaro Geometra</div>
             <div>© {new Date().getFullYear()} · Area riservata</div>
           </div>
         </div>
