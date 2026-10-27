@@ -1,0 +1,39 @@
+{
+  "summary": "Frontend E2E (Playwright, desktop 1920 + mobile 390) of Agenda settimanale quick-add inline box and completed tasks, all on week +20 (15-21 mar 2027) and +21 with TEST_ tasks, all cleaned up afterwards. Real current week (26 ott 2026, 9 tasks) untouched (count 9 before/after). All requested features PASS.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Agenda - completed tasks", "issues": ["Completed tasks use opacity-60 + text-ink-400 + line-through: intended de-emphasis works well, but text is very low contrast (barely readable) - acceptable by design, optionally raise to opacity-70"]},
+      {"screen": "Agenda header", "issues": ["'Settimana corrente' pill (planner-oggi) shows the same label on any week (e.g. 15 mar 2027) - may read as if the displayed week is the current one; consider 'Vai a oggi' label or hiding when already on current week (pre-existing, minor)"]}
+    ]
+  },
+  "passed_tests": [
+    "Per categoria: dblclick on empty part of planner-cella-6-wednesday opens planner-rapida (no modal), textarea focused; typing + Enter saves exactly 1 task in DA FARE/Wednesday (no duplicate from blur-on-unmount); persists after reload",
+    "Esc with typed text closes box and saves nothing",
+    "Click away with text saves (TEST_blur in cella-8-friday); empty blur closes box and saves nothing",
+    "Second quick-add appended at end of same cell (order_position ok)",
+    "Per giorno: dblclick planner-colonna-tuesday shows box with 5 chips, first (cat 6) preselected; clicking planner-rapida-cat-8 keeps focus in textarea and selects chip; Enter saves with label APPUNTAMENTI and appears in cella-8-tuesday in Per categoria view; Enter without choosing saves as DA FARE",
+    "planner-task-fatta toggle: opacity-60, line-through text-ink-400, moves to bottom of cell and of day column; persists after reload; toggling back restores normal style and original order",
+    "Row category count and day header counters count only open tasks (2->1 after completing)",
+    "planner-sposta-settimana: confirm 'Spostare le 4 attività rimaste...' -> 4 open moved to next week, completed stays in current week; button disabled when only completed tasks remain",
+    "Dblclick on existing task opens edit modal (prefilled) and no inline box",
+    "Drag & drop task from cella-6-saturday to cella-7-monday works",
+    "Mobile 390: '+' button in cell opens inline box focused, Enter saves, round checkbox completes"
+  ],
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Planner.tsx is ~1400 lines - consider splitting QuickAdd/DraggableTask/GridCell/DayColumn into separate files",
+    "QuickAdd: no data-testid on mobile '+' button in GridCell (used title='Aggiungi task'); add data-testid=planner-cella-aggiungi-{cat}-{day}",
+    "salvaRapida shows no feedback on success (fine) but on error the typed text is lost because box closes before insert; consider keeping text on failure",
+    "Week navigation arrows still lack data-testid"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "None persisted - all TEST_ tasks deleted from weeks 15-21 mar 2027 and 22-28 mar 2027",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Login via input[type=email]/[type=password]/button[type=submit], go to /planner. Week arrows: locator('[data-testid=planner-oggi]').locator('xpath=../..').locator(':scope > button').first/.last. Use week +20 for writes. To open quick add in a cell with tasks dblclick its EMPTY bottom-right area (page.mouse.dblclick at bbox right-12,bottom-8) otherwise you hit a task and open the edit modal. Don't click at x=100 for blur (sidebar link navigates away) - click right of the h1. Mobile shows only selected day (today) cells: use [data-testid^=planner-cella-6-]. Real current week (26 ott 2026) has 9 tasks, 6 already completed by user."
+}

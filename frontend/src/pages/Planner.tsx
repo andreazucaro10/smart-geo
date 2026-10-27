@@ -234,7 +234,7 @@ const DraggableTask: React.FC<DraggableTaskProps & { mostraCategoria?: boolean }
       className={`
         group rounded-md mb-1 border dark:border-gray-700
         cursor-grab active:cursor-grabbing transition-[box-shadow,border-color,opacity] duration-200 text-xs
-        ${task.completata ? 'border-transparent bg-ink-50/70 opacity-60 hover:opacity-90 dark:bg-gray-900/40' : 'border-ink-100 bg-white hover:border-ink-300 hover:shadow-sm dark:bg-gray-800'}
+        ${task.completata ? 'border-transparent bg-ink-50/70 opacity-70 hover:opacity-90 dark:bg-gray-900/40' : 'border-ink-100 bg-white hover:border-ink-300 hover:shadow-sm dark:bg-gray-800'}
         ${isDragging ? 'opacity-50 rotate-1 scale-105' : ''}
         relative overflow-hidden touch-manipulation select-none
       `}
@@ -1142,7 +1142,7 @@ export const Planner: React.FC = () => {
               className="rounded-md border border-ink-200 px-3 py-1 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
               data-testid="planner-oggi"
             >
-              Settimana corrente
+              Vai a oggi
             </button>
           </div>
           
