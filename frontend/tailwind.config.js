@@ -11,6 +11,7 @@ const grafite = {
   700: '#171717',
   800: '#0A0A0A',
   900: '#0A0A0A',
+  950: '#1F1F1F',
 };
 export default {
   content: [
@@ -35,6 +36,18 @@ export default {
           900: '#171717',
         },
         signal: grafite,
+        gray: {
+          50: '#FAFAFA',
+          100: '#F5F5F5',
+          200: '#E5E5E5',
+          300: '#D4D4D4',
+          400: '#A3A3A3',
+          500: '#737373',
+          600: '#525252',
+          700: '#3A3A3A',
+          800: '#262626',
+          900: '#1A1A1A',
+        },
         blue: grafite,
         sky: grafite,
         indigo: grafite,

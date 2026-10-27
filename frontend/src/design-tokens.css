@@ -95,21 +95,26 @@
      ============================================================ */
   .dark {
     /* Ink Inverted */
-    --ink-50:  #0B1424;   /* canvas scuro */
-    --ink-100: #131D2E;   /* card bg */
-    --ink-200: #22304A;   /* bordi */
-    --ink-300: #33425E;   /* bordi forti, input border */
-    --ink-400: #94A3B8;   /* testo smorzato (invariato) */
-    --ink-500: #CBD5E1;   /* testo secondario (invertito) */
-    --ink-600: #E2E8F0;   /* testo primario (invertito) */
-    --ink-700: #F1F5F9;   /* testo heading (invertito) */
-    --ink-800: #070D18;   /* sidebar bg (più profondo) */
-    --ink-900: #000000;   /* chrome sidebar */
+    --ink-50:  #1A1A1A;   /* canvas scuro, grafite morbido */
+    --ink-100: #222222;   /* card bg */
+    --ink-200: #2F2F2F;   /* bordi */
+    --ink-300: #3D3D3D;   /* bordi forti, input border */
+    --ink-400: #8C8C8C;   /* testo smorzato */
+    --ink-500: #ABABAB;   /* testo secondario */
+    --ink-600: #CFCFCF;   /* testo primario */
+    --ink-700: #E0E0E0;   /* testo heading (non bianco puro) */
+    --ink-800: #141414;   /* sidebar bg */
+    --ink-900: #0F0F0F;   /* chrome sidebar */
 
-    /* Blu — luminosità adattata per dark */
-    --signal-50:  #0E1F47;   /* bg badge signal scuro */
-    --signal-100: #132F6E;
-    --signal-200: #163D91;
+    /* Grafite — luminosità adattata per dark */
+    --signal-50:  #2A2A2A;
+    --signal-100: #333333;
+    --signal-200: #3D3D3D;
+    --signal-300: #CFCFCF;
+    --signal-400: #C4C4C4;
+    --signal-500: #8C8C8C;
+    --signal-600: #ABABAB;
+    --signal-700: #CFCFCF;
 
     /* Topo Teal — luminosità adattata per dark */
     --topo-50:  #134E4A;    /* bg badge topo scuro */
@@ -117,10 +122,10 @@
     --topo-200: #0F766E;
 
     /* Feedback Colors — bg adattati */
-    --success-50: #134E4A;
-    --error-50:   #450A0A;
-    --warning-50: #451A03;
-    --info-50:    #1E3A5F;
+    --success-50: #16322F;
+    --error-50:   #3A1A1A;
+    --warning-50: #3A2C14;
+    --info-50:    #2A2A2A;
 
     /* Focus Ring (dark mode) */
     --focus-ring-offset: var(--ink-100);

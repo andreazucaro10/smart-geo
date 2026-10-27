@@ -353,7 +353,7 @@ const GridCell: React.FC<GridCellProps> = ({ category, day, tasks, onEdit, onDel
       className={`
         group p-2 border-b border-r border-ink-100 dark:border-gray-700 transition-colors duration-200
         relative flex flex-col
-        ${isOver && canDrop ? 'bg-blue-50 dark:bg-blue-900/20 ring-2 ring-inset ring-blue-300' : oggi ? 'bg-amber-50/40 dark:bg-gray-800' : 'bg-white dark:bg-gray-800'}
+        ${isOver && canDrop ? 'bg-blue-50 dark:bg-blue-900/20 ring-2 ring-inset ring-blue-300' : oggi ? 'bg-ink-100 dark:bg-gray-700/50' : 'bg-white dark:bg-gray-800'}
       `}
       style={{ minHeight: compatta ? Math.max(64, tasks.length * 45 + 48) + 'px' : Math.max(84, tasks.length * 45 + 44) + 'px' }}
     >
@@ -407,7 +407,7 @@ const DayColumn: React.FC<{ day: typeof DAYS_OF_WEEK[number]; date: Date; oggi: 
   const { setNodeRef, isOver, active } = useDroppable({ id: `day-${day.key}` });
   const { bozza } = useAgenda();
   return (
-    <div ref={setNodeRef} onDoubleClick={onAdd} title="Doppio clic per aggiungere un'attività" className={`flex min-h-[460px] flex-col border-r border-ink-100 last:border-r-0 dark:border-gray-700 ${isOver && active ? 'bg-blue-50 dark:bg-blue-900/20' : oggi ? 'bg-amber-50/40 dark:bg-gray-800' : 'bg-white dark:bg-gray-800'}`} data-testid={`planner-colonna-${day.key}`}>
+    <div ref={setNodeRef} onDoubleClick={onAdd} title="Doppio clic per aggiungere un'attività" className={`flex min-h-[460px] flex-col border-r border-ink-100 last:border-r-0 dark:border-gray-700 ${isOver && active ? 'bg-blue-50 dark:bg-blue-900/20' : oggi ? 'bg-ink-100 dark:bg-gray-700/50' : 'bg-white dark:bg-gray-800'}`} data-testid={`planner-colonna-${day.key}`}>
       <IntestazioneGiorno day={day} date={date} oggi={oggi} conteggio={tasks.filter(t => !t.completata).length} />
       <SortableContext items={tasks.map(t => t.id.toString())} strategy={verticalListSortingStrategy}>
         <div className="flex-1 space-y-1 p-2">
@@ -1242,7 +1242,7 @@ export const Planner: React.FC = () => {
                     Categoria
                   </div>
                   {DAYS_OF_WEEK.map((day, i) => (
-                    <IntestazioneGiorno key={day.key} day={day} date={dataGiorno(i)} oggi={formatDateLocal(dataGiorno(i)) === oggiStr} conteggio={tasks.filter(t => t.day === day.key && !t.completata).length} />
+                    <IntestazioneGiorno key={day.key} day={day} date={dataGiorno(i)} oggi={formatDateLocal(dataGiorno(i)) === oggiStr} conteggio={0} />
                   ))}
                 </div>
 
@@ -1254,7 +1254,6 @@ export const Planner: React.FC = () => {
                       <span className="text-xs font-semibold uppercase tracking-wider text-ink-800 dark:text-white">
                         {category.name}
                       </span>
-                      <span className="ml-auto text-[10px] font-semibold tabular-nums text-ink-400">{tasks.filter(t => t.category === category.id && !t.completata).length || ''}</span>
                     </div>
                     
                     {/* Celle giorni */}

@@ -187,6 +187,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-27: Map suggestions now also on the client's address and city in Preventivi. Text stays in capitals. Picking a suggestion fills in city, CAP and province (sigla). Place names are now always in Italian (lang=default: Torino, not Turin).
 - 2026-10-27: Sidebar changed from near-black (neutral-900) to deep blue #16395a, with sky-tinted text and labels (Sidebar.tsx, index.css .sidebar-item), to match the light-blue theme.
 - 2026-10-27: Sidebar back to black (neutral-900) at the user's request. Instead, the app theme now matches the sidebar: in tailwind.config.js and design-tokens.css the ink neutrals went from bluish slate to pure greys, and signal/blue/sky/indigo/info now map to the graphite scale (#262626/#171717). Buttons, links, chart and accents are black/grey. Dark mode not touched (still navy). Status colours (yellow/red/green), the amber property box and the green "Prestazioni professionali" button are unchanged.
+- 2026-10-27: Dark mode reworked in soft graphite greys (canvas #1A1A1A, cards #222, headings #E0E0E0, not pure white) to match the sidebar. Gray palette made neutral. In dark mode primary buttons are light grey with dark text. Borders, table dividers and Contabilità monthly-total rows softened. Agenda: today's column is light grey instead of orange. In the "Per categoria" view the to-do counters are gone, both per day and per category.
+
 
 
 

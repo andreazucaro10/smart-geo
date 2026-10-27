@@ -99,8 +99,25 @@
 .dark .border-gray-200,
 .dark .border-gray-300 { border-color: var(--ink-200) !important; }
 .dark .border-gray-400 { border-color: var(--ink-300) !important; }
-.dark .border-gray-600 { border-color: var(--ink-600) !important; }
-.dark .border-gray-700 { border-color: var(--ink-700) !important; }
+.dark .border-gray-500,
+.dark .border-gray-600 { border-color: var(--ink-300) !important; }
+.dark .divide-ink-100 > * + *, .dark .divide-ink-200 > * + *, .dark .divide-gray-200 > * + *, .dark .divide-gray-700 > * + * { border-color: var(--ink-200) !important; }
+.dark .bg-\[\#132F6E\], .dark .dark\:bg-\[\#132F6E\] { background-color: #2A2A2A !important; }
+.dark .border-signal-300, .dark .dark\:border-signal-700 { border-color: var(--ink-300) !important; }
+.dark .border-gray-700 { border-color: var(--ink-200) !important; }
+
+/* Pulsanti e testi grafite: in notte diventano grigio chiaro tenue, non bianco */
+.dark .bg-signal-500, .dark .bg-signal-600, .dark .bg-blue-500, .dark .bg-blue-600, .dark .bg-blue-700 {
+  background-color: #D4D4D4 !important;
+  color: #1A1A1A !important;
+  border-color: #D4D4D4 !important;
+}
+.dark .bg-signal-500 *, .dark .bg-signal-600 *, .dark .bg-blue-600 * { color: #1A1A1A !important; }
+.dark .hover\:bg-signal-600:hover, .dark .hover\:bg-blue-700:hover { background-color: #BDBDBD !important; }
+.dark .text-signal-500, .dark .text-signal-600, .dark .text-signal-700, .dark .text-signal-800, .dark .text-signal-900,
+.dark .text-blue-500, .dark .text-blue-600, .dark .text-sky-700, .dark .text-sky-800 { color: var(--ink-600) !important; }
+.dark .border-signal-500, .dark .border-signal-600, .dark .border-blue-500, .dark .border-blue-600 { border-color: var(--ink-400) !important; }
+.dark .bg-blue-50, .dark .bg-blue-100, .dark .bg-sky-50, .dark .bg-signal-50, .dark .bg-blue-900\/20 { background-color: var(--signal-50) !important; }
 
 /* === Hover background overrides === */
 .dark .hover\:bg-ink-50:hover { background-color: var(--ink-50) !important; }

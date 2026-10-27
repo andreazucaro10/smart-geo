@@ -858,7 +858,7 @@ setTutteFatture(sortedData);
  </tr>
 {/* Riga totali mensili */}
           {isLastInMonth && (
-             <tr className="bg-signal-100 dark:bg-[#132F6E] border-t-2 border-b-2 border-signal-300 dark:border-signal-700" data-testid={`totale-mese-${fattura.mese_fattura}-${fattura.anno_fattura}`}>
+             <tr className="bg-signal-100 dark:bg-[#2A2A2A] border-t-2 border-b-2 border-signal-300 dark:border-signal-700" data-testid={`totale-mese-${fattura.mese_fattura}-${fattura.anno_fattura}`}>
               <td className="px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-signal-800 dark:text-white border-l-4 border-signal-500" colSpan={2}>
                 Totale {fattura.mese_fattura} {fattura.anno_fattura}
               </td>
