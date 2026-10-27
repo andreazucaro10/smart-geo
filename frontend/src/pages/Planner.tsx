@@ -250,11 +250,13 @@ const DraggableTask: React.FC<DraggableTaskProps & { mostraCategoria?: boolean }
           onPointerDown={(e) => e.stopPropagation()}
           onDoubleClick={(e) => e.stopPropagation()}
           onClick={(e) => { e.stopPropagation(); agenda?.toggle(task); }}
-          className={`mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border transition-colors ${task.completata ? 'border-ink-400 bg-ink-400 text-white' : 'border-ink-300 hover:border-ink-700'}`}
+          className="group/fatta -m-2 flex shrink-0 cursor-pointer items-center justify-center rounded-full p-2 hover:bg-ink-100 dark:hover:bg-gray-700"
           title={task.completata ? 'Segna come da fare' : 'Segna come fatta'}
           data-testid={`planner-task-fatta-${task.id}`}
         >
-          {task.completata && <Check className="h-2.5 w-2.5" strokeWidth={3} />}
+          <span className={`flex h-4 w-4 items-center justify-center rounded-full border-[1.5px] transition-colors ${task.completata ? 'border-ink-400 bg-ink-400 text-white' : 'border-ink-300 group-hover/fatta:border-ink-700'}`}>
+            {task.completata && <Check className="h-3 w-3" strokeWidth={3} />}
+          </span>
         </button>
         <div className="flex-1 min-w-0 pr-2">
           {mostraCategoria && (
@@ -1134,9 +1136,6 @@ export const Planner: React.FC = () => {
           </button>
           
           <div className="flex items-center gap-2 sm:gap-3">
-            <h2 className="text-base sm:text-xl font-semibold text-gray-900 dark:text-white">
-              {formatWeekRange()}
-            </h2>
             <button
               onClick={goToCurrentWeek}
               className="rounded-md border border-ink-200 px-3 py-1 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"

@@ -169,6 +169,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
   - Tasks are now added by double-clicking a cell (Per categoria) or a day column (Per giorno, first category). The "Aggiungi"/"+" buttons were removed on desktop; mobile keeps the + button.
   - Double-click now opens an inline quick-entry box instead of the modal. The cell's category and day are used automatically; Enter or clicking away saves, Esc cancels. In "Per giorno" the box shows category chips (default first category).
   - Completed tasks: new column planner_tasks.completata (boolean, default false). The round checkbox on each task toggles it. Completed tasks are faded, struck through and moved to the bottom; counters count only open tasks. "Sposta alla settimana dopo" moves only open tasks.
+  - The checkbox clickable area is now 32px (16px circle with padding and a hover background). The week date range text in the header was removed at the user's request.
   - "Sposta alla settimana dopo" moves every remaining task to the next week, keeping day and category and appending them after the tasks already there.
   - Drag and drop in "Per giorno" changes only the day.
 
