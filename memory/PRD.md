@@ -233,6 +233,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
   - Possible duplicate left for the user to decide: Milazzo (2) vs Studio Milazzo (4).
   - Odd rubrica references found: "i" (2) and "TEST" (2).
 - 2026-12-10: Merged "Milazzo" into "Studio Milazzo" (2 Varie practices; 6 in total, updated_at unchanged).
+- 2026-12-10: Merged "Yari" into "ImmoCity" (2 Varie practices + 1 rubrica reference; ImmoCity now has 84).
+
 
 
 
