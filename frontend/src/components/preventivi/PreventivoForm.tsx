@@ -58,12 +58,17 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
     <input value={p[k] || ''} onChange={(e) => setP((prev) => ({ ...prev, [k]: MAIUSCOLO.includes(k) ? e.target.value.toUpperCase() : e.target.value, ...(MAIUSCOLO.includes(k) ? {} : { oggetto: '' }) }))} placeholder={placeholder} autoComplete="off" className={`input w-full ${MAIUSCOLO.includes(k) ? 'uppercase' : ''}`} data-testid={`preventivo-${k}-input`} />
   );
   const nomi = p.cliente.split('\n');
+  const obbl = p.id ? '' : ' *';
   const setNomi = (n: string[]) => setP((prev) => ({ ...prev, cliente: n.join('\n'), saluto: '' }));
   const setNome = (i: number, v: string) => setNomi(nomi.map((n, k) => (k === i ? v.toUpperCase() : n)));
 
   const salva = async (poiPdf = false, firmaDigitale = false) => {
     if (!p.cliente.trim()) return toast.error('Inserisci il cliente');
     if (!(p.indirizzo_cliente || '').trim()) return toast.error('Inserisci la residenza del cliente');
+    if (!p.id) {
+      const mancante = ([['cap_cliente', 'il CAP'], ['citta_cliente', 'la città'], ['provincia_cliente', 'la provincia'], ['codice_fiscale_cliente', 'il codice fiscale / P.IVA']] as const).find(([k]) => !String(p[k] || '').trim());
+      if (mancante) return toast.error(`Inserisci ${mancante[1]} del cliente`);
+    }
     if (!p.citta_immobile.trim()) return toast.error("Inserisci la città dell'immobile");
     if (!p.indirizzo_immobile.trim()) return toast.error("Inserisci l'indirizzo dell'immobile");
     if (p.voci.length === 0) return toast.error('Aggiungi almeno una prestazione');
@@ -115,15 +120,15 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
                   <CommittenteSelect campo="indirizzo" maiuscolo obbligatorio value={p.indirizzo_cliente || ''} onChange={(v) => set('indirizzo_cliente', v)} onScelta={localitaCliente} testId="preventivo-indirizzo_cliente-input" placeholder="" />
                 </Campo>
                 <div className="grid grid-cols-[6rem_1fr] gap-3">
-                  <Campo label="CAP">{input('cap_cliente')}</Campo>
-                  <Campo label="Città"><CommittenteSelect campo="citta" maiuscolo obbligatorio={false} value={p.citta_cliente || ''} onChange={(v) => set('citta_cliente', v)} onScelta={localitaCliente} testId="preventivo-citta_cliente-input" placeholder="" /></Campo>
+                  <Campo label={`CAP${obbl}`}>{input('cap_cliente')}</Campo>
+                  <Campo label={`Città${obbl}`}><CommittenteSelect campo="citta" maiuscolo obbligatorio={false} value={p.citta_cliente || ''} onChange={(v) => set('citta_cliente', v)} onScelta={localitaCliente} testId="preventivo-citta_cliente-input" placeholder="" /></Campo>
                 </div>
                 <div className="grid grid-cols-[6rem_1fr] gap-3">
-                  <Campo label="Provincia">{input('provincia_cliente')}</Campo>
+                  <Campo label={`Provincia${obbl}`}>{input('provincia_cliente')}</Campo>
                   <Campo label="Paese">{input('paese_cliente')}</Campo>
                 </div>
               </div>
-              <Campo label="Codice fiscale / P.IVA cliente">{input('codice_fiscale_cliente')}</Campo>
+              <Campo label={`Codice fiscale / P.IVA cliente${obbl}`}>{input('codice_fiscale_cliente')}</Campo>
             </div>
           </section>
 
