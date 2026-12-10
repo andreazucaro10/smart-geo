@@ -290,24 +290,32 @@ export const ComuneCatastoPage: React.FC = () => {
         countQuery = countQuery.eq('comune', true);
         query = query.eq('comune', true);
       } else if (currentFilters.comune === 'no') {
-        countQuery = countQuery.eq('comune', false);
-        query = query.eq('comune', false);
+        // Solo le pratiche che prevedono il Comune (escluse le saltate)
+        const ids = tipiIncarico.filter(t => t.comune).map(t => t.id);
+        countQuery = countQuery.eq('comune', false).neq('stato', 4);
+        query = query.eq('comune', false).neq('stato', 4);
+        if (ids.length) { countQuery = countQuery.in('tipo_incarico', ids); query = query.in('tipo_incarico', ids); }
       }
 
       if (currentFilters.catasto === 'yes') {
         countQuery = countQuery.eq('catasto', true);
         query = query.eq('catasto', true);
       } else if (currentFilters.catasto === 'no') {
-        countQuery = countQuery.eq('catasto', false);
-        query = query.eq('catasto', false);
+        const ids = tipiIncarico.filter(t => t.catasto).map(t => t.id);
+        countQuery = countQuery.eq('catasto', false).neq('stato', 4);
+        query = query.eq('catasto', false).neq('stato', 4);
+        if (ids.length) { countQuery = countQuery.in('tipo_incarico', ids); query = query.in('tipo_incarico', ids); }
       }
 
       if (currentFilters.fine_lavori === 'yes') {
         countQuery = countQuery.eq('fine_lavori', true);
         query = query.eq('fine_lavori', true);
       } else if (currentFilters.fine_lavori === 'no') {
-        countQuery = countQuery.eq('fine_lavori', false);
-        query = query.eq('fine_lavori', false);
+        // Fine lavori prevista solo con Comune spuntato e tipo pratica non Sanatoria/Tolleranze
+        const ids = tipiPratica.filter(t => !t.blocco_fine_lavori).map(t => t.id);
+        countQuery = countQuery.eq('fine_lavori', false).eq('comune', true).neq('stato', 4);
+        query = query.eq('fine_lavori', false).eq('comune', true).neq('stato', 4);
+        if (ids.length) { countQuery = countQuery.in('tipo_pratica', ids); query = query.in('tipo_pratica', ids); }
       }
 
       if (currentFilters.acconto === 'yes') {
