@@ -239,7 +239,7 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-12-10: Rubrica list: an empty phone or email now shows only its icon (no dash).
 - 2026-12-10: Added an "Omaggio" option to the Pagamento column filter in Comune/Catasto, APE and Varie (filtraPagamento sets the omaggio preset filter, stays in sync with the "Omaggio" button).
 - 2026-12-10: Reordered the Pagamento filter. Comune/Catasto and Varie: Tutti, Da pagare, Acconto, Saldo (renamed from Saldato), Omaggio. APE: Tutti, Da pagare, Pagato, Omaggio.
-- 2026-12-10: Address and city fields in Comune/Catasto, APE and Varie no longer call the external map service: they only suggest addresses and cities already entered (CommittenteSelect has a new `conMappa` prop, default false). Map suggestions are still on in Preventivi only (conMappa).
+- 2026-12-10: Address and city fields in Comune/Catasto, APE and Varie no longer call the external map service: they only suggest addresses and cities already entered (CommittenteSelect has a new `conMappa` prop, default false). The map service is now off in Preventivi too, so no page uses it any more.
 
 
 
