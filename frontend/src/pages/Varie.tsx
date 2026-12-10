@@ -475,6 +475,22 @@ const [columnFilters, setColumnFilters] = useState<{
     fetchData({ columnFilters: newFilters, page: 1 });
   };
 
+  // Filtro Pagamento: «Omaggio» usa il filtro rapido omonimo
+  const filtraPagamento = (v: string) => {
+    const newFilters = {
+      ...columnFilters,
+      ...(v === 'saldato' ? { acconto: 'all', saldo: 'yes' }
+        : v === 'acconto' ? { acconto: 'yes', saldo: 'no' }
+        : v === 'da_pagare' ? { acconto: 'no', saldo: 'no' }
+        : { acconto: 'all', saldo: 'all' }),
+    } as typeof columnFilters;
+    const newPresetFilters = { ...presetFilters, omaggio: v === 'omaggio' };
+    setColumnFilters(newFilters);
+    setPresetFilters(newPresetFilters);
+    setCurrentPage(1);
+    fetchData({ columnFilters: newFilters, presetFilters: newPresetFilters, page: 1 });
+  };
+
   const handlePresetFilterToggle = (filterName: keyof typeof presetFilters) => {
     const newPresetFilters = {
       ...presetFilters,
@@ -1175,18 +1191,14 @@ const [columnFilters, setColumnFilters] = useState<{
                 </td>
                 <td className="px-2 py-1.5 text-center">
                   <FiltroSelect
-                    value={columnFilters.saldo === 'yes' ? 'saldato' : columnFilters.acconto === 'yes' ? 'acconto' : columnFilters.acconto === 'no' ? 'da_pagare' : 'all'}
-                    onChange={(v) => handleApplyFilter(
-                      v === 'saldato' ? { acconto: 'all', saldo: 'yes' }
-                        : v === 'acconto' ? { acconto: 'yes', saldo: 'no' }
-                        : v === 'da_pagare' ? { acconto: 'no', saldo: 'no' }
-                        : { acconto: 'all', saldo: 'all' }
-                    )}
+                    value={presetFilters.omaggio ? 'omaggio' : columnFilters.saldo === 'yes' ? 'saldato' : columnFilters.acconto === 'yes' ? 'acconto' : columnFilters.acconto === 'no' ? 'da_pagare' : 'all'}
+                    onChange={filtraPagamento}
                     options={[
                       { value: 'all', label: 'Tutti' },
                       { value: 'da_pagare', label: 'Da pagare' },
                       { value: 'acconto', label: 'Acconto' },
-                      { value: 'saldato', label: 'Saldato' },
+                      { value: 'saldato', label: 'Saldo' },
+                      { value: 'omaggio', label: 'Omaggio' },
                     ]}
                     testId="varie-filtro-pagamento-select"
                   />

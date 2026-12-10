@@ -538,6 +538,22 @@ export const ComuneCatastoPage: React.FC = () => {
     fetchData({ columnFilters: newFilters, page: 1 });
   };
 
+  // Filtro Pagamento: «Omaggio» usa il filtro rapido omonimo
+  const filtraPagamento = (v: string) => {
+    const newFilters = {
+      ...columnFilters,
+      ...(v === 'saldato' ? { acconto: 'all', saldo: 'yes' }
+        : v === 'acconto' ? { acconto: 'yes', saldo: 'no' }
+        : v === 'da_pagare' ? { acconto: 'no', saldo: 'no' }
+        : { acconto: 'all', saldo: 'all' }),
+    } as typeof columnFilters;
+    const newPresetFilters = { ...presetFilters, omaggio: v === 'omaggio' };
+    setColumnFilters(newFilters);
+    setPresetFilters(newPresetFilters);
+    setCurrentPage(1);
+    fetchData({ columnFilters: newFilters, presetFilters: newPresetFilters, page: 1 });
+  };
+
   const handlePresetFilterToggle = (filterName: keyof typeof presetFilters) => {
     const newPresetFilters = {
       ...presetFilters,
@@ -1660,23 +1676,16 @@ export const ComuneCatastoPage: React.FC = () => {
                   <td className="px-2 py-1.5 text-center">
                     <div className="relative">
                     <select
-                      value={columnFilters.saldo === 'yes' ? 'saldato' : columnFilters.acconto === 'yes' ? 'acconto' : columnFilters.acconto === 'no' ? 'da_pagare' : 'all'}
-                      onChange={(e) => {
-                        const v = e.target.value;
-                        handleApplyFilter(
-                          v === 'saldato' ? { acconto: 'all', saldo: 'yes' }
-                            : v === 'acconto' ? { acconto: 'yes', saldo: 'no' }
-                            : v === 'da_pagare' ? { acconto: 'no', saldo: 'no' }
-                            : { acconto: 'all', saldo: 'all' }
-                        );
-                      }}
+                      value={presetFilters.omaggio ? 'omaggio' : columnFilters.saldo === 'yes' ? 'saldato' : columnFilters.acconto === 'yes' ? 'acconto' : columnFilters.acconto === 'no' ? 'da_pagare' : 'all'}
+                      onChange={(e) => filtraPagamento(e.target.value)}
                       className="w-full min-w-[84px] text-xs px-2 py-1.5 border border-ink-300 rounded-md bg-white text-ink-700 appearance-none pr-6 focus:outline-none focus:ring-2 focus:ring-signal-500/20 focus:border-signal-500"
                       data-testid="filtro-pagamento-select"
                     >
                       <option value="all">Tutti</option>
                       <option value="da_pagare">Da pagare</option>
                       <option value="acconto">Acconto</option>
-                      <option value="saldato">Saldato</option>
+                      <option value="saldato">Saldo</option>
+                      <option value="omaggio">Omaggio</option>
                     </select>
                     <ChevronDown className="absolute right-1.5 top-1/2 transform -translate-y-1/2 w-3 h-3 text-ink-400 pointer-events-none" />
                     </div>

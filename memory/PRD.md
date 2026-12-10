@@ -237,6 +237,10 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-12-10: Rubrica (jmpz): deleted 257 contacts with neither a valid phone (at least 6 digits) nor a valid email (placeholder "-" counted as empty); 272 remain. Backup of all 529 contacts saved in /app/memory/backup_rubrica_jmpz_2026-12-10.json.
 - 2026-12-10: Rubrica: removed placeholder dashes from empty email (20) and telefono (6) fields; they are now empty.
 - 2026-12-10: Rubrica list: an empty phone or email now shows only its icon (no dash).
+- 2026-12-10: Added an "Omaggio" option to the Pagamento column filter in Comune/Catasto, APE and Varie (filtraPagamento sets the omaggio preset filter, stays in sync with the "Omaggio" button).
+- 2026-12-10: Reordered the Pagamento filter. Comune/Catasto and Varie: Tutti, Da pagare, Acconto, Saldo (renamed from Saldato), Omaggio. APE: Tutti, Da pagare, Pagato, Omaggio.
+
+
 
 
 

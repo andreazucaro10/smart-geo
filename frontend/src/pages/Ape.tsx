@@ -831,6 +831,16 @@ export const ApePage: React.FC = () => {
     fetchData({ columnFilters: newFilters, page: 1 });
   };
 
+  // Filtro Pagamento: «Omaggio» usa il filtro rapido omonimo
+  const filtraPagamento = (v: string) => {
+    const newFilters = { ...columnFilters, pagamento: (v === 'omaggio' ? 'all' : v) as 'all' | 'yes' | 'no' };
+    const newPresetFilters = { ...presetFilters, omaggio: v === 'omaggio' };
+    setColumnFilters(newFilters);
+    setPresetFilters(newPresetFilters);
+    setCurrentPage(1);
+    fetchData({ columnFilters: newFilters, presetFilters: newPresetFilters, page: 1 });
+  };
+
   const handlePresetFilterToggle = (filterName: keyof typeof presetFilters) => {
     const newPresetFilters = {
       ...presetFilters,
@@ -1372,12 +1382,13 @@ export const ApePage: React.FC = () => {
                   </td>
                   <td className="px-2 py-1.5">
                     <FiltroSelect
-                      value={columnFilters.pagamento}
-                      onChange={(v) => handleApplyFilter({ pagamento: v as 'all' | 'yes' | 'no' })}
+                      value={presetFilters.omaggio ? 'omaggio' : columnFilters.pagamento}
+                      onChange={filtraPagamento}
                       options={[
                         { value: 'all', label: 'Tutti' },
-                        { value: 'yes', label: 'Pagato' },
                         { value: 'no', label: 'Da pagare' },
+                        { value: 'yes', label: 'Pagato' },
+                        { value: 'omaggio', label: 'Omaggio' },
                       ]}
                       testId="ape-filtro-pagamento-select"
                     />
