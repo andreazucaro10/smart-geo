@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Save, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
+import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Save, Copy, ArrowRightCircle, User, Search, MapPin, FileText, Wallet, StickyNote } from 'lucide-react';
+import { SezioneForm } from '../components/SezioneForm';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
@@ -1629,21 +1630,8 @@ export const ApePage: React.FC = () => {
                 onRubricaChange={setRubricaFlags}
                 facoltativo={formSaltata}
               />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-ink-700 mb-1">
-                      Committente {!formSaltata && '*'}
-                    </label>
-                    <CommittenteSelect
-                      value={formData.committente}
-                      onChange={(v) => setFormData((prev) => ({ ...prev, committente: v }))}
-                      testId="ape-committente-input"
-                      obbligatorio={!formSaltata}
-                      placeholder="Nome del committente"
-                    />
-                  </div>
-
+              <SezioneForm titolo="Immobile" icona={MapPin} testId="ape-sezione-immobile">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-ink-700 mb-1">
                       Indirizzo {!formSaltata && '*'}
@@ -1672,70 +1660,24 @@ export const ApePage: React.FC = () => {
                       placeholder="Città"
                     />
                   </div>
-
-                    {formSaltata && <p className="pt-4 text-xs font-medium text-ink-600 dark:text-gray-300" data-testid="pratica-saltata-avviso">Pratica saltata: nessuna spunta e nessun campo obbligatorio</p>}
-                    <fieldset disabled={formSaltata} className={`pt-4 space-y-3 ${formSaltata ? 'pointer-events-none opacity-40' : ''}`} data-testid="ape-spunte">
-                    <label className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 border-2 ${
-                      formData.pagamento
-                        ? 'bg-signal-50 border-signal-500 text-signal-600 cursor-pointer'
-                        : formData.omaggio
-                        ? 'bg-ink-50 border-ink-200 text-ink-400 cursor-not-allowed opacity-50'
-                        : 'bg-ink-50 border-ink-200 text-ink-700 hover:bg-ink-100 cursor-pointer'
-                    }`}>
-                      <input
-                        type="checkbox"
-                        name="pagamento"
-                        checked={formData.pagamento}
-                        onChange={handleInputChange}
-                        disabled={formData.omaggio}
-                        className="sr-only"
-                      />
-                      <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-200 ${
-                        formData.pagamento
-                          ? 'border-signal-500 bg-signal-500'
-                          : 'border-ink-300 bg-transparent'
-                      }`}>
-                        {formData.pagamento && (
-                          <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                          </svg>
-                        )}
-                      </div>
-                      <span className="text-sm font-medium">Pagamento</span>
-                    </label>
-                    <label className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 border-2 ${
-                      formData.omaggio
-                        ? 'bg-warning-50 border-warning-500 text-warning-600 cursor-pointer'
-                        : 'bg-ink-50 border-ink-200 text-ink-700 hover:bg-ink-100 cursor-pointer'
-                    }`}>
-                      <input
-                        type="checkbox"
-                        name="omaggio"
-                        checked={formData.omaggio}
-                        onChange={(e) => {
-                          const checked = e.target.checked;
-                          setFormData(prev => ({ ...prev, omaggio: checked, pagamento: checked ? false : prev.pagamento }));
-                        }}
-                        className="sr-only"
-                      />
-                      <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-200 ${
-                        formData.omaggio
-                          ? 'border-warning-500 bg-warning-500'
-                          : 'border-ink-300 bg-transparent'
-                      }`}>
-                        {formData.omaggio && (
-                          <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                          </svg>
-                        )}
-                      </div>
-                      <span className="text-sm font-medium">Omaggio</span>
-                    </label>
-                  </fieldset>
-
                 </div>
+              </SezioneForm>
 
-                <div className="space-y-4">
+              <SezioneForm titolo="Pratica" icona={FileText} testId="ape-sezione-dati">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-ink-700 mb-1">
+                      Committente {!formSaltata && '*'}
+                    </label>
+                    <CommittenteSelect
+                      value={formData.committente}
+                      onChange={(v) => setFormData((prev) => ({ ...prev, committente: v }))}
+                      testId="ape-committente-input"
+                      obbligatorio={!formSaltata}
+                      placeholder="Nome del committente"
+                    />
+                  </div>
+
                   <div>
                     <label className="block text-sm font-medium text-ink-700 mb-1">
                       Stato Registrazione *
@@ -1789,23 +1731,81 @@ export const ApePage: React.FC = () => {
                       placeholder="Sarà generato automaticamente quando 'Completata'"
                     />
                   </div>
-
-
-                  <div>
-                    <label className="block text-sm font-medium text-ink-700 mb-1">
-                      Note
-                    </label>
-                    <textarea
-                      name="note"
-                      value={formData.note}
-                      onChange={handleInputChange}
-                      placeholder="Note aggiuntive"
-                      rows={4}
-                      className="input w-full resize-none"
-                    />
-                  </div>
                 </div>
-              </div>
+              </SezioneForm>
+
+              <SezioneForm titolo="Pagamenti" icona={Wallet} testId="ape-sezione-pagamenti">
+                    {formSaltata && <p className="text-xs font-medium text-ink-600 dark:text-gray-300" data-testid="pratica-saltata-avviso">Pratica saltata: nessuna spunta e nessun campo obbligatorio</p>}
+                    <fieldset disabled={formSaltata} className={`grid grid-cols-2 gap-3 ${formSaltata ? 'pointer-events-none opacity-40' : ''}`} data-testid="ape-spunte">
+                    <label className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 border-2 ${
+                      formData.pagamento
+                        ? 'bg-signal-50 border-signal-500 text-signal-600 cursor-pointer'
+                        : formData.omaggio
+                        ? 'bg-ink-50 border-ink-200 text-ink-400 cursor-not-allowed opacity-50'
+                        : 'bg-white border-ink-200 text-ink-700 hover:bg-ink-100 cursor-pointer'
+                    }`}>
+                      <input
+                        type="checkbox"
+                        name="pagamento"
+                        checked={formData.pagamento}
+                        onChange={handleInputChange}
+                        disabled={formData.omaggio}
+                        className="sr-only"
+                      />
+                      <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-200 ${
+                        formData.pagamento
+                          ? 'border-signal-500 bg-signal-500'
+                          : 'border-ink-300 bg-transparent'
+                      }`}>
+                        {formData.pagamento && (
+                          <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                          </svg>
+                        )}
+                      </div>
+                      <span className="text-sm font-medium">Pagamento</span>
+                    </label>
+                    <label className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 border-2 ${
+                      formData.omaggio
+                        ? 'bg-warning-50 border-warning-500 text-warning-600 cursor-pointer'
+                        : 'bg-white border-ink-200 text-ink-700 hover:bg-ink-100 cursor-pointer'
+                    }`}>
+                      <input
+                        type="checkbox"
+                        name="omaggio"
+                        checked={formData.omaggio}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setFormData(prev => ({ ...prev, omaggio: checked, pagamento: checked ? false : prev.pagamento }));
+                        }}
+                        className="sr-only"
+                      />
+                      <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-200 ${
+                        formData.omaggio
+                          ? 'border-warning-500 bg-warning-500'
+                          : 'border-ink-300 bg-transparent'
+                      }`}>
+                        {formData.omaggio && (
+                          <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                          </svg>
+                        )}
+                      </div>
+                      <span className="text-sm font-medium">Omaggio</span>
+                    </label>
+                    </fieldset>
+              </SezioneForm>
+
+              <SezioneForm titolo="Note" icona={StickyNote} testId="ape-sezione-note">
+                <textarea
+                  name="note"
+                  value={formData.note}
+                  onChange={handleInputChange}
+                  placeholder="Note aggiuntive"
+                  rows={3}
+                  className="input w-full resize-none"
+                />
+              </SezioneForm>
 
               {/* Bottoni */}
               <div className="flex justify-end gap-3 pt-4 border-t border-ink-200">

@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDashboard';
-import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Clock, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
+import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Clock, Copy, ArrowRightCircle, User, Search, MapPin, FileText, ListChecks, StickyNote } from 'lucide-react';
+import { SezioneForm } from '../components/SezioneForm';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { supabase } from '../services/supabase';
@@ -2004,9 +2005,42 @@ export const ComuneCatastoPage: React.FC = () => {
                   onRubricaChange={setRubricaFlags}
                   facoltativo={formSaltata}
                 />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Prima colonna */}
-                  <div className="space-y-4">
+                <div className="space-y-6">
+                  <SezioneForm titolo="Immobile" icona={MapPin} testId="pratica-sezione-immobile">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
+                        Indirizzo {!formSaltata && '*'}
+                      </label>
+                      <CommittenteSelect
+                        campo="indirizzo"
+                        obbligatorio={!formSaltata}
+                        value={formData.indirizzo}
+                        onChange={(v) => setFormData((prev) => ({ ...prev, indirizzo: v }))}
+                        onCitta={(c) => setFormData((prev) => ({ ...prev, citta: c }))}
+                        testId="pratica-indirizzo-input"
+                        placeholder="Indirizzo"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
+                        Città {!formSaltata && '*'}
+                      </label>
+                      <CommittenteSelect
+                        campo="citta"
+                        obbligatorio={!formSaltata}
+                        value={formData.citta}
+                        onChange={(v) => setFormData((prev) => ({ ...prev, citta: v }))}
+                        testId="pratica-citta-input"
+                        placeholder="Città"
+                      />
+                    </div>
+                  </div>
+                  </SezioneForm>
+
+                  <SezioneForm titolo="Pratica" icona={FileText} testId="pratica-sezione-dati">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
                         Committente {!formSaltata && '*'}
@@ -2043,38 +2077,6 @@ export const ComuneCatastoPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div>
-                      <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Indirizzo {!formSaltata && '*'}
-                      </label>
-                      <CommittenteSelect
-                        campo="indirizzo"
-                        obbligatorio={!formSaltata}
-                        value={formData.indirizzo}
-                        onChange={(v) => setFormData((prev) => ({ ...prev, indirizzo: v }))}
-                        onCitta={(c) => setFormData((prev) => ({ ...prev, citta: c }))}
-                        testId="pratica-indirizzo-input"
-                        placeholder="Indirizzo"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Città {!formSaltata && '*'}
-                      </label>
-                      <CommittenteSelect
-                        campo="citta"
-                        obbligatorio={!formSaltata}
-                        value={formData.citta}
-                        onChange={(v) => setFormData((prev) => ({ ...prev, citta: v }))}
-                        testId="pratica-citta-input"
-                        placeholder="Città"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Seconda colonna */}
-                  <div className="space-y-4">
                     <div>
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
                         Tipo Incarico {!formSaltata && '*'}
@@ -2124,23 +2126,13 @@ export const ComuneCatastoPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div>
-                      <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Note
-                      </label>
-                      <textarea
-                        name="note"
-                        value={formData.note}
-                        onChange={handleInputChange}
-                        placeholder="Note aggiuntive"
-                        rows={4}
-                        className="input w-full resize-none"
-                      />
-                    </div>
+                  </div>
+                  </SezioneForm>
 
+                  <SezioneForm titolo="Avanzamento e pagamenti" icona={ListChecks} testId="pratica-sezione-avanzamento">
                     {formSaltata && <p className="text-xs font-medium text-ink-600 dark:text-gray-300" data-testid="pratica-saltata-avviso">Pratica saltata: nessuna spunta e nessun campo obbligatorio</p>}
-                    <fieldset disabled={formSaltata} className={`space-y-4 ${formSaltata ? 'pointer-events-none opacity-40' : ''}`} data-testid="pratica-spunte">
-                      <div className="grid grid-cols-2 gap-4">
+                    <fieldset disabled={formSaltata} className={`grid grid-cols-1 md:grid-cols-2 gap-4 ${formSaltata ? 'pointer-events-none opacity-40' : ''}`} data-testid="pratica-spunte">
+                      <div className="grid grid-cols-3 gap-3">
                         <label className={`flex items-center gap-3 px-4 py-3 rounded-md transition-all duration-150 border-2 ${!isFlagAbilitato('comune')
                             ? 'opacity-30 cursor-not-allowed bg-ink-100 border-ink-300 text-ink-400 border-dashed'
                             : formData.comune
@@ -2194,9 +2186,7 @@ export const ComuneCatastoPage: React.FC = () => {
                           </div>
                           <span className="text-sm font-medium">Catasto</span>
                         </label>
-                      </div>
 
-                      <div className="grid grid-cols-2 gap-4">
                         <label className={`flex items-center gap-3 px-4 py-3 rounded-md transition-all duration-150 border-2 ${!isFlagAbilitato('fine_lavori')
                             ? 'opacity-30 cursor-not-allowed bg-ink-100 border-ink-300 text-ink-400 border-dashed'
                             : formData.fine_lavori
@@ -2223,10 +2213,9 @@ export const ComuneCatastoPage: React.FC = () => {
                           </div>
                           <span className="text-sm font-medium">Fine Lavori</span>
                         </label>
-
                       </div>
 
-                      <div className="grid grid-cols-3 gap-4">
+                      <div className="grid grid-cols-3 gap-3">
                         <label className={`flex items-center gap-3 px-4 py-3 rounded-md transition-all duration-150 border-2 ${formData.acconto
                             ? 'bg-info-50 border-info-500 text-info-700 cursor-pointer'
                             : (formData.saldo || formData.omaggio)
@@ -2306,7 +2295,18 @@ export const ComuneCatastoPage: React.FC = () => {
                         </label>
                       </div>
                     </fieldset>
-                  </div>
+                  </SezioneForm>
+
+                  <SezioneForm titolo="Note" icona={StickyNote} testId="pratica-sezione-note">
+                    <textarea
+                      name="note"
+                      value={formData.note}
+                      onChange={handleInputChange}
+                      placeholder="Note aggiuntive"
+                      rows={3}
+                      className="input w-full resize-none"
+                    />
+                  </SezioneForm>
                 </div>
                 
                 <div className="flex items-center justify-between mt-6 pt-4 border-t border-ink-200">

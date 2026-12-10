@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, ChevronDown, Edit, Trash2, X, Minus, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
+import { Plus, ChevronDown, Edit, Trash2, X, Minus, Copy, ArrowRightCircle, User, Search, MapPin, FileText, Wallet, StickyNote } from 'lucide-react';
+import { SezioneForm } from '../components/SezioneForm';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
@@ -1391,20 +1392,9 @@ const [columnFilters, setColumnFilters] = useState<{
                 onRubricaChange={setRubricaFlags}
                 facoltativo={formSaltata}
               />
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Committente {!formSaltata && '*'}
-                    </label>
-                    <CommittenteSelect
-                      value={formData.committente}
-                      onChange={(v) => setFormData((prev) => ({ ...prev, committente: v }))}
-                      testId="varie-committente-input"
-                      obbligatorio={!formSaltata}
-                    />
-                  </div>
-
+              <div className="space-y-6">
+                <SezioneForm titolo="Immobile" icona={MapPin} testId="varie-sezione-immobile">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Indirizzo {!formSaltata && '*'}
@@ -1433,24 +1423,22 @@ const [columnFilters, setColumnFilters] = useState<{
                       placeholder="Città"
                     />
                   </div>
+                </div>
+                </SezioneForm>
 
+                <SezioneForm titolo="Pratica" icona={FileText} testId="varie-sezione-dati">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Note
+                      Committente {!formSaltata && '*'}
                     </label>
-                    <textarea
-                      name="note"
-                      value={formData.note}
-                      onChange={handleInputChange}
-                      placeholder="Note aggiuntive"
-                      rows={4}
-                      className="input w-full resize-none"
+                    <CommittenteSelect
+                      value={formData.committente}
+                      onChange={(v) => setFormData((prev) => ({ ...prev, committente: v }))}
+                      testId="varie-committente-input"
+                      obbligatorio={!formSaltata}
                     />
                   </div>
-
-                </div>
-
-                <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       Stato *
@@ -1499,9 +1487,12 @@ const [columnFilters, setColumnFilters] = useState<{
                       <ChevronDown className="absolute right-2 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
                     </div>
                   </div>
+                </div>
+                </SezioneForm>
 
+                <SezioneForm titolo="Pagamenti" icona={Wallet} testId="varie-sezione-pagamenti">
                   {formSaltata && <p className="text-xs font-medium text-ink-600 dark:text-gray-300" data-testid="pratica-saltata-avviso">Pratica saltata: nessuna spunta e nessun campo obbligatorio</p>}
-                  <fieldset disabled={formSaltata} className={`space-y-4 ${formSaltata ? 'pointer-events-none opacity-40' : ''}`} data-testid="varie-spunte">
+                  <fieldset disabled={formSaltata} className={`grid grid-cols-3 gap-3 ${formSaltata ? 'pointer-events-none opacity-40' : ''}`} data-testid="varie-spunte">
                   <div>
                     <label className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 border-2 ${formData.acconto
                         ? 'bg-blue-50 border-blue-500 text-blue-700 cursor-pointer'
@@ -1583,7 +1574,18 @@ const [columnFilters, setColumnFilters] = useState<{
                     </label>
                   </div>
                   </fieldset>
-                </div>
+                </SezioneForm>
+
+                <SezioneForm titolo="Note" icona={StickyNote} testId="varie-sezione-note">
+                  <textarea
+                    name="note"
+                    value={formData.note}
+                    onChange={handleInputChange}
+                    placeholder="Note aggiuntive"
+                    rows={3}
+                    className="input w-full resize-none"
+                  />
+                </SezioneForm>
               </div>
 
               <div className="flex items-center justify-between mt-6 pt-4 border-t border-gray-200">
