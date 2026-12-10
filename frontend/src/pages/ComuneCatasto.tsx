@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDashboard';
-import { Plus, ChevronDown, Edit, Trash2, Check, X, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
+import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { supabase } from '../services/supabase';
@@ -1327,19 +1327,25 @@ export const ComuneCatastoPage: React.FC = () => {
   };
 
   const renderToggleButton = (value: boolean, enabled: boolean = true) => {
+    // Non flaggabile: nessun cerchio, solo un trattino tenue
+    if (!enabled) {
+      return (
+        <div className="inline-flex h-8 w-8 items-center justify-center rounded-full cursor-not-allowed" data-testid="flag-non-disponibile">
+          <Minus className="h-4 w-4 text-ink-400 dark:text-gray-500" strokeWidth={2} />
+        </div>
+      );
+    }
     return (
       <div
-        className={`relative inline-flex items-center justify-center w-8 h-8 rounded-full transition-all duration-150 ${enabled ? 'hover:scale-105' : ''
-          } border-[1.5px] ${value
+        className={`relative inline-flex items-center justify-center w-8 h-8 rounded-full transition-all duration-150 hover:scale-105 border-[1.5px] ${value
             ? 'bg-topo-100 hover:bg-topo-200 border-topo-500'
-            : 'bg-ink-100 hover:bg-ink-200 border-ink-400'
-          } ${!enabled ? 'opacity-70 cursor-not-allowed border-dashed !border-ink-300' : ''
+            : 'bg-white hover:bg-ink-100 border-ink-500 dark:bg-gray-800'
           }`}
       >
         {value ? (
           <Check className="w-4 h-4 text-topo-600" strokeWidth={2.5} />
         ) : (
-          <X className="w-4 h-4 text-ink-500" strokeWidth={2} />
+          <X className="w-4 h-4 text-ink-600 dark:text-gray-300" strokeWidth={2} />
         )}
       </div>
     );
