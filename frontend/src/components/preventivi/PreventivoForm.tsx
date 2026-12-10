@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, Save, User, Home, Plus, Trash2, Printer, FileCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../services/supabase';
-import { calcolaTotali, normalizzaPreventivo, STATI_PREVENTIVO, type Preventivo } from '../../utils/preventivi';
+import { calcolaTotali, normalizzaPreventivo, segnaStatoPreventivo, statoDb, STATI_PREVENTIVO, type Preventivo } from '../../utils/preventivi';
 import { esportaPreventivoPdf } from '../../utils/preventivoPdf';
 import { caricaPrestazioni, type Prestazione } from '../PrestazioniSection';
 import { VociPreventivo } from './VociPreventivo';
@@ -68,12 +68,13 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
     if (p.voci.length === 0) return toast.error('Aggiungi almeno una prestazione');
     setSalvando(true);
     const { id, ...dati } = p;
-    const payload = { ...dati, cliente: nomi.map((n) => n.trim()).filter(Boolean).join('\n'), saluto: salutoAutomatico(p.cliente), oggetto: oggettoAutomatico(p.citta_immobile, p.indirizzo_immobile), updated_at: new Date().toISOString() };
+    const payload = { ...dati, stato: statoDb(p.stato), cliente: nomi.map((n) => n.trim()).filter(Boolean).join('\n'), saluto: salutoAutomatico(p.cliente), oggetto: oggettoAutomatico(p.citta_immobile, p.indirizzo_immobile), updated_at: new Date().toISOString() };
     const { data, error } = id
       ? await supabase.from('preventivi').update(payload).eq('id', id).select().single()
       : await supabase.from('preventivi').insert([payload]).select().single();
     setSalvando(false);
     if (error) return toast.error('Errore nel salvataggio del preventivo');
+    await segnaStatoPreventivo((data as Preventivo).id!, p.stato).catch(() => toast.error('Errore nel salvataggio dello stato'));
     toast.success('Preventivo salvato');
     if (poiPdf) await esportaPreventivoPdf(data as Preventivo, firmaDigitale);
     onSaved();

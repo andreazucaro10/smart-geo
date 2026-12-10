@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, PencilLine, Send, X } from 'lucide-react';
+import { Ban, Check, PencilLine, Send, X } from 'lucide-react';
 import type { StatoPreventivo } from '../../utils/preventivi';
 
 const PASSI: { id: StatoPreventivo; label: string; Icona: typeof Check; attivo: string }[] = [
@@ -7,6 +7,7 @@ const PASSI: { id: StatoPreventivo; label: string; Icona: typeof Check; attivo: 
   { id: 'inviato', label: 'Inviato', Icona: Send, attivo: 'bg-[#e0f2fe] text-[#075985] shadow-sm ring-1 ring-[#7dd3fc] dark:bg-[#0c4a6e]/50 dark:text-[#bae6fd] dark:ring-[#0369a1]' },
   { id: 'accettato', label: 'Accettato', Icona: Check, attivo: 'bg-emerald-50 text-emerald-800 shadow-sm ring-1 ring-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-200' },
   { id: 'rifiutato', label: 'Rifiutato', Icona: X, attivo: 'bg-red-50 text-red-700 shadow-sm ring-1 ring-red-300 dark:bg-red-900/40 dark:text-red-200' },
+  { id: 'non_necessario', label: 'Non necessario', Icona: Ban, attivo: 'bg-ink-200 text-ink-700 shadow-sm ring-1 ring-ink-400 dark:bg-gray-600 dark:text-gray-100' },
 ];
 
 interface Props {
@@ -27,7 +28,7 @@ export const StatoPreventivoStepper: React.FC<Props> = ({ valore, onChange, test
           aria-checked={selezionato}
           onClick={() => !selezionato && onChange(id)}
           data-testid={`${testId}-${id}`}
-          className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
+          className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
             selezionato ? attivo : 'text-ink-500 hover:bg-white/60 hover:text-ink-800 dark:text-gray-400 dark:hover:text-white'
           }`}
         >

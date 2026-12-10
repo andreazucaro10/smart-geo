@@ -1,5 +1,5 @@
 import { supabase } from '../services/supabase';
-import { cfg } from '../services/impostazioni';
+import { cfg, salvaImpostazioni } from '../services/impostazioni';
 import { aliquotaTasse } from './aliquotaTasse';
 
 export interface VocePreventivo {
@@ -16,7 +16,7 @@ export interface SpesaInterna {
   importo: number;
 }
 
-export type StatoPreventivo = 'bozza' | 'inviato' | 'accettato' | 'rifiutato';
+export type StatoPreventivo = 'bozza' | 'inviato' | 'accettato' | 'rifiutato' | 'non_necessario';
 
 export interface Preventivo {
   id?: number;
@@ -48,7 +48,21 @@ export const STATI_PREVENTIVO: { id: StatoPreventivo; label: string; classe: str
   { id: 'inviato', label: 'Inviato', classe: 'bg-[#e0f2fe] text-[#075985] dark:bg-[#0c4a6e]/50 dark:text-[#bae6fd]' },
   { id: 'accettato', label: 'Accettato', classe: 'bg-emerald-100 text-emerald-800' },
   { id: 'rifiutato', label: 'Rifiutato', classe: 'bg-red-100 text-red-700' },
+  { id: 'non_necessario', label: 'Non necessario', classe: 'bg-ink-200 text-ink-600' },
 ];
+
+// «Non necessario» non esiste nel database: si salva come «rifiutato» e si segna nelle impostazioni
+export const statoPreventivo = (p: { id?: number; stato: string }): StatoPreventivo =>
+  p.id && cfg().statiPreventivi?.[p.id] === 'non_necessario' ? 'non_necessario' : (p.stato as StatoPreventivo);
+
+export const statoDb = (stato: StatoPreventivo) => (stato === 'non_necessario' ? 'rifiutato' : stato);
+
+export const segnaStatoPreventivo = async (id: number, stato: StatoPreventivo) => {
+  const attuali = { ...(cfg().statiPreventivi || {}) };
+  if ((attuali[id] === 'non_necessario') === (stato === 'non_necessario')) return;
+  if (stato === 'non_necessario') attuali[id] = stato; else delete attuali[id];
+  await salvaImpostazioni({ ...cfg(), statiPreventivi: attuali });
+};
 
 export const CATEGORIE_SPESE: { id: CategoriaSpesaInterna; label: string }[] = [
   { id: 'comune', label: 'Comune' },
