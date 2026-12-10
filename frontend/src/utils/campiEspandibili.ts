@@ -22,6 +22,7 @@ const chiudi = (rifocus = false) => {
   attivo = null;
   cancelAnimationFrame(raf);
   ta.remove();
+  spostaLista(el, 0);
   if (rifocus && el.isConnected) el.focus();
 };
 
@@ -34,6 +35,13 @@ const posiziona = (el: HTMLInputElement, ta: HTMLTextAreaElement) => {
   ta.style.height = 'auto';
   const bordi = parseFloat(s.borderTopWidth) + parseFloat(s.borderBottomWidth);
   ta.style.height = `${Math.max(r.height, ta.scrollHeight + bordi)}px`;
+  spostaLista(el, ta.getBoundingClientRect().height - r.height);
+};
+
+const spostaLista = (el: HTMLInputElement, extra: number) => {
+  el.parentElement?.querySelectorAll<HTMLElement>(':scope > ul, :scope > [role=listbox]').forEach((l) => {
+    l.style.marginTop = extra > 0 ? `${extra + 4}px` : '';
+  });
 };
 
 const vaiAlSuccessivo = (el: HTMLElement, indietro: boolean) => {
@@ -48,6 +56,7 @@ const apri = (el: HTMLInputElement) => {
   const ta = document.createElement('textarea');
   ta.dataset.campoEspanso = 'true';
   ta.setAttribute('data-testid', 'campo-espanso');
+  ta.rows = 1;
   ta.value = el.value;
   ta.placeholder = el.placeholder;
   ta.spellcheck = el.spellcheck;
