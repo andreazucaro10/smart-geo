@@ -818,8 +818,11 @@ setTutteFatture(sortedData);
  </tr>
  )}
  <tr 
- className={`hover:bg-ink-50 ${(index % 2 === 0 ? '' : 'bg-ink-50')}`}
+ className={`hover:bg-ink-50 cursor-pointer select-none ${(index % 2 === 0 ? '' : 'bg-ink-50')}`}
  onContextMenu={(e) => handleContextMenu(e, fattura)}
+ onDoubleClick={() => handleEditFattura(fattura)}
+ title="Doppio click per aprire la fattura"
+ data-testid={`fattura-riga-${fattura.id}`}
  >
  <td className="px-6 py-4 whitespace-nowrap text-sm text-ink-900">
  {fattura.mese_fattura}
