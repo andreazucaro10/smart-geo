@@ -1406,6 +1406,7 @@ export const ApePage: React.FC = () => {
                   let currentYear: string | null = null;
                   const yearCounts: Record<string, number> = {};
                   const getYearKey = (p: Ape): string => {
+                    if (eSaltata(p.registrazione)) return 'Saltate';
                     if (p.progressivo && /^\d{4}/.test(p.progressivo)) {
                       return p.progressivo.substring(0, 4);
                     }
