@@ -63,6 +63,7 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
 
   const salva = async (poiPdf = false, firmaDigitale = false) => {
     if (!p.cliente.trim()) return toast.error('Inserisci il cliente');
+    if (!(p.indirizzo_cliente || '').trim()) return toast.error('Inserisci la residenza del cliente');
     if (!p.citta_immobile.trim()) return toast.error("Inserisci la città dell'immobile");
     if (!p.indirizzo_immobile.trim()) return toast.error("Inserisci l'indirizzo dell'immobile");
     if (p.voci.length === 0) return toast.error('Aggiungi almeno una prestazione');
@@ -110,8 +111,8 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
                 </div>
               </Campo>
               <div className="space-y-3">
-                <Campo label="Residenza / sede del cliente">
-                  <CommittenteSelect campo="indirizzo" maiuscolo obbligatorio={false} value={p.indirizzo_cliente || ''} onChange={(v) => set('indirizzo_cliente', v)} onScelta={localitaCliente} testId="preventivo-indirizzo_cliente-input" placeholder="" />
+                <Campo label="Residenza / sede del cliente *">
+                  <CommittenteSelect campo="indirizzo" maiuscolo obbligatorio value={p.indirizzo_cliente || ''} onChange={(v) => set('indirizzo_cliente', v)} onScelta={localitaCliente} testId="preventivo-indirizzo_cliente-input" placeholder="" />
                 </Campo>
                 <div className="grid grid-cols-[6rem_1fr] gap-3">
                   <Campo label="CAP">{input('cap_cliente')}</Campo>

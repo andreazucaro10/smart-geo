@@ -6,7 +6,7 @@ import { cfg } from '../services/impostazioni';
 
 const studio = () => {
   const p = cfg().preventivi;
-  return { firma: p.firma, luogo: p.luogo, piede: p.piede.map((c) => c.split('\n').filter(Boolean)) };
+  return { firma: p.firma, luogo: p.luogo, piede: p.piede.map((c) => c.split('\n').filter(Boolean).map((r) => r.replace(/^C\.?\s*F\.?\s*:?\s*(?=[A-Z0-9]{16}\b)/i, 'C.F.: '))) };
 };
 
 const importo = (v: number) => new Intl.NumberFormat('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);

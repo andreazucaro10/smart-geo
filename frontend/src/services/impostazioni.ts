@@ -19,7 +19,7 @@ export const PREDEFINITE: Impostazioni = {
     luogo: 'San Mauro Torinese',
     piede: [
       'Geometra Andrea Zucaro\nVia Monte Grappa n° 10\nSan Mauro Torinese (TO)',
-      'C.F. ZCRNDR00D10L219O\nPartita IVA: 12658470013\nN° iscrizione albo: 10347',
+      'C.F.: ZCRNDR00D10L219O\nPartita IVA: 12658470013\nN° iscrizione albo: 10347',
       'studio@geometrazucaro.it\nandrea.zucaro@geopec.it\nCellulare: 371 361 7406',
     ],
     intro: 'ringraziando per la gradita richiesta formulo di seguito la previsione di spesa comprensiva di onorario, cassa di previdenza e assistenza geometri e spese anticipate per Vs conto relativi a quanto riportato di seguito.',
