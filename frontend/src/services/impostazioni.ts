@@ -8,6 +8,7 @@ export interface Impostazioni {
   pagine: { giorniFermo: number; giorniAvvisoSpese: number; giorniScadenzeDashboard: number; righePratiche: number; mappaLat: number; mappaLon: number };
   aspetto: { nome: string; sottotitolo: string; nomeCompleto: string; coloreBarra: string; logo: string; coloreBottoni: string; coloreSfondo: string; dimensioneTesto: number; titoloScheda: string };
   menu: Record<string, string>;
+  pronti: Record<string, string>;
 }
 
 export const PREDEFINITE: Impostazioni = {
@@ -45,6 +46,7 @@ export const PREDEFINITE: Impostazioni = {
     '/ape': 'APE', '/varie': 'Pratiche varie', '/preventivi': 'Preventivi',
     '/contabilita': 'Contabilità', '/spese': 'Spese', '/rubrica': 'Rubrica', '/parametri': 'Parametri di sistema',
   },
+  pronti: {},
 };
 
 const CHIAVE = 'impostazioni-gestionale';

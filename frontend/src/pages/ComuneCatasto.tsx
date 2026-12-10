@@ -2,11 +2,11 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDashboard';
-import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
+import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Clock, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { supabase } from '../services/supabase';
-import { cfg } from '../services/impostazioni';
+import { cfg, salvaImpostazioni, useImpostazioni } from '../services/impostazioni';
 import { useAuthStore } from '../store/authStore';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
 import { conMail2, mail2Opzionale } from '../utils/mail2';
@@ -600,6 +600,14 @@ export const ComuneCatastoPage: React.FC = () => {
       return;
     }
 
+    // Tre passaggi: vuoto → pronto (non ancora inviato) → inviato → vuoto
+    const invio = field === 'comune' || field === 'catasto' || field === 'fine_lavori';
+    if (invio && !pratica[field] && !isPronto(pratica.id, field)) {
+      await segnaPronto(pratica.id, field, true);
+      return;
+    }
+    if (invio && !pratica[field]) await segnaPronto(pratica.id, field, false);
+
     try {
       const newValue = !pratica[field];
 
@@ -734,7 +742,20 @@ export const ComuneCatastoPage: React.FC = () => {
     return null;
   };
 
-  // Pratiche "Saltata": nessuna spunta, campi non obbligatori, solo note e dati liberi
+  // Stato «pronto» (preparato ma non ancora inviato), salvato nelle impostazioni
+  const impostazioni = useImpostazioni();
+  const isPronto = (id: number, campo: string) => (impostazioni.pronti?.[id] || '').split(',').includes(campo);
+  const segnaPronto = async (id: number, campo: string, attivo: boolean) => {
+    const attuali = (cfg().pronti?.[id] || '').split(',').filter(c => c && c !== campo);
+    if (attivo) attuali.push(campo);
+    const pronti = { ...(cfg().pronti || {}) };
+    if (attuali.length) pronti[id] = attuali.join(','); else delete pronti[id];
+    try {
+      await salvaImpostazioni({ ...cfg(), pronti });
+    } catch {
+      toast.error('Errore nel salvataggio dello stato «pronto»');
+    }
+  };
   const idSaltata = stati.find(s => s.descrizione.toLowerCase().includes('saltat'))?.id;
   const eSaltata = (s?: number | string | null) => !!idSaltata && Number(s) === idSaltata;
   const FLAG_AZZERATI = { comune: false, catasto: false, fine_lavori: false, acconto: false, saldo: false, omaggio: false };
@@ -779,6 +800,11 @@ export const ComuneCatastoPage: React.FC = () => {
       }
 
       toast.success('Pratica eliminata con successo');
+      if (cfg().pronti?.[id]) {
+        const pronti = { ...cfg().pronti };
+        delete pronti[id];
+        salvaImpostazioni({ ...cfg(), pronti }).catch(() => {});
+      }
       fetchData();
     } catch (error) {
       console.error('Errore:', error);
@@ -1347,12 +1373,19 @@ export const ComuneCatastoPage: React.FC = () => {
     return stato.colore;
   };
 
-  const renderToggleButton = (value: boolean, enabled: boolean = true) => {
+  const renderToggleButton = (value: boolean, enabled: boolean = true, pronto = false) => {
     // Non flaggabile: nessun cerchio, solo un trattino tenue
     if (!enabled) {
       return (
         <div className="inline-flex h-8 w-8 items-center justify-center rounded-full cursor-not-allowed" data-testid="flag-non-disponibile">
           <Minus className="h-4 w-4 text-ink-400 dark:text-gray-500" strokeWidth={2} />
+        </div>
+      );
+    }
+    if (!value && pronto) {
+      return (
+        <div className="relative inline-flex items-center justify-center w-8 h-8 rounded-full transition-all duration-150 hover:scale-105 border-[1.5px] bg-amber-50 hover:bg-amber-100 border-amber-500 dark:bg-amber-500/10" title="Pronto, non ancora inviato" data-testid="flag-pronto">
+          <Clock className="w-4 h-4 text-amber-600" strokeWidth={2.25} />
         </div>
       );
     }
@@ -1789,7 +1822,7 @@ export const ComuneCatastoPage: React.FC = () => {
                               : 'Non abilitato per questo tipo di incarico'
                           }
                         >
-                          {renderToggleButton(pratica.comune, isFlagAbilitatoInTabella(pratica, 'comune'))}
+                          {renderToggleButton(pratica.comune, isFlagAbilitatoInTabella(pratica, 'comune'), isPronto(pratica.id, 'comune'))}
                         </button>
                       </td>
                       <td className="table-cell text-center">
@@ -1806,7 +1839,7 @@ export const ComuneCatastoPage: React.FC = () => {
                               : 'Non abilitato per questo tipo di incarico'
                           }
                         >
-                          {renderToggleButton(pratica.catasto, isFlagAbilitatoInTabella(pratica, 'catasto'))}
+                          {renderToggleButton(pratica.catasto, isFlagAbilitatoInTabella(pratica, 'catasto'), isPronto(pratica.id, 'catasto'))}
                         </button>
                       </td>
                       <td className="table-cell text-center">
@@ -1825,7 +1858,7 @@ export const ComuneCatastoPage: React.FC = () => {
                                 : 'Abilitato solo se Comune è attivo'
                           }
                         >
-                          {renderToggleButton(pratica.fine_lavori, isFlagAbilitatoInTabella(pratica, 'fine_lavori'))}
+                          {renderToggleButton(pratica.fine_lavori, isFlagAbilitatoInTabella(pratica, 'fine_lavori'), isPronto(pratica.id, 'fine_lavori'))}
                         </button>
                       </td>
                       <td className="table-cell text-center">
