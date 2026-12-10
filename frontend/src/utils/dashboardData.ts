@@ -93,10 +93,11 @@ export const caricaDashboard = async (userId: string): Promise<DashboardData> =>
   const fattAnno = (fatture.data || []).filter((f) => f.anno_fattura === anno);
   const perMese = (a: number) => MESI.map((m) => somma((fatture.data || []).filter((f) => f.anno_fattura === a && f.mese_fattura === m), 'fatturato'));
 
+  // Stessa regola del filtro «Pagamento: Da pagare» di ogni sezione: qualsiasi stato tranne saltate/annullate e omaggi
   const daIncassare = [
-    ...rCC.filter(({ r }) => r.stato === 3 && !r.saldo && !r.omaggio),
-    ...rVarie.filter(({ r }) => r.registrazione === 3 && !r.saldo && !r.omaggio),
-    ...rApe.filter(({ r }) => r.registrazione === 3 && !r.pagamento && !r.omaggio),
+    ...rCC.filter(({ r }) => r.stato !== 4 && !r.saldo && !r.omaggio),
+    ...rVarie.filter(({ r }) => r.registrazione !== 4 && !r.saldo && !r.omaggio),
+    ...rApe.filter(({ r }) => r.registrazione !== 4 && !r.pagamento && !r.omaggio),
   ].map(({ p }) => p);
 
   return {

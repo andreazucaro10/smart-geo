@@ -1163,8 +1163,8 @@ export const ComuneCatastoPage: React.FC = () => {
       openModal();
       return;
     }
-    const cf = { ...columnFilters, stato };
-    const pf = { ...presetFilters, nonPagate: incassare };
+    const cf = { ...columnFilters, stato, ...(incassare ? { acconto: 'all', saldo: 'no' } : {}) };
+    const pf = { ...presetFilters, nonPagate: false, omaggio: false };
     setColumnFilters(cf);
     setPresetFilters(pf);
     setCurrentPage(1);

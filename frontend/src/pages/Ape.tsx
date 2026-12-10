@@ -197,8 +197,8 @@ export const ApePage: React.FC = () => {
       openCreateModal();
       return;
     }
-    const cf = { ...columnFilters, stato };
-    const fa = { ...filtriAttivi, soloNonPagate: incassare };
+    const cf = { ...columnFilters, stato, ...(incassare ? { pagamento: 'no' } : {}) };
+    const fa = { ...filtriAttivi, soloNonPagate: false };
     setColumnFilters(cf);
     setFiltriAttivi(fa);
     setCurrentPage(1);

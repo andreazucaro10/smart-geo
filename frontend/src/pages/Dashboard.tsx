@@ -20,7 +20,7 @@ const perSezione = (c: Conteggi, filtro: { comune: string; varie: string; ape: s
 ];
 const DA_FARE = { comune: 'stato=1', varie: 'stato=1', ape: 'stato=1' };
 const ISTRUTTORIA = { comune: 'stato=5', varie: 'stato=5', ape: null };
-const INCASSARE = { comune: 'stato=3&incassare=1', varie: 'stato=3&incassare=1', ape: 'stato=3&incassare=1' };
+const INCASSARE = { comune: 'incassare=1', varie: 'incassare=1', ape: 'incassare=1' };
 
 export const Dashboard: React.FC = () => {
   const { user } = useAuthStore();
