@@ -9,7 +9,7 @@ import { AccessoRapido, RiepilogoPreventivi, ScadenzeProssime, PraticheFerme } f
 const perSezione = (c: Conteggi, filtro: { comune: string; varie: string; ape: string | null }) => [
   { label: 'Pratiche comunali e catastali', valore: c.comune, to: `/comune-catasto?${filtro.comune}` },
   { label: 'Pratiche varie', valore: c.varie, to: `/varie?${filtro.varie}` },
-  { label: 'Attestati di Prestazione Energetica', valore: c.ape, to: filtro.ape ? `/ape?${filtro.ape}` : undefined },
+  { label: 'APE', valore: c.ape, to: filtro.ape ? `/ape?${filtro.ape}` : undefined },
 ];
 const DA_FARE = { comune: 'stato=1', varie: 'stato=1', ape: 'stato=1' };
 const ISTRUTTORIA = { comune: 'stato=5', varie: 'stato=5', ape: null };

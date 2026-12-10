@@ -49,7 +49,7 @@ const menuItems: MenuItem[] = [
     category: 'pratiche'
   },
   {
-    label: 'Attestati di Prestazione Energetica',
+    label: 'APE',
     icon: FileCheck,
     path: '/ape',
     category: 'pratiche'

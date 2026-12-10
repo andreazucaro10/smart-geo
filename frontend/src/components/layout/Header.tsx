@@ -14,7 +14,7 @@ const pageTitles: Record<string, string> = {
   '/': 'Dashboard',
   '/planner': 'Agenda settimanale',
   '/comune-catasto': 'Pratiche comunali e catastali',
-  '/ape': 'Attestati di Prestazione Energetica',
+  '/ape': 'APE',
   '/varie': 'Pratiche varie',
   '/contabilita': 'Contabilità',
   '/spese': 'Spese',
@@ -26,7 +26,7 @@ const pageTitles: Record<string, string> = {
 
 const tableLabels: Record<SearchTable, string> = {
   comune_catasto: 'Pratiche comunali e catastali',
-  ape: 'Attestati di Prestazione Energetica',
+  ape: 'APE',
   varie: 'Pratiche varie',
   rubrica: 'Rubrica',
   preventivi: 'Preventivi',

@@ -42,7 +42,7 @@ export const PREDEFINITE: Impostazioni = {
   menu: {
     gruppoPratiche: 'Pratiche', gruppoAmministrazione: 'Amministrazione', gruppoConfigurazione: 'Configurazione',
     '/': 'Dashboard', '/planner': 'Agenda settimanale', '/comune-catasto': 'Pratiche comunali e catastali',
-    '/ape': 'Attestati di Prestazione Energetica', '/varie': 'Pratiche varie', '/preventivi': 'Preventivi',
+    '/ape': 'APE', '/varie': 'Pratiche varie', '/preventivi': 'Preventivi',
     '/contabilita': 'Contabilità', '/spese': 'Spese', '/rubrica': 'Rubrica', '/parametri': 'Parametri di sistema',
   },
 };
