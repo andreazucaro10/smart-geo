@@ -111,11 +111,11 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
               </Campo>
               <div className="space-y-3">
                 <Campo label="Residenza / sede del cliente">
-                  <CommittenteSelect campo="indirizzo" maiuscolo obbligatorio={false} value={p.indirizzo_cliente || ''} onChange={(v) => set('indirizzo_cliente', v)} onScelta={localitaCliente} testId="preventivo-indirizzo_cliente-input" placeholder="" />
+                  <CommittenteSelect campo="indirizzo" conMappa maiuscolo obbligatorio={false} value={p.indirizzo_cliente || ''} onChange={(v) => set('indirizzo_cliente', v)} onScelta={localitaCliente} testId="preventivo-indirizzo_cliente-input" placeholder="" />
                 </Campo>
                 <div className="grid grid-cols-[6rem_1fr] gap-3">
                   <Campo label="CAP">{input('cap_cliente')}</Campo>
-                  <Campo label="Città"><CommittenteSelect campo="citta" maiuscolo obbligatorio={false} value={p.citta_cliente || ''} onChange={(v) => set('citta_cliente', v)} onScelta={localitaCliente} testId="preventivo-citta_cliente-input" placeholder="" /></Campo>
+                  <Campo label="Città"><CommittenteSelect campo="citta" conMappa maiuscolo obbligatorio={false} value={p.citta_cliente || ''} onChange={(v) => set('citta_cliente', v)} onScelta={localitaCliente} testId="preventivo-citta_cliente-input" placeholder="" /></Campo>
                 </div>
                 <div className="grid grid-cols-[6rem_1fr] gap-3">
                   <Campo label="Provincia">{input('provincia_cliente')}</Campo>
@@ -129,8 +129,8 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
           <section className="rounded-xl border-2 border-amber-200 bg-amber-50/50 p-4 dark:border-neutral-700 dark:bg-white/[0.03]" data-testid="preventivo-sezione-immobile">
             <h3 className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-amber-800 dark:text-amber-200/80"><Home className="h-4 w-4" /> 2. Immobile oggetto del preventivo</h3>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <Campo label="Città dell'immobile *"><CommittenteSelect campo="citta" obbligatorio={false} value={p.citta_immobile || ''} onChange={(v) => setP((prev) => ({ ...prev, citta_immobile: v, oggetto: '' }))} testId="preventivo-citta_immobile-input" placeholder="Città" /></Campo>
-              <Campo label="Indirizzo dell'immobile *"><CommittenteSelect campo="indirizzo" obbligatorio={false} value={p.indirizzo_immobile || ''} onChange={(v) => setP((prev) => ({ ...prev, indirizzo_immobile: v, oggetto: '' }))} onCitta={(c) => setP((prev) => ({ ...prev, citta_immobile: c, oggetto: '' }))} testId="preventivo-indirizzo_immobile-input" placeholder="Indirizzo immobile" /></Campo>
+              <Campo label="Città dell'immobile *"><CommittenteSelect campo="citta" conMappa obbligatorio={false} value={p.citta_immobile || ''} onChange={(v) => setP((prev) => ({ ...prev, citta_immobile: v, oggetto: '' }))} testId="preventivo-citta_immobile-input" placeholder="Città" /></Campo>
+              <Campo label="Indirizzo dell'immobile *"><CommittenteSelect campo="indirizzo" conMappa obbligatorio={false} value={p.indirizzo_immobile || ''} onChange={(v) => setP((prev) => ({ ...prev, indirizzo_immobile: v, oggetto: '' }))} onCitta={(c) => setP((prev) => ({ ...prev, citta_immobile: c, oggetto: '' }))} testId="preventivo-indirizzo_immobile-input" placeholder="Indirizzo immobile" /></Campo>
             </div>
           </section>
 

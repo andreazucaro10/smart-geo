@@ -42,6 +42,7 @@ interface Props {
   onScelta?: (s: SuggerimentoMappa) => void;
   obbligatorio?: boolean;
   maiuscolo?: boolean;
+  conMappa?: boolean;
 }
 
 // Per indirizzo e città aggiunge i suggerimenti della mappa (prima quelli vicini a Torino)
@@ -64,7 +65,7 @@ const useMappa = (campo: Campo, testo: string, attivo: boolean) => {
   return risultati;
 };
 
-export const CommittenteSelect: React.FC<Props> = ({ value, onChange, testId, placeholder = 'Nome committente', campo = 'committente', onCitta, onScelta, obbligatorio = true, maiuscolo = false }) => {
+export const CommittenteSelect: React.FC<Props> = ({ value, onChange, testId, placeholder = 'Nome committente', campo = 'committente', onCitta, onScelta, obbligatorio = true, maiuscolo = false, conMappa = false }) => {
   const [opzioni, setOpzioni] = useState<string[]>([]);
   const [aperto, setAperto] = useState(false);
   const [filtro, setFiltro] = useState('');
@@ -82,8 +83,8 @@ export const CommittenteSelect: React.FC<Props> = ({ value, onChange, testId, pl
     return () => document.removeEventListener('mousedown', chiudi);
   }, []);
 
-  const visibili = filtro ? opzioni.filter((o) => o.toLowerCase().includes(filtro.toLowerCase())).slice(0, filtro.length >= 3 && (campo === 'indirizzo' || campo === 'citta') ? 5 : undefined) : opzioni;
-  const mappa = useMappa(campo, filtro, aperto);
+  const visibili = filtro ? opzioni.filter((o) => o.toLowerCase().includes(filtro.toLowerCase())).slice(0, conMappa && filtro.length >= 3 && (campo === 'indirizzo' || campo === 'citta') ? 5 : undefined) : opzioni;
+  const mappa = useMappa(campo, filtro, aperto && conMappa);
   const scegliMappa = (s: SuggerimentoMappa) => {
     const v = campo === 'indirizzo' ? conCivico(filtro, s.nome) : s.nome;
     onChange(maiuscolo ? v.toUpperCase() : v);
