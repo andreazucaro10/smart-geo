@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Users } from 'lucide-react';
 import { RubricaAutocomplete } from './RubricaAutocomplete';
 import type { Rubrica } from '../types';
@@ -42,6 +42,22 @@ export const ContattiPratica: React.FC<ContattiPraticaProps> = ({ valori, onInpu
     onRubricaChange(RUBRICA_DEFAULT);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const prec = useRef(valori);
+  useEffect(() => {
+    const p = prec.current;
+    prec.current = valori;
+    const calcola = (nome: string, tel: string, mail: string) => !!nome.trim() && (!!tel.trim() || !!mail.trim());
+    const cambiata1 = p.proprieta !== valori.proprieta || p.telefono !== valori.telefono || p.mail !== valori.mail;
+    const cambiata2 = p.proprieta2 !== valori.proprieta2 || p.telefono2 !== valori.telefono2 || p.mail2 !== valori.mail2;
+    if (!cambiata1 && !cambiata2) return;
+    const nuovi = {
+      p1: cambiata1 ? calcola(valori.proprieta || '', valori.telefono || '', valori.mail || '') : rubrica.p1,
+      p2: cambiata2 ? calcola(valori.proprieta2 || '', valori.telefono2 || '', valori.mail2 || '') : rubrica.p2,
+    };
+    if (nuovi.p1 !== rubrica.p1 || nuovi.p2 !== rubrica.p2) onRubricaChange(nuovi);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [valori.proprieta, valori.telefono, valori.mail, valori.proprieta2, valori.telefono2, valori.mail2]);
 
   const riga = (n: 1 | 2) => {
     const nome = n === 1 ? 'proprieta' : 'proprieta2';
