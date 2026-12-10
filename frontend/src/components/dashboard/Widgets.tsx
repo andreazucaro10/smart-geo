@@ -77,7 +77,7 @@ const Barra: React.FC<{ valore: number; max: number; testo: string; colore: stri
   <div className="group relative flex h-full w-1/2 items-end" data-testid={testId}>
     <div className={`w-full rounded-t transition-opacity group-hover:opacity-80 ${colore}`} style={{ height: `${(valore / max) * 100}%` }} />
     <div className="pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-900 px-2.5 py-1.5 text-xs text-white opacity-0 shadow-lg transition-opacity duration-75 group-hover:opacity-100 dark:bg-gray-100 dark:text-gray-900" style={{ bottom: `calc(${(valore / max) * 100}% + 6px)` }} data-testid={`${testId}-tooltip`}>
-      <span className="font-medium">{testo}</span> <span className="font-bold tabular-nums">{euro(valore, 2)}</span>
+      <span className="font-bold tabular-nums">{euro(valore, 2)}</span>
     </div>
   </div>
 );
