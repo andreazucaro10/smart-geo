@@ -250,9 +250,9 @@ export const ApePage: React.FC = () => {
 
   // Funzione per combinare le proprietà
   const combineProprieta = (proprieta1: string | null | undefined, proprieta2: string | null | undefined): React.ReactNode => {
-    if (!proprieta1 && !proprieta2) return '-';
-    if (!proprieta2) return proprieta1 || '-';
-    if (!proprieta1) return proprieta2 || '-';
+    if (!proprieta1 && !proprieta2) return '';
+    if (!proprieta2) return proprieta1 || '';
+    if (!proprieta1) return proprieta2 || '';
     
     return <><span className="block">{proprieta1}</span><span className="block">{proprieta2}</span></>;
   };
@@ -1444,16 +1444,16 @@ export const ApePage: React.FC = () => {
                            {combineProprieta(pratica.proprieta, pratica.proprieta2)}
                          </td>
                          <td className="table-cell text-ink-600 max-w-xs truncate">
-                            {pratica.citta || '-'}
+                            {pratica.citta || ''}
                           </td>
                           <td className="table-cell text-ink-600 max-w-xs truncate">
-                            {pratica.indirizzo || '-'}
+                            {pratica.indirizzo || ''}
                           </td>
                          <td className="table-cell text-ink-600 max-w-xs truncate">
-                          {pratica.note || '-'}
+                          {pratica.note || ''}
                         </td>
                         <td className="table-cell text-ink-600">
-                          {pratica.progressivo || '-'}
+                          {pratica.progressivo || ''}
                         </td>
                         <td className="table-cell text-center">
                           {pratica.omaggio ? (

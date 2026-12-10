@@ -669,9 +669,12 @@ const [columnFilters, setColumnFilters] = useState<{
   // Funzione per combinare i telefoni
   // Funzione per combinare le proprietà
   const combineProprieta = (proprieta1: string | null | undefined, proprieta2: string | null | undefined): React.ReactNode => {
-    if (!proprieta1 && !proprieta2) return '-';
-    if (!proprieta2) return proprieta1 || '-';
-    if (!proprieta1) return proprieta2 || '-';
+    const vuoto = (v: string | null | undefined) => (v === '-' ? '' : v);
+    proprieta1 = vuoto(proprieta1);
+    proprieta2 = vuoto(proprieta2);
+    if (!proprieta1 && !proprieta2) return '';
+    if (!proprieta2) return proprieta1 || '';
+    if (!proprieta1) return proprieta2 || '';
 
     return <><span className="block">{proprieta1}</span><span className="block">{proprieta2}</span></>;
   };
@@ -1234,12 +1237,12 @@ const [columnFilters, setColumnFilters] = useState<{
                         {varia.registrazione_info?.descrizione || 'N/A'}
                       </span>
                     </td>
-                    <td className="table-cell text-ink-600">{varia.committente}</td>
+                    <td className="table-cell text-ink-600">{varia.committente === '-' ? '' : varia.committente}</td>
                     <td className="table-cell text-ink-600">{combineProprieta(varia.proprieta, varia.proprieta2)}</td>
-                    <td className="table-cell text-ink-600">{varia.tipo_incarico || '-'}</td>
-                    <td className="table-cell text-ink-600 max-w-xs truncate">{varia.citta || '-'}</td>
-                    <td className="table-cell text-ink-600 max-w-xs truncate">{varia.indirizzo || '-'}</td>
-                    <td className="table-cell text-ink-600 max-w-xs truncate">{varia.note || '-'}</td>
+                    <td className="table-cell text-ink-600">{varia.tipo_incarico || ''}</td>
+                    <td className="table-cell text-ink-600 max-w-xs truncate">{varia.citta || ''}</td>
+                    <td className="table-cell text-ink-600 max-w-xs truncate">{varia.indirizzo || ''}</td>
+                    <td className="table-cell text-ink-600 max-w-xs truncate">{varia.note || ''}</td>
                     <td className="table-cell text-center">
                       <PagamentoToggle
                         stato={statoPagamento(varia.acconto, varia.saldo)}

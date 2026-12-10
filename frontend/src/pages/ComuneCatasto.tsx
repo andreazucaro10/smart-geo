@@ -780,9 +780,9 @@ export const ComuneCatastoPage: React.FC = () => {
   };
 
   const combineProprieta = (proprieta1: string | null | undefined, proprieta2: string | null | undefined): React.ReactNode => {
-    if (!proprieta1 && !proprieta2) return '-';
-    if (!proprieta2) return proprieta1 || '-';
-    if (!proprieta1) return proprieta2 || '-';
+    if (!proprieta1 && !proprieta2) return '';
+    if (!proprieta2) return proprieta1 || '';
+    if (!proprieta1) return proprieta2 || '';
 
     return <><span className="block">{proprieta1}</span><span className="block">{proprieta2}</span></>;
   };
@@ -1738,19 +1738,19 @@ export const ComuneCatastoPage: React.FC = () => {
                         {combineProprieta(pratica.proprieta, pratica.proprieta2)}
                       </td>
                       <td className="table-cell text-ink-600">
-                        {pratica.citta || '-'}
+                        {pratica.citta || ''}
                       </td>
                       <td className="table-cell text-ink-600">
-                        {pratica.indirizzo || '-'}
+                        {pratica.indirizzo || ''}
                       </td>
                       <td className="table-cell text-ink-600">
-                        {pratica.note || '-'}
+                        {pratica.note || ''}
                       </td>
                       <td className="table-cell text-ink-600">
-                        {pratica.tipo_incarico_info?.descrizione || '-'}
+                        {pratica.tipo_incarico_info?.descrizione || ''}
                       </td>
                       <td className="table-cell text-ink-600">
-                        {pratica.tipo_pratica_info?.descrizione || '-'}
+                        {pratica.tipo_pratica_info?.descrizione || ''}
                       </td>
                       <td className="table-cell text-center">
                         <button
