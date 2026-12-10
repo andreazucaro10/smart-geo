@@ -87,8 +87,8 @@ export const GraficoMesi: React.FC<{ anno: number[]; precedente: number[]; annoC
   return (
     <div className="px-5 py-4">
       <div className="mb-3 flex gap-4 text-sm text-ink-600 dark:text-gray-300">
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-signal-500" />{annoCorrente}</span>
-        <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-ink-200 dark:bg-gray-600" />{annoCorrente - 1}</span>
+        <span className="flex items-center gap-1.5" data-testid="legenda-anno-precedente"><span className="h-2.5 w-2.5 rounded-sm bg-ink-200 dark:bg-gray-600" />{annoCorrente - 1}</span>
+        <span className="flex items-center gap-1.5" data-testid="legenda-anno-corrente"><span className="h-2.5 w-2.5 rounded-sm bg-signal-500" />{annoCorrente}</span>
       </div>
       <div className="flex h-44 items-end gap-1.5 sm:gap-3">
         {MESI.map((m, i) => (
