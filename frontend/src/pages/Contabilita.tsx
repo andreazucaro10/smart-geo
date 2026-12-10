@@ -443,8 +443,8 @@ setTutteFatture(sortedData);
  fatturaPerDetrazione: fattura.fattura_per_detrazione ?? false
  });
  setEditingId(fattura.id);
- await loadParametriTasse();
  setShowModal(true);
+ loadParametriTasse();
  };
 
  const handleSaveFattura = async () => {
