@@ -13,16 +13,18 @@
 @keyframes az-sfondo { from { opacity: 0; } to { opacity: 1; } }
 @keyframes az-pannello { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
 @keyframes az-tendina { from { opacity: 0; transform: translateY(-4px) scaleY(0.95); } to { opacity: 1; transform: none; } }
-@keyframes az-pagina { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes az-pagina { from { opacity: 0; } to { opacity: 1; } }
 
 :root { --az-curva: cubic-bezier(0.16, 1, 0.3, 1); }
 
 .modal-overlay,
-.fixed.inset-0:is(.bg-black\/50, .bg-ink-900\/50) { animation: az-sfondo 180ms ease-out both; }
+.fixed.inset-0:is(.bg-black\/50, .bg-ink-900\/50) { margin: 0 !important; }
+.modal-overlay,
+.fixed.inset-0:is(.bg-black\/50, .bg-ink-900\/50) { animation: az-sfondo 180ms ease-out backwards; }
 .modal-overlay > *,
-.fixed.inset-0.bg-black\/50 > * { animation: az-pannello 220ms var(--az-curva) both; }
-.tendina, .context-menu { transform-origin: top center; animation: az-tendina 150ms var(--az-curva) both; }
-.pagina-entra { animation: az-pagina 240ms var(--az-curva) both; }
+.fixed.inset-0.bg-black\/50 > * { animation: az-pannello 220ms var(--az-curva) backwards; }
+.tendina, .context-menu { transform-origin: top center; animation: az-tendina 150ms var(--az-curva) backwards; }
+.pagina-entra { animation: az-pagina 240ms var(--az-curva) backwards; }
 
 h1, h2, h3, .font-display { font-family: 'Manrope', 'IBM Plex Sans', sans-serif; letter-spacing: -0.01em; }
 ::selection { background: rgba(2, 132, 199, 0.18); }
