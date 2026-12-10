@@ -45,7 +45,7 @@ export interface Preventivo {
 
 export const STATI_PREVENTIVO: { id: StatoPreventivo; label: string; classe: string }[] = [
   { id: 'bozza', label: 'Bozza', classe: 'bg-ink-100 text-ink-700' },
-  { id: 'inviato', label: 'Inviato', classe: 'bg-blue-100 text-blue-800' },
+  { id: 'inviato', label: 'Inviato', classe: 'bg-[#e0f2fe] text-[#075985] dark:bg-[#0c4a6e]/50 dark:text-[#bae6fd]' },
   { id: 'accettato', label: 'Accettato', classe: 'bg-emerald-100 text-emerald-800' },
   { id: 'rifiutato', label: 'Rifiutato', classe: 'bg-red-100 text-red-700' },
 ];

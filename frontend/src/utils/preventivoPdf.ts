@@ -77,7 +77,7 @@ export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false)
   doc.setFont('helvetica', 'italic').setFontSize(9);
   const largInd = Math.max(0, ...righeCliente.map(larg));
   const xC = Math.max(M + 40, W - M - Math.max(largNomi, largInd));
-  doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...NERO).text('Spett.le', xC - 4, 68, { align: 'right' });
+  doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...NERO).text(nomi.length > 1 ? 'Spett.li' : 'Spett.le', xC - 4, 68, { align: 'right' });
   doc.setFont('helvetica', 'bolditalic');
   const PASSO = 4.6;
   nomi.forEach((n, i) => doc.text(n, xC, 68 + i * PASSO));

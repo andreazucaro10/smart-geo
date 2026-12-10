@@ -4,7 +4,7 @@ import type { StatoPreventivo } from '../../utils/preventivi';
 
 const PASSI: { id: StatoPreventivo; label: string; Icona: typeof Check; attivo: string }[] = [
   { id: 'bozza', label: 'Bozza', Icona: PencilLine, attivo: 'bg-white text-ink-800 shadow-sm ring-1 ring-ink-300 dark:bg-gray-600 dark:text-white' },
-  { id: 'inviato', label: 'Inviato', Icona: Send, attivo: 'bg-blue-50 text-blue-800 shadow-sm ring-1 ring-blue-300 dark:bg-blue-900/40 dark:text-blue-200' },
+  { id: 'inviato', label: 'Inviato', Icona: Send, attivo: 'bg-[#e0f2fe] text-[#075985] shadow-sm ring-1 ring-[#7dd3fc] dark:bg-[#0c4a6e]/50 dark:text-[#bae6fd] dark:ring-[#0369a1]' },
   { id: 'accettato', label: 'Accettato', Icona: Check, attivo: 'bg-emerald-50 text-emerald-800 shadow-sm ring-1 ring-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-200' },
   { id: 'rifiutato', label: 'Rifiutato', Icona: X, attivo: 'bg-red-50 text-red-700 shadow-sm ring-1 ring-red-300 dark:bg-red-900/40 dark:text-red-200' },
 ];
