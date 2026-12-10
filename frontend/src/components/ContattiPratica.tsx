@@ -26,6 +26,7 @@ interface ContattiPraticaProps {
   rubrica: RubricaFlags;
   onRubricaChange: (flags: RubricaFlags) => void;
   className?: string;
+  facoltativo?: boolean;
 }
 
 const etichetta = 'block text-sm font-medium text-ink-700 mb-1';
@@ -37,7 +38,7 @@ const Campo: React.FC<{ label: string; name: keyof ContattiValori; type: string;
   </div>
 );
 
-export const ContattiPratica: React.FC<ContattiPraticaProps> = ({ valori, onInputChange, onPatch, rubrica, onRubricaChange, className = '' }) => {
+export const ContattiPratica: React.FC<ContattiPraticaProps> = ({ valori, onInputChange, onPatch, rubrica, onRubricaChange, className = '', facoltativo = false }) => {
   useEffect(() => {
     onRubricaChange(RUBRICA_DEFAULT);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -68,7 +69,7 @@ export const ContattiPratica: React.FC<ContattiPraticaProps> = ({ valori, onInpu
       <div className="space-y-2">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4" data-testid={`contatti-riga-${n}`}>
         <div>
-          <label className={etichetta}>Proprietario {n}{n === 1 ? ' *' : ''}</label>
+          <label className={etichetta}>Proprietario {n}{n === 1 && !facoltativo ? ' *' : ''}</label>
           <RubricaAutocomplete
             value={valori[nome]}
             onChange={(val) => onPatch({ [nome]: val })}

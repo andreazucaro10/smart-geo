@@ -581,6 +581,10 @@ export const ComuneCatastoPage: React.FC = () => {
   };
 
   const handleToggleField = async (pratica: ComuneCatasto, field: 'comune' | 'catasto' | 'fine_lavori' | 'acconto' | 'saldo' | 'omaggio') => {
+    if (eSaltata(pratica.stato)) {
+      toast.error('Le pratiche saltate non hanno spunte');
+      return;
+    }
     if (!isFlagAbilitatoInTabella(pratica, field)) {
       toast.error(`Il campo ${field} non può essere modificato per questo tipo di incarico`);
       return;
@@ -655,7 +659,7 @@ export const ComuneCatastoPage: React.FC = () => {
   };
 
   const handleCiclaPagamento = async (pratica: ComuneCatasto) => {
-    if (pratica.omaggio) return;
+    if (pratica.omaggio || eSaltata(pratica.stato)) return;
     const prossimo = (statoPagamento(pratica.acconto, pratica.saldo) + 1) % 3;
     const updateData = { acconto: prossimo >= 1, saldo: prossimo === 2 };
 
@@ -720,8 +724,14 @@ export const ComuneCatastoPage: React.FC = () => {
     return null;
   };
 
+  // Pratiche "Saltata": nessuna spunta, campi non obbligatori, solo note e dati liberi
+  const idSaltata = stati.find(s => s.descrizione.toLowerCase().includes('saltat'))?.id;
+  const eSaltata = (s?: number | string | null) => !!idSaltata && Number(s) === idSaltata;
+  const FLAG_AZZERATI = { comune: false, catasto: false, fine_lavori: false, acconto: false, saldo: false, omaggio: false };
+
   const isFlagAbilitatoInTabella = (pratica: ComuneCatasto, flagName: 'comune' | 'catasto' | 'fine_lavori' | 'acconto' | 'saldo' | 'omaggio') => {
     const tipoIncarico = pratica.tipo_incarico_info;
+    if (eSaltata(pratica.stato)) return false;
 
     switch (flagName) {
       case 'comune':
@@ -815,7 +825,7 @@ export const ComuneCatastoPage: React.FC = () => {
     
     const { error } = await supabase
       .from('comune_catasto')
-      .update({ stato: parseInt(newStatusForContextMenu) })
+      .update({ stato: parseInt(newStatusForContextMenu), ...(eSaltata(newStatusForContextMenu) ? FLAG_AZZERATI : {}) })
       .eq('id', selectedPraticaForContextMenu.id)
       .eq('user_id', user?.id);
       
@@ -904,8 +914,9 @@ export const ComuneCatastoPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const saltata = eSaltata(formData.stato);
 
-    if (!formData.committente.trim()) {
+    if (!saltata && !formData.committente.trim()) {
       toast.error('Il campo committente è obbligatorio');
       return;
     }
@@ -920,12 +931,12 @@ export const ComuneCatastoPage: React.FC = () => {
       !formData.tipo_incarico && 'Tipo Incarico',
       !formData.tipo_pratica && !soloCatasto && 'Tipo Pratica',
     ].filter(Boolean);
-    if (campiMancanti.length > 0) {
+    if (!saltata && campiMancanti.length > 0) {
       toast.error(`Campi obbligatori mancanti: ${campiMancanti.join(', ')}`);
       return;
     }
 
-    const flagsRubrica = await chiediConfermaRubrica(formData, rubricaFlags);
+    const flagsRubrica = saltata ? rubricaFlags : await chiediConfermaRubrica(formData, rubricaFlags);
     if (!flagsRubrica) return;
     setRubricaFlags(flagsRubrica);
 
@@ -936,6 +947,7 @@ export const ComuneCatastoPage: React.FC = () => {
         stato: formData.stato ? parseInt(formData.stato) : null,
         tipo_incarico: formData.tipo_incarico ? parseInt(formData.tipo_incarico) : null,
         tipo_pratica: formData.tipo_pratica && !soloCatasto ? parseInt(formData.tipo_pratica) : null,
+        ...(saltata ? FLAG_AZZERATI : {}),
         user_id: user?.id
       }, editingPratica?.mail2);
 
@@ -1223,10 +1235,16 @@ export const ComuneCatastoPage: React.FC = () => {
 
   const tipoIncaricoForm = getTipoIncaricoSelezionato();
   const tipoPraticaDisabilitato = !!tipoIncaricoForm?.catasto && !tipoIncaricoForm.comune;
+  const formSaltata = eSaltata(formData.stato);
+  useEffect(() => {
+    if (formSaltata) setFormData(prev => ({ ...prev, ...FLAG_AZZERATI }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formSaltata]);
 
   const isFlagAbilitato = (flagName: 'comune' | 'catasto' | 'fine_lavori' | 'acconto' | 'saldo' | 'omaggio') => {
     const tipoSelezionato = getTipoIncaricoSelezionato();
     const tipoPraticaSelezionata = getTipoPraticaSelezionata();
+    if (eSaltata(formData.stato)) return false;
 
     switch (flagName) {
       case 'comune':
@@ -1808,12 +1826,14 @@ export const ComuneCatastoPage: React.FC = () => {
                         </button>
                       </td>
                       <td className="table-cell text-center">
+                        {eSaltata(pratica.stato) ? renderToggleButton(false, false) : (
                         <PagamentoToggle
                           stato={statoPagamento(pratica.acconto, pratica.saldo)}
                           omaggio={pratica.omaggio}
                           onClick={() => handleCiclaPagamento(pratica)}
                           testId={`pagamento-${pratica.id}`}
                         />
+                        )}
                       </td>
                     </tr>
                   ))
@@ -1946,18 +1966,20 @@ export const ComuneCatastoPage: React.FC = () => {
                   onPatch={(patch) => setFormData(prev => ({ ...prev, ...patch }))}
                   rubrica={rubricaFlags}
                   onRubricaChange={setRubricaFlags}
+                  facoltativo={formSaltata}
                 />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Prima colonna */}
                   <div className="space-y-4">
                     <div>
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Committente *
+                        Committente {!formSaltata && '*'}
                       </label>
                       <CommittenteSelect
                         value={formData.committente}
                         onChange={(v) => setFormData((prev) => ({ ...prev, committente: v }))}
                         testId="comune-committente-input"
+                        obbligatorio={!formSaltata}
                       />
                     </div>
 
@@ -1987,10 +2009,11 @@ export const ComuneCatastoPage: React.FC = () => {
 
                     <div>
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Indirizzo *
+                        Indirizzo {!formSaltata && '*'}
                       </label>
                       <CommittenteSelect
                         campo="indirizzo"
+                        obbligatorio={!formSaltata}
                         value={formData.indirizzo}
                         onChange={(v) => setFormData((prev) => ({ ...prev, indirizzo: v }))}
                         onCitta={(c) => setFormData((prev) => ({ ...prev, citta: c }))}
@@ -2001,10 +2024,11 @@ export const ComuneCatastoPage: React.FC = () => {
 
                     <div>
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Città *
+                        Città {!formSaltata && '*'}
                       </label>
                       <CommittenteSelect
                         campo="citta"
+                        obbligatorio={!formSaltata}
                         value={formData.citta}
                         onChange={(v) => setFormData((prev) => ({ ...prev, citta: v }))}
                         testId="pratica-citta-input"
@@ -2017,14 +2041,14 @@ export const ComuneCatastoPage: React.FC = () => {
                   <div className="space-y-4">
                     <div>
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Tipo Incarico *
+                        Tipo Incarico {!formSaltata && '*'}
                       </label>
                       <div className="relative">
                         <select
                           name="tipo_incarico"
                           value={formData.tipo_incarico}
                           onChange={handleTipoIncaricoChange}
-                          required
+                          required={!formSaltata}
                           data-testid="pratica-tipo-incarico-select"
                           className="input w-full pr-8 appearance-none"
                         >
@@ -2041,14 +2065,14 @@ export const ComuneCatastoPage: React.FC = () => {
 
                     <div>
                       <label className="block text-xs font-medium text-ink-500 uppercase tracking-wider mb-1">
-                        Tipo Pratica {!tipoPraticaDisabilitato && '*'}
+                        Tipo Pratica {!tipoPraticaDisabilitato && !formSaltata && '*'}
                       </label>
                       <div className="relative">
                         <select
                           name="tipo_pratica"
                           value={tipoPraticaDisabilitato ? '' : formData.tipo_pratica}
                           onChange={handleTipoPraticaChange}
-                          required={!tipoPraticaDisabilitato}
+                          required={!tipoPraticaDisabilitato && !formSaltata}
                           disabled={tipoPraticaDisabilitato}
                           data-testid="pratica-tipo-pratica-select"
                           className="input w-full pr-8 appearance-none disabled:cursor-not-allowed disabled:bg-ink-50 disabled:text-ink-400"
@@ -2078,7 +2102,8 @@ export const ComuneCatastoPage: React.FC = () => {
                       />
                     </div>
 
-                    <div className="space-y-4">
+                    {formSaltata && <p className="text-xs font-medium text-ink-600 dark:text-gray-300" data-testid="pratica-saltata-avviso">Pratica saltata: nessuna spunta e nessun campo obbligatorio</p>}
+                    <fieldset disabled={formSaltata} className={`space-y-4 ${formSaltata ? 'pointer-events-none opacity-40' : ''}`} data-testid="pratica-spunte">
                       <div className="grid grid-cols-2 gap-4">
                         <label className={`flex items-center gap-3 px-4 py-3 rounded-md transition-all duration-150 border-2 ${!isFlagAbilitato('comune')
                             ? 'opacity-30 cursor-not-allowed bg-ink-100 border-ink-300 text-ink-400 border-dashed'
@@ -2244,7 +2269,7 @@ export const ComuneCatastoPage: React.FC = () => {
                           <span className="text-sm font-medium">Omaggio</span>
                         </label>
                       </div>
-                    </div>
+                    </fieldset>
                   </div>
                 </div>
                 
