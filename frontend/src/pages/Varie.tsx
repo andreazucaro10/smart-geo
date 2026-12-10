@@ -740,7 +740,8 @@ const [columnFilters, setColumnFilters] = useState<{
       return;
     }
 
-    const flagsRubrica = saltata ? rubricaFlags : await chiediConfermaRubrica(formData, rubricaFlags);
+    // La richiesta rubrica compare solo alla creazione della pratica
+    const flagsRubrica = saltata || editingVaria ? rubricaFlags : await chiediConfermaRubrica(formData, rubricaFlags);
     if (!flagsRubrica) return;
     setRubricaFlags(flagsRubrica);
 

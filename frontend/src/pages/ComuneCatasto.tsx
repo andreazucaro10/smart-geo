@@ -938,7 +938,8 @@ export const ComuneCatastoPage: React.FC = () => {
       return;
     }
 
-    const flagsRubrica = saltata ? rubricaFlags : await chiediConfermaRubrica(formData, rubricaFlags);
+    // La richiesta rubrica compare solo alla creazione della pratica
+    const flagsRubrica = saltata || editingPratica ? rubricaFlags : await chiediConfermaRubrica(formData, rubricaFlags);
     if (!flagsRubrica) return;
     setRubricaFlags(flagsRubrica);
 
