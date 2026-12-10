@@ -4,7 +4,7 @@ import { ChevronRight, type LucideIcon } from 'lucide-react';
 import { MESI, type PraticaDash, type Sezione } from '../../utils/dashboardData';
 
 export const euro = (n: number, dec = 0) =>
-  new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: dec, maximumFractionDigits: dec }).format(n);
+  new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', minimumFractionDigits: dec, maximumFractionDigits: dec, useGrouping: 'always' } as Intl.NumberFormatOptions).format(n);
 
 export const PERCORSO: Record<Sezione, string> = { comune: '/comune-catasto', varie: '/varie', ape: '/ape' };
 const ETICHETTA: Record<Sezione, string> = { comune: 'Comunale/Catastale', varie: 'Varia', ape: 'APE' };
@@ -73,6 +73,15 @@ export const Kpi: React.FC<{ label: string; valore: string | number; nota?: stri
   );
 };
 
+const Barra: React.FC<{ valore: number; max: number; testo: string; colore: string; testId: string }> = ({ valore, max, testo, colore, testId }) => (
+  <div className="group relative flex h-full w-1/2 items-end" data-testid={testId}>
+    <div className={`w-full rounded-t transition-opacity group-hover:opacity-80 ${colore}`} style={{ height: `${(valore / max) * 100}%` }} />
+    <div className="pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-900 px-2.5 py-1.5 text-xs text-white opacity-0 shadow-lg transition-opacity duration-75 group-hover:opacity-100 dark:bg-gray-100 dark:text-gray-900" style={{ bottom: `calc(${(valore / max) * 100}% + 6px)` }} data-testid={`${testId}-tooltip`}>
+      <span className="font-medium">{testo}</span> <span className="font-bold tabular-nums">{euro(valore, 2)}</span>
+    </div>
+  </div>
+);
+
 export const GraficoMesi: React.FC<{ anno: number[]; precedente: number[]; annoCorrente: number }> = ({ anno, precedente, annoCorrente }) => {
   const max = Math.max(1, ...anno, ...precedente);
   return (
@@ -83,10 +92,10 @@ export const GraficoMesi: React.FC<{ anno: number[]; precedente: number[]; annoC
       </div>
       <div className="flex h-44 items-end gap-1.5 sm:gap-3">
         {MESI.map((m, i) => (
-          <div key={m} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${m}: ${euro(anno[i])} (${annoCorrente - 1}: ${euro(precedente[i])})`} data-testid={`grafico-mese-${i + 1}`}>
+          <div key={m} className="flex h-full flex-1 flex-col items-center justify-end gap-1" data-testid={`grafico-mese-${i + 1}`}>
             <div className="flex h-full w-full items-end justify-center gap-0.5">
-              <div className="w-1/2 rounded-t bg-ink-200 dark:bg-gray-600" style={{ height: `${(precedente[i] / max) * 100}%` }} />
-              <div className="w-1/2 rounded-t bg-signal-500 transition-all" style={{ height: `${(anno[i] / max) * 100}%` }} />
+              <Barra valore={precedente[i]} max={max} testo={`${m} ${annoCorrente - 1}`} colore="bg-ink-200 dark:bg-gray-600" testId={`grafico-barra-${i + 1}-prec`} />
+              <Barra valore={anno[i]} max={max} testo={`${m} ${annoCorrente}`} colore="bg-signal-500" testId={`grafico-barra-${i + 1}-anno`} />
             </div>
             <span className="text-xs font-medium text-ink-600 dark:text-gray-400">{m.slice(0, 3)}</span>
           </div>
