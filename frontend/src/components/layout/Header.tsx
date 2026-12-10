@@ -289,7 +289,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
 
         {/* Dropdown risultati */}
         {showDropdown && (
-          <div className="absolute left-0 right-0 top-full mt-2 bg-white border border-ink-200 rounded-lg shadow-lg z-50 max-h-[60vh] overflow-y-auto">
+          <div className="tendina absolute left-0 right-0 top-full mt-2 bg-white border border-ink-200 rounded-lg shadow-lg z-50 max-h-[60vh] overflow-y-auto">
             {isSearching ? (
               <div className="flex items-center gap-2 px-4 py-6 text-sm text-ink-500">
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -391,7 +391,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
                 className="fixed inset-0 z-10"
                 onClick={handleUserMenuToggle}
               />
-              <div className={`absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-ink-200 py-1 z-20 ${
+              <div className={`tendina absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-lg border border-ink-200 py-1 z-20 ${
                 isAnimatingOut ? 'animate-fade-out-up' : 'animate-fade-in-down'
               }`}>
                 <div className="px-4 py-3 border-b border-ink-100">

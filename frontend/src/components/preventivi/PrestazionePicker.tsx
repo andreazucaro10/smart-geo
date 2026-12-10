@@ -35,7 +35,7 @@ export const PrestazionePicker: React.FC<Props> = ({ prestazioni, onScegli }) =>
         <Plus className="h-3.5 w-3.5" /> Aggiungi prestazione <ChevronDown className={`h-3.5 w-3.5 transition-transform ${aperto ? 'rotate-180' : ''}`} />
       </button>
       {aperto && (
-        <div className="absolute left-0 z-30 sm:left-auto sm:right-0 mt-2 grid w-[min(640px,90vw)] grid-cols-1 gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-xl sm:grid-cols-2 dark:border-gray-700 dark:bg-gray-800" data-testid="preventivo-prestazioni-menu">
+        <div className="tendina absolute left-0 z-30 sm:left-auto sm:right-0 mt-2 grid w-[min(640px,90vw)] grid-cols-1 gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-xl sm:grid-cols-2 dark:border-gray-700 dark:bg-gray-800" data-testid="preventivo-prestazioni-menu">
           {gruppi.map(({ id, titolo, Icona }) => (
             <div key={id} data-testid={`preventivo-gruppo-${id}`}>
               <h4 className="mb-2 flex items-center gap-1.5 border-b border-gray-200 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:border-gray-700"><Icona className="h-3.5 w-3.5" /> {titolo}</h4>

@@ -1,0 +1,112 @@
+{
+  "name": "Studio Tecnico Geometra - Gestionale Operativo",
+  "description": "Gestionale per studio tecnico e geometra (pratiche catastali/edilizie, agenda, preventivi, contabilità, parcelle); desktop-first con supporto tablet e smartphone da cantiere",
+  "build_now": "Restyle coerente e professionale dell'interfaccia esistente: palette 'Grafite & Carta Tecnica' pulita, tipografia calibrata IBM Plex Sans + Manrope, animazioni sobrie e fluide per pop-up (modali), tendine (dropdown e filtri di colonna), menu contestuali e toast, zero disordine visivo.",
+  "tokens": {
+    "colors": {
+      "primary": "#262626",
+      "on-primary": "#ffffff",
+      "primary-container": "#F5F5F5",
+      "on-primary-container": "#171717",
+      "background": "#FAFAFA",
+      "surface": "#ffffff",
+      "surface-container": "#F5F5F5",
+      "on-surface": "#171717",
+      "on-surface-variant": "#525252",
+      "outline": "#737373",
+      "outline-variant": "#E5E5E5",
+      "error": "#DC2626",
+      "on-error": "#ffffff",
+      "error-container": "#FEF2F2",
+      "on-error-container": "#991B1B",
+      "success-container": "#F0FDF4",
+      "on-success-container": "#166534",
+      "warning-container": "#FFFBEB",
+      "on-warning-container": "#92400E",
+      "info-container": "#F0F9FF",
+      "on-info-container": "#075985",
+      "chart-1": "#262626",
+      "chart-2": "#0F766E",
+      "chart-3": "#0284C7",
+      "chart-4": "#D97706"
+    },
+    "typography": {
+      "headline-lg": {"fontFamily": "Manrope", "fontSize": "22px", "fontWeight": 600, "lineHeight": 1.3},
+      "headline-md": {"fontFamily": "Manrope", "fontSize": "17px", "fontWeight": 600, "lineHeight": 1.35},
+      "body-md": {"fontFamily": "IBM Plex Sans", "fontSize": "14px", "fontWeight": 400, "lineHeight": 1.5},
+      "label-lg": {"fontFamily": "IBM Plex Sans", "fontSize": "13px", "fontWeight": 500, "lineHeight": 1.4},
+      "label-md": {"fontFamily": "IBM Plex Sans", "fontSize": "11px", "fontWeight": 600, "lineHeight": 1.4},
+      "number-lg": {"fontFamily": "IBM Plex Mono", "fontSize": "24px", "fontWeight": 600, "lineHeight": 1.2, "fontFeature": "tnum"}
+    },
+    "rounded": {"sm": "4px", "md": "6px", "lg": "8px", "full": "9999px"},
+    "spacing": {"base": "4px", "sm": "8px", "md": "16px", "lg": "24px", "xl": "32px", "control": "36px", "row": "42px", "content-max": "1280px"},
+    "components": {
+      "button-primary": {"backgroundColor": "{colors.primary}", "textColor": "{colors.on-primary}", "rounded": "{rounded.md}", "height": "{spacing.control}"},
+      "button-secondary": {"backgroundColor": "{colors.surface}", "textColor": "{colors.on-surface}", "rounded": "{rounded.md}", "height": "{spacing.control}"},
+      "input": {"backgroundColor": "{colors.surface}", "textColor": "{colors.on-surface}", "rounded": "{rounded.md}", "height": "{spacing.control}"},
+      "nav-item-active": {"backgroundColor": "rgba(255, 255, 255, 0.12)", "textColor": "#ffffff", "rounded": "{rounded.md}"},
+      "table-header": {"backgroundColor": "{colors.surface-container}", "textColor": "{colors.on-surface-variant}", "height": "38px"},
+      "table-row": {"backgroundColor": "{colors.surface}", "textColor": "{colors.on-surface}", "height": "{spacing.row}"},
+      "badge-status": {"backgroundColor": "{colors.info-container}", "textColor": "{colors.on-info-container}", "rounded": "{rounded.full}"}
+    }
+  },
+  "guidelines": {
+    "overview": [
+      "Category: logistics and professional services; sub-category: studio tecnico geometra / perizie / catasto.",
+      "Users and usage: Geometra titolare e collaboratori di studio su desktop da ufficio durante tutta la giornata lavorativa e saltuariamente su tablet/smartphone da cantiere per consultazione pratiche e rubrica.",
+      "What suits it: altissima densità informativa, tabelle distese e leggibili, contrasto rigoroso, navigazione laterale scura elegante, animazioni mirate e fluide solo su aperture modali, tendine filtri e popover, senza rallentamenti o elementi grafici superflui.",
+      "Concept: Carta tecnica millimetrata e grafite da disegno architettonico — linee precise a 1px, tipografia tecnica e proporzioni pulite. Brand moment: intestazione studio 'Studio Tecnico Geometra Andrea Zucaro' su barra laterale grafite profondo e modali di dettaglio pratica con testata chiara e gerarchia nitida.",
+      "User choices: look moderno, professionale, pulito senza porcherie o fronzoli; animazioni carine e pulite su apertura tendine/dropdown e finestre modali/popup; badge preventivo 'Inviato' azzurrino conservato; tema chiaro di default con supporto dark mode nativo esistente.",
+      "This design is deliberate: its fonts, colours, flat surfaces, spacing and calm motion take precedence over generic visual defaults."
+    ],
+    "colors": [
+      "Brand grafite (#262626 / #171717) ispirato alla matita da disegno tecnico 2B e inchiostro di china; neutrali 'ink' a temperatura neutra da #FAFAFA a #171717; accento ottanio cartografico (#0F766E) per conferme e rilievi.",
+      "The primary marks the main action, the selected item, links and focus; everything else stays neutral.",
+      "Statuses: completata/approvato/incassato a success (#F0FDF4 / #166534), in lavorazione/inviato a info azzurrino (#F0F9FF / #075985), in attesa/sospeso a warning (#FFFBEB / #92400E), respinto/scaduto/insoluto a error (#FEF2F2 / #991B1B), bozza a neutral (#F5F5F5 / #525252). Each shows its word in a pill of its container colour with on-container text (neutral uses surface-container and on-surface-variant), or beside a dot, the same colour everywhere."
+    ],
+    "typography": [
+      "IBM Plex Sans from Google Fonts at 400, 500 and 600 for all work screens: nitido, geometrico e leggibile nelle celle strette. Manrope per i titoli di sezione e wordmark per un tocco editoriale e professionale contemporaneo.",
+      "Labels 11px in on-surface-variant uppercase tracking-wider. Amounts, counts, times and prices in tabular figures IBM Plex Mono, upright and right-aligned in tables; IDs and codes left-aligned. Sentence case."
+    ],
+    "layout": [
+      "Navigation: sidebar scura a sinistra (#171717) con icone lineari pulite (Dashboard, Agenda, Pratiche Comunali, Catasto, APE, Varie, Preventivi, Contabilità, Spese, Rubrica, Parametri).",
+      "Content up to 1280px with 24px gutters; each page header has its title on the left and its main button on the right; 4px spacing grid, 42px table rows, 16px card padding.",
+      "Breakpoints: desktop from 1024px; tablet 768 to 1023px; phone below 768px with tabella convertita in schede compatte 'riga-scheda' a griglia 2 colonne con data-label e modali ad altezza 100dvh."
+    ],
+    "elevation_and_depth": [
+      "Flat: cards and tables have a 1px outline-variant border; one soft shadow only for menus, popovers and dialogs (0 10px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.04))."
+    ],
+    "shapes": [
+      "6px corners on buttons and inputs; 8px on cards, dropdown menus and dialogs; fully round for pills and status dots."
+    ],
+    "components": [
+      "States: hover tints the surface (bg-ink-100), focus shows a 2px primary ring with 2px offset, disabled is dimmed at 50%, and a working button shows a spinner.",
+      "Names (people, clients, products, records) show in full and wrap to two lines; IDs, codes, dates, phone numbers and amounts stay on one line in a column wide enough for them.",
+      "Tables: numbers and their header share one right edge; the header row spans the table and stays visible while scrolling; 1px row dividers; most urgent first.",
+      "Status pills fit their word on one line rather than a fixed width, con font-medium e bordi leggeri a 1px in tinta.",
+      "Inputs have a visible label above; search fields leave room for their icon; errors sit under the field and keep what was typed.",
+      "Filter bars hold search and up to two controls in one row; other filters sit in a Filters panel with removable chips.",
+      "Key numbers: one bordered row, label above the value, no icon circles or sparklines.",
+      "Charts: bars from zero, one series in the primary, up to six labels, none overlapping.",
+      "Icons from one line-icon set; on work screens, images only from the user, otherwise initials. Motion: animazioni fluide a curva bezier cubic-bezier(0.16, 1, 0.3, 1) per popup e tendine; disattivabili con prefers-reduced-motion.",
+      "Signature: 1) Pop-up modale con fade-in overlay (180ms) e pannello con scale(0.96 -> 1.00) + translateY(8px -> 0) in 220ms; 2) Tendina dropdown/filtri con apertura origin-top, scaleY(0.95 -> 1) e slide-down (150ms cubic-bezier(0.16, 1, 0.3, 1)); 3) Stepper preventivi a 5 stati con pill azzurrina 'Inviato' e transizione di hover 120ms."
+    ],
+    "dos_and_donts": [
+      "Do: one primary button per screen; animazioni precise a 150-220ms che accompagnano il gesto dell'utente senza farlo attendere; backdrop con leggero blur (4px) e oscuramento al 40%; feedback chiaro sui campi modificati; chiusura modali con tasto ESC e click esterno.",
+      "Don't: rimbalzi elastici gommosi o animazioni lente oltre 250ms; glassmorphism eccessivo; gradienti multicolore; icone emoji; bordi fluorescenti; scritte tagliate o tabelle rotte in orizzontale."
+    ]
+  },
+  "screens": [
+    "In build order; screen 1 is what the main user sees after signing in.",
+    "1. `/` Dashboard: geometra e collaboratori; answers \"Cosa c'è in scadenza oggi e qual è il carico di lavoro dello studio?\"; KPI pratiche aperte e fatturato del mese, planner scadenze imminenti della settimana, pratiche recentemente aggiornate; main action Nuova Pratica.",
+    "2. `/agenda` Agenda Settimanale: studio; answers \"Come sono distribuiti gli appuntamenti e i sopralluoghi dei prossimi 7 giorni?\"; visualizzazione settimanale a colonne con orari, card appuntamenti drag & drop, badge cantiere/comune; main action Nuovo Appuntamento.",
+    "3. `/pratiche` Pratiche Comunali e Catastali: geometra; answers \"A che punto è la sanatoria o il frazionamento del cliente X?\"; tabella densa con filtri colonna a tendina animata, semafori tri-stato (verde/giallo/grigio), ricerca rapida committente, modal di modifica con schede anagrafica e allegati; main action Crea Pratica.",
+    "4. `/preventivi` Preventivi e Parcelle: titolare; answers \"Quali preventivi sono stati inviati e sono in attesa di firma?\"; tabella riepilogo con segmented stepper a 5 stati (Bozza, Inviato azzurrino, Accettato, Fatturato, Rifiutato) con transizioni fluide, modal compilazione parcella con calcolo automatico cassa geometri e IVA; main action Nuovo Preventivo.",
+    "5. `/contabilita` Contabilità e Fatture: titolare e commercialista; answers \"Quali parcelle risultano ancora da incassare e quale è il totale IVA?\"; tabella fatture attive con subtotali a fondo pagina sticky, filtro per anno e stato pagamento; main action Emetti Fattura.",
+    "6. `/rubrica` Rubrica Committenti e Tecnici: studio; answers \"Quali sono i contatti di riferimento, codice fiscale e indirizzo di un proprietario?\"; elenco alfabetico veloce con ricerca predittiva e scheda laterale dettaglio; main action Nuovo Contatto."
+  ],
+  "first_run": [
+    "Demo data: 18 pratiche edilizie (CILA, SCIA, Sanatorie, Frazionamenti) con committenti e indirizzi realistici italiani (es. Via Garibaldi, Corso Roma), 12 scadenze in agenda per la settimana corrente, 8 preventivi con importi in Euro (€) completi di cassa previdenziale 5% e IVA 22%, 14 fatture emesse con stati incassato/da incassare.",
+    "The sign-in page shows the brand moment and the form, without sample credentials."
+  ]
+}

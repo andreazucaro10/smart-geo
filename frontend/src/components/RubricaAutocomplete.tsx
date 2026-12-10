@@ -167,7 +167,7 @@ export const RubricaAutocomplete: React.FC<RubricaAutocompleteProps> = ({
       </div>
 
       {showDropdown && suggestions.length > 0 && (
-        <div className="absolute z-50 w-full mt-1 bg-white border border-ink-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+        <div className="tendina absolute z-50 w-full mt-1 bg-white border border-ink-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
           {suggestions.map((contatto, index) => (
             <div
               key={contatto.id}
@@ -209,7 +209,7 @@ export const RubricaAutocomplete: React.FC<RubricaAutocompleteProps> = ({
       )}
 
       {showDropdown && value.length >= 2 && suggestions.length === 0 && !loading && (
-        <div className="absolute z-50 w-full mt-1 bg-white border border-ink-200 rounded-lg shadow-lg">
+        <div className="tendina absolute z-50 w-full mt-1 bg-white border border-ink-200 rounded-lg shadow-lg">
           <div className="px-4 py-3 text-sm text-ink-500 text-center">
             Nessun contatto trovato
           </div>

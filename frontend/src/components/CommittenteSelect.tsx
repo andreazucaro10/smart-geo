@@ -116,7 +116,7 @@ export const CommittenteSelect: React.FC<Props> = ({ value, onChange, testId, pl
         <ChevronDown className={`h-4 w-4 transition-transform ${aperto ? 'rotate-180' : ''}`} />
       </button>
       {aperto && (visibili.length > 0 || mappa.length > 0) && (
-        <ul className="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-600 dark:bg-gray-800" data-testid={`${testId}-lista`}>
+        <ul className="tendina absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-600 dark:bg-gray-800" data-testid={`${testId}-lista`}>
           {mappa.length > 0 && (
             <>
               <li className="px-3 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-400">Dalla mappa</li>
