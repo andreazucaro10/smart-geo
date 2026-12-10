@@ -258,10 +258,10 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
         </button>
         
         {/* Breadcrumb */}
-        <div className="hidden sm:flex items-center gap-2 text-sm text-ink-500">
-          <span className="text-ink-400">{nomeStudio}</span>
-          <ChevronRight className="w-4 h-4 text-ink-300" />
-          <span className="text-ink-700 font-medium">{currentPage}</span>
+        <div className="hidden min-w-0 xl:flex items-center gap-2 text-sm text-ink-500">
+          <span className="hidden 2xl:inline truncate text-ink-400">{nomeStudio}</span>
+          <ChevronRight className="hidden 2xl:block w-4 h-4 shrink-0 text-ink-300" />
+          <span className="truncate text-ink-700 font-medium">{currentPage}</span>
         </div>
       </div>
 

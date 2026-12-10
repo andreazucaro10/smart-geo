@@ -1305,7 +1305,7 @@ export const Planner: React.FC = () => {
                 </div>
               ) : vista === 'giorni' ? (
                 <div className="overflow-x-auto" data-testid="planner-vista-giorni">
-                  <div className="grid min-w-[900px] grid-cols-6">
+                  <div className="grid min-w-[1020px] grid-cols-6">
                     {DAYS_OF_WEEK.map((day, i) => (
                       <DayColumn key={day.key} day={day} date={dataGiorno(i)} oggi={formatDateLocal(dataGiorno(i)) === oggiStr} tasks={tasksDelGiorno(day.key)} categories={categories}
                         onEdit={handleEditTask} onDelete={handleDeleteTask} onAdd={() => handleAddTaskToCell(categories[0].id, day.key)} />

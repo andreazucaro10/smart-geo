@@ -17,7 +17,7 @@ interface Props {
 }
 
 export const StatoPreventivoStepper: React.FC<Props> = ({ valore, onChange, testId }) => (
-  <div className="inline-flex items-center gap-0.5 rounded-lg bg-ink-100 p-0.5 dark:bg-gray-700" role="radiogroup" data-testid={testId}>
+  <div className="inline-flex max-w-full flex-wrap md:flex-nowrap items-center gap-0.5 rounded-lg bg-ink-100 p-0.5 dark:bg-gray-700" role="radiogroup" data-testid={testId}>
     {PASSI.map(({ id, label, Icona, attivo }) => {
       const selezionato = valore === id;
       return (

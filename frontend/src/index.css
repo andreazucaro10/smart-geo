@@ -19,6 +19,7 @@
 
 .modal-overlay,
 .fixed.inset-0:is(.bg-black\/50, .bg-ink-900\/50) { margin: 0 !important; }
+.fixed.inset-0.bg-black\/50 { background-color: rgba(23, 23, 23, 0.4) !important; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .modal-overlay,
 .fixed.inset-0:is(.bg-black\/50, .bg-ink-900\/50) { animation: az-sfondo 180ms ease-out backwards; }
 .modal-overlay > *,
@@ -576,8 +577,8 @@ h1, h2, h3, .font-display { font-family: 'Manrope', 'IBM Plex Sans', sans-serif;
   background-size: 22px 22px;
 }
 
-/* Telefono: finestre entro lo schermo visibile e tabelle pratiche a schede */
-@media (max-width: 767px) {
+/* Telefono e tablet: finestre entro lo schermo visibile e tabelle pratiche a schede */
+@media (max-width: 1023px) {
   .max-h-\[90vh\], .max-h-\[95vh\], .max-h-\[85vh\] { max-height: calc(100dvh - 2rem) !important; }
   [data-testid="fatture-scroll"] { max-height: none !important; overflow: visible !important; }
   :has(> [data-testid="fatture-scroll"]) { overflow: visible !important; }
@@ -616,5 +617,14 @@ h1, h2, h3, .font-display { font-family: 'Manrope', 'IBM Plex Sans', sans-serif;
   :is(table.tabella-distesa, table.tabella-mobile) > :is(tbody, tfoot) > tr.riga-scheda > td.campo-largo { grid-column: 1 / -1; }
   :is(table.tabella-distesa, table.tabella-mobile) > :is(tbody, tfoot) > tr > td[colspan] { display: block; }
   :is(table.tabella-distesa, table.tabella-mobile) > :is(tbody, tfoot) > tr.riga-scheda > td > div { justify-content: flex-start; flex-wrap: wrap; }
+}
+
+
+/* Tablet: schede delle tabelle su quattro colonne */
+@media (min-width: 768px) and (max-width: 1023px) {
+  :is(table.tabella-distesa, table.tabella-mobile) > :is(tbody, tfoot) > tr.riga-scheda { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  :is(table.tabella-distesa, table.tabella-mobile) thead tr.riga-filtri { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  :is(table.tabella-distesa, table.tabella-mobile) > :is(tbody, tfoot) > tr.riga-scheda > td.campo-largo { grid-column: span 2; }
+  :is(table.tabella-distesa, table.tabella-mobile) > :is(tbody, tfoot) > tr > td[colspan] { grid-column: 1 / -1; }
 }
 

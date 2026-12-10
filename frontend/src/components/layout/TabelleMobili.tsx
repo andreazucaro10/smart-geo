@@ -30,7 +30,7 @@ const etichetta = () => {
         const nome = span > 1 ? '' : intestazioni[col] || '';
         col += span;
         if (nome && td.getAttribute('data-label') !== nome) td.setAttribute('data-label', nome);
-        if (span > 1 || LARGHI.some((l) => nome.toLowerCase().includes(l))) td.classList.add('campo-largo');
+        if (span > 1 || LARGHI.some((l) => nome.toLowerCase().includes(l)) || (t.classList.contains('tabella-mobile') && /stato/i.test(nome))) td.classList.add('campo-largo');
       });
     });
   });
@@ -46,7 +46,7 @@ export const TabelleMobili: React.FC = () => {
     osserva.observe(document.body, { childList: true, subtree: true });
     etichetta();
     const tocco = (e: MouseEvent) => {
-      if (window.innerWidth >= 768) return;
+      if (window.innerWidth >= 1024) return;
       const el = e.target as HTMLElement;
       const riga = el.closest('table tbody tr.riga-scheda');
       if (!riga || !riga.closest(TABELLE) || el.closest(INTERATTIVI) || /stato/i.test(el.closest('td')?.getAttribute('data-label') || '')) return;
