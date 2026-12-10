@@ -18,6 +18,8 @@ import {
   useSensor,
   useSensors,
   pointerWithin,
+  MeasuringStrategy,
+  type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
@@ -173,6 +175,7 @@ const DayChip: React.FC<{ day: typeof DAYS_OF_WEEK[number]; date: Date; selected
     >
       <span>{day.short}</span>
       <span className="text-base leading-tight">{date.getDate()}</span>
+      <span className="text-[9px] font-medium uppercase opacity-70">{date.toLocaleDateString('it-IT', { month: 'short' })}</span>
       <span className={`mt-0.5 h-1.5 w-1.5 rounded-full ${count ? (selected ? 'bg-white' : 'bg-blue-500') : 'bg-transparent'}`} />
     </button>
   );
@@ -314,10 +317,11 @@ const WeekDropZone: React.FC<WeekDropZoneProps> = ({ direction, isOver, canDrop 
       `}
     >
       {canDrop && (
-        <div className="text-center text-white bg-blue-500 rounded-lg p-2 shadow-lg">
+        <div className={`text-center text-white bg-blue-500 rounded-lg p-2 shadow-lg ${isOver ? 'animate-pulse' : ''}`}>
           <div className="text-xs font-medium">
             {direction === 'prev' ? '← Prec' : 'Succ →'}
           </div>
+          {isOver && <div className="mt-1 text-[10px] leading-tight">Tieni qui per cambiare settimana</div>}
         </div>
       )}
     </div>
@@ -427,6 +431,7 @@ const IntestazioneGiorno: React.FC<{ day: typeof DAYS_OF_WEEK[number]; date: Dat
     <div className="flex items-baseline gap-2">
       <span className="text-xl font-bold tabular-nums leading-none">{date.getDate()}</span>
       <span className="text-[11px] font-semibold uppercase tracking-wider">{day.label}</span>
+      <span className={`text-[11px] font-medium uppercase ${oggi ? 'text-white/70' : 'text-ink-400 dark:text-gray-400'}`} data-testid={`planner-mese-${day.key}`}>{date.toLocaleDateString('it-IT', { month: 'short' })}</span>
     </div>
     {conteggio > 0 && <span className={`rounded-full px-1.5 text-[10px] font-semibold tabular-nums ${oggi ? 'bg-white/20' : 'bg-white text-ink-500 dark:bg-gray-800'}`}>{conteggio}</span>}
   </div>
@@ -485,7 +490,22 @@ export const Planner: React.FC = () => {
     day: 'monday',
   });
   const [activeId, setActiveId] = useState<number | null>(null);
+  const [trascinata, setTrascinata] = useState<PlannerTask | null>(null);
   const [dragOver, setDragOver] = useState<string | null>(null);
+  const [direzione, setDirezione] = useState<'next' | 'prev' | null>(null);
+  const timerSettimana = useRef<number | null>(null);
+  const fermaTimer = () => {
+    if (timerSettimana.current) window.clearInterval(timerSettimana.current);
+    timerSettimana.current = null;
+  };
+  const cambiaSettimana = (dir: 'next' | 'prev') => {
+    setDirezione(dir);
+    setCurrentWeekStart(prev => {
+      const d = new Date(prev);
+      d.setDate(prev.getDate() + (dir === 'next' ? 7 : -7));
+      return d;
+    });
+  };
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
 
   const sensors = useSensors(
@@ -642,6 +662,7 @@ export const Planner: React.FC = () => {
   // Gestione drag & drop
   const handleDragStart = (event: DragStartEvent) => {
     setActiveId(Number(event.active.id));
+    setTrascinata(tasks.find(t => t.id === Number(event.active.id)) || null);
     setDragOver(null);
     
     // Aggiungi classe per bloccare il touch su tutto il documento durante il drag
@@ -656,10 +677,50 @@ export const Planner: React.FC = () => {
   const handleDragOver = (event: any) => {
     const overId = event.over?.id || null;
     setDragOver(overId);
+    fermaTimer();
+    if (overId === 'week-next' || overId === 'week-prev') {
+      const dir = overId === 'week-next' ? 'next' : 'prev';
+      timerSettimana.current = window.setInterval(() => cambiaSettimana(dir), 700);
+    }
+  };
+
+  // Rilascio dopo aver sfogliato le settimane durante il trascinamento
+  const spostaInSettimana = async (task: PlannerTask, overId: string | null) => {
+    const sett = formatDateLocal(currentWeekStart);
+    let { day, category } = task;
+    if (overId?.startsWith('day-') || overId?.startsWith('daychip-')) day = overId.replace(/^(daychip|day)-/, '');
+    else if (overId && /^\d+-[a-z]+$/.test(overId)) { const [c, d] = overId.split('-'); category = Number(c); day = d; }
+    else if (overId && /^\d+$/.test(overId)) {
+      const o = tasks.find(t => t.id === Number(overId));
+      if (o) { day = o.day; if (vista === 'categorie' || isMobile) category = o.category; }
+    }
+    const pos = tasks.filter(t => t.category === category && t.day === day).map(t => t.order_position);
+    const order_position = pos.length ? Math.max(...pos) + 1 : 0;
+    setTasks(prev => [...prev.filter(t => t.id !== task.id), { ...task, week_start_date: sett, day, category, order_position }]);
+    const { error } = await supabase.from('planner_tasks').update({ week_start_date: sett, day, category, order_position }).eq('id', task.id);
+    if (error) toast.error("Errore nello spostamento dell'attività");
+    else {
+      const i = DAYS_OF_WEEK.findIndex(d => d.key === day);
+      const data = new Date(currentWeekStart);
+      data.setDate(currentWeekStart.getDate() + i);
+      toast.success(`Attività spostata a ${DAYS_OF_WEEK[i]?.label} ${data.toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}`);
+    }
+    loadTasks();
   };
 
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
+    fermaTimer();
+    const origine = trascinata;
+    setTrascinata(null);
+
+    if (over && origine && origine.week_start_date !== formatDateLocal(currentWeekStart)) {
+      await spostaInSettimana(origine, over.id as string);
+      setActiveId(null);
+      setDragOver(null);
+      bloccaScroll(false);
+      return;
+    }
     
     if (!over) {
       setActiveId(null);
@@ -1058,12 +1119,25 @@ export const Planner: React.FC = () => {
   });
 
   // Navigazione settimana
-  const navigateWeek = (direction: 'prev' | 'next') => {
-    setCurrentWeekStart(prev => {
-      const newDate = new Date(prev);
-      newDate.setDate(prev.getDate() + (direction === 'next' ? 7 : -7));
-      return newDate;
-    });
+  const navigateWeek = (direction: 'prev' | 'next') => cambiaSettimana(direction);
+
+  // Bordi dello schermo: cambio settimana durante il trascinamento
+  const collisione: CollisionDetection = (args) => {
+    const p = args.pointerCoordinates;
+    if (p && !isMobile) {
+      if (p.x >= window.innerWidth - 64) return [{ id: 'week-next' }];
+      if (p.x <= 64) return [{ id: 'week-prev' }];
+    }
+    return pointerWithin(args);
+  };
+
+  const meseSettimana = () => {
+    const fine = new Date(currentWeekStart);
+    fine.setDate(currentWeekStart.getDate() + 5);
+    const m = (d: Date) => d.toLocaleDateString('it-IT', { month: 'long' });
+    const anno = fine.getFullYear();
+    const testo = m(currentWeekStart) === m(fine) ? `${m(fine)} ${anno}` : `${m(currentWeekStart)} – ${m(fine)} ${anno}`;
+    return testo.charAt(0).toUpperCase() + testo.slice(1);
   };
 
   // Vai alla settimana corrente
@@ -1090,7 +1164,7 @@ export const Planner: React.FC = () => {
     return `${currentWeekStart.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })} - ${endDate.toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' })}`;
   };
 
-  const activeTask = activeId ? tasks.find(task => task.id === activeId) : null;
+  const activeTask = activeId ? trascinata || tasks.find(task => task.id === activeId) : null;
 
   return (
     <div className="flex flex-col gap-6 planner-container">
@@ -1137,6 +1211,7 @@ export const Planner: React.FC = () => {
           </button>
           
           <div className="flex items-center gap-2 sm:gap-3">
+            <span className="text-sm font-semibold text-ink-800 dark:text-gray-100" data-testid="planner-mese-corrente">{meseSettimana()}</span>
             <button
               onClick={goToCurrentWeek}
               className="rounded-md border border-ink-200 px-3 py-1 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
@@ -1164,11 +1239,12 @@ export const Planner: React.FC = () => {
           <AgendaCtx.Provider value={{ bozza, chiudiBozza: () => setBozza(null), salvaRapida, toggle: toggleFatta, categories }}>
           <DndContext
             sensors={sensors}
-            collisionDetection={pointerWithin}
+            collisionDetection={collisione}
             onDragStart={handleDragStart}
             onDragOver={handleDragOver}
             onDragEnd={handleDragEnd}
-            onDragCancel={() => { setActiveId(null); setDragOver(null); bloccaScroll(false); }}
+            onDragCancel={() => { fermaTimer(); setTrascinata(null); setActiveId(null); setDragOver(null); bloccaScroll(false); }}
+            measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
           >
             {/* Container con zone di drop */}
             <div className="relative">
@@ -1183,6 +1259,8 @@ export const Planner: React.FC = () => {
                 isOver={activeId !== null && dragOver === 'week-next'} 
                 canDrop={activeId !== null} 
               />
+              <div key={formatDateLocal(currentWeekStart)} className={direzione ? `agenda-slide-${direzione}` : ''} onAnimationEnd={() => setDirezione(null)} data-testid="planner-settimana">
+
               
               {/* Griglia planner */}
               {/* Smartphone: un giorno alla volta */}
@@ -1274,6 +1352,7 @@ export const Planner: React.FC = () => {
                 </div>
               </div>
               )}
+              </div>
             </div>
 
             <DragOverlay>

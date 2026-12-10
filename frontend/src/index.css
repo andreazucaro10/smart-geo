@@ -4,6 +4,12 @@
 @tailwind components;
 @tailwind utilities;
 
+@keyframes agenda-da-destra { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }
+@keyframes agenda-da-sinistra { from { opacity: 0; transform: translateX(-48px); } to { opacity: 1; transform: none; } }
+.agenda-slide-next { animation: agenda-da-destra 0.35s ease-out; }
+.agenda-slide-prev { animation: agenda-da-sinistra 0.35s ease-out; }
+
+
 /* DARK MODE GLOBAL OVERRIDE
    Tailwind compila bg-ink-50 in un valore statico (es. #FAFAF9).
    Questi override forzano ogni utility ink, signal, topo a usare la CSS variable,
