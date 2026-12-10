@@ -4,7 +4,7 @@ import { Settings, Plus, Pencil, Trash2, CopyPlus, Search, X, Printer, FileCheck
 import toast from 'react-hot-toast';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
-import { calcolaTotali, prossimoNumero, preventivoVuoto, segnaStatoPreventivo, statoDb, statoPreventivo, STATI_PREVENTIVO, type Preventivo, type StatoPreventivo } from '../utils/preventivi';
+import { calcolaTotali, prossimoNumero, preventivoVuoto, STATI_PREVENTIVO, type Preventivo, type StatoPreventivo } from '../utils/preventivi';
 import { esportaPreventivoPdf } from '../utils/preventivoPdf';
 import { PreventivoForm } from '../components/preventivi/PreventivoForm';
 import { StatoPreventivoStepper } from '../components/preventivi/StatoPreventivoStepper';
@@ -20,14 +20,14 @@ export const Preventivi: React.FC = () => {
   const [aperto, setAperto] = useState<Preventivo | null>(null);
   const [filtroStato, setFiltroStato] = useState<StatoPreventivo | ''>('');
   const [cerca, setCerca] = useState('');
-  useApriDaRicerca<Preventivo>('preventivi', (r) => setAperto({ ...r, stato: statoPreventivo(r) }));
+  useApriDaRicerca<Preventivo>('preventivi', (r) => setAperto(r));
   useFiltroDashboard(!!user?.id, ({ nuovo: crea }) => {
     if (crea) nuovo();
   });
 
   const ricarica = async () => {
     const { data } = await supabase.from('preventivi').select('*').order('created_at', { ascending: false }).order('id', { ascending: false });
-    setLista(((data as Preventivo[]) || []).map((p) => ({ ...p, stato: statoPreventivo(p) })));
+    setLista((data as Preventivo[]) || []);
   };
   useEffect(() => {
     ricarica();
@@ -40,13 +40,8 @@ export const Preventivi: React.FC = () => {
   };
 
   const cambiaStato = async (p: Preventivo, stato: StatoPreventivo) => {
-    const { error } = await supabase.from('preventivi').update({ stato: statoDb(stato) }).eq('id', p.id!);
+    const { error } = await supabase.from('preventivi').update({ stato }).eq('id', p.id!);
     if (error) return toast.error('Errore nel cambio stato');
-    try {
-      await segnaStatoPreventivo(p.id!, stato);
-    } catch {
-      return toast.error('Errore nel cambio stato');
-    }
     toast.success(`Preventivo ${STATI_PREVENTIVO.find((s) => s.id === stato)?.label.toLowerCase()}`);
     ricarica();
   };

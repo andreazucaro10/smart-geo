@@ -1,5 +1,5 @@
 import { supabase } from '../services/supabase';
-import { calcolaTotali, statoPreventivo, type Preventivo, type StatoPreventivo } from './preventivi';
+import { calcolaTotali, type Preventivo, type StatoPreventivo } from './preventivi';
 import type { Scadenza } from '../types';
 import { cfg } from '../services/impostazioni';
 
@@ -80,7 +80,7 @@ export const caricaDashboard = async (userId: string): Promise<DashboardData> =>
     supabase.from('preventivi').select('id, data, stato, voci, spese_interne, bollo, sconto').eq('user_id', userId).limit(10000),
     supabase.from('scadenze').select('*').eq('user_id', userId).eq('pagamento', false).not('data_scadenza', 'is', null).lte('data_scadenza', limiteScadenze).order('data_scadenza', { ascending: true }),
   ]);
-  const preventivi = ((prev.data || []) as Preventivo[]).map((p) => ({ ...p, stato: statoPreventivo(p) }));
+  const preventivi = (prev.data || []) as Preventivo[];
   const conteggi = { bozza: 0, inviato: 0, accettato: 0, rifiutato: 0, non_necessario: 0 } as Record<StatoPreventivo, number>;
   preventivi.forEach((p) => { conteggi[p.stato] = (conteggi[p.stato] || 0) + 1; });
   const totale = (l: Preventivo[]) => l.reduce((t, p) => t + calcolaTotali(p).totale, 0);

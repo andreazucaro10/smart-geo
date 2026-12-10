@@ -9,7 +9,6 @@ export interface Impostazioni {
   aspetto: { nome: string; sottotitolo: string; nomeCompleto: string; coloreBarra: string; logo: string; coloreBottoni: string; coloreSfondo: string; dimensioneTesto: number; titoloScheda: string };
   menu: Record<string, string>;
   pronti: Record<string, string>;
-  statiPreventivi: Record<string, string>;
 }
 
 export const PREDEFINITE: Impostazioni = {
@@ -48,7 +47,6 @@ export const PREDEFINITE: Impostazioni = {
     '/contabilita': 'Contabilità', '/spese': 'Spese', '/rubrica': 'Rubrica', '/parametri': 'Parametri di sistema',
   },
   pronti: {},
-  statiPreventivi: {},
 };
 
 const CHIAVE = 'impostazioni-gestionale';
