@@ -412,34 +412,28 @@ export const Rubrica: React.FC = () => {
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">
                       <div className="flex items-center gap-2">
+                        <Phone className="w-4 h-4 text-gray-400" />
                         {contatto.telefono && (
-                          <>
-                            <Phone className="w-4 h-4 text-gray-400" />
-                            <a 
-                              href={`tel:${contatto.telefono}`}
-                              className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
-                            >
-                              {formatPhone(contatto.telefono)}
-                            </a>
-                          </>
+                          <a 
+                            href={`tel:${contatto.telefono}`}
+                            className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                          >
+                            {formatPhone(contatto.telefono)}
+                          </a>
                         )}
-                        {!contatto.telefono && '-'}
                       </div>
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">
                       <div className="flex items-center gap-2">
+                        <Mail className="w-4 h-4 text-gray-400" />
                         {contatto.email && (
-                          <>
-                            <Mail className="w-4 h-4 text-gray-400" />
-                            <a 
-                              href={`mailto:${contatto.email}`}
-                              className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
-                            >
-                              {contatto.email}
-                            </a>
-                          </>
+                          <a 
+                            href={`mailto:${contatto.email}`}
+                            className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                          >
+                            {contatto.email}
+                          </a>
                         )}
-                        {!contatto.email && '-'}
                       </div>
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">
