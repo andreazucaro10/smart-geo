@@ -604,7 +604,8 @@ export const ComuneCatastoPage: React.FC = () => {
       }
 
       const praticaAggiornata = { ...pratica, ...updateData };
-      const statoCompletata = await verificaEAggiornaStatoCompletata(praticaAggiornata);
+      // I pagamenti non cambiano mai lo stato della pratica
+      const statoCompletata = ['comune', 'catasto', 'fine_lavori'].includes(field) ? await verificaEAggiornaStatoCompletata(praticaAggiornata) : null;
       if (statoCompletata) {
         updateData.stato = statoCompletata;
       }
@@ -690,9 +691,9 @@ export const ComuneCatastoPage: React.FC = () => {
 
     if (!statoCompletata || !statoInCorso) return null;
 
-    // Pratiche "In istruttoria": nessun cambio di stato automatico, si completano a mano
+    // Sanatoria/Tolleranze "In istruttoria": nessun cambio di stato automatico, si completano a mano
     const statoIstruttoria = stati.find(stato => stato.descrizione.toLowerCase().includes('istruttoria'));
-    if (statoIstruttoria && Number(pratica.stato) === statoIstruttoria.id) return null;
+    if (statoIstruttoria && Number(pratica.stato) === statoIstruttoria.id && pratica.tipo_pratica_info?.blocco_fine_lavori) return null;
 
     let tuttiIFlagCompletati = true;
 
@@ -969,10 +970,15 @@ export const ComuneCatastoPage: React.FC = () => {
           created_at: editingPratica?.created_at || new Date().toISOString(),
           updated_at: new Date().toISOString(),
           stato_info: stati.find(s => s.id === dataToSave.stato),
-          tipo_incarico_info: tipoIncaricoSelezionato
+          tipo_incarico_info: tipoIncaricoSelezionato,
+          tipo_pratica_info: tipoPraticaSelezionata || undefined
         } as ComuneCatasto;
 
-        const statoCompletata = await verificaEAggiornaStatoCompletata(praticaSimulata);
+        // Lo stato segue solo le spunte comune/catasto/fine lavori, mai i pagamenti
+        const spunteCambiate = !editingPratica || ['comune', 'catasto', 'fine_lavori'].some(
+          (k) => !!editingPratica[k as 'comune'] !== !!praticaSimulata[k as 'comune']
+        ) || editingPratica.tipo_incarico !== dataToSave.tipo_incarico || editingPratica.tipo_pratica !== dataToSave.tipo_pratica;
+        const statoCompletata = spunteCambiate ? await verificaEAggiornaStatoCompletata(praticaSimulata) : null;
         if (statoCompletata) {
           dataToSave.stato = statoCompletata;
         }
