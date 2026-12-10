@@ -294,3 +294,4 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 ## Next tasks
 - Raccogliere le modifiche desiderate dall'utente
 - 2026-12-10: Agenda: mese mostrato (barra 'Dicembre 2026' + mese breve accanto a ogni giorno). Trascinando un'attività sul bordo destro/sinistro (64px) la settimana scorre ogni 0,7s con animazione; rilasciando su un giorno/cella la task cambia settimana+giorno (spostaInSettimana in Planner.tsx, collisione custom ai bordi).
+- 2026-12-10: Pratiche 'Saltata' (Comune/Catasto, APE, Varie): spunte/pagamento disabilitati (trattino) e azzerati al salvataggio/cambio stato, nessun campo obbligatorio tranne lo stato, niente richiesta rubrica. Rubrica: syncRubricaFromPratica(pratica, flags, precedente) rinomina il contatto esistente quando cambia il nome del proprietario (niente duplicati).

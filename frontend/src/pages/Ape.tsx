@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, ChevronDown, Edit, Trash2, Check, X, Save, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
+import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Save, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
@@ -375,10 +375,19 @@ export const ApePage: React.FC = () => {
   const [rubricaFlags, setRubricaFlags] = useState<RubricaFlags>(RUBRICA_DEFAULT);
   const { chiedi: chiediConfermaRubrica, dialog: dialogRubrica } = useConfermaRubrica();
 
+  // Pratiche "Saltata": nessuna spunta, campi non obbligatori
+  const idSaltata = stati.find(s => s.descrizione.toLowerCase().includes('saltat'))?.id;
+  const eSaltata = (s?: number | string | null) => !!idSaltata && Number(s) === idSaltata;
+  const formSaltata = eSaltata(formData.registrazione);
+  useEffect(() => {
+    if (formSaltata) setFormData(prev => ({ ...prev, pagamento: false, omaggio: false }));
+  }, [formSaltata]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const saltata = formSaltata;
     
-    if (!formData.committente.trim()) {
+    if (!saltata && !formData.committente.trim()) {
       toast.error('Il committente è obbligatorio');
       return;
     }
@@ -389,12 +398,12 @@ export const ApePage: React.FC = () => {
       !formData.citta?.trim() && 'Città',
       !formData.registrazione && 'Stato Registrazione',
     ].filter(Boolean);
-    if (campiMancanti.length > 0) {
+    if (!saltata && campiMancanti.length > 0) {
       toast.error(`Campi obbligatori mancanti: ${campiMancanti.join(', ')}`);
       return;
     }
 
-    const flagsRubrica = await chiediConfermaRubrica(formData, rubricaFlags);
+    const flagsRubrica = saltata ? rubricaFlags : await chiediConfermaRubrica(formData, rubricaFlags);
     if (!flagsRubrica) return;
     setRubricaFlags(flagsRubrica);
 
@@ -407,7 +416,7 @@ export const ApePage: React.FC = () => {
       let progressivoFinale = formData.progressivo.trim();
       
       // Se la registrazione è cambiata a "Completata" e non c'è già un progressivo
-      if (formData.registrazione && !progressivoFinale) {
+      if (formData.registrazione && !progressivoFinale && !saltata) {
         progressivoFinale = await generaProgressivoAutomatico(formData.registrazione);
       }
 
@@ -424,8 +433,8 @@ export const ApePage: React.FC = () => {
         note: formData.note.trim() || null,
         registrazione: formData.registrazione || null,
         progressivo: progressivoFinale || null,
-        pagamento: formData.pagamento,
-        omaggio: formData.omaggio,
+        pagamento: saltata ? false : formData.pagamento,
+        omaggio: saltata ? false : formData.omaggio,
         created_at: formData.created_at,
         user_id: user?.id
       }, editingPratica?.mail2);
@@ -489,15 +498,7 @@ export const ApePage: React.FC = () => {
       }
 
       // Sync contatto con rubrica
-      await syncRubricaFromPratica(
-        flagsRubrica.p1 ? formData.proprieta : null,
-        formData.telefono,
-        formData.mail,
-        formData.committente,
-        flagsRubrica.p2 ? formData.proprieta2 : null,
-        formData.telefono2,
-        formData.mail2
-      );
+      await syncRubricaFromPratica(formData, flagsRubrica, editingPratica);
 
       closeModal();
     } catch (error) {
@@ -958,7 +959,7 @@ export const ApePage: React.FC = () => {
     
     const { error } = await supabase
       .from('ape')
-      .update({ registrazione: parseInt(newStatusForContextMenu) })
+      .update({ registrazione: parseInt(newStatusForContextMenu), ...(eSaltata(newStatusForContextMenu) ? { pagamento: false, omaggio: false } : {}) })
       .eq('id', selectedPraticaForContextMenu.id)
       .eq('user_id', user?.id);
       
@@ -977,6 +978,7 @@ export const ApePage: React.FC = () => {
   };
 
   const handleTogglePagamento = async (pratica: Ape) => {
+    if (eSaltata(pratica.registrazione)) return;
     if (pratica.omaggio) {
       toast.error('Pagamento non selezionabile: pratica in omaggio');
       return;
@@ -1456,7 +1458,9 @@ export const ApePage: React.FC = () => {
                           {pratica.progressivo || ''}
                         </td>
                         <td className="table-cell text-center">
-                          {pratica.omaggio ? (
+                          {eSaltata(pratica.registrazione) ? (
+                            <span className="inline-flex h-8 w-8 items-center justify-center" title="Pratica saltata: nessun pagamento" data-testid="flag-non-disponibile"><Minus className="h-4 w-4 text-ink-400 dark:text-gray-500" strokeWidth={2} /></span>
+                          ) : pratica.omaggio ? (
                             <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-400" title="Pratica in omaggio: nessun pagamento" data-testid={`ape-omaggio-${pratica.id}`}>
                               Omaggio
                             </span>
@@ -1618,27 +1622,30 @@ export const ApePage: React.FC = () => {
                 onPatch={(patch) => setFormData(prev => ({ ...prev, ...patch }))}
                 rubrica={rubricaFlags}
                 onRubricaChange={setRubricaFlags}
+                facoltativo={formSaltata}
               />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-ink-700 mb-1">
-                      Committente *
+                      Committente {!formSaltata && '*'}
                     </label>
                     <CommittenteSelect
                       value={formData.committente}
                       onChange={(v) => setFormData((prev) => ({ ...prev, committente: v }))}
                       testId="ape-committente-input"
+                      obbligatorio={!formSaltata}
                       placeholder="Nome del committente"
                     />
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-ink-700 mb-1">
-                      Indirizzo *
+                      Indirizzo {!formSaltata && '*'}
                     </label>
                     <CommittenteSelect
                       campo="indirizzo"
+                      obbligatorio={!formSaltata}
                       value={formData.indirizzo}
                       onChange={(v) => setFormData((prev) => ({ ...prev, indirizzo: v }))}
                       onCitta={(c) => setFormData((prev) => ({ ...prev, citta: c }))}
@@ -1649,10 +1656,11 @@ export const ApePage: React.FC = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-ink-700 mb-1">
-                      Città *
+                      Città {!formSaltata && '*'}
                     </label>
                     <CommittenteSelect
                       campo="citta"
+                      obbligatorio={!formSaltata}
                       value={formData.citta}
                       onChange={(v) => setFormData((prev) => ({ ...prev, citta: v }))}
                       testId="ape-citta-input"
@@ -1660,7 +1668,8 @@ export const ApePage: React.FC = () => {
                     />
                   </div>
 
-                    <div className="pt-4 space-y-3">
+                    {formSaltata && <p className="pt-4 text-xs font-medium text-ink-600 dark:text-gray-300" data-testid="pratica-saltata-avviso">Pratica saltata: nessuna spunta e nessun campo obbligatorio</p>}
+                    <fieldset disabled={formSaltata} className={`pt-4 space-y-3 ${formSaltata ? 'pointer-events-none opacity-40' : ''}`} data-testid="ape-spunte">
                     <label className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 border-2 ${
                       formData.pagamento
                         ? 'bg-signal-50 border-signal-500 text-signal-600 cursor-pointer'
@@ -1717,7 +1726,7 @@ export const ApePage: React.FC = () => {
                       </div>
                       <span className="text-sm font-medium">Omaggio</span>
                     </label>
-                  </div>
+                  </fieldset>
 
                 </div>
 
@@ -1731,7 +1740,7 @@ export const ApePage: React.FC = () => {
                         name="registrazione"
                         value={formData.registrazione || ''}
                         onChange={handleInputChange}
-                        required
+                        required={!formSaltata}
                         data-testid="ape-registrazione-select"
                         className="input w-full pr-8 appearance-none"
                       >

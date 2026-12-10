@@ -1107,15 +1107,7 @@ export const ComuneCatastoPage: React.FC = () => {
         }
       }
 
-      await syncRubricaFromPratica(
-        flagsRubrica.p1 ? formData.proprieta : null,
-        formData.telefono,
-        formData.mail,
-        formData.committente,
-        flagsRubrica.p2 ? formData.proprieta2 : null,
-        formData.telefono2,
-        formData.mail2
-      );
+      await syncRubricaFromPratica(formData, flagsRubrica, editingPratica);
 
       closeModal();
       fetchData();

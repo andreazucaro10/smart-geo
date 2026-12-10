@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, ChevronDown, Edit, Trash2, X, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
+import { Plus, ChevronDown, Edit, Trash2, X, Minus, Copy, ArrowRightCircle, User, Search } from 'lucide-react';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
@@ -541,7 +541,7 @@ const [columnFilters, setColumnFilters] = useState<{
     
     const { error } = await supabase
       .from('varie')
-      .update({ registrazione: parseInt(newStatusForContextMenu) })
+      .update({ registrazione: parseInt(newStatusForContextMenu), ...(eSaltata(newStatusForContextMenu) ? { acconto: false, saldo: false, omaggio: false } : {}) })
       .eq('id', selectedVariaForContextMenu.id)
       .eq('user_id', user?.id);
       
@@ -606,7 +606,7 @@ const [columnFilters, setColumnFilters] = useState<{
   };
 
   const handleCiclaPagamento = async (varia: Varie) => {
-    if (varia.omaggio) return;
+    if (varia.omaggio || eSaltata(varia.registrazione)) return;
     const prossimo = (statoPagamento(varia.acconto, varia.saldo) + 1) % 3;
     const updateData = { acconto: prossimo >= 1, saldo: prossimo === 2 };
     try {
@@ -711,10 +711,19 @@ const [columnFilters, setColumnFilters] = useState<{
   const [rubricaFlags, setRubricaFlags] = useState<RubricaFlags>(RUBRICA_DEFAULT);
   const { chiedi: chiediConfermaRubrica, dialog: dialogRubrica } = useConfermaRubrica();
 
+  // Pratiche "Saltata": nessuna spunta, campi non obbligatori
+  const idSaltata = stati.find(s => s.descrizione.toLowerCase().includes('saltat'))?.id;
+  const eSaltata = (s?: number | string | null) => !!idSaltata && Number(s) === idSaltata;
+  const formSaltata = eSaltata(formData.registrazione);
+  useEffect(() => {
+    if (formSaltata) setFormData(prev => ({ ...prev, acconto: false, saldo: false, omaggio: false }));
+  }, [formSaltata]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const saltata = formSaltata;
 
-    if (!formData.committente.trim()) {
+    if (!saltata && !formData.committente.trim()) {
       toast.error('Il campo committente è obbligatorio');
       return;
     }
@@ -726,12 +735,12 @@ const [columnFilters, setColumnFilters] = useState<{
       !formData.registrazione && 'Stato',
       !formData.tipo_incarico?.trim() && 'Tipo Incarico',
     ].filter(Boolean);
-    if (campiMancanti.length > 0) {
+    if (!saltata && campiMancanti.length > 0) {
       toast.error(`Campi obbligatori mancanti: ${campiMancanti.join(', ')}`);
       return;
     }
 
-    const flagsRubrica = await chiediConfermaRubrica(formData, rubricaFlags);
+    const flagsRubrica = saltata ? rubricaFlags : await chiediConfermaRubrica(formData, rubricaFlags);
     if (!flagsRubrica) return;
     setRubricaFlags(flagsRubrica);
 
@@ -743,6 +752,7 @@ const [columnFilters, setColumnFilters] = useState<{
         tipo_incarico: formData.tipo_incarico.trim() || null,
         proprieta2: formData.proprieta2.trim() || null,
         telefono2: formData.telefono2.trim() || null,
+        ...(saltata ? { acconto: false, saldo: false, omaggio: false } : {}),
         user_id: user?.id
       }, editingVaria?.mail2);
 
@@ -812,15 +822,7 @@ const [columnFilters, setColumnFilters] = useState<{
       }
 
       // Sync contatto con rubrica
-      await syncRubricaFromPratica(
-        flagsRubrica.p1 ? formData.proprieta : null,
-        formData.telefono,
-        formData.mail,
-        formData.committente,
-        flagsRubrica.p2 ? formData.proprieta2 : null,
-        formData.telefono2,
-        formData.mail2
-      );
+      await syncRubricaFromPratica(formData, flagsRubrica, editingVaria);
 
       closeModal();
       fetchData();
@@ -1244,12 +1246,16 @@ const [columnFilters, setColumnFilters] = useState<{
                     <td className="table-cell text-ink-600 max-w-xs truncate">{varia.indirizzo || ''}</td>
                     <td className="table-cell text-ink-600 max-w-xs truncate">{varia.note || ''}</td>
                     <td className="table-cell text-center">
+                      {eSaltata(varia.registrazione) ? (
+                        <span className="inline-flex h-8 w-8 items-center justify-center" title="Pratica saltata: nessun pagamento" data-testid="flag-non-disponibile"><Minus className="h-4 w-4 text-ink-400 dark:text-gray-500" strokeWidth={2} /></span>
+                      ) : (
                       <PagamentoToggle
                         stato={statoPagamento(varia.acconto, varia.saldo)}
                         omaggio={varia.omaggio}
                         onClick={() => handleCiclaPagamento(varia)}
                         testId={`varie-pagamento-${varia.id}`}
                       />
+                      )}
                     </td>
                   </tr>
                 ))
@@ -1382,26 +1388,29 @@ const [columnFilters, setColumnFilters] = useState<{
                 onPatch={(patch) => setFormData(prev => ({ ...prev, ...patch }))}
                 rubrica={rubricaFlags}
                 onRubricaChange={setRubricaFlags}
+                facoltativo={formSaltata}
               />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Committente *
+                      Committente {!formSaltata && '*'}
                     </label>
                     <CommittenteSelect
                       value={formData.committente}
                       onChange={(v) => setFormData((prev) => ({ ...prev, committente: v }))}
                       testId="varie-committente-input"
+                      obbligatorio={!formSaltata}
                     />
                   </div>
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Indirizzo *
+                      Indirizzo {!formSaltata && '*'}
                     </label>
                     <CommittenteSelect
                       campo="indirizzo"
+                      obbligatorio={!formSaltata}
                       value={formData.indirizzo}
                       onChange={(v) => setFormData((prev) => ({ ...prev, indirizzo: v }))}
                       onCitta={(c) => setFormData((prev) => ({ ...prev, citta: c }))}
@@ -1412,10 +1421,11 @@ const [columnFilters, setColumnFilters] = useState<{
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Città *
+                      Città {!formSaltata && '*'}
                     </label>
                     <CommittenteSelect
                       campo="citta"
+                      obbligatorio={!formSaltata}
                       value={formData.citta}
                       onChange={(v) => setFormData((prev) => ({ ...prev, citta: v }))}
                       testId="varie-citta-input"
@@ -1466,12 +1476,12 @@ const [columnFilters, setColumnFilters] = useState<{
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Tipo Incarico *
+                      Tipo Incarico {!formSaltata && '*'}
                     </label>
                     <div className="relative">
                       <select
                         name="tipo_incarico"
-                        required
+                        required={!formSaltata}
                         data-testid="varie-tipo-incarico-input"
                         value={formData.tipo_incarico}
                         onChange={(e) => setFormData((prev) => ({ ...prev, tipo_incarico: e.target.value }))}
@@ -1489,6 +1499,8 @@ const [columnFilters, setColumnFilters] = useState<{
                     </div>
                   </div>
 
+                  {formSaltata && <p className="text-xs font-medium text-ink-600 dark:text-gray-300" data-testid="pratica-saltata-avviso">Pratica saltata: nessuna spunta e nessun campo obbligatorio</p>}
+                  <fieldset disabled={formSaltata} className={`space-y-4 ${formSaltata ? 'pointer-events-none opacity-40' : ''}`} data-testid="varie-spunte">
                   <div>
                     <label className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 border-2 ${formData.acconto
                         ? 'bg-blue-50 border-blue-500 text-blue-700 cursor-pointer'
@@ -1569,6 +1581,7 @@ const [columnFilters, setColumnFilters] = useState<{
                       <span className="text-sm font-medium">Omaggio</span>
                     </label>
                   </div>
+                  </fieldset>
                 </div>
               </div>
 
