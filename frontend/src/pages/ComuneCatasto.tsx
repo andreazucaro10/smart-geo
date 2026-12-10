@@ -1750,7 +1750,9 @@ export const ComuneCatastoPage: React.FC = () => {
                         {pratica.tipo_incarico_info?.descrizione || ''}
                       </td>
                       <td className="table-cell text-ink-600">
-                        {pratica.tipo_pratica_info?.descrizione || ''}
+                        {pratica.tipo_incarico_info && !pratica.tipo_incarico_info.comune
+                          ? <span className="inline-flex align-middle" title="Non previsto per il catasto" data-testid={`tipo-pratica-non-previsto-${pratica.id}`}><Minus className="h-4 w-4 text-ink-400 dark:text-gray-500" strokeWidth={2} /></span>
+                          : pratica.tipo_pratica_info?.descrizione || ''}
                       </td>
                       <td className="table-cell text-center">
                         <button
