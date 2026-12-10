@@ -314,8 +314,9 @@ export const ComuneCatastoPage: React.FC = () => {
         countQuery = countQuery.eq('acconto', true);
         query = query.eq('acconto', true);
       } else if (currentFilters.acconto === 'no') {
-        countQuery = countQuery.eq('acconto', false);
-        query = query.eq('acconto', false);
+        // Da pagare: escluse omaggio e saltate
+        countQuery = countQuery.eq('acconto', false).not('omaggio', 'is', true).neq('stato', 4);
+        query = query.eq('acconto', false).not('omaggio', 'is', true).neq('stato', 4);
       }
 
       if (currentFilters.saldo === 'yes') {

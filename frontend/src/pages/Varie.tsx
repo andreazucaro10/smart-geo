@@ -209,7 +209,7 @@ const [columnFilters, setColumnFilters] = useState<{
       if (currentFilters.acconto === 'yes') {
         countQuery = countQuery.eq('acconto', true).not('omaggio', 'is', true);
       } else if (currentFilters.acconto === 'no') {
-        countQuery = countQuery.eq('acconto', false);
+        countQuery = countQuery.eq('acconto', false).not('omaggio', 'is', true).neq('registrazione', 4);
       }
 
       if (currentFilters.saldo === 'yes') {
@@ -267,7 +267,7 @@ const [columnFilters, setColumnFilters] = useState<{
       if (currentFilters.acconto === 'yes') {
         query = query.eq('acconto', true).not('omaggio', 'is', true);
       } else if (currentFilters.acconto === 'no') {
-        query = query.eq('acconto', false);
+        query = query.eq('acconto', false).not('omaggio', 'is', true).neq('registrazione', 4);
       }
 
       if (currentFilters.saldo === 'yes') {

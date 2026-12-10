@@ -569,7 +569,7 @@ export const ApePage: React.FC = () => {
       if (currentFilters.pagamento === 'yes') {
         countQuery = countQuery.eq('pagamento', true).not('omaggio', 'is', true);
       } else if (currentFilters.pagamento === 'no') {
-        countQuery = countQuery.eq('pagamento', false);
+        countQuery = countQuery.eq('pagamento', false).not('omaggio', 'is', true).neq('registrazione', 4);
       }
 
       if (currentPresetFilters.omaggio) {
@@ -627,7 +627,7 @@ export const ApePage: React.FC = () => {
       if (currentFilters.pagamento === 'yes') {
         query = query.eq('pagamento', true).not('omaggio', 'is', true);
       } else if (currentFilters.pagamento === 'no') {
-        query = query.eq('pagamento', false);
+        query = query.eq('pagamento', false).not('omaggio', 'is', true).neq('registrazione', 4);
       }
 
       if (currentPresetFilters.omaggio) {
