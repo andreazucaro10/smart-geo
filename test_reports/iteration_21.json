@@ -1,0 +1,34 @@
+{
+  "summary": "Frontend-only test of the global expanding text fields (campiEspandibili.ts). Tested on desktop 1920 and mobile 390: Comune/Catasto, APE, Varie, Spese, Rubrica, Preventivi modals, Contabilità, Parametri (Dati Azienda). All database writes to /rest/v1/ were blocked, so no real data was saved. The main feature works. When a field overflows, the overlay (data-testid=campo-espanso) opens exactly over it (same x, y and width), wraps the text and grows in height (40px -> 58/78/98px). Typing in it updates the real input and React state: Enter in Rubrica sent the POST with the full nominativo (the request was blocked). Clicking elsewhere closes the overlay and the input keeps the full value. CommittenteSelect suggestions still filter while typing in the overlay ('Tempocasa San Mauro Torine' -> 1 match), and clicking a suggestion sets the value and closes the overlay. The Note textarea grows while focused (40 -> 118px) and shrinks back on blur (to about 42px). The excluded fields (Proprietario/RubricaAutocomplete, header search, ImportoInput) show no overlay. Found 3 behaviour bugs and 1 visual issue, listed below.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "campiEspandibili.ts - Escape/Enter handler", "issue": "Escape does not close the overlay. chiudi(true) calls el.focus(), the focusin handler runs controlla(el), the input still overflows, so apri() opens the overlay again right away. Seen on Rubrica Nominativo and Comune Indirizzo: after Escape the overlay is still there and focus is still in the textarea. The same thing happens for an instant on Enter.", "selector": "[data-testid=campo-espanso]", "priority": "MEDIUM"},
+      {"component": "campiEspandibili.ts + CommittenteSelect", "issue": "Because Escape/Enter refocus the real input, CommittenteSelect's onFocus runs (setFiltro(''); setAperto(true)). The suggestion list then reopens with ALL options, not the filtered ones, right under the field. Seen on Indirizzo (Esc) and Città (Enter). On Città the open list then covered the next field, and Playwright could not click pratica-citta-input.", "selector": "[data-testid=pratica-indirizzo-input], [data-testid=pratica-citta-input]", "priority": "MEDIUM"},
+      {"component": "campiEspandibili.ts vaiAlSuccessivo / FOCUSABILI", "issue": "Tab from the overlay of a CommittenteSelect field moves focus to the chevron toggle button, which has tabIndex=-1, not to the next field (Stato select). The cause is that FOCUSABILI matches 'button:not([disabled])' without excluding [tabindex=\"-1\"]. Fix: filter the list with n.tabIndex >= 0 (or :not([tabindex=\"-1\"]) on every part of the selector).", "selector": "[data-testid=comune-committente-input-toggle]", "priority": "MEDIUM"},
+      {"component": "campiEspandibili.ts overlay positioning", "issue": "The overlay is position:fixed with z-index 10000 and follows the input on scroll. When the modal body is scrolled, it keeps floating above the modal edge and the app header (seen at y=-25 in Preventivi) instead of being clipped. It also covers the top of the CommittenteSelect suggestion list, because the list starts 4px below the input while the overlay grows downward (14px overlap with 2 lines, more with 3+ lines). Suggestion: close the overlay on scroll when the input leaves its scroll container's visible area, and/or shift the dropdown below the overlay's height.", "selector": "[data-testid=campo-espanso]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Comune/Catasto modal", "issues": ["The grown overlay covers the label of the field below it (e.g. 'STATO *'). This is acceptable for a temporary overlay but worth noting.", "The Note textarea shrinks back to 42.4px instead of its original 40px after blur (it restores style.height='' rather than the measured height). Minor."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "campiEspandibili.ts: on Escape/Enter, refocus the input without reopening the overlay (e.g. set a 'sopprimi' flag checked in controlla(), or skip the refocus and only blur the overlay).",
+    "Avoid triggering CommittenteSelect onFocus (reset of the filter plus open list) when coming back from the overlay, or keep the filter when refocusing.",
+    "vaiAlSuccessivo: exclude elements with tabIndex < 0 so that Tab skips the CommittenteSelect chevron toggle.",
+    "Optional: clip or close the overlay when its input scrolls out of the modal/scroll container, and keep it from covering the dropdown suggestions."
+  ],
+  "critical_code_review_comments": [
+    "The overlay copies placeholder (and aria attributes are missing). Tests and screen readers then see two fields with the same placeholder. Consider aria-hidden on the input or aria-label on the overlay.",
+    "The mousedown 'click outside' handler in CommittenteSelect treats a click inside the overlay (which lives in document.body, outside box) as an outside click, so the suggestion list closes when the user clicks in the overlay to move the cursor.",
+    "The requestAnimationFrame loop runs every frame while the overlay is open (getBoundingClientRect + scrollHeight reflow). This is acceptable but could be replaced with scroll/resize listeners."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not requested)", "frontend": "about 80% (core expand, sync, blur, filter, suggestion pick, textarea grow, exclusions OK; Esc, Tab-target and scroll clipping fail)"},
+  "seed_data_creation": "None. All POST/PATCH/PUT/DELETE requests to Supabase /rest/v1/ were aborted at the network level. One Rubrica POST was triggered by Enter and aborted, so nothing was saved.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Login andrea.zucaro10@gmail.com / Geometra00.gest (real data). Route-abort writes to /rest/v1/. Navigate via history.pushState + popstate. The overlay copies the input placeholder, so use locator('#root').get_by_placeholder(...) to avoid strict-mode errors. To force overflow with a real CommittenteSelect option, narrow the parent div (style.width='160px') and type 'Tempocasa San Mauro Torine'. Contabilità has no eligible text inputs (all numeric). Telefono fields format and strip letters, so they never overflow."
+}

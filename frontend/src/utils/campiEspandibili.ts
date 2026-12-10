@@ -37,7 +37,7 @@ const posiziona = (el: HTMLInputElement, ta: HTMLTextAreaElement) => {
 };
 
 const vaiAlSuccessivo = (el: HTMLElement, indietro: boolean) => {
-  const lista = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABILI)).filter((n) => n.offsetParent !== null || n === el);
+  const lista = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABILI)).filter((n) => n === el || (n.tabIndex >= 0 && n.offsetParent !== null));
   const i = lista.indexOf(el);
   lista[i + (indietro ? -1 : 1)]?.focus();
 };
@@ -80,9 +80,9 @@ const apri = (el: HTMLInputElement) => {
       el.dispatchEvent(ev);
       if (e.key === 'Enter') {
         e.preventDefault();
-        chiudi(true);
+        chiudi();
         if (!ev.defaultPrevented && el.form) el.form.requestSubmit();
-      } else if (e.key === 'Escape') { chiudi(true); }
+      } else if (e.key === 'Escape') { chiudi(); }
     } else if (e.key === 'Tab') {
       e.preventDefault();
       chiudi();
