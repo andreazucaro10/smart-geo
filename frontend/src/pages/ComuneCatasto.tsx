@@ -323,8 +323,9 @@ export const ComuneCatastoPage: React.FC = () => {
         countQuery = countQuery.eq('saldo', true);
         query = query.eq('saldo', true);
       } else if (currentFilters.saldo === 'no') {
-        countQuery = countQuery.eq('saldo', false);
-        query = query.eq('saldo', false);
+        // Da pagare (anche con solo acconto): escluse omaggio e saltate
+        countQuery = countQuery.eq('saldo', false).not('omaggio', 'is', true).neq('stato', 4);
+        query = query.eq('saldo', false).not('omaggio', 'is', true).neq('stato', 4);
       }
 
       if (currentPresetFilters.omaggio) {
@@ -545,7 +546,7 @@ export const ComuneCatastoPage: React.FC = () => {
       ...columnFilters,
       ...(v === 'saldato' ? { acconto: 'all', saldo: 'yes' }
         : v === 'acconto' ? { acconto: 'yes', saldo: 'no' }
-        : v === 'da_pagare' ? { acconto: 'no', saldo: 'no' }
+        : v === 'da_pagare' ? { acconto: 'all', saldo: 'no' }
         : { acconto: 'all', saldo: 'all' }),
     } as typeof columnFilters;
     const newPresetFilters = { ...presetFilters, omaggio: v === 'omaggio' };
@@ -1699,7 +1700,7 @@ export const ComuneCatastoPage: React.FC = () => {
                   <td className="px-2 py-1.5 text-center">
                     <div className="relative">
                     <select
-                      value={presetFilters.omaggio ? 'omaggio' : columnFilters.saldo === 'yes' ? 'saldato' : columnFilters.acconto === 'yes' ? 'acconto' : columnFilters.acconto === 'no' ? 'da_pagare' : 'all'}
+                      value={presetFilters.omaggio ? 'omaggio' : columnFilters.saldo === 'yes' ? 'saldato' : columnFilters.acconto === 'yes' ? 'acconto' : columnFilters.saldo === 'no' ? 'da_pagare' : 'all'}
                       onChange={(e) => filtraPagamento(e.target.value)}
                       className="w-full min-w-[84px] text-xs px-2 py-1.5 border border-ink-300 rounded-md bg-white text-ink-700 appearance-none pr-6 focus:outline-none focus:ring-2 focus:ring-signal-500/20 focus:border-signal-500"
                       data-testid="filtro-pagamento-select"

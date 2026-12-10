@@ -215,7 +215,7 @@ const [columnFilters, setColumnFilters] = useState<{
       if (currentFilters.saldo === 'yes') {
         countQuery = countQuery.eq('saldo', true).not('omaggio', 'is', true);
       } else if (currentFilters.saldo === 'no') {
-        countQuery = countQuery.eq('saldo', false);
+        countQuery = countQuery.eq('saldo', false).not('omaggio', 'is', true).neq('registrazione', 4);
       }
 
       if (currentPresetFilters.omaggio) {
@@ -273,7 +273,7 @@ const [columnFilters, setColumnFilters] = useState<{
       if (currentFilters.saldo === 'yes') {
         query = query.eq('saldo', true).not('omaggio', 'is', true);
       } else if (currentFilters.saldo === 'no') {
-        query = query.eq('saldo', false);
+        query = query.eq('saldo', false).not('omaggio', 'is', true).neq('registrazione', 4);
       }
 
       if (currentPresetFilters.omaggio) {
@@ -481,7 +481,7 @@ const [columnFilters, setColumnFilters] = useState<{
       ...columnFilters,
       ...(v === 'saldato' ? { acconto: 'all', saldo: 'yes' }
         : v === 'acconto' ? { acconto: 'yes', saldo: 'no' }
-        : v === 'da_pagare' ? { acconto: 'no', saldo: 'no' }
+        : v === 'da_pagare' ? { acconto: 'all', saldo: 'no' }
         : { acconto: 'all', saldo: 'all' }),
     } as typeof columnFilters;
     const newPresetFilters = { ...presetFilters, omaggio: v === 'omaggio' };
@@ -1196,7 +1196,7 @@ const [columnFilters, setColumnFilters] = useState<{
                 </td>
                 <td className="px-2 py-1.5 text-center">
                   <FiltroSelect
-                    value={presetFilters.omaggio ? 'omaggio' : columnFilters.saldo === 'yes' ? 'saldato' : columnFilters.acconto === 'yes' ? 'acconto' : columnFilters.acconto === 'no' ? 'da_pagare' : 'all'}
+                    value={presetFilters.omaggio ? 'omaggio' : columnFilters.saldo === 'yes' ? 'saldato' : columnFilters.acconto === 'yes' ? 'acconto' : columnFilters.saldo === 'no' ? 'da_pagare' : 'all'}
                     onChange={filtraPagamento}
                     options={[
                       { value: 'all', label: 'Tutti' },
