@@ -978,31 +978,6 @@ export const ApePage: React.FC = () => {
     return Math.ceil(totalRecords / recordsPerPage);
   };
 
-  // Colonna "Registrata": spunta = stato Completata con progressivo automatico
-  const idCompletata = stati.find(s => s.descrizione.toLowerCase().includes('completat'))?.id;
-  const idPronta = stati.find(s => s.descrizione.toLowerCase().includes('pront'))?.id;
-  const eRegistrata = (s?: number | null) => !!idCompletata && Number(s) === idCompletata;
-
-  const handleToggleRegistrata = async (pratica: Ape) => {
-    if (!idCompletata) return;
-    const registra = !eRegistrata(pratica.registrazione);
-    if (!registra && pratica.progressivo && !confirm(`Togliere la registrazione? Il progressivo ${pratica.progressivo} verrà cancellato.`)) return;
-    const progressivo = registra ? (pratica.progressivo || await generaProgressivoAutomatico(idCompletata)) : null;
-    if (registra && !progressivo) return;
-    const nuovoStato = registra ? idCompletata : (idPronta ?? 1);
-    const { error } = await supabase
-      .from('ape')
-      .update({ registrazione: nuovoStato, progressivo, updated_at: new Date().toISOString() })
-      .eq('id', pratica.id)
-      .eq('user_id', user?.id);
-    if (error) {
-      toast.error('Errore nell\'aggiornamento della registrazione');
-      return;
-    }
-    toast.success(registra ? `APE registrata: progressivo ${progressivo}` : 'Registrazione tolta e progressivo cancellato');
-    fetchData();
-  };
-
   const handleTogglePagamento = async (pratica: Ape) => {
     if (eSaltata(pratica.registrazione)) return;
     if (pratica.omaggio) {
@@ -1238,9 +1213,6 @@ export const ApePage: React.FC = () => {
                   <th className="table-cell text-left">
                     Note
                   </th>
-                  <th className="table-cell text-center">
-                    Registrata
-                  </th>
                   <th className="table-cell text-left">
                     Progressivo
                   </th>
@@ -1387,7 +1359,6 @@ export const ApePage: React.FC = () => {
                       </button>
                     </div>
                   </td>
-                  <td className="px-2 py-1.5" />
                   <td className="px-2 py-1.5">
                     <div className="relative">
                       <input
@@ -1449,7 +1420,7 @@ export const ApePage: React.FC = () => {
                       const count = yearCounts[year];
                       rows.push(
                         <tr key={`year-${year}-${pratica.id}`} className="bg-ink-100">
-                          <td colSpan={10} className="px-4 py-2">
+                          <td colSpan={9} className="px-4 py-2">
                             <div className="flex items-center gap-3">
                               <span className="text-sm font-bold text-ink-700">{year}</span>
                               <span className="text-xs text-ink-500">({count} {count === 1 ? 'APE' : 'APE'})</span>
@@ -1484,16 +1455,7 @@ export const ApePage: React.FC = () => {
                          <td className="table-cell text-ink-600 max-w-xs truncate">
                           {pratica.note || ''}
                         </td>
-                        <td className="table-cell text-center">
-                          {eSaltata(pratica.registrazione) ? (
-                            <span className="inline-flex h-8 w-8 items-center justify-center" title="Pratica saltata" data-testid={`ape-registrata-${pratica.id}`}><Minus className="h-4 w-4 text-ink-400 dark:text-gray-500" strokeWidth={2} /></span>
-                          ) : (
-                            <button type="button" onClick={() => handleToggleRegistrata(pratica)} title={eRegistrata(pratica.registrazione) ? 'Registrata: clic per togliere' : 'Clic per segnare come registrata'} data-testid={`ape-registrata-${pratica.id}`}>
-                              {renderToggleButton(eRegistrata(pratica.registrazione))}
-                            </button>
-                          )}
-                        </td>
-                        <td className="table-cell text-ink-600" data-testid={`ape-progressivo-${pratica.id}`}>
+                        <td className="table-cell text-ink-600">
                           {pratica.progressivo || ''}
                         </td>
                         <td className="table-cell text-center">
