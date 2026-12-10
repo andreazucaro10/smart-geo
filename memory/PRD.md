@@ -226,6 +226,13 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-10-27: Contabilità on mobile: no inner scroll box (the fatture-scroll max-height is removed under 768px), so the whole page scrolls. The "Totale anno" bar stays sticky at the bottom in a compact 3-column layout. Desktop unchanged.
 - 2026-12-10: The old Supabase project (abnjvrcsruixbfepbtgz) no longer exists (DNS gone, pooler says "tenant not found"). At the user's request the frontend now points to jmpzkrmuzjawpvdepkve (VITE_SUPABASE_URL/ANON_KEY updated via secrets), which is also the original Smart-Geo app's project. It already had the impostazioni table and the scadenze.maternita column. Login works; data: comune_catasto 147, ape 436, varie 451, rubrica 529, fatture 409. Open issue: in Spese 2026 the old combined item 3626.30 sits alongside the automatic "Contributo integrativo maturato nell'anno 2025" 2501.44 (double count); waiting for the user's confirmation before touching it. SUPABASE_DB_URL still points to the old project.
 - 2026-12-10: Renamed the "Attestati di Prestazione Energetica" section to "APE" in the sidebar, breadcrumb, Dashboard and default menu settings; the saved menu setting in the impostazioni table was updated too.
+- 2026-12-10: Merged duplicate clients (committenti) in the jmpz project, keeping updated_at unchanged; rubrica.riferimento updated too.
+  - Tempocasa San Mauro → Tempocasa San Mauro Torinese (399 practices in total).
+  - Cliente Privato → Cliente privato (158).
+  - Immocity → ImmoCity (82).
+  - Possible duplicate left for the user to decide: Milazzo (2) vs Studio Milazzo (4).
+  - Odd rubrica references found: "i" (2) and "TEST" (2).
+
 
 
 
