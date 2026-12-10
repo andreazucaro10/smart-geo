@@ -671,13 +671,16 @@ export const ApePage: React.FC = () => {
         setStati(statiData || []);
       }
 
+      // Prima le APE senza progressivo (le ultime aggiunte in cima), poi per progressivo decrescente; saltate in fondo
+      const saltataId = (statiData || []).find((s: { descrizione: string }) => s.descrizione.toLowerCase().includes('saltat'))?.id;
       const sortedData = [...(praticheData || [])].sort((a, b) => {
-        const ordinamentoA = a.registrazione_info?.ordinamento ?? Infinity;
-        const ordinamentoB = b.registrazione_info?.ordinamento ?? Infinity;
-        if (ordinamentoA !== ordinamentoB) return ordinamentoA - ordinamentoB;
+        const saltA = a.registrazione === saltataId ? 1 : 0;
+        const saltB = b.registrazione === saltataId ? 1 : 0;
+        if (saltA !== saltB) return saltA - saltB;
 
         const progressivoA = a.progressivo || '';
         const progressivoB = b.progressivo || '';
+        if (!progressivoA !== !progressivoB) return progressivoA ? 1 : -1;
         const progressivoCompare = progressivoB.localeCompare(progressivoA, undefined, { numeric: true, sensitivity: 'base' });
         if (progressivoCompare !== 0) return progressivoCompare;
 

@@ -24,11 +24,13 @@ export const useConfermaRubrica = () => {
   const [richiesta, setRichiesta] = useState<Richiesta | null>(null);
   const [risposte, setRisposte] = useState<Record<string, Risposta>>({});
 
-  const chiedi = async (v: Pick<ContattiValori, 'proprieta' | 'proprieta2'>, flags: RubricaFlags): Promise<SceltaRubrica | null> => {
+  const chiedi = async (v: Pick<ContattiValori, 'proprieta' | 'proprieta2' | 'telefono' | 'mail' | 'telefono2' | 'mail2'>, flags: RubricaFlags): Promise<SceltaRubrica | null> => {
     const candidati: Candidato[] = [];
-    for (const [n, nome] of [[1, v.proprieta], [2, v.proprieta2]] as [1 | 2, string][]) {
+    // Senza telefono né mail il contatto non va in rubrica: nessuna domanda
+    const contatti: [1 | 2, string, string, string][] = [[1, v.proprieta, v.telefono, v.mail], [2, v.proprieta2, v.telefono2, v.mail2]];
+    for (const [n, nome, tel, mail] of contatti) {
       const pulito = (nome || '').trim();
-      if (!pulito) continue;
+      if (!pulito || (!(tel || '').trim() && !(mail || '').trim())) continue;
       const esistente = await cercaInRubrica(pulito);
       if (esistente === undefined) continue;
       if (esistente || !flags[chiave(n)]) candidati.push({ n, nome: pulito, esistente });

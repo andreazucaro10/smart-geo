@@ -65,7 +65,7 @@ export const sincronizzaRubricaDaPratiche = async (): Promise<{ aggiunti: number
   for (const [chiave, contatto] of daPratiche) {
     const esistente = inRubrica.get(chiave);
     if (!esistente) {
-      nuovi.push(contatto);
+      if (contatto.telefono || contatto.email) nuovi.push(contatto);
       continue;
     }
     const update: Record<string, string> = {};
@@ -140,7 +140,7 @@ const syncContatto = async (
       }
     }
 
-    if (!aggiungi) return;
+    if (!aggiungi || (!dati.telefono && !dati.email)) return;
     const { error: insertError } = await supabase
       .from('rubrica')
       .insert([{ nominativo, ...dati, disattivato: false }]);
