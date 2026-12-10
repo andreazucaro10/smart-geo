@@ -59,6 +59,12 @@ export const CATEGORIE_SPESE: { id: CategoriaSpesaInterna; label: string }[] = [
 
 export const notePredefinite = () => cfg().preventivi.note;
 
+// Segnaposto in spese_interne: il preventivo non conteggia le tasse
+const SENZA_TASSE = 'senza_tasse';
+export const tasseEscluse = (righe: SpesaInterna[] = []) => righe.some((s) => (s.categoria as string) === SENZA_TASSE);
+export const impostaTasse = (righe: SpesaInterna[], escludi: boolean): SpesaInterna[] =>
+  escludi ? [...righe.filter((s) => (s.categoria as string) !== SENZA_TASSE), { categoria: SENZA_TASSE as CategoriaSpesaInterna, descrizione: '', importo: 0 }] : righe.filter((s) => (s.categoria as string) !== SENZA_TASSE);
+
 const n = (v: unknown) => Number(v) || 0;
 const arrotonda = (v: number) => Math.round(v * 100) / 100;
 
@@ -71,7 +77,7 @@ export const calcolaTotali = (p: Pick<Preventivo, 'voci' | 'spese_interne' | 'bo
   const onorario = arrotonda(onorarioLordo - scontoImporto);
   const bollo = n(p.bollo);
   const cassa = arrotonda(onorario * quotaCassa);
-  const tasse = arrotonda((onorario + bollo) * (coefficiente / 100) * aliquotaTasse(new Date().getFullYear()));
+  const tasse = tasseEscluse(p.spese_interne) ? 0 : arrotonda((onorario + bollo) * (coefficiente / 100) * aliquotaTasse(new Date().getFullYear()));
   const perCategoria = Object.fromEntries(CATEGORIE_SPESE.map((c) => [c.id, arrotonda((p.spese_interne || []).filter((s) => s.categoria === c.id).reduce((t, s) => t + n(s.importo), 0))])) as Record<CategoriaSpesaInterna, number>;
   const speseEsatte = arrotonda(Object.values(perCategoria).reduce((t, v) => t + v, 0) + tasse);
   const spese = Math.ceil(speseEsatte - 0.0001);

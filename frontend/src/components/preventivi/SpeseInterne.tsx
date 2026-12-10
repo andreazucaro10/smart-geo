@@ -1,6 +1,6 @@
 import React from 'react';
 import { Plus, Trash2, EyeOff } from 'lucide-react';
-import { CATEGORIE_SPESE, type CategoriaSpesaInterna, type SpesaInterna } from '../../utils/preventivi';
+import { CATEGORIE_SPESE, impostaTasse, tasseEscluse, type CategoriaSpesaInterna, type SpesaInterna } from '../../utils/preventivi';
 import { ImportoInput } from './ImportoInput';
 import { useImpostazioni } from '../../services/impostazioni';
 import { aliquotaTasse } from '../../utils/aliquotaTasse';
@@ -19,6 +19,7 @@ interface Props {
 // Calcolo spese ad uso interno: nel PDF compare solo il totale come "Spese anticipate per Vs conto"
 export const SpeseInterne: React.FC<Props> = ({ righe, onChange, perCategoria, tasse, speseEsatte, spese }) => {
   const { coefficiente } = useImpostazioni().fisco;
+  const senzaTasse = tasseEscluse(righe);
   const aggiorna = (i: number, campo: 'descrizione' | 'importo', valore: string) =>
     onChange(righe.map((r, k) => (k === i ? { ...r, [campo]: campo === 'importo' ? parseFloat(valore) || 0 : valore } : r)));
 
@@ -54,7 +55,15 @@ export const SpeseInterne: React.FC<Props> = ({ righe, onChange, perCategoria, t
             ))}
           </>
         ), perCategoria[c.id], () => onChange([...righe, { categoria: c.id, descrizione: '', importo: 0 }]))}</React.Fragment>)}
-        {colonna('Tasse', 'spese-tasse', <p className="px-1 text-xs text-ink-500">(onorario totale + bolli) × {coefficiente}% × {Math.round(aliquotaTasse(new Date().getFullYear()) * 1000) / 10}%, calcolate in automatico</p>, tasse)}
+        {colonna('Tasse', 'spese-tasse', (
+          <div className="space-y-2 px-1">
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-ink-800 dark:text-gray-200">
+              <input type="checkbox" checked={!senzaTasse} onChange={(e) => onChange(impostaTasse(righe, !e.target.checked))} className="h-4 w-4 accent-amber-600" data-testid="spese-tasse-includi" />
+              Conteggia le tasse
+            </label>
+            <p className={`text-xs text-ink-500 ${senzaTasse ? 'line-through opacity-60' : ''}`}>(onorario totale + bolli) × {coefficiente}% × {Math.round(aliquotaTasse(new Date().getFullYear()) * 1000) / 10}%, calcolate in automatico</p>
+          </div>
+        ), tasse)}
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-end gap-x-6 gap-y-1 rounded-lg border-2 border-amber-400 bg-white px-4 py-2 dark:bg-gray-800" data-testid="spese-interne-riepilogo">
         <span className="text-xs text-ink-500">Totale esatto <span className="ml-1 text-sm font-semibold tabular-nums text-red-600" data-testid="spese-interne-totale-esatto">{euro(speseEsatte)}</span></span>
