@@ -97,7 +97,7 @@ export const Preventivi: React.FC = () => {
             <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
               {visibili.length === 0 && <tr><td colSpan={7} className="px-6 py-10 text-center text-sm text-ink-500">Nessun preventivo. Prima aggiungi le prestazioni in Parametri di sistema, poi crea il primo preventivo.</td></tr>}
               {visibili.map((p) => (
-                <tr key={p.id} className="hover:bg-ink-50/60 dark:hover:bg-gray-700/50" data-testid={`preventivo-riga-${p.id}`}>
+                <tr key={p.id} onDoubleClick={(e) => !(e.target as HTMLElement).closest('button, a, input') && setAperto(p)} className="cursor-pointer select-none hover:bg-ink-50/60 dark:hover:bg-gray-700/50" title="Doppio click per modificare" data-testid={`preventivo-riga-${p.id}`}>
                   <td className="whitespace-nowrap px-6 py-3 text-sm font-semibold tabular-nums text-ink-900 dark:text-white" data-testid={`preventivo-numero-${p.id}`}>{p.numero}</td>
                   <td className="whitespace-nowrap px-6 py-3 text-sm text-ink-600">{new Date(`${p.data}T00:00:00`).toLocaleDateString('it-IT')}</td>
                   <td className="px-6 py-3 text-sm text-ink-900 dark:text-gray-100">{nomeCliente(p.cliente)}</td>

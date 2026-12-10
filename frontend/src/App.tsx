@@ -12,6 +12,7 @@ import { ComuneCatastoPage } from './pages/ComuneCatasto';
 import { ApePage } from './pages/Ape';
 import { VariePage } from './pages/Varie';
 import { Parametri } from './pages/Parametri';
+import Sicurezza from './pages/Sicurezza';
 import { Planner } from './pages/Planner';
 import { Rubrica } from './pages/Rubrica';
 import { Preventivi } from './pages/Preventivi';
@@ -56,6 +57,7 @@ function App() {
             <Route path="rubrica" element={<Rubrica />} />
             <Route path="preventivi" element={<Preventivi />} />
             <Route path="parametri" element={<Parametri />} />
+            <Route path="sicurezza" element={<Sicurezza />} />
             <Route path="user-settings" element={<UserSettings />} />
           </Route>
         </Routes>

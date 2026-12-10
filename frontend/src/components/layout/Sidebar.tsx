@@ -11,6 +11,7 @@ import {
   Users,
   Settings,
   FileText,
+  ShieldCheck,
   X
 } from 'lucide-react';
 import { clsx } from 'clsx';
@@ -90,6 +91,12 @@ const menuItems: MenuItem[] = [
     label: 'Parametri di sistema',
     icon: Settings,
     path: '/parametri',
+    category: 'configurazione'
+  },
+  {
+    label: 'Sicurezza e accessi',
+    icon: ShieldCheck,
+    path: '/sicurezza',
     category: 'configurazione'
   }
 ];

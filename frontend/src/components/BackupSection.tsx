@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Download, ShieldCheck } from 'lucide-react';
 import { supabase } from '../services/supabase';
+import { registraEvento } from '../services/sicurezza';
 
 const TABELLE = [
   'comune_catasto', 'ape', 'varie', 'rubrica', 'fatture', 'scadenze', 'preventivi', 'prestazioni',
@@ -40,6 +41,7 @@ export const BackupSection: React.FC = () => {
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
     scaricaFile(file, `copia-gestionale-${oggi}.json`);
+    registraEvento('download_dati');
     const totale = Object.values(copia).reduce((s, r) => s + r.length, 0);
     setStato(`Copia scaricata: ${totale} record${errori.length ? ` · non lette: ${errori.join(', ')}` : ''}`);
     if (errori.length) toast.error(`Alcune tabelle non sono state lette: ${errori.join(', ')}`);

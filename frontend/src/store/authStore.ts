@@ -4,6 +4,19 @@ import { supabase } from '../services/supabase';
 import type { AuthUser, AuthState } from '../types';
 import toast from 'react-hot-toast';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
+import { registraEvento, registraTentativoFallito, type TipoEvento } from '../services/sicurezza';
+
+const SESSIONE_REGISTRATA = 'az-sessione-registrata';
+
+// Registra l'evento e fa uscire subito chi non è tra le email autorizzate
+const controllaAccesso = async (tipo: TipoEvento) => {
+  sessionStorage.setItem(SESSIONE_REGISTRATA, '1');
+  if (await registraEvento(tipo)) return true;
+  await supabase.auth.signOut();
+  sessionStorage.removeItem(SESSIONE_REGISTRATA);
+  toast.error('Questo account non è autorizzato ad accedere al gestionale');
+  return false;
+};
 
 interface AuthStore extends AuthState {
   signIn: (email: string, password: string, rememberMe?: boolean) => Promise<boolean>;
@@ -135,6 +148,10 @@ export const useAuthStore = create<AuthStore>()(
           }
 
           if (session?.user) {
+            if (!sessionStorage.getItem(SESSIONE_REGISTRATA) && !(await controllaAccesso('apertura'))) {
+              set({ user: null, loading: false });
+              return;
+            }
             const userProfile = await getUserProfile(session);
             set({ user: userProfile, loading: false });
           } else {
@@ -217,13 +234,17 @@ export const useAuthStore = create<AuthStore>()(
           });
 
           if (error) {
+            registraTentativoFallito(email);
             set({ error: error.message, loading: false });
             toast.error('Errore durante il login: ' + error.message);
             return false;
           }
 
           if (data.session?.user) {
-            // Salva la preferenza "ricordami"
+            if (!(await controllaAccesso('accesso'))) {
+              set({ user: null, loading: false });
+              return false;
+            }
             if (rememberMe) {
               localStorage.setItem('smart-geo-remember-me', 'true');
             } else {
@@ -290,6 +311,8 @@ export const useAuthStore = create<AuthStore>()(
       signOut: async () => {
         try {
           set({ loading: true });
+          await registraEvento('uscita');
+          sessionStorage.removeItem(SESSIONE_REGISTRATA);
           
           const { error } = await supabase.auth.signOut();
           

@@ -59,7 +59,7 @@ const GRUPPI: { id: Gruppo; titolo: string; descrizione: string; campi: Campo[] 
     { k: 'gruppoPratiche', label: 'Gruppo «Pratiche»' },
     { k: 'gruppoAmministrazione', label: 'Gruppo «Amministrazione»' },
     { k: 'gruppoConfigurazione', label: 'Gruppo «Configurazione»' },
-    ...['/', '/planner', '/comune-catasto', '/ape', '/varie', '/preventivi', '/contabilita', '/spese', '/rubrica', '/parametri'].map((k) => ({ k, label: `Voce «${PREDEFINITE.menu[k]}»` })),
+    ...['/', '/planner', '/comune-catasto', '/ape', '/varie', '/preventivi', '/contabilita', '/spese', '/rubrica', '/parametri', '/sicurezza'].map((k) => ({ k, label: `Voce «${PREDEFINITE.menu[k]}»` })),
   ] },
 ];
 
