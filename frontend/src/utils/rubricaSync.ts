@@ -105,7 +105,8 @@ const syncContatto = async (
   mail: string | null | undefined,
   committente: string | null | undefined,
   aggiungi: boolean,
-  vecchioNome?: string | null
+  vecchioNome?: string | null,
+  nuovo = false
 ): Promise<void> => {
   const nominativo = pulisci(nome)?.replace(/\s+/g, ' ');
   if (!nominativo) return;
@@ -122,7 +123,7 @@ const syncContatto = async (
       if (error) console.error('Errore aggiornamento contatto in rubrica:', error);
     };
 
-    const existing = await cercaContatto(nominativo);
+    const existing = nuovo ? null : await cercaContatto(nominativo);
     // Contatto già presente: completa solo i campi vuoti
     if (existing) {
       await completa(existing);
@@ -131,7 +132,7 @@ const syncContatto = async (
 
     // Nome cambiato nella pratica: rinomina il contatto esistente invece di crearne uno nuovo
     const vecchio = pulisci(vecchioNome)?.replace(/\s+/g, ' ');
-    if (vecchio && normalizza(vecchio) !== normalizza(nominativo)) {
+    if (!nuovo && vecchio && normalizza(vecchio) !== normalizza(nominativo)) {
       const precedente = await cercaContatto(vecchio);
       if (precedente) {
         await completa(precedente, { nominativo });
@@ -159,14 +160,14 @@ type PraticaContatti = {
 };
 
 // Proprietario 1 -> telefono/mail, Proprietario 2 -> telefono2/mail2.
-// aggiungi: spunte «Aggiungi in rubrica»; precedente: la pratica prima della modifica (per rinominare)
+// aggiungi: spunte «Aggiungi in rubrica» (nuovo1/nuovo2 = omonimo, crea comunque un nuovo contatto); precedente: la pratica prima della modifica
 export const syncRubricaFromPratica = async (
   p: PraticaContatti,
-  aggiungi: { p1: boolean; p2: boolean },
+  aggiungi: { p1: boolean; p2: boolean; nuovo1?: boolean; nuovo2?: boolean },
   precedente?: PraticaContatti | null
 ): Promise<void> => {
-  await syncContatto(p.proprieta, p.telefono, p.mail, p.committente, aggiungi.p1, precedente?.proprieta);
-  await syncContatto(p.proprieta2, p.telefono2, p.mail2, p.committente, aggiungi.p2, precedente?.proprieta2);
+  await syncContatto(p.proprieta, p.telefono, p.mail, p.committente, aggiungi.p1, precedente?.proprieta, aggiungi.nuovo1);
+  await syncContatto(p.proprieta2, p.telefono2, p.mail2, p.committente, aggiungi.p2, precedente?.proprieta2, aggiungi.nuovo2);
 };
 
 

@@ -3,47 +3,72 @@ import { BookUser } from 'lucide-react';
 import { supabase } from '../services/supabase';
 import type { ContattiValori, RubricaFlags } from './ContattiPratica';
 
-type Mancante = { n: 1 | 2; nome: string };
-type Richiesta = { mancanti: Mancante[]; flags: RubricaFlags; resolve: (f: RubricaFlags | null) => void };
+type Esistente = { telefono: string | null; email: string | null };
+type Candidato = { n: 1 | 2; nome: string; esistente: Esistente | null };
+export type SceltaRubrica = RubricaFlags & { nuovo1?: boolean; nuovo2?: boolean };
+type Richiesta = { candidati: Candidato[]; flags: RubricaFlags; resolve: (f: SceltaRubrica | null) => void };
+// aggiungi = nome nuovo da aggiungere; stesso / diverso = nome già in rubrica
+type Risposta = 'aggiungi' | 'non_aggiungere' | 'stesso' | 'diverso';
 
 const chiave = (n: 1 | 2) => (n === 1 ? 'p1' : 'p2');
+const escapeLike = (s: string) => s.replace(/[%_\\]/g, (c) => `\\${c}`);
 
-const nonInRubrica = async (nome: string) => {
-  const { data, error } = await supabase.from('rubrica').select('id').ilike('nominativo', nome).limit(1);
-  return !error && (!data || data.length === 0);
+const cercaInRubrica = async (nome: string): Promise<Esistente | null | undefined> => {
+  const { data, error } = await supabase.from('rubrica').select('telefono, email').ilike('nominativo', escapeLike(nome)).limit(1);
+  if (error) return undefined;
+  return data?.[0] || null;
 };
 
-// Avvisa se un proprietario compilato non \u00e8 in rubrica e la casella non \u00e8 spuntata
+// Alla creazione: chiede se aggiungere un nome nuovo e, se il nome esiste già, se è la stessa persona
 export const useConfermaRubrica = () => {
   const [richiesta, setRichiesta] = useState<Richiesta | null>(null);
-  const [scelte, setScelte] = useState<RubricaFlags>({ p1: true, p2: true });
+  const [risposte, setRisposte] = useState<Record<string, Risposta>>({});
 
-  const chiedi = async (v: Pick<ContattiValori, 'proprieta' | 'proprieta2'>, flags: RubricaFlags): Promise<RubricaFlags | null> => {
-    const candidati: Mancante[] = ([[1, v.proprieta], [2, v.proprieta2]] as [1 | 2, string][])
-      .map(([n, nome]) => ({ n, nome: (nome || '').trim() }))
-      .filter((c) => c.nome && !flags[chiave(c.n)]);
-    const mancanti: Mancante[] = [];
-    for (const c of candidati) {
-      if (await nonInRubrica(c.nome)) mancanti.push(c);
+  const chiedi = async (v: Pick<ContattiValori, 'proprieta' | 'proprieta2'>, flags: RubricaFlags): Promise<SceltaRubrica | null> => {
+    const candidati: Candidato[] = [];
+    for (const [n, nome] of [[1, v.proprieta], [2, v.proprieta2]] as [1 | 2, string][]) {
+      const pulito = (nome || '').trim();
+      if (!pulito) continue;
+      const esistente = await cercaInRubrica(pulito);
+      if (esistente === undefined) continue;
+      if (esistente || !flags[chiave(n)]) candidati.push({ n, nome: pulito, esistente });
     }
-    if (mancanti.length === 0) return flags;
+    if (candidati.length === 0) return flags;
     return new Promise((resolve) => {
-      setScelte({ p1: true, p2: true });
-      setRichiesta({ mancanti, flags, resolve });
+      setRisposte(Object.fromEntries(candidati.map((c) => [chiave(c.n), c.esistente ? 'stesso' : 'aggiungi'])));
+      setRichiesta({ candidati, flags, resolve });
     });
   };
 
-  const chiudi = (risultato: RubricaFlags | null) => {
+  const chiudi = (risultato: SceltaRubrica | null) => {
     richiesta?.resolve(risultato);
     setRichiesta(null);
   };
 
   const conferma = () => {
     if (!richiesta) return;
-    const finali = { ...richiesta.flags };
-    richiesta.mancanti.forEach((m) => { finali[chiave(m.n)] = scelte[chiave(m.n)]; });
+    const finali: SceltaRubrica = { ...richiesta.flags };
+    richiesta.candidati.forEach((c) => {
+      const r = risposte[chiave(c.n)];
+      finali[chiave(c.n)] = r === 'aggiungi' || r === 'diverso' || (r === 'stesso' && richiesta.flags[chiave(c.n)]);
+      if (r === 'diverso') finali[c.n === 1 ? 'nuovo1' : 'nuovo2'] = true;
+    });
     chiudi(finali);
   };
+
+  const opzione = (c: Candidato, valore: Risposta, testo: string) => (
+    <label className="flex items-center gap-2 text-sm text-ink-700 dark:text-gray-200 cursor-pointer">
+      <input
+        type="radio"
+        name={`rubrica-${c.n}`}
+        checked={risposte[chiave(c.n)] === valore}
+        onChange={() => setRisposte((s) => ({ ...s, [chiave(c.n)]: valore }))}
+        className="w-4 h-4 accent-ink-800"
+        data-testid={`conferma-rubrica-${c.n}-${valore}`}
+      />
+      {testo}
+    </label>
+  );
 
   const dialog = richiesta && (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4" data-testid="conferma-rubrica-dialog">
@@ -52,25 +77,31 @@ export const useConfermaRubrica = () => {
           <div className="w-10 h-10 rounded-full bg-ink-100 flex items-center justify-center">
             <BookUser className="w-5 h-5 text-ink-700" />
           </div>
-          <h3 className="text-lg font-bold text-ink-700">Aggiungere in rubrica?</h3>
+          <h3 className="text-lg font-bold text-ink-700">Rubrica</h3>
         </div>
-        <p className="text-sm text-ink-600">
-          {richiesta.mancanti.length === 1 ? 'Questo contatto non \u00e8' : 'Questi contatti non sono'} in rubrica e non hai spuntato la casella. Scegli cosa aggiungere:
-        </p>
-        <div className="space-y-2">
-          {richiesta.mancanti.map((m) => (
-            <label key={m.n} className="flex items-center gap-3 rounded-md border border-ink-200 px-3 py-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={scelte[chiave(m.n)]}
-                onChange={(e) => setScelte((s) => ({ ...s, [chiave(m.n)]: e.target.checked }))}
-                className="w-4 h-4 accent-ink-800"
-                data-testid={`conferma-rubrica-${m.n}-checkbox`}
-              />
-              <span className="text-sm text-ink-700">
-                <span className="text-ink-500">Proprietario {m.n}:</span> <strong>{m.nome}</strong>
-              </span>
-            </label>
+        <div className="space-y-3">
+          {richiesta.candidati.map((c) => (
+            <div key={c.n} className="space-y-2 rounded-md border border-ink-200 px-3 py-3" data-testid={`conferma-rubrica-${c.n}`}>
+              <p className="text-sm text-ink-700">
+                <span className="text-ink-500">Proprietario {c.n}:</span> <strong>{c.nome}</strong>
+              </p>
+              {c.esistente ? (
+                <>
+                  <p className="text-xs text-ink-500" data-testid={`conferma-rubrica-${c.n}-esistente`}>
+                    In rubrica c'è già un contatto con questo nome
+                    {(c.esistente.telefono || c.esistente.email) && ` (${[c.esistente.telefono, c.esistente.email].filter(Boolean).join(' · ')})`}.
+                  </p>
+                  {opzione(c, 'stesso', 'È la stessa persona')}
+                  {opzione(c, 'diverso', 'È una persona diversa: aggiungila come nuovo contatto')}
+                </>
+              ) : (
+                <>
+                  <p className="text-xs text-ink-500">Non è in rubrica e non hai spuntato la casella.</p>
+                  {opzione(c, 'aggiungi', 'Aggiungi in rubrica')}
+                  {opzione(c, 'non_aggiungere', 'Non aggiungere')}
+                </>
+              )}
+            </div>
           ))}
         </div>
         <div className="flex flex-wrap justify-end gap-2 pt-2">
