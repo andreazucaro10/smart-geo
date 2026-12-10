@@ -276,6 +276,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }: HeaderProps) => {
             onChange={(e) => handleSearchChange(e.target.value)}
             onFocus={handleSearchFocus}
             onBlur={handleSearchBlur}
+            data-no-espandi
             onKeyDown={handleSearchKeyDown}
             placeholder="Ricerca generale"
             data-testid="ricerca-generale-input"

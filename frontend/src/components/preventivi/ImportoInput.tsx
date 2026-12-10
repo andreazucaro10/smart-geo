@@ -24,6 +24,7 @@ export const ImportoInput: React.FC<Props> = ({ valore, onChange, className = ''
         onChange(parseFloat(e.target.value.replace(/\./g, '').replace(',', '.')) || 0);
       }}
       onBlur={() => setTesto(null)}
+      data-no-espandi
       placeholder="0,00"
       className={className}
       data-testid={testId}

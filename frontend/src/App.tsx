@@ -16,6 +16,7 @@ import { Planner } from './pages/Planner';
 import { Rubrica } from './pages/Rubrica';
 import { Preventivi } from './pages/Preventivi';
 import { UserSettings } from './pages/UserSettings';
+import { attivaCampiEspandibili } from './utils/campiEspandibili';
 
 function App() {
   const { initialize } = useAuthStore();
@@ -23,6 +24,8 @@ function App() {
   useEffect(() => {
     initialize();
   }, [initialize]);
+
+  useEffect(() => attivaCampiEspandibili(), []);
 
   return (
     <BrowserRouter>

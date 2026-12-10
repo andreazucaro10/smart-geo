@@ -87,6 +87,7 @@ const QuickAdd: React.FC<{ categoryId: number; day: string; scegliCategoria?: bo
           if (e.key === 'Escape') chiudiBozza();
         }}
         onBlur={salva}
+        data-no-espandi
         placeholder="Scrivi e premi Invio"
         className="w-full resize-none bg-transparent text-xs leading-relaxed text-ink-900 outline-none placeholder:text-ink-300 dark:text-white"
         data-testid="planner-rapida-testo"

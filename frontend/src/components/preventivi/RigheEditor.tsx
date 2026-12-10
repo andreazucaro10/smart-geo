@@ -43,7 +43,7 @@ const TestoEspandibile: React.FC<{ value: string; onChange: (v: string) => void;
     el.style.height = aperto ? `${el.scrollHeight + 2}px` : '2rem';
   }, [aperto, value]);
   return (
-    <textarea ref={ref} rows={1} value={value} placeholder={placeholder} onFocus={() => setAperto(true)} onBlur={() => setAperto(false)}
+    <textarea ref={ref} rows={1} value={value} placeholder={placeholder} onFocus={() => setAperto(true)} onBlur={() => setAperto(false)} data-no-espandi
       onChange={(e) => onChange(e.target.value.replace(/\n/g, ' '))}
       className={`input min-w-0 flex-1 resize-none px-2 py-1 text-sm leading-6 ${aperto ? 'whitespace-pre-wrap' : 'overflow-hidden truncate whitespace-nowrap'}`} data-testid={testId} />
   );
