@@ -4,6 +4,13 @@ import { AvvisoScadenzeSpese } from '../components/AvvisoScadenzeSpese';
 import { caricaDashboard, type DashboardData, type Conteggi } from '../utils/dashboardData';
 import { Kpi, Riquadro, GraficoMesi, euro } from '../components/dashboard/Widgets';
 import { AccessoRapido, RiepilogoPreventivi, ScadenzeProssime, PraticheFerme } from '../components/dashboard/AltriWidget';
+import { BarChart3 } from 'lucide-react';
+
+const SezioneTitolo: React.FC<{ testo: string }> = ({ testo }) => (
+  <h2 className="flex items-center gap-3 pt-2 text-xs font-bold uppercase tracking-[0.14em] text-ink-500 dark:text-gray-400" data-testid={`dashboard-sezione-${testo.toLowerCase().replace(/[^a-z]+/g, '-')}`}>
+    {testo}<span className="h-px flex-1 bg-ink-200 dark:bg-gray-700" />
+  </h2>
+);
 
 // filtro: query string applicata alla sezione (null = nessun collegamento)
 const perSezione = (c: Conteggi, filtro: { comune: string; varie: string; ape: string | null }) => [
@@ -43,6 +50,7 @@ export const Dashboard: React.FC = () => {
         </div>
       ) : (
         <>
+          <SezioneTitolo testo="Situazione pratiche" />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Kpi label="Pratiche da fare" valore={dati.daFare.totale} dettaglio={perSezione(dati.daFare, DA_FARE)} to="/comune-catasto" accento="bg-yellow-500" testId="kpi-da-fare" />
             <Kpi label="In istruttoria" valore={dati.inIstruttoria.totale} dettaglio={perSezione(dati.inIstruttoria, ISTRUTTORIA)} to="/comune-catasto" accento="bg-red-600" testId="kpi-istruttoria" />
@@ -57,9 +65,11 @@ export const Dashboard: React.FC = () => {
             />
           </div>
 
+          <SezioneTitolo testo="Crea velocemente" />
           <AccessoRapido />
 
-          <Riquadro titolo={`Fatturato mensile ${anno}`} azione={{ label: 'Contabilità', to: '/contabilita' }} testId="riquadro-fatturato">
+          <SezioneTitolo testo="Andamento e scadenze" />
+          <Riquadro titolo={`Fatturato mensile ${anno}`} sottotitolo={`Confronto con il ${anno - 1}`} icona={BarChart3} azione={{ label: 'Contabilità', to: '/contabilita' }} testId="riquadro-fatturato">
             <GraficoMesi anno={dati.fatturatoMesi.anno} precedente={dati.fatturatoMesi.precedente} annoCorrente={anno} />
           </Riquadro>
 

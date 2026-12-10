@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, type LucideIcon } from 'lucide-react';
 import { MESI, type PraticaDash, type Sezione } from '../../utils/dashboardData';
 
 export const euro = (n: number, dec = 0) =>
@@ -9,15 +9,24 @@ export const euro = (n: number, dec = 0) =>
 export const PERCORSO: Record<Sezione, string> = { comune: '/comune-catasto', varie: '/varie', ape: '/ape' };
 const ETICHETTA: Record<Sezione, string> = { comune: 'Comunale/Catastale', varie: 'Varia', ape: 'APE' };
 
-export const Riquadro: React.FC<{ titolo: string; azione?: { label: string; to: string }; children: React.ReactNode; testId: string; className?: string }> = ({ titolo, azione, children, testId, className = '' }) => {
+export const Riquadro: React.FC<{ titolo: string; sottotitolo?: string; icona?: LucideIcon; conteggio?: number; azione?: { label: string; to: string }; children: React.ReactNode; testId: string; className?: string }> = ({ titolo, sottotitolo, icona: Icona, conteggio, azione, children, testId, className = '' }) => {
   const navigate = useNavigate();
   return (
     <section className={`card p-0 overflow-hidden ${className}`} data-testid={testId}>
-      <header className="flex items-center justify-between border-b border-ink-100 px-5 py-3.5 dark:border-gray-700">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-ink-600 dark:text-gray-300">{titolo}</h2>
+      <header className="flex items-center justify-between gap-3 border-b border-ink-100 bg-ink-50/60 px-5 py-4 dark:border-gray-700 dark:bg-gray-800/60">
+        <div className="flex min-w-0 items-center gap-3">
+          {Icona && <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink-900 text-white dark:bg-gray-700"><Icona className="h-[18px] w-[18px]" /></span>}
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-ink-900 dark:text-white" data-testid={`${testId}-titolo`}>
+              {titolo}
+              {conteggio !== undefined && <span className="rounded-full bg-ink-900 px-2 py-0.5 text-xs font-semibold tabular-nums text-white dark:bg-gray-600">{conteggio}</span>}
+            </h2>
+            {sottotitolo && <p className="text-xs text-ink-500 dark:text-gray-400">{sottotitolo}</p>}
+          </div>
+        </div>
         {azione && (
-          <button onClick={() => navigate(azione.to)} className="inline-flex items-center gap-1 text-xs font-semibold text-signal-600 hover:underline" data-testid={`${testId}-azione`}>
-            {azione.label} <ChevronRight className="h-3.5 w-3.5" />
+          <button onClick={() => navigate(azione.to)} className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-ink-200 bg-white px-3 py-1.5 text-xs font-semibold text-ink-700 transition-colors hover:border-ink-400 hover:text-ink-900 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200" data-testid={`${testId}-azione`}>
+            Apri {azione.label} <ChevronRight className="h-3.5 w-3.5" />
           </button>
         )}
       </header>
@@ -32,8 +41,8 @@ export const Kpi: React.FC<{ label: string; valore: string | number; nota?: stri
     <div className="card group text-left transition-shadow hover:shadow-md" data-testid={testId}>
       <button onClick={() => navigate(to)} className="block w-full text-left" data-testid={`${testId}-apri`}>
         <div className="flex items-center gap-2">
-          <span className={`h-2 w-2 rounded-full ${accento}`} />
-          <span className="text-xs font-semibold uppercase tracking-wider text-ink-500">{label}</span>
+          <span className={`h-2.5 w-2.5 rounded-full ${accento}`} />
+          <span className="text-sm font-semibold text-ink-800 dark:text-gray-100">{label}</span>
         </div>
         <div className="mt-3 text-3xl font-bold tabular-nums text-ink-900 dark:text-white">{valore}</div>
       </button>
@@ -42,7 +51,7 @@ export const Kpi: React.FC<{ label: string; valore: string | number; nota?: stri
           {dettaglio.map((d) => {
             const id = `${testId}-${d.label.toLowerCase().replace(/[^a-z]+/g, '-')}`;
             return (
-              <div key={d.label} className="flex items-center justify-between text-xs" data-testid={id}>
+              <div key={d.label} className="flex items-center justify-between text-sm" data-testid={id}>
                 <dt>
                   {d.to ? (
                     <button onClick={() => navigate(d.to!)} className="text-left text-ink-600 underline decoration-ink-300 underline-offset-2 transition-colors hover:text-ink-900 hover:decoration-ink-700 dark:text-gray-300" data-testid={`${id}-link`}>{d.label}</button>
@@ -68,7 +77,7 @@ export const GraficoMesi: React.FC<{ anno: number[]; precedente: number[]; annoC
   const max = Math.max(1, ...anno, ...precedente);
   return (
     <div className="px-5 py-4">
-      <div className="mb-3 flex gap-4 text-xs text-ink-500">
+      <div className="mb-3 flex gap-4 text-sm text-ink-600 dark:text-gray-300">
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-signal-500" />{annoCorrente}</span>
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-ink-200 dark:bg-gray-600" />{annoCorrente - 1}</span>
       </div>
@@ -79,7 +88,7 @@ export const GraficoMesi: React.FC<{ anno: number[]; precedente: number[]; annoC
               <div className="w-1/2 rounded-t bg-ink-200 dark:bg-gray-600" style={{ height: `${(precedente[i] / max) * 100}%` }} />
               <div className="w-1/2 rounded-t bg-signal-500 transition-all" style={{ height: `${(anno[i] / max) * 100}%` }} />
             </div>
-            <span className="text-[10px] font-medium uppercase text-ink-500">{m.slice(0, 3)}</span>
+            <span className="text-xs font-medium text-ink-600 dark:text-gray-400">{m.slice(0, 3)}</span>
           </div>
         ))}
       </div>

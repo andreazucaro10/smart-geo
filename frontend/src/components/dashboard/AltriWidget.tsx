@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Building2, FileCheck, FolderOpen, FileText, ChevronRight } from 'lucide-react';
+import { Building2, FileCheck, FolderOpen, FileText, ChevronRight, Wallet, Hourglass } from 'lucide-react';
 import { STATI_PREVENTIVO } from '../../utils/preventivi';
 import { giorniFermo, giorniScadenze, type DashboardData } from '../../utils/dashboardData';
 import { Riquadro, PERCORSO, euro } from './Widgets';
@@ -8,7 +8,7 @@ import { Riquadro, PERCORSO, euro } from './Widgets';
 const AZIONI = [
   { label: 'Pratica comunale / catastale', to: '/comune-catasto?nuovo=1', Icona: Building2, id: 'comune' },
   { label: 'Pratica varia', to: '/varie?nuovo=1', Icona: FolderOpen, id: 'varie' },
-  { label: 'Attestato APE', to: '/ape?nuovo=1', Icona: FileCheck, id: 'ape' },
+  { label: 'APE', to: '/ape?nuovo=1', Icona: FileCheck, id: 'ape' },
   { label: 'Preventivo', to: '/preventivi?nuovo=1', Icona: FileText, id: 'preventivo' },
 ];
 
@@ -20,7 +20,7 @@ export const AccessoRapido: React.FC = () => {
         <button key={id} onClick={() => navigate(to)} className="group flex items-center gap-3 rounded-xl border border-ink-100 bg-white px-4 py-3 text-left transition-[border-color,box-shadow] hover:border-ink-300 hover:shadow-sm dark:border-gray-700 dark:bg-gray-800" data-testid={`accesso-rapido-${id}`}>
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink-50 text-ink-700 dark:bg-gray-700 dark:text-gray-200"><Icona className="h-[18px] w-[18px]" /></span>
           <span className="min-w-0">
-            <span className="block text-[10px] font-semibold uppercase tracking-wider text-ink-400">Nuovo</span>
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-ink-500">Nuovo</span>
             <span className="block truncate text-sm font-semibold text-ink-800 dark:text-gray-100">{label}</span>
           </span>
           <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-ink-300 transition-transform group-hover:translate-x-0.5" />
@@ -31,12 +31,12 @@ export const AccessoRapido: React.FC = () => {
 };
 
 export const RiepilogoPreventivi: React.FC<{ dati: DashboardData['preventivi']; anno: number }> = ({ dati, anno }) => (
-  <Riquadro titolo="Preventivi" azione={{ label: 'Preventivi', to: '/preventivi' }} testId="riquadro-preventivi">
+  <Riquadro titolo="Preventivi" sottotitolo="Stato dei preventivi e importi" icona={FileText} azione={{ label: 'Preventivi', to: '/preventivi' }} testId="riquadro-preventivi">
     <div className="grid grid-cols-4 divide-x divide-ink-100 border-b border-ink-100 dark:divide-gray-700 dark:border-gray-700">
       {STATI_PREVENTIVO.map((s) => (
         <div key={s.id} className="px-3 py-4 text-center" data-testid={`preventivi-conteggio-${s.id}`}>
           <div className="text-2xl font-bold tabular-nums text-ink-900 dark:text-white">{dati.conteggi[s.id] || 0}</div>
-          <div className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-ink-500">{s.label}</div>
+          <div className="mt-1 text-xs font-medium text-ink-600 dark:text-gray-300">{s.label}</div>
         </div>
       ))}
     </div>
@@ -61,7 +61,7 @@ const giorniA = (d: string) => {
 const quando = (g: number) => (g < 0 ? `Scaduta da ${-g} gg` : g === 0 ? 'Oggi' : `Tra ${g} gg`);
 
 export const ScadenzeProssime: React.FC<{ scadenze: DashboardData['scadenze'] }> = ({ scadenze }) => (
-  <Riquadro titolo={`Spese in scadenza · ${giorniScadenze()} giorni`} azione={{ label: 'Spese', to: '/spese' }} testId="riquadro-scadenze">
+  <Riquadro titolo="Spese in scadenza" sottotitolo={`Da pagare nei prossimi ${giorniScadenze()} giorni`} icona={Wallet} conteggio={scadenze.length} azione={{ label: 'Spese', to: '/spese' }} testId="riquadro-scadenze">
     {scadenze.length === 0 ? <p className="px-5 py-6 text-sm text-ink-500">Nessuna spesa da pagare nei prossimi {giorniScadenze()} giorni.</p> : (
       <>
         <ul className="max-h-64 divide-y divide-ink-100 overflow-y-auto dark:divide-gray-700">
@@ -108,13 +108,13 @@ const RigaFerma: React.FC<{ p: DashboardData['ferme'][number] }> = ({ p }) => {
 export const PraticheFerme: React.FC<{ pratiche: DashboardData['ferme'] }> = ({ pratiche }) => {
   const gruppi = ORDINE_GRUPPI.map((g) => ({ g, righe: pratiche.filter((p) => p.gruppo === g).sort((a, b) => b.giorniFermo - a.giorniFermo) })).filter((x) => x.righe.length);
   return (
-    <Riquadro titolo={`Pratiche ferme da oltre ${giorniFermo()} giorni · ${pratiche.length}`} testId="riquadro-ferme">
+    <Riquadro titolo="Pratiche ferme" sottotitolo={`Nessun avanzamento da oltre ${giorniFermo()} giorni · clicca per aprirle`} icona={Hourglass} conteggio={pratiche.length} testId="riquadro-ferme">
       {pratiche.length === 0 ? <p className="px-5 py-6 text-sm text-ink-500">Nessuna pratica ferma: tutto procede.</p> : (
         <div>
           {gruppi.map(({ g, righe }) => (
             <section key={g} data-testid={`ferme-gruppo-${g.toLowerCase().replace(/[^a-z]+/g, '-')}`}>
-              <h3 className="flex items-center justify-between border-y border-ink-100 bg-ink-50 px-5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-600 dark:border-gray-700 dark:bg-gray-700 dark:text-gray-300">
-                {g}<span className="tabular-nums text-ink-400">{righe.length}</span>
+              <h3 className="flex items-center justify-between border-y border-ink-100 bg-ink-100/60 px-5 py-2 text-sm font-semibold text-ink-800 dark:border-gray-700 dark:bg-gray-700 dark:text-gray-100">
+                {g}<span className="rounded-full bg-white px-2 py-0.5 text-xs tabular-nums text-ink-600 dark:bg-gray-800 dark:text-gray-300">{righe.length}</span>
               </h3>
               <ul className="divide-y divide-ink-100 dark:divide-gray-700">{righe.map((p) => <RigaFerma key={`${p.sezione}-${p.id}`} p={p} />)}</ul>
             </section>
