@@ -58,7 +58,8 @@ export const Contabilita: React.FC = () => {
  tasse: 0,
  fatturato: 0,
  guadagnoNetto: 0,
- fatturaPerDetrazione: false
+ fatturaPerDetrazione: false,
+ nonIncassata: false
  });
  const [parametroTasse, setParametroTasse] = useState<number>(aliquotaTasse(new Date().getFullYear()));
  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; fattura: Fattura | null }>({ x: 0, y: 0, fattura: null });
@@ -421,7 +422,8 @@ setTutteFatture(sortedData);
  tasse: 0,
  fatturato: 0,
  guadagnoNetto: 0,
- fatturaPerDetrazione: false
+ fatturaPerDetrazione: false,
+ nonIncassata: false
  });
  setEditingId(null);
  await loadParametriTasse();
@@ -440,7 +442,8 @@ setTutteFatture(sortedData);
  tasse: fattura.tasse,
  fatturato: fattura.fatturato,
  guadagnoNetto: fattura.guadagno_netto,
- fatturaPerDetrazione: fattura.fattura_per_detrazione ?? false
+ fatturaPerDetrazione: fattura.fattura_per_detrazione ?? false,
+ nonIncassata: fattura.incassata === false
  });
  setEditingId(fattura.id);
  setShowModal(true);
@@ -489,6 +492,7 @@ setTutteFatture(sortedData);
  fatturato: calculatedValues.fatturato,
  guadagno_netto: calculatedValues.guadagnoNetto,
  fattura_per_detrazione: formData.fatturaPerDetrazione,
+ ...(formData.nonIncassata || tutteFatture.some((f) => 'incassata' in f) ? { incassata: !formData.nonIncassata } : {}),
  data_modifica: new Date().toISOString()
  })
  .eq('id', editingId)
@@ -519,6 +523,7 @@ setTutteFatture(sortedData);
  fatturato: calculatedValues.fatturato,
  guadagno_netto: calculatedValues.guadagnoNetto,
  fattura_per_detrazione: formData.fatturaPerDetrazione,
+ ...(formData.nonIncassata || tutteFatture.some((f) => 'incassata' in f) ? { incassata: !formData.nonIncassata } : {}),
  data_creazione: new Date().toISOString(),
  data_modifica: new Date().toISOString()
  });
@@ -548,6 +553,14 @@ setTutteFatture(sortedData);
  } finally {
  setSaving(false);
  }
+ };
+
+ const segnaIncassata = async (fattura: Fattura) => {
+ if (!confirm(`Segnare la fattura ${fattura.numero_fattura} come incassata?`)) return;
+ const { error } = await supabase.from('fatture').update({ incassata: true, data_modifica: new Date().toISOString() }).eq('id', fattura.id);
+ if (error) return toast.error('Errore nell\'aggiornamento');
+ toast.success('Fattura segnata come incassata');
+ fetchFatture();
  };
 
  const handleDeleteFattura = async (id: number) => {
@@ -837,6 +850,11 @@ setTutteFatture(sortedData);
  Detrazione
  </span>
  )}
+ {fattura.incassata === false && (
+ <button onClick={(e) => { e.stopPropagation(); segnaIncassata(fattura); }} onDoubleClick={(e) => e.stopPropagation()} className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800 hover:bg-amber-200" title="Clicca per segnarla come incassata" data-testid={`fattura-da-incassare-${fattura.id}`}>
+ Da incassare
+ </button>
+ )}
  </td>
  <td className="px-6 py-4 whitespace-nowrap text-sm text-ink-900">
  {formatCurrency(fattura.onorario)}
@@ -1123,6 +1141,19 @@ setTutteFatture(sortedData);
  />
  <label htmlFor="fatturaPerDetrazione" className="text-sm font-medium text-ink-700">
  Fattura per detrazione
+ </label>
+ </div>
+ <div className="flex items-center gap-3 md:col-span-2">
+ <input
+ type="checkbox"
+ id="nonIncassata"
+ checked={formData.nonIncassata}
+ onChange={(e) => handleFormChange('nonIncassata', e.target.checked)}
+ className="w-4 h-4 rounded border-ink-300"
+ data-testid="fattura-non-incassata"
+ />
+ <label htmlFor="nonIncassata" className="text-sm font-medium text-ink-700">
+ Non ancora incassata <span className="font-normal text-ink-500">(dopo 7 giorni compare il sollecito in agenda, in Contabilità)</span>
  </label>
  </div>
  </div>

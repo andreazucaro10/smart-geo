@@ -314,3 +314,4 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-12-11: Login: sfondo grafite con 4 forme sfocate animate (30s, ferme con prefers-reduced-motion), grana SVG, riquadro vetro scuro fisso in entrambe le modalità (pages/login.css).
 - 2026-12-11: Sidebar: voci, sezioni e nome su una riga (whitespace-nowrap); larghezza w-max con minimo 270px.
 - 2026-12-11: Preventivi: report con 6 riquadri (Totale + 5 stati) con conteggio e importo totale; clic = filtro (components/preventivi/ReportPreventivi.tsx).
+- 2026-12-11: Fatture: flag 'Non ancora incassata' + badge 'Da incassare' (clic = incassata). utils/solleciti.ts crea task 'Sollecito fattura numero N/anno' in categoria Contabilità al 7° giorno da data_creazione (eseguito da AppLayout). RICHIEDE SQL: fatture.incassata boolean default true, fatture.sollecito_task_id bigint. Pagata -> sollecito resta come da fare.

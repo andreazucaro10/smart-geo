@@ -190,6 +190,8 @@ export interface Fattura {
   fatturato: number;
   guadagno_netto: number;
   fattura_per_detrazione: boolean;
+  incassata?: boolean;
+  sollecito_task_id?: number | null;
   data_creazione: string;
   data_modifica: string;
 }

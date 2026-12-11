@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useAuthStore } from '../../store/authStore';
+import { creaSolleciti } from '../../utils/solleciti';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
@@ -35,6 +37,11 @@ export const AppLayout: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
   const [pronto, setPronto] = useState(false);
+  const userId = useAuthStore((s) => s.user?.id);
+
+  useEffect(() => {
+    if (userId) creaSolleciti(userId);
+  }, [userId, location.pathname]);
 
   useEffect(() => {
     caricaImpostazioni().catch((e) => console.error('Errore impostazioni:', e)).finally(() => setPronto(true));
