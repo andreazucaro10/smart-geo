@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
 import { calcolaTotali, prossimoNumero, preventivoVuoto, STATI_PREVENTIVO, type Preventivo, type StatoPreventivo } from '../utils/preventivi';
+import { ReportPreventivi } from '../components/preventivi/ReportPreventivi';
 import { esportaPreventivoPdf } from '../utils/preventivoPdf';
 import { PreventivoForm } from '../components/preventivi/PreventivoForm';
 import { StatoPreventivoStepper } from '../components/preventivi/StatoPreventivoStepper';
@@ -72,6 +73,8 @@ export const Preventivi: React.FC = () => {
           <button onClick={() => nuovo()} className="btn btn-primary flex items-center gap-2" data-testid="preventivi-nuovo"><Plus className="h-4 w-4" /> Nuovo Preventivo</button>
         </div>
       </div>
+
+      <ReportPreventivi lista={lista} filtro={filtroStato} onFiltro={setFiltroStato} />
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative w-full sm:w-80">

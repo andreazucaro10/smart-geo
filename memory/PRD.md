@@ -313,3 +313,4 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-12-11: Parametri → Testi dei preventivi: 'Condizioni predefinite' (con sottovoci) e 'Piè di pagina' colonne 0-2 (solo righe) usano RigheEditor (tipo 'elenco' in ImpostazioniSection). Testo salvato invariato (righe separate da a capo, sottovoci '- '). Dettagli prestazioni già ordinabili; sottovoci non attivate lì perché il PDF non gestisce i livelli nei dettagli.
 - 2026-12-11: Login: sfondo grafite con 4 forme sfocate animate (30s, ferme con prefers-reduced-motion), grana SVG, riquadro vetro scuro fisso in entrambe le modalità (pages/login.css).
 - 2026-12-11: Sidebar: voci, sezioni e nome su una riga (whitespace-nowrap); larghezza w-max con minimo 270px.
+- 2026-12-11: Preventivi: report con 6 riquadri (Totale + 5 stati) con conteggio e importo totale; clic = filtro (components/preventivi/ReportPreventivi.tsx).
