@@ -87,6 +87,7 @@ export const ApePage: React.FC = () => {
   const [showContextMenuActionModal, setShowContextMenuActionModal] = useState<'status' | 'contatto' | null>(null);
   const [selectedPraticaForContextMenu, setSelectedPraticaForContextMenu] = useState<Ape | null>(null);
   const [newStatusForContextMenu, setNewStatusForContextMenu] = useState<string>('');
+  const progressivoAuto = React.useRef(false);
   const [formData, setFormData] = useState<ApeFormData>({
     committente: '',
     proprieta: '',
@@ -166,6 +167,7 @@ export const ApePage: React.FC = () => {
   }, [contextMenu.pratica]);
 
   const resetForm = () => {
+    progressivoAuto.current = false;
     setFormData({
       committente: '',
       proprieta: '',
@@ -206,6 +208,7 @@ export const ApePage: React.FC = () => {
   });
 
   const openEditModal = (pratica: Ape) => {
+    progressivoAuto.current = false;
     setFormData({
       committente: pratica.committente || '',
       proprieta: pratica.proprieta || '',
@@ -282,11 +285,17 @@ export const ApePage: React.FC = () => {
     }
 
     // Se stiamo cambiando lo stato di registrazione a "Completata" e non c'è un progressivo
+    if (name === 'registrazione' && progressivoAuto.current && value && !stati.find((s) => s.id === parseInt(value))?.descrizione.toLowerCase().includes('completata')) {
+      progressivoAuto.current = false;
+      setFormData(prev => ({ ...prev, registrazione: parseInt(value), progressivo: '' }));
+      return;
+    }
     if (name === 'registrazione' && value && !formData.progressivo.trim()) {
       try {
         const statoId = parseInt(value);
         const progressivoGenerato = await generaProgressivoAutomatico(statoId);
         if (progressivoGenerato) {
+          progressivoAuto.current = true;
           setFormData(prev => ({
             ...prev,
             [name]: statoId,
@@ -1726,9 +1735,12 @@ export const ApePage: React.FC = () => {
                       type="text"
                       name="progressivo"
                       value={formData.progressivo}
-                      onChange={handleInputChange}
-                      className="input w-full"
-                      placeholder="Sarà generato automaticamente quando 'Completata'"
+                      readOnly
+                      tabIndex={-1}
+                      className="input w-full cursor-not-allowed bg-ink-50 font-mono text-ink-600 dark:bg-gray-700"
+                      title="Il progressivo viene assegnato automaticamente e non si può modificare"
+                      placeholder="Automatico con stato «Completata»"
+                      data-testid="ape-progressivo-bloccato"
                     />
                   </div>
                 </div>
