@@ -132,7 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
         'w-5 h-5 flex-shrink-0',
         isActive(item.path) ? 'text-white' : 'text-neutral-400 group-hover:text-white'
       )} />
-      <span className="sidebar-label leading-tight">{menu[item.path] || item.label}</span>
+      <span className="sidebar-label leading-tight whitespace-nowrap">{menu[item.path] || item.label}</span>
     </NavLink>
   );
 
@@ -149,7 +149,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
       {/* Sidebar */}
       <aside className={clsx(
         'fixed inset-y-0 left-0 z-40 flex flex-col bg-neutral-900 transition-all duration-200',
-        'w-sidebar lg:relative',
+        'w-max min-w-[270px] max-w-[85vw] lg:max-w-none lg:relative',
         isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       )} style={{ backgroundColor: aspetto.coloreBarra }}>
         {/* Logo */}
@@ -157,8 +157,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
           <div className="flex items-center gap-3">
             <img src={aspetto.logo || '/logo-az.png'} alt={`Logo ${aspetto.nome}`} className="h-9 w-auto object-contain" data-testid="sidebar-logo" />
             <div className="leading-tight" data-testid="sidebar-brand">
-              <div className="font-display text-base font-bold text-white tracking-tight">{aspetto.nome}</div>
-              <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-[0.14em]">{aspetto.sottotitolo}</div>
+              <div className="font-display text-base font-bold text-white tracking-tight whitespace-nowrap">{aspetto.nome}</div>
+              <div className="text-[11px] font-medium text-neutral-400 uppercase tracking-[0.14em] whitespace-nowrap">{aspetto.sottotitolo}</div>
             </div>
           </div>
           <button
@@ -174,7 +174,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
           {/* Navigazione */}
           <div>
             <div className="px-3 mb-2">
-              <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider">
+              <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider whitespace-nowrap">
                 {menu.gruppoPratiche}              </span>
             </div>
             <div className="space-y-1">
@@ -187,7 +187,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
           {/* Strumenti */}
           <div>
             <div className="px-3 mb-2">
-              <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider">
+              <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider whitespace-nowrap">
                 {menu.gruppoAmministrazione}              </span>
             </div>
             <div className="space-y-1">
@@ -200,7 +200,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
           {/* Impostazioni */}
           <div>
             <div className="px-3 mb-2">
-              <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider">
+              <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider whitespace-nowrap">
                 {menu.gruppoConfigurazione}              </span>
             </div>
             <div className="space-y-1">
