@@ -856,7 +856,7 @@ setTutteFatture(sortedData);
           <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-red-600 dark:text-red-400">
 {formatCurrency(fattura.tasse)}
           </td>
-          <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-green-600 dark:text-green-400">
+          <td className="guadagno-netto px-6 py-4 whitespace-nowrap text-sm font-semibold text-green-600">
             {formatCurrency(fattura.guadagno_netto)}
  </td>
  </tr>
