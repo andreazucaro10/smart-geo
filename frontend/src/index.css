@@ -28,7 +28,24 @@
 .pagina-entra { animation: az-pagina 240ms var(--az-curva) backwards; }
 
 h1, h2, h3, .font-display { font-family: 'Manrope', 'IBM Plex Sans', sans-serif; letter-spacing: -0.01em; }
-::selection { background: rgba(2, 132, 199, 0.18); }
+::selection { background: #525252; color: #ffffff; }
+.dark ::selection { background: #A3A3A3; color: #171717; }
+
+/* Modalità scura: stessi colori, toni più morbidi (mai su overlay o popup fissi) */
+.dark :is([style*="background-color"], [class*="bg-topo-"], [class*="bg-emerald-"], [class*="bg-green-"], [class*="bg-teal-"], [class*="bg-amber-"], [class*="bg-orange-"], [class*="bg-yellow-"], [class*="bg-red-"], [class*="bg-rose-"], [class*="bg-sky-"], [class*="bg-blue-"], [class*="bg-info-"], [class*="bg-warning-"], [class*="bg-error-"], [class*="bg-success-"], [class*="bg-[#"], [class*="bg-[linear-gradient"], [class*="border-topo-"], [class*="text-topo-"], [class*="text-emerald-"], [class*="text-amber-"], [class*="text-orange-"], [class*="text-red-"], [class*="text-sky-"], [class*="text-[#"]):not(.fixed):not(.modal-overlay):not(.modal):not(:has(.fixed)) {
+  filter: saturate(0.78) brightness(0.9);
+}
+.dark :is(.recharts-wrapper, .recharts-legend-wrapper, .recharts-tooltip-wrapper) { filter: saturate(0.78); }
+.dark .btn-secondary, .dark .btn-danger { filter: saturate(0.78) brightness(0.9); }
+.dark :is(.bg-emerald-50, .bg-emerald-100) { background-color: var(--success-50) !important; }
+.dark :is(.bg-amber-50, .bg-amber-100) { background-color: var(--warning-50) !important; }
+.dark .bg-\[\#e0f2fe\] { background-color: #1E3440 !important; }
+.dark :is(.text-emerald-700, .text-emerald-800) { color: #79BFA8 !important; }
+.dark :is(.text-amber-800, .text-amber-900) { color: #D4B06E !important; }
+.dark .text-\[\#075985\] { color: #8DB8D0 !important; }
+.dark :is(.ring-emerald-200, .ring-amber-200, .ring-red-200, .ring-red-300, .ring-\[\#bae6fd\]) { --tw-ring-color: var(--ink-300) !important; }
+.dark .border-emerald-200 { border-color: #2C4A42 !important; }
+.dark .border-amber-300 { border-color: #5A4622 !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
