@@ -8,6 +8,9 @@ import { useAuthStore } from '../store/authStore';
 import { useThemeStore } from '../store/themeStore';
 import { clsx } from 'clsx';
 import { cfg } from '../services/impostazioni';
+import './login.css';
+
+const campo = 'flex h-10 w-full rounded-md border border-white/15 bg-white/[0.06] px-3 py-2 pl-10 text-sm text-zinc-100 placeholder:text-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400/60 disabled:cursor-not-allowed disabled:opacity-50';
 
 const loginSchema = z.object({
   email: z.string().email('Inserisci un email valida'),
@@ -56,23 +59,25 @@ export const Login: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-ink-50 dark:bg-ink-50 py-12 px-4 sm:px-6 lg:px-8 relative grid-texture">
-      <div className="max-w-md w-full space-y-8 bg-white rounded-xl border border-ink-200 shadow-lg px-8 py-10" data-testid="login-card">
+    <div className="login-sfondo min-h-screen flex items-center justify-center py-12 px-3 sm:px-6 lg:px-8" data-testid="login-sfondo">
+      <div className="login-forma f1" /><div className="login-forma f2" /><div className="login-forma f3" /><div className="login-forma f4" />
+      <div className="login-grana" />
+      <div className="login-vetro max-w-md w-full space-y-8 rounded-2xl px-6 sm:px-8 py-10" data-testid="login-card">
         {/* Header */}
         <div className="text-center">
           <div className="flex justify-center">
             <div className="flex items-center gap-3">
               <img src={cfg().aspetto.logo || '/logo-az.png'} alt="Logo" className="h-12 w-auto object-contain" data-testid="login-logo" />
               <div className="text-left leading-tight">
-                <div className="font-display text-xl font-bold text-ink-700">{cfg().aspetto.nomeCompleto}</div>
-                <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-500">Studio Tecnico</div>
+                <div className="font-display text-xl font-bold text-zinc-100">{cfg().aspetto.nomeCompleto}</div>
+                <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-400">Studio Tecnico</div>
               </div>
             </div>
           </div>
-          <h2 className="mt-8 text-2xl font-bold text-ink-700 dark:text-ink-700">
+          <h2 className="mt-8 text-2xl font-bold text-zinc-50">
             Accesso all'area riservata
           </h2>
-          <p className="mt-2 text-sm text-ink-500 dark:text-ink-500">
+          <p className="mt-2 text-sm text-zinc-400">
             Pratiche edilizie e catastali, certificazioni APE, contabilità e contatti in un unico gestionale.
           </p>
         </div>
@@ -82,19 +87,20 @@ export const Login: React.FC = () => {
           <div className="space-y-4">
             {/* Email */}
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-ink-600 dark:text-ink-600">
+              <label htmlFor="email" className="block text-sm font-medium text-zinc-300">
                 Email
               </label>
               <div className="mt-1 relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-ink-400" />
+                  <Mail className="h-5 w-5 text-zinc-500" />
                 </div>
                 <input
                   {...register('email')}
                   type="email"
                   autoComplete="email"
+                  data-testid="login-email"
                   className={clsx(
-                    'flex h-10 w-full rounded-md border border-ink-300 bg-white px-3 py-2 pl-10 text-sm placeholder:text-ink-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-ink-100 dark:text-ink-700 dark:border-ink-300 dark:placeholder:text-ink-400',
+                    campo,
                     errors.email && 'border-error-500 focus-visible:ring-error-500'
                   )}
                   placeholder="Inserisci la tua email"
@@ -107,19 +113,20 @@ export const Login: React.FC = () => {
 
             {/* Password */}
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-ink-600 dark:text-ink-600">
+              <label htmlFor="password" className="block text-sm font-medium text-zinc-300">
                 Password
               </label>
               <div className="mt-1 relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-ink-400" />
+                  <Lock className="h-5 w-5 text-zinc-500" />
                 </div>
                 <input
                   {...register('password')}
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
+                  data-testid="login-password"
                   className={clsx(
-                    'flex h-10 w-full rounded-md border border-ink-300 bg-white px-3 py-2 pl-10 pr-10 text-sm placeholder:text-ink-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-ink-100 dark:text-ink-700 dark:border-ink-300 dark:placeholder:text-ink-400',
+                    campo, 'pr-10',
                     errors.password && 'border-error-500 focus-visible:ring-error-500'
                   )}
                   placeholder="Inserisci la tua password"
@@ -130,9 +137,9 @@ export const Login: React.FC = () => {
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
-                    <EyeOff className="h-5 w-5 text-ink-400" />
+                    <EyeOff className="h-5 w-5 text-zinc-500" />
                   ) : (
-                    <Eye className="h-5 w-5 text-ink-400" />
+                    <Eye className="h-5 w-5 text-zinc-500" />
                   )}
                 </button>
               </div>
@@ -147,9 +154,9 @@ export const Login: React.FC = () => {
                 {...register('rememberMe')}
                 id="rememberMe"
                 type="checkbox"
-                className="h-4 w-4 text-signal-500 focus:ring-signal-500 border-ink-300 dark:border-ink-300 rounded bg-white dark:bg-ink-100"
+                className="h-4 w-4 rounded border-white/20 bg-white/10 accent-zinc-300"
               />
-              <label htmlFor="rememberMe" className="ml-2 block text-sm text-ink-600 dark:text-ink-600">
+              <label htmlFor="rememberMe" className="ml-2 block text-sm text-zinc-300">
                 Ricordami
               </label>
             </div>
@@ -159,9 +166,10 @@ export const Login: React.FC = () => {
           <div>
             <button
               type="submit"
+              data-testid="login-submit"
               disabled={isSubmitting}
               className={clsx(
-                'inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-500 focus-visible:ring-offset-2 disabled:pointer-events-none bg-signal-500 text-white hover:bg-signal-600 px-4 py-2 w-full',
+                'inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal-500 focus-visible:ring-offset-2 disabled:pointer-events-none bg-zinc-100 text-zinc-900 hover:bg-white px-4 py-2 w-full',
                 isSubmitting && 'opacity-50 cursor-not-allowed'
               )}
             >
@@ -173,13 +181,13 @@ export const Login: React.FC = () => {
           <div className="flex items-center justify-between text-sm">
             <Link
               to="/register"
-              className="text-signal-600 hover:text-signal-500 hover:underline dark:text-signal-400 dark:hover:text-signal-300"
+              className="text-zinc-300 hover:text-white hover:underline"
             >
               Non hai un account? Registrati
             </Link>
             <Link
               to="/reset-password"
-              className="text-signal-600 hover:text-signal-500 hover:underline dark:text-signal-400 dark:hover:text-signal-300"
+              className="text-zinc-300 hover:text-white hover:underline"
             >
               Password dimenticata?
             </Link>
@@ -190,13 +198,13 @@ export const Login: React.FC = () => {
       {/* Theme Toggle Button */}
       <button
         onClick={toggleTheme}
-        className="fixed bottom-4 right-4 p-3 rounded-full bg-white dark:bg-ink-100 shadow-lg border border-ink-200 dark:border-ink-300 hover:bg-ink-50 dark:hover:bg-ink-200 transition-colors duration-200"
+        className="fixed bottom-4 right-4 z-10 p-3 rounded-full bg-white/10 backdrop-blur border border-white/15 hover:bg-white/20 transition-colors duration-200"
         aria-label="Toggle theme"
       >
         {isDark ? (
           <Sun className="w-5 h-5 text-warning-500" />
         ) : (
-          <Moon className="w-5 h-5 text-ink-600" />
+          <Moon className="w-5 h-5 text-zinc-300" />
         )}
       </button>
     </div>

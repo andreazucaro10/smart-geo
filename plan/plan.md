@@ -1,45 +1,41 @@
-# Elenchi ordinabili in Parametri di sistema
+# Sfondo della schermata di accesso: geometrie morbide in grafite
 
-In Parametri di sistema, ogni elenco che oggi si scrive a mano (una riga per voce, con il trattino per le sottovoci) diventa lo stesso editor usato nella creazione dei preventivi.
-Righe numerate, trascinabili per cambiare l'ordine, con le sottovoci a), b), c). I testi già salvati restano identici.
+Un nuovo sfondo per la pagina di accesso del gestionale: una sfumatura grafite con forme geometriche morbide e sfocate, nei colori del gestionale.
+Il riquadro di accesso resta al centro, pulito e leggibile. Campi, pulsanti e funzioni non cambiano.
 
 ## Per chi è
-Per il titolare dello studio, che prepara in Parametri i testi e gli elenchi da cui partono i preventivi.
+Per il titolare dello studio e per chiunque entri nel gestionale. È la prima schermata che si vede ogni giorno, su computer e telefono.
 
 ## Funzionalità ed esperienza
-- **Stesso editor dei preventivi** in ogni campo di Parametri che oggi contiene un elenco scritto riga per riga, ad esempio:
-  - note e condizioni predefinite dei preventivi;
-  - dettagli (attività) delle prestazioni professionali;
-  - righe del piè di pagina del PDF;
-  - qualsiasi altro campo di Parametri in cui si va a capo per ogni voce o si usa il trattino.
-- **Ogni riga è una casella separata** con:
-  - maniglia per trascinarla e cambiare l'ordine;
-  - numero automatico (1., 2., 3.) e lettere per le sottovoci (a), b), c));
-  - pulsante per trasformarla in sottovoce, o di nuovo in voce principale;
-  - pulsante per eliminarla;
-  - casella che si allarga mentre si scrive, se il testo è lungo.
-- **Pulsanti in fondo all'elenco**: «Aggiungi voce» e, dove servono, «Aggiungi sottovoce».
-- **Le sottovoci compaiono solo dove hanno senso**, cioè dove il testo è un elenco con livelli, come note e condizioni o dettagli delle prestazioni. Negli elenchi semplici, come le righe del piè di pagina, ci sono solo righe trascinabili.
-- **Nessun cambiamento ai dati**: quello che si salva è lo stesso testo di oggi, quindi preventivi già creati, PDF e testi esistenti restano uguali. Un nuovo preventivo riceve l'elenco nell'ordine scelto in Parametri.
+- **Sfondo astratto, senza immagini né foto**:
+  - base grafite scura, con una sfumatura leggera dal grafite quasi nero al grafite medio;
+  - 3-4 grandi forme geometriche morbide (cerchi e rettangoli dagli angoli arrotondati), molto sfocate e semitrasparenti;
+  - colori delle forme presi dal gestionale: grafite, grigio caldo e un accenno di verde e azzurro, gli stessi toni di flag e stati;
+  - una grana leggerissima, quasi invisibile, che dà profondità senza appesantire.
+- **Movimento lento e discreto**: le forme si spostano molto lentamente, con un ciclo di circa 30 secondi, quasi impercettibile. Se sul dispositivo è attiva l'opzione per ridurre le animazioni, lo sfondo resta fermo.
+- **Riquadro di accesso in primo piano**:
+  - leggermente traslucido, con lo sfondo sfocato dietro (effetto vetro smerigliato);
+  - bordo sottile e ombra morbida, per staccarlo dallo sfondo;
+  - logo e nome dello studio in alto, come oggi.
+- **Sfondo sempre uguale**: identico in modalità chiara e scura.
+- **Su telefono e tablet**: le forme si riducono e si adattano allo schermo, e il riquadro occupa quasi tutta la larghezza.
 
 ## Flusso d'uso
-1. Parametri di sistema → sezione del testo da modificare, per esempio «Testi dei preventivi» o una prestazione professionale.
-2. L'elenco compare già diviso in righe numerate, come nel preventivo.
-3. Si trascina una riga per spostarla, la si trasforma in sottovoce o si aggiungono voci nuove.
-4. Si salva con il pulsante «Salva» o «Modifica» di quella sezione, come oggi.
-5. Il prossimo preventivo creato riporta l'elenco nel nuovo ordine.
+1. Si apre l'indirizzo del gestionale.
+2. Compare lo sfondo grafite con le forme morbide e, al centro, il riquadro di accesso.
+3. Si inseriscono email e password e si entra, come oggi.
 
 ## Aspetto
-Identico all'editor della creazione dei preventivi: stessa maniglia, stessa numerazione, stessi pulsanti e stesse animazioni durante il trascinamento. Segue il tema chiaro o scuro e le personalizzazioni di «Aspetto».
+Professionale, moderno e pulito. Toni scuri e calmi, nessun colore acceso, nessuna immagine che distragga. Le forme restano sullo sfondo e non competono con il riquadro di accesso, che resta sempre ben leggibile.
 
 ## Fasi di realizzazione
-1. **Fase 1, da fare ora**: editor ordinabile in tutti i campi elenco di Parametri, con trascinamento, numerazione, sottovoci dove servono, eliminazione e aggiunta. Controllo che i testi salvati e i preventivi esistenti restino uguali.
-2. **Fase 2**: copiare o spostare una voce da un elenco all'altro, ad esempio da una prestazione a un'altra, e duplicare una prestazione con tutte le sue attività.
-3. **Fase 3**: modelli di note e condizioni con un nome (ad esempio «Privato», «Impresa»), da scegliere quando si crea un preventivo.
+1. **Fase 1, da fare ora**: sfondo grafite con geometrie morbide, sfocate e in lento movimento, riquadro di accesso traslucido, adattamento a telefono e tablet, rispetto dell'opzione «riduci animazioni».
+2. **Fase 2**: scelta dei colori dello sfondo da Parametri → Aspetto, insieme agli altri elementi personalizzabili.
+3. **Fase 3**: messaggio di benvenuto che cambia con l'ora del giorno («Buongiorno», «Buonasera») e data del giorno sotto il riquadro.
 
 ## Scelte fatte senza chiedere
-- **Elenco** vuol dire qualsiasi campo di Parametri in cui ogni voce sta su una riga a sé. I campi di una sola riga (nome, indirizzo, importi) e i testi liberi di più righe senza elenco restano come sono.
-- **Sottovoci**: sono attive dove l'elenco ha già i livelli o dove il preventivo li usa, cioè note e condizioni e dettagli delle prestazioni. Negli altri elenchi le righe sono solo trascinabili.
-- **Trattino**: le righe che oggi iniziano con il trattino diventano automaticamente sottovoci. Non serve riscrivere nulla.
-- **Salvataggio**: resta quello di oggi di ogni sezione, senza salvataggi automatici.
+- **Movimento**: presente ma lentissimo. Se risultasse fastidioso si può togliere senza cambiare il resto.
+- **Colori**: solo toni già usati nel gestionale (grafite, grigi, un accenno di verde e azzurro), nessun colore nuovo.
+- **Riquadro sempre scuro e traslucido**: dato che lo sfondo è sempre scuro, anche il riquadro resta scuro in entrambe le modalità, per restare leggibile e coerente.
+- **Nessuna immagine esterna**: lo sfondo è disegnato direttamente nella pagina, quindi si carica subito anche con una connessione lenta.
 - **Pubblicazione online**: come sempre, «Save to GitHub» sul branch `main` per vederlo su smart-geo.vercel.app.

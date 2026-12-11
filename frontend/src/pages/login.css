@@ -1,0 +1,47 @@
+.login-sfondo {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #0e0f11 0%, #1a1c1f 45%, #2b2e33 100%);
+}
+.login-forma {
+  position: absolute;
+  filter: blur(70px);
+  opacity: 0.55;
+  pointer-events: none;
+  will-change: transform;
+  animation: login-deriva 30s ease-in-out infinite alternate;
+}
+.login-forma.f1 { width: 42vw; height: 42vw; left: -10vw; top: -12vw; border-radius: 50%; background: #4a4f57; }
+.login-forma.f2 { width: 34vw; height: 26vw; right: -8vw; top: 12vh; border-radius: 6vw; background: #1f6f5c; opacity: 0.35; animation-delay: -8s; }
+.login-forma.f3 { width: 30vw; height: 30vw; left: 18vw; bottom: -14vw; border-radius: 50%; background: #0f5277; opacity: 0.35; animation-delay: -15s; }
+.login-forma.f4 { width: 26vw; height: 20vw; right: 14vw; bottom: -6vw; border-radius: 5vw; background: #6b6259; opacity: 0.4; animation-delay: -22s; }
+@keyframes login-deriva {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(3vw, 2vh, 0) rotate(8deg) scale(1.06); }
+  100% { transform: translate3d(-2vw, 4vh, 0) rotate(-6deg) scale(0.96); }
+}
+.login-grana {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.login-vetro {
+  position: relative;
+  background: rgba(24, 26, 29, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+@media (max-width: 640px) {
+  .login-forma { filter: blur(50px); }
+  .login-forma.f1 { width: 80vw; height: 80vw; }
+  .login-forma.f2 { width: 60vw; height: 50vw; top: 30vh; }
+  .login-forma.f3 { width: 70vw; height: 70vw; left: 0; }
+  .login-forma.f4 { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-forma { animation: none; }
+}
