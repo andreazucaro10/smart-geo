@@ -5,6 +5,8 @@ import { TipiIncaricoVarieSection } from '../components/TipiIncaricoVarieSection
 import { CommittentiSection } from '../components/CommittentiSection';
 import { PrestazioniSection } from '../components/PrestazioniSection';
 import { ImpostazioniSection } from '../components/ImpostazioniSection';
+import { AspettoSection } from '../components/aspetto/AspettoSection';
+import { ColoreScuro } from '../components/aspetto/ColoreScuro';
 import { BackupSection } from '../components/BackupSection';
 import { useAuthStore } from '../store/authStore';
 import toast from 'react-hot-toast';
@@ -940,6 +942,7 @@ export const Parametri: React.FC = () => {
       <BackupSection />
 
       <ImpostazioniSection />
+      <AspettoSection />
 
       <PrestazioniSection />
 
@@ -1359,6 +1362,7 @@ export const Parametri: React.FC = () => {
                         className="w-4 h-4 rounded-full border border-gray-300 dark:border-gray-600"
                         style={{ backgroundColor: categoria.color }}
                       ></div>
+                      <ColoreScuro hex={categoria.color} chiave={`cat:${categoria.id}`} />
                       <span className="text-sm text-gray-900 dark:text-gray-100">{categoria.color}</span>
                     </div>
                   </td>
@@ -1454,6 +1458,7 @@ export const Parametri: React.FC = () => {
                         style={{ backgroundColor: stato.colore }}
                       ></div>
                       <span className="text-sm text-gray-900 dark:text-gray-100">{stato.colore}</span>
+                      <ColoreScuro hex={stato.colore} chiave={`ape:${stato.id}`} />
                     </div>
                   </td>
                   <td className="px-4 py-3 text-center">
@@ -1541,6 +1546,7 @@ export const Parametri: React.FC = () => {
                         style={{ backgroundColor: stato.colore }}
                       ></div>
                       <span className="text-sm text-gray-900 dark:text-gray-100">{stato.colore}</span>
+                      <ColoreScuro hex={stato.colore} chiave={`cc:${stato.id}`} />
                     </div>
                   </td>
                   <td className="px-4 py-3 text-center">
@@ -1629,6 +1635,7 @@ export const Parametri: React.FC = () => {
                         style={{ backgroundColor: stato.colore }}
                       ></div>
                       <span className="text-sm text-ink-800">{stato.colore}</span>
+                      <ColoreScuro hex={stato.colore} chiave={`varie:${stato.id}`} />
                     </div>
                   </td>
                   <td className="px-4 py-3 text-center">

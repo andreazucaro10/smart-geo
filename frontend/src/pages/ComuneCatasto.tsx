@@ -1373,7 +1373,7 @@ export const ComuneCatastoPage: React.FC = () => {
   const tono = useTonoColore();
   const getStatoBackgroundColor = (stato: StatoGenerale | undefined) => {
     if (!stato || !stato.colore) return '#6b7280';
-    return tono(stato.colore);
+    return tono(stato.colore, `cc:${stato.id}`);
   };
 
   const renderToggleButton = (value: boolean, enabled: boolean = true, pronto = false) => {
@@ -1394,6 +1394,7 @@ export const ComuneCatastoPage: React.FC = () => {
     }
     return (
       <div
+        data-flag={value ? 'completato' : 'dafare'}
         className={`relative inline-flex items-center justify-center w-8 h-8 rounded-full transition-all duration-150 hover:scale-105 border-[1.5px] ${value
             ? 'bg-topo-100 hover:bg-topo-200 border-topo-500'
             : 'bg-white hover:bg-ink-100 border-ink-500 dark:bg-gray-800'

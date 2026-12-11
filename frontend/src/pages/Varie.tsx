@@ -934,7 +934,7 @@ const [columnFilters, setColumnFilters] = useState<{
   const tono = useTonoColore();
   const getStatoBackgroundColor = (stato: StatoVarie | undefined) => {
     if (!stato || !stato.colore) return '#6b7280';
-    return tono(stato.colore);
+    return tono(stato.colore, `varie:${stato.id}`);
   };
 
   return (

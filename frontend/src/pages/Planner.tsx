@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { useThemeStore } from '../store/themeStore';
-import { coloreScuro } from '../utils/coloriTema';
+import { useTonoColore } from '../utils/coloriTema';
 import { 
   Plus, 
   ChevronLeft, 
@@ -227,6 +226,7 @@ const DraggableTask: React.FC<DraggableTaskProps & { mostraCategoria?: boolean }
       {...attributes}
       {...listeners}
       data-testid={`planner-task-${task.id}`}
+      data-agenda={task.completata ? 'completata' : 'attivita'}
       onClick={(e) => {
         if (!isMobile) return;
         e.stopPropagation();
@@ -429,7 +429,7 @@ const DayColumn: React.FC<{ day: typeof DAYS_OF_WEEK[number]; date: Date; oggi: 
 };
 
 const IntestazioneGiorno: React.FC<{ day: typeof DAYS_OF_WEEK[number]; date: Date; oggi: boolean; conteggio: number }> = ({ day, date, oggi, conteggio }) => (
-  <div className={`flex items-center justify-between border-b border-ink-100 px-3 py-2.5 dark:border-gray-700 ${oggi ? 'bg-ink-900 text-white' : 'bg-ink-50 text-ink-700 dark:bg-gray-700 dark:text-gray-200'}`}>
+  <div data-agenda={oggi ? 'oggi' : 'giorno'} className={`flex items-center justify-between border-b border-ink-100 px-3 py-2.5 dark:border-gray-700 ${oggi ? 'bg-ink-900 text-white' : 'bg-ink-50 text-ink-700 dark:bg-gray-700 dark:text-gray-200'}`}>
     <div className="flex items-baseline gap-2">
       <span className="text-xl font-bold tabular-nums leading-none">{date.getDate()}</span>
       <span className="text-[11px] font-semibold uppercase tracking-wider">{day.label}</span>
@@ -483,8 +483,8 @@ export const Planner: React.FC = () => {
   }, []);
   
   const [categorieSalvate, setCategories] = useState<PlannerCategory[]>([]);
-  const isDark = useThemeStore((s) => s.isDark);
-  const categories = useMemo(() => (isDark ? categorieSalvate.map((c) => ({ ...c, color: coloreScuro(c.color) })) : categorieSalvate), [categorieSalvate, isDark]);
+  const tono = useTonoColore();
+  const categories = useMemo(() => categorieSalvate.map((c) => ({ ...c, color: tono(c.color, `cat:${c.id}`) })), [categorieSalvate, tono]);
   const [tasks, setTasks] = useState<PlannerTask[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [editingTask, setEditingTask] = useState<PlannerTask | null>(null);

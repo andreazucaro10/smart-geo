@@ -4,6 +4,7 @@ import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { caricaImpostazioni, useImpostazioni } from '../../services/impostazioni';
 import { TabelleMobili } from './TabelleMobili';
+import { fontUsati, generaCss, useTemaAttivo } from '../../utils/temaPersonalizzato';
 
 // Applica colori, dimensione del testo e titolo scelti in Parametri
 const StileImpostazioni: React.FC = () => {
@@ -15,6 +16,18 @@ const StileImpostazioni: React.FC = () => {
   return (
     <style>{`html:not(.dark) .btn-primary{background-color:${aspetto.coloreBottoni}!important;border-color:${aspetto.coloreBottoni}!important}
 html:not(.dark) .app-sfondo{background-color:${aspetto.coloreSfondo}!important}`}</style>
+  );
+};
+
+// Aspetto personalizzato da Parametri → Aspetto (bozza in anteprima o valori salvati)
+const StileTema: React.FC = () => {
+  const tema = useTemaAttivo();
+  const font = fontUsati(tema);
+  return (
+    <>
+      {font.map((f) => <link key={f} rel="stylesheet" href={`https://fonts.googleapis.com/css2?family=${f.replace(/ /g, '+')}:ital,wght@0,400;0,700;1,400&display=swap`} />)}
+      <style data-testid="stile-tema-personalizzato">{generaCss(tema)}</style>
+    </>
   );
 };
 
@@ -38,6 +51,7 @@ export const AppLayout: React.FC = () => {
   return (
     <div className="app-sfondo flex h-[100dvh] max-h-[100dvh] overflow-hidden bg-ink-50">
       <StileImpostazioni />
+      <StileTema />
       <TabelleMobili />
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex-1 flex flex-col overflow-hidden">

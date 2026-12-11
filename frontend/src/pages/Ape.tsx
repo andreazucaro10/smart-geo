@@ -1078,12 +1078,13 @@ export const ApePage: React.FC = () => {
   const tono = useTonoColore();
   const getStatoBackgroundColor = (stato: StatoApe | undefined) => {
     if (!stato || !stato.colore) return '#6b7280';
-    return tono(stato.colore);
+    return tono(stato.colore, `ape:${stato.id}`);
   };
 
   const renderToggleButton = (value: boolean, enabled: boolean = true) => {
     return (
       <div
+        data-flag={value ? 'completato' : 'dafare'}
         className={`relative inline-flex items-center justify-center w-8 h-8 rounded-full transition-all duration-150 hover:scale-105 ${enabled ? '' : 'opacity-40'} border-[1.5px] ${
           value
             ? 'bg-topo-100 hover:bg-topo-200 border-topo-500'

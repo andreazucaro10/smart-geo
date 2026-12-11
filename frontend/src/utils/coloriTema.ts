@@ -1,4 +1,6 @@
+import { useCallback } from 'react';
 import { useThemeStore } from '../store/themeStore';
+import { useTemaAttivo } from './temaPersonalizzato';
 
 // Modalità scura: ogni colore salvato viene ricondotto a una tinta unica e più scura della sua famiglia
 const PALETTE_SCURA = {
@@ -37,5 +39,10 @@ export const coloreScuro = (hex: string) => {
 
 export const useTonoColore = () => {
   const isDark = useThemeStore((s) => s.isDark);
-  return (hex: string) => (isDark && hex ? coloreScuro(hex) : hex);
+  const tema = useTemaAttivo();
+  return useCallback((hex: string, chiave?: string) => {
+    const scelto = chiave && tema[isDark ? 'scuro' : 'chiaro']?.[`colore:${chiave}`]?.sfondo;
+    if (scelto) return scelto;
+    return isDark && hex ? coloreScuro(hex) : hex;
+  }, [isDark, tema]);
 };

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { supabase } from './supabase';
+import type { Tema } from '../utils/temaPersonalizzato';
 
 export interface Impostazioni {
   fisco: { coefficiente: number; cassa: number; acconto: number; maternita: number; aliquotaFino: number; aliquotaDal: number; annoCambio: number; bolloImporto: number; bolloSoglia: number };
@@ -9,6 +10,7 @@ export interface Impostazioni {
   aspetto: { nome: string; sottotitolo: string; nomeCompleto: string; coloreBarra: string; logo: string; coloreBottoni: string; coloreSfondo: string; dimensioneTesto: number; titoloScheda: string };
   menu: Record<string, string>;
   pronti: Record<string, string>;
+  tema: Tema;
 }
 
 export const PREDEFINITE: Impostazioni = {
@@ -47,6 +49,7 @@ export const PREDEFINITE: Impostazioni = {
     '/contabilita': 'Contabilità', '/spese': 'Spese', '/rubrica': 'Rubrica', '/parametri': 'Parametri di sistema', '/sicurezza': 'Sicurezza e accessi',
   },
   pronti: {},
+  tema: { chiaro: {}, scuro: {} },
 };
 
 const CHIAVE = 'impostazioni-gestionale';
