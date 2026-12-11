@@ -76,7 +76,7 @@ export const Kpi: React.FC<{ label: string; valore: string | number; nota?: stri
 const Barra: React.FC<{ valore: number; max: number; testo: string; colore: string; testId: string }> = ({ valore, max, testo, colore, testId }) => (
   <div className="group relative flex h-full w-1/2 items-end" data-testid={testId}>
     <div className={`w-full rounded-t transition-opacity group-hover:opacity-80 ${colore}`} style={{ height: `${(valore / max) * 100}%` }} />
-    <div className="pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-900 px-2.5 py-1.5 text-xs text-white opacity-0 shadow-lg transition-opacity duration-75 group-hover:opacity-100 dark:bg-gray-100 dark:text-gray-900" style={{ bottom: `calc(${(valore / max) * 100}% + 6px)` }} data-testid={`${testId}-tooltip`}>
+    <div className="grafico-tooltip pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs opacity-0 shadow-lg transition-opacity duration-75 group-hover:opacity-100" style={{ bottom: `calc(${(valore / max) * 100}% + 6px)` }} data-testid={`${testId}-tooltip`}>
       <span className="font-bold tabular-nums">{euro(valore, 2)}</span>
     </div>
   </div>
@@ -87,15 +87,15 @@ export const GraficoMesi: React.FC<{ anno: number[]; precedente: number[]; annoC
   return (
     <div className="px-5 py-4">
       <div className="mb-3 flex gap-4 text-sm text-ink-600 dark:text-gray-300">
-        <span className="flex items-center gap-1.5" data-testid="legenda-anno-precedente"><span className="h-2.5 w-2.5 rounded-sm bg-ink-200 dark:bg-gray-600" />{annoCorrente - 1}</span>
-        <span className="flex items-center gap-1.5" data-testid="legenda-anno-corrente"><span className="h-2.5 w-2.5 rounded-sm bg-signal-500" />{annoCorrente}</span>
+        <span className="flex items-center gap-1.5" data-testid="legenda-anno-precedente"><span className="barra-prec h-2.5 w-2.5 rounded-sm" />{annoCorrente - 1}</span>
+        <span className="flex items-center gap-1.5" data-testid="legenda-anno-corrente"><span className="barra-anno h-2.5 w-2.5 rounded-sm" />{annoCorrente}</span>
       </div>
       <div className="flex h-44 items-end gap-1.5 sm:gap-3">
         {MESI.map((m, i) => (
           <div key={m} className="flex h-full flex-1 flex-col items-center justify-end gap-1" data-testid={`grafico-mese-${i + 1}`}>
             <div className="flex h-full w-full items-end justify-center gap-0.5">
-              <Barra valore={precedente[i]} max={max} testo={`${m} ${annoCorrente - 1}`} colore="bg-ink-200 dark:bg-gray-600" testId={`grafico-barra-${i + 1}-prec`} />
-              <Barra valore={anno[i]} max={max} testo={`${m} ${annoCorrente}`} colore="bg-signal-500" testId={`grafico-barra-${i + 1}-anno`} />
+              <Barra valore={precedente[i]} max={max} testo={`${m} ${annoCorrente - 1}`} colore="barra-prec" testId={`grafico-barra-${i + 1}-prec`} />
+              <Barra valore={anno[i]} max={max} testo={`${m} ${annoCorrente}`} colore="barra-anno" testId={`grafico-barra-${i + 1}-anno`} />
             </div>
             <span className="text-xs font-medium text-ink-600 dark:text-gray-400">{m.slice(0, 3)}</span>
           </div>
