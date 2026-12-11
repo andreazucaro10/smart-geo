@@ -1076,7 +1076,7 @@ export const ApePage: React.FC = () => {
         className={`relative inline-flex items-center justify-center w-8 h-8 rounded-full transition-all duration-150 hover:scale-105 ${enabled ? '' : 'opacity-40'} border-[1.5px] ${
           value
             ? 'bg-topo-100 hover:bg-topo-200 border-topo-500'
-            : 'bg-ink-100 hover:bg-ink-200 border-ink-400'
+            : 'bg-white hover:bg-ink-100 border-ink-500 dark:bg-gray-800'
         }`}
       >
         {value ? (

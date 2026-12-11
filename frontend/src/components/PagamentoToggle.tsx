@@ -16,8 +16,8 @@ interface PagamentoToggleProps {
 
 // Stesso aspetto dei flag: grigio con X, met\u00e0 verde (acconto), verde con spunta (saldo)
 const SFONDI = [
-  'bg-ink-100 hover:bg-ink-200 border-[1.5px] border-ink-400',
-  'bg-[linear-gradient(90deg,#CCFBF1_50%,#F1F5F9_50%)] border-[1.5px] border-topo-500',
+  'bg-white hover:bg-ink-100 border-[1.5px] border-ink-500 dark:bg-gray-800',
+  'bg-[linear-gradient(90deg,#CCFBF1_50%,#FFFFFF_50%)] border-[1.5px] border-topo-500',
   'bg-topo-100 hover:bg-topo-200 border-[1.5px] border-topo-500',
 ];
 
