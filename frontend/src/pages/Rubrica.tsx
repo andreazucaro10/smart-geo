@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { StoricoIncarichi } from '../components/rubrica/StoricoIncarichi';
 import { Plus, Search, X, Phone, Mail, Edit, Trash2, User, RefreshCw } from 'lucide-react';
 import { supabase } from '../services/supabase';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
@@ -484,7 +485,7 @@ export const Rubrica: React.FC = () => {
       {/* Modal Nuovo/Modifica Contatto */}
       {showModal && (
         <div className="modal-overlay">
-          <div className="bg-white dark:bg-gray-800 rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-white dark:bg-gray-800 rounded-lg w-full max-w-3xl max-h-[90vh] overflow-y-auto">
             {/* Header */}
             <div className="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700">
               <h2 className="text-xl font-bold text-gray-900 dark:text-white">
@@ -643,6 +644,7 @@ export const Rubrica: React.FC = () => {
                 </button>
               </div>
             </form>
+            {editingContatto && <StoricoIncarichi nominativo={editingContatto.nominativo} />}
           </div>
         </div>
       )}
