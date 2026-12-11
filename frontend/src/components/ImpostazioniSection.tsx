@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { Save, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { PREDEFINITE, salvaImpostazioni, useImpostazioni, type Impostazioni } from '../services/impostazioni';
+import { RigheEditor } from './preventivi/RigheEditor';
 
 type Gruppo = keyof Impostazioni;
-type Campo = { k: string; label: string; tipo?: 'numero' | 'testo' | 'area' | 'mese-giorno' | 'colore' | 'immagine'; aiuto?: string };
+type Campo = { k: string; label: string; tipo?: 'numero' | 'testo' | 'area' | 'elenco' | 'mese-giorno' | 'colore' | 'immagine'; aiuto?: string; sotto?: boolean };
 
 const GRUPPI: { id: Gruppo; titolo: string; descrizione: string; campi: Campo[] }[] = [
   { id: 'fisco', titolo: 'Regole fiscali e contributi', descrizione: 'Percentuali usate in Contabilità, Spese e Preventivi', campi: [
@@ -29,10 +30,10 @@ const GRUPPI: { id: Gruppo; titolo: string; descrizione: string; campi: Campo[] 
     { k: 'luogo', label: 'Luogo nella data' },
     { k: 'firma', label: 'Nome sotto la firma digitale' },
     { k: 'intro', label: 'Testo iniziale (dopo il saluto)', tipo: 'area' },
-    { k: 'note', label: 'Condizioni predefinite (una per riga, sottocondizioni con «-»)', tipo: 'area' },
-    { k: 'piede.0', label: 'Piè di pagina · colonna sinistra', tipo: 'area' },
-    { k: 'piede.1', label: 'Piè di pagina · colonna centrale', tipo: 'area' },
-    { k: 'piede.2', label: 'Piè di pagina · colonna destra', tipo: 'area' },
+    { k: 'note', label: 'Condizioni predefinite', tipo: 'elenco', sotto: true },
+    { k: 'piede.0', label: 'Piè di pagina · colonna sinistra', tipo: 'elenco' },
+    { k: 'piede.1', label: 'Piè di pagina · colonna centrale', tipo: 'elenco' },
+    { k: 'piede.2', label: 'Piè di pagina · colonna destra', tipo: 'elenco' },
     { k: 'bollo', label: 'Bollo predefinito (€)', tipo: 'numero' },
     { k: 'logoPdf', label: 'Logo in alto nel PDF', tipo: 'immagine', aiuto: 'Se vuoto si usa il logo attuale' },
   ] },
@@ -83,6 +84,7 @@ const caricaImmagine = (file: File, fine: (url: string) => void) => {
 };
 
 const CampoInput: React.FC<{ c: Campo; valore: unknown; onChange: (v: unknown) => void; testId: string }> = ({ c, valore, onChange, testId }) => {
+  if (c.tipo === 'elenco') return <RigheEditor value={String(valore ?? '')} onChange={onChange} testId={testId} placeholder={c.sotto ? 'condizione' : 'riga'} aggiungi={c.sotto ? 'Aggiungi condizione' : 'Aggiungi riga'} sottovoci={!!c.sotto} />;
   if (c.tipo === 'area') return <textarea value={String(valore ?? '')} onChange={(e) => onChange(e.target.value)} rows={c.k === 'note' || c.k === 'intro' ? 7 : 3} className="input h-auto w-full" data-testid={testId} />;
   if (c.tipo === 'numero') return <input type="number" step="0.01" value={String(valore ?? '')} onChange={(e) => onChange(e.target.value === '' ? 0 : Number(e.target.value))} className="input w-full" data-testid={testId} />;
   if (c.tipo === 'colore') return <input type="color" value={String(valore)} onChange={(e) => onChange(e.target.value)} className="h-10 w-20 cursor-pointer rounded border border-ink-200" data-testid={testId} />;
@@ -137,7 +139,12 @@ const SchedaGruppo: React.FC<{ g: typeof GRUPPI[number] }> = ({ g }) => {
         </div>
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {g.campi.map((c) => (
+        {g.campi.map((c) => c.tipo === 'elenco' ? (
+          <div key={c.k} className="md:col-span-2">
+            <span className="mb-1 block text-sm font-medium text-ink-700 dark:text-gray-300">{c.label}</span>
+            <CampoInput c={c} valore={leggi(bozza, c.k)} onChange={(v) => setBozza((b) => scrivi(b, c.k, v))} testId={`impostazioni-${g.id}-${c.k.replace(/[./]/g, '-')}`} />
+          </div>
+        ) : (
           <label key={c.k} className={`block ${c.tipo === 'area' || c.tipo === 'immagine' ? 'md:col-span-2' : ''}`}>
             <span className="mb-1 block text-sm font-medium text-ink-700 dark:text-gray-300">{c.label}</span>
             <CampoInput c={c} valore={leggi(bozza, c.k)} onChange={(v) => setBozza((b) => scrivi(b, c.k, v))} testId={`impostazioni-${g.id}-${c.k.replace(/[./]/g, '-') || 'home'}`} />
