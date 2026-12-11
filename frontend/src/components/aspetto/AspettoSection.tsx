@@ -6,6 +6,7 @@ import { cfg, salvaImpostazioni } from '../../services/impostazioni';
 import { coloreScuro } from '../../utils/coloriTema';
 import { impostaBozza, ZONE, type Elemento, type Modalita, type Stile, type Tema, type Zona } from '../../utils/temaPersonalizzato';
 import { EditorElemento } from './EditorElemento';
+import { useThemeStore } from '../../store/themeStore';
 
 type Colorato = { id: number; nome: string; colore: string };
 const FONTI: { tabella: string; chiave: string; titolo: string; nome: string; colore: string }[] = [
@@ -70,6 +71,7 @@ export const AspettoSection: React.FC = () => {
   const [scelto, setScelto] = useState<{ z: Zona; el: Elemento }>({ z: ZONE[0], el: ZONE[0].elementi[0] });
   const [salvo, setSalvo] = useState(false);
   const colori = useZoneColori();
+  const { isDark, setTheme } = useThemeStore();
   const base = useMemo(() => Object.assign({}, ...colori.map((c) => c.base)) as Record<string, string>, [colori]);
   const zone = useMemo(() => [...ZONE, ...colori.map((c) => c.zona)], [colori]);
 
@@ -86,7 +88,7 @@ export const AspettoSection: React.FC = () => {
     setSalvo(true);
     try {
       await salvaImpostazioni({ ...cfg(), tema: bozza });
-      toast.success(`Aspetto salvato (${modalita === 'scuro' ? 'modalità scura' : 'modalità chiara'})`);
+      toast.success('Aspetto salvato (modalità chiara e scura)');
     } catch {
       toast.error('Salvataggio non riuscito');
     } finally {
@@ -111,7 +113,9 @@ export const AspettoSection: React.FC = () => {
         </div>
       </div>
       <Schede modalita={modalita} set={setModalita} />
-      <p className="mt-3 text-sm font-medium text-ink-700" data-testid="aspetto-modalita-attiva">Stai modificando: <strong>{modalita === 'scuro' ? 'Modalità scura' : 'Modalità chiara'}</strong></p>
+      <p className="mt-3 flex flex-wrap items-center gap-2 text-sm font-medium text-ink-700" data-testid="aspetto-modalita-attiva">Stai modificando: <strong>{modalita === 'scuro' ? 'Modalità scura' : 'Modalità chiara'}</strong>
+        {(modalita === 'scuro') !== isDark && <button type="button" onClick={() => setTheme(modalita === 'scuro')} className="rounded-full bg-ink-100 px-2.5 py-0.5 text-xs font-medium text-ink-600 hover:bg-ink-200" data-testid="aspetto-mostra-modalita">Mostra il gestionale in {modalita === 'scuro' ? 'modalità scura' : 'modalità chiara'} per vedere le modifiche</button>}
+      </p>
       <div className="mt-4 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <div>
           <div className="relative mb-3">

@@ -1,0 +1,32 @@
+{
+  "summary": "Frontend-only test of the new Parametri → Aspetto customiser on real data at 1920x1080. All features in the request pass. (1) The aspetto-personalizzato card has the tabs aspetto-scheda-chiaro/scuro, and aspetto-modalita-attiva follows the chosen tab. (2) Searching 'guadagno' lists only 'Contabilità → Guadagno netto'. (3) Pulsanti → Principale with sfondo #b91c1c turns all 19 .btn-primary on the page red live in light mode (including aspetto-salva), and the sample box updates too. Font Montserrat applies live to the buttons and the sample. Generated CSS: 'html:not(.dark) .btn-primary{...}'. (4) The dark tab starts with an empty value. Setting #15803d there does not affect light mode (still red). After switching to dark with the header toggle, the buttons are green and the light-only font is not applied. (5) Same text and background colour shows aspetto-editor-btn-principale-poco-leggibile. (6) The amber dot appears on customised elements. Ripristina on an element removes the dot and the style. 'Ripristina tutta la modalità' empties the CSS. (7) Stati Comune/Catasto: on the dark tab, state cc-1 'Da fare' was set to #ff00ff and saved. On /comune-catasto it gave 0 magenta badges in light mode and 5 in dark mode. The Parametri chip colore-scuro-cc-1 showed #ff00ff. (8) After Salva and a full reload, the light btn-primary customisation was still applied (CSS came from Supabase). (9) Dark chips are present in every stati table: cc 6, ape 4, varie 5, cat 5. There are 4 colour zones (Stati Comune/Catasto, Stati APE, Stati Pratiche varie, Categorie Agenda). (10) No regressions: Dashboard, Comune/Catasto, Planner, Contabilità and Parametri render with no console errors or page errors in both themes. RESTORED: Ripristina tutta la modalità on chiaro and scuro, then Salva. The upsert payload had tema {chiaro:{},scuro:{}}. After reload the style tag is empty and chip cc-1 is back to its automatic #8C8722. The theme was left on light.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Parametri → Aspetto", "issues": [
+        "Minor UX: the toast after Salva says 'Aspetto salvato (modalità scura)' (only the tab in view), but Salva saves both modes. Use a neutral 'Aspetto salvato'.",
+        "Minor UX: when you edit the dark tab while the app is in light mode, the change shows only in the sample box. Consider a hint or a button to switch the app theme for the preview.",
+        "'Ripristina tutta la modalità' asks for no confirmation. It changes only the draft, so the risk is low, but a confirm would avoid losing many edits by mistake."
+      ]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: make the Salva toast mode-neutral, because both modes are saved.",
+    "Optional: add a confirm to 'Ripristina tutta la modalità'."
+  ],
+  "critical_code_review_comments": [
+    "salvaImpostazioni upserts the whole cfg() object (from the localStorage cache, refreshed by caricaImpostazioni on layout mount). If another device changed other settings after this tab loaded, Aspetto Salva overwrites them. Consider re-fetching before saving or updating only dati.tema.",
+    "prefissa(): both branches of the ternary are identical (s.startsWith('::') ? `${p} ${s}` : `${p} ${s}`). Dead code; simplify it.",
+    "RigaColore text input: a partial hex (e.g. '#b9') keeps the previous value and is not shown while you type, because the input is controlled by valore. You cannot type a code character by character; only paste or full-string fill works. Consider a local input state that commits on a valid hex.",
+    "The range slider shows 14 when no size is set, so a single click sets dimensione even if you did not mean to. Acceptable, but note it."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not requested)", "frontend": "100% of requested features"},
+  "seed_data_creation": "None. The only writes were 2 upserts to /rest/v1/impostazioni (the test save, then the restore with tema {chiaro:{},scuro:{}}). All other Supabase writes were route-blocked, and none were attempted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login andrea.zucaro10@gmail.com / Geometra00.gest (REAL data). Route-abort every write except /rest/v1/impostazioni when you test Aspetto Salva, and always restore tema to empty. Navigate with history.pushState + popstate. Theme toggle: 'header button:has(svg.lucide-moon|sun)'. Colour element ids: aspetto-elemento-colore-cc-<id>; editor input aspetto-editor-colore-cc-<id>-colore-codice. Inspect <style data-testid=stile-tema-personalizzato> to see the active CSS."
+}
