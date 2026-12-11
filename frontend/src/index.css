@@ -43,11 +43,13 @@ h1, h2, h3, .font-display { font-family: 'Manrope', 'IBM Plex Sans', sans-serif;
 .dark .pagamento-acconto { background-image: linear-gradient(90deg, var(--topo-100) 50%, var(--ink-800) 50%); }
 
 /* Modalità scura: stessi colori, toni più morbidi (mai su overlay o popup fissi) */
-.dark :is([style*="background-color"], [class*="bg-topo-"], [class*="bg-emerald-"], [class*="bg-green-"], [class*="bg-teal-"], [class*="bg-amber-"], [class*="bg-orange-"], [class*="bg-yellow-"], [class*="bg-red-"], [class*="bg-rose-"], [class*="bg-sky-"], [class*="bg-blue-"], [class*="bg-info-"], [class*="bg-warning-"], [class*="bg-error-"], [class*="bg-success-"], [class*="bg-[#"], [class*="border-topo-"], [class*="text-topo-"], [class*="text-emerald-"], [class*="text-amber-"], [class*="text-orange-"], [class*="text-red-"], [class*="text-sky-"], [class*="text-[#"], .pagamento-acconto):not(.fixed):not(.modal-overlay):not(.modal) {
+.dark :is([class*="bg-topo-"], [class*="bg-emerald-"], [class*="bg-green-"], [class*="bg-teal-"], [class*="bg-amber-"], [class*="bg-orange-"], [class*="bg-yellow-"], [class*="bg-red-"], [class*="bg-rose-"], [class*="bg-sky-"], [class*="bg-blue-"], [class*="bg-info-"], [class*="bg-warning-"], [class*="bg-error-"], [class*="bg-success-"], [class*="bg-[#"], [class*="border-topo-"], [class*="text-topo-"], [class*="text-emerald-"], [class*="text-amber-"], [class*="text-orange-"], [class*="text-red-"], [class*="text-sky-"], [class*="text-[#"], .pagamento-acconto):not(.fixed):not(.modal-overlay):not(.modal) {
   filter: saturate(0.78) brightness(0.9);
 }
 .dark :is(.recharts-wrapper, .recharts-legend-wrapper, .recharts-tooltip-wrapper) { filter: saturate(0.78); }
-.dark .btn-secondary, .dark .btn-danger { filter: saturate(0.78) brightness(0.9); }
+.dark .btn-danger { filter: saturate(0.78) brightness(0.9); }
+.dark .btn-secondary { background-color: #1E6B63; }
+.dark .btn-secondary:hover { background-color: #23786F; }
 .dark :is(.bg-emerald-50, .bg-emerald-100) { background-color: var(--success-50) !important; }
 .dark :is(.bg-amber-50, .bg-amber-100) { background-color: var(--warning-50) !important; }
 .dark .bg-\[\#e0f2fe\] { background-color: #1E3440 !important; }

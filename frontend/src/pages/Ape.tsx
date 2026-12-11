@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTonoColore } from '../utils/coloriTema';
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Save, Copy, ArrowRightCircle, User, Search, MapPin, FileText, Wallet, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
 import { CommittenteSelect } from '../components/CommittenteSelect';
@@ -1074,9 +1075,10 @@ export const ApePage: React.FC = () => {
     return `text-white`;
   };
 
+  const tono = useTonoColore();
   const getStatoBackgroundColor = (stato: StatoApe | undefined) => {
     if (!stato || !stato.colore) return '#6b7280';
-    return stato.colore;
+    return tono(stato.colore);
   };
 
   const renderToggleButton = (value: boolean, enabled: boolean = true) => {

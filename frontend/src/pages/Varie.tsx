@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTonoColore } from '../utils/coloriTema';
 import { Plus, ChevronDown, Edit, Trash2, X, Minus, Copy, ArrowRightCircle, User, Search, MapPin, FileText, Wallet, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
@@ -930,9 +931,10 @@ const [columnFilters, setColumnFilters] = useState<{
     return 'text-white';
   };
 
+  const tono = useTonoColore();
   const getStatoBackgroundColor = (stato: StatoVarie | undefined) => {
     if (!stato || !stato.colore) return '#6b7280';
-    return stato.colore;
+    return tono(stato.colore);
   };
 
   return (

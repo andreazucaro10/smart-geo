@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useTonoColore } from '../utils/coloriTema';
 import { useSearchParams } from 'react-router-dom';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDashboard';
@@ -1369,9 +1370,10 @@ export const ComuneCatastoPage: React.FC = () => {
     return 'text-white';
   };
 
+  const tono = useTonoColore();
   const getStatoBackgroundColor = (stato: StatoGenerale | undefined) => {
     if (!stato || !stato.colore) return '#6b7280';
-    return stato.colore;
+    return tono(stato.colore);
   };
 
   const renderToggleButton = (value: boolean, enabled: boolean = true, pronto = false) => {

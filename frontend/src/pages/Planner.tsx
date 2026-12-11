@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useThemeStore } from '../store/themeStore';
+import { coloreScuro } from '../utils/coloriTema';
 import { 
   Plus, 
   ChevronLeft, 
@@ -480,7 +482,9 @@ export const Planner: React.FC = () => {
     };
   }, []);
   
-  const [categories, setCategories] = useState<PlannerCategory[]>([]);
+  const [categorieSalvate, setCategories] = useState<PlannerCategory[]>([]);
+  const isDark = useThemeStore((s) => s.isDark);
+  const categories = useMemo(() => (isDark ? categorieSalvate.map((c) => ({ ...c, color: coloreScuro(c.color) })) : categorieSalvate), [categorieSalvate, isDark]);
   const [tasks, setTasks] = useState<PlannerTask[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [editingTask, setEditingTask] = useState<PlannerTask | null>(null);
