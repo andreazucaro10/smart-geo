@@ -5,6 +5,9 @@ import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDashboard';
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Clock, Copy, ArrowRightCircle, User, Search, MapPin, FileText, ListChecks, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
+import { EtichettaFascicolo, FascicoloModale, FascicoloPannello } from '../components/FascicoloPratica';
+import { fascicoliAttivi, membriFascicoli, ordinaPerFascicolo, type Membro } from '../utils/fascicoli';
+import { FolderOpen } from 'lucide-react';
 import { CompensoPratica } from '../components/CompensoPratica';
 import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento, prossimoPagamento } from '../utils/compensoPratica';
 import { CommittenteSelect } from '../components/CommittenteSelect';
@@ -1185,6 +1188,16 @@ export const ComuneCatastoPage: React.FC = () => {
   });
 
   const [compenso, setCompenso] = useState(COMPENSO_VUOTO);
+  const [fascicoli, setFascicoli] = useState<Record<string, Membro[]>>({});
+  const [fascicoloAperto, setFascicoloAperto] = useState<{ id: number; titolo: string } | null>(null);
+  useEffect(() => {
+    membriFascicoli(pratiche.map((p) => p.fascicolo || '')).then(setFascicoli);
+  }, [pratiche]);
+  useEffect(() => {
+    const aggiorna = () => { fetchRef.current?.({ silenzioso: true }); };
+    window.addEventListener('fascicoli-aggiornati', aggiorna);
+    return () => window.removeEventListener('fascicoli-aggiornati', aggiorna);
+  }, []);
   const openModal = (pratica?: ComuneCatasto) => {
     setCompenso(pratica ? compensoInForm(pratica) : COMPENSO_VUOTO);
     if (pratica) {
@@ -1793,8 +1806,8 @@ export const ComuneCatastoPage: React.FC = () => {
                     </td>
                   </tr>
                 ) : (
-                  pratiche.map((pratica) => (
-                    <tr key={pratica.id} className="table-row cursor-pointer hover:bg-ink-50" onContextMenu={(e) => handleContextMenu(e, pratica)} onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, select, textarea')) openModal(pratica); }} title="Doppio clic per modificare" data-testid={`riga-pratica-${pratica.id}`}>
+                  ordinaPerFascicolo(pratiche).map((pratica) => (
+                    <tr key={pratica.id} className={`table-row cursor-pointer hover:bg-ink-50 ${(fascicoli[pratica.fascicolo || '']?.length || 0) > 1 ? 'border-l-4 border-l-ink-400' : ''}`} onContextMenu={(e) => handleContextMenu(e, pratica)} onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, select, textarea')) openModal(pratica); }} title="Doppio clic per modificare" data-testid={`riga-pratica-${pratica.id}`}>
                       <td className="px-4 py-3">
                         <span
                           className={`inline-flex px-2 py-1 text-xs font-semibold rounded ${getStatoStyle(pratica.stato_info)}`}
@@ -1805,6 +1818,7 @@ export const ComuneCatastoPage: React.FC = () => {
                       </td>
                       <td className="table-cell text-ink-600">
                         {pratica.committente}
+                        <EtichettaFascicolo membri={fascicoli[pratica.fascicolo || '']} onClick={() => setFascicoloAperto({ id: pratica.id, titolo: pratica.proprieta || pratica.committente })} testId={`fascicolo-etichetta-${pratica.id}`} />
                       </td>
                       <td className="table-cell text-ink-600">
                         {combineProprieta(pratica.proprieta, pratica.proprieta2)}
@@ -2316,6 +2330,12 @@ export const ComuneCatastoPage: React.FC = () => {
                     {!formData.omaggio && !formSaltata && <CompensoPratica value={compenso} onChange={setCompenso} acconto={formData.acconto} saldato={formData.saldo} conRate anno={editingPratica ? new Date(editingPratica.created_at).getFullYear() : undefined} />}
                   </SezioneForm>
 
+                  {editingPratica && fascicoliAttivi() && (
+                    <SezioneForm titolo="Fascicolo" icona={FolderOpen} testId="pratica-sezione-fascicolo">
+                      <FascicoloPannello tabella="comune_catasto" id={editingPratica.id} onCambio={() => window.dispatchEvent(new Event('fascicoli-aggiornati'))} />
+                    </SezioneForm>
+                  )}
+
                   <SezioneForm titolo="Note" icona={StickyNote} testId="pratica-sezione-note">
                     <textarea
                       name="note"
@@ -2374,6 +2394,7 @@ export const ComuneCatastoPage: React.FC = () => {
       </div>
 
       {/* Menu Contestuale */}
+      {fascicoloAperto && <FascicoloModale tabella="comune_catasto" id={fascicoloAperto.id} titolo={fascicoloAperto.titolo} onClose={() => setFascicoloAperto(null)} />}
       {contextMenu.pratica && (
         <ContextMenu x={contextMenu.x} y={contextMenu.y}>
           <button
@@ -2383,6 +2404,14 @@ export const ComuneCatastoPage: React.FC = () => {
             <User className="w-4 h-4 text-info-500" />
             Contatto
           </button>
+          {fascicoliAttivi() && <button
+            onClick={() => { const p = contextMenu.pratica!; setContextMenu({ x: 0, y: 0, pratica: null }); setFascicoloAperto({ id: p.id, titolo: p.proprieta || p.committente }); }}
+            className="context-menu-item"
+            data-testid="menu-fascicolo"
+          >
+            <FolderOpen className="w-4 h-4 text-ink-500" />
+            Collega a fascicolo
+          </button>}
           <div className="context-menu-separator" />
           <button
             onClick={() => handleContextMenuAction('duplicate', contextMenu.pratica!)}

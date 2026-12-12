@@ -99,6 +99,7 @@ export interface ComuneCatasto {
   acconto_importo?: number | null;
   rate?: number | null;
   piano_rate?: { nome: string; perc: number }[] | null;
+  fascicolo?: string | null;
   tipo_incarico?: number;
   tipo_pratica?: number;
   created_at: string;
@@ -130,6 +131,7 @@ export interface Ape {
   acconto_importo?: number | null;
   rate?: number | null;
   piano_rate?: { nome: string; perc: number }[] | null;
+  fascicolo?: string | null;
   created_at: string;
   updated_at: string;
   // Joined fields
@@ -159,6 +161,7 @@ export interface Varie {
   acconto_importo?: number | null;
   rate?: number | null;
   piano_rate?: { nome: string; perc: number }[] | null;
+  fascicolo?: string | null;
   created_at: string;
   // Joined fields
   registrazione_info?: StatoVarie;
