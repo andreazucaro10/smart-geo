@@ -27,21 +27,25 @@ const trasparenza = (doc: jsPDF, opacity: number, disegna: () => void) => {
   doc.restoreGraphicsState();
 };
 // Fascia obliqua con la stessa pendenza delle aste del logo, sfumata come il metallo
-const fascia = (doc: jsPDF, xBase: number, larghezza: number, da: RGB, a: RGB, fine = H) => {
+const fascia = (doc: jsPDF, xBase: number, larghezza: number, da: RGB, a: RGB, fine = H, svanisce?: [number, number]) => {
   const n = 24;
   const x = xBase + (H - fine) * PENDENZA;
+  const pezzo = (xs: number, w: number, y0: number, y1: number, c: RGB) => {
+    const xa = (y: number) => xs + (fine - y) * PENDENZA;
+    poly(doc, [[xa(y1), y1], [xa(y1) + w, y1], [xa(y0) + w, y0], [xa(y0), y0]], c);
+  };
   for (let i = 0; i < n; i++) {
     const x0 = x + (larghezza * i) / n;
     const w = larghezza / n + 0.15;
-    poly(doc, [[x0, fine], [x0 + w, fine], [x0 + w + fine * PENDENZA, 0], [x0 + fine * PENDENZA, 0]], mix(da, a, Math.abs(i / (n - 1) - 0.5) * 2));
+    const c = mix(da, a, Math.abs(i / (n - 1) - 0.5) * 2);
+    if (!svanisce) { pezzo(x0, w, 0, fine, c); continue; }
+    const [s0, s1] = svanisce;
+    pezzo(x0, w, 0, s1, c);
+    for (let k = 0; k < 40; k++) pezzo(x0, w, s0 + ((s1 - s0) * k) / 40, s1, mix(c, GRAFITE, ((k + 1) / 40) ** 2 * (3 - (2 * (k + 1)) / 40)));
   }
 };
-const argento = (doc: jsPDF, x: number, w: number, fine = H) => fascia(doc, x, w, ARGENTO_S, ARGENTO_C, fine);
-const rosso = (doc: jsPDF, x: number, w: number, fine = H) => fascia(doc, x, w, [140, 18, 26], [205, 32, 44], fine);
-// Dissolvenza verso il fondo pagina, senza linee di taglio
-const sfumaVerso = (doc: jsPDF, y0: number, y1: number, c: RGB) => {
-  for (let i = 0; i < 60; i++) trasparenza(doc, 0.07, () => doc.setFillColor(...c).rect(0, y0 + ((y1 - y0) * i) / 60, W, H, 'F'));
-};
+const argento = (doc: jsPDF, x: number, w: number, fine = H, sv?: [number, number]) => fascia(doc, x, w, ARGENTO_S, ARGENTO_C, fine, sv);
+const rosso = (doc: jsPDF, x: number, w: number, fine = H, sv?: [number, number]) => fascia(doc, x, w, [140, 18, 26], [205, 32, 44], fine, sv);
 // Logo con fondo trasparente e scritte chiare, direttamente sullo sfondo
 const logoLibero = (doc: jsPDF, logo: string, logoChiaro: string, y: number) => {
   if (!logoChiaro) return tessera(doc, logo, W / 2, y);
@@ -49,11 +53,10 @@ const logoLibero = (doc: jsPDF, logo: string, logoChiaro: string, y: number) => 
 };
 const asteOblique = (doc: jsPDF, gradino: boolean) => {
   doc.setFillColor(...GRAFITE).rect(0, 0, W, H, 'F');
-  argento(doc, -150, 42); rosso(doc, -92, 30); argento(doc, -50, 5);
-  fascia(doc, 95, 6, [120, 18, 24], [180, 28, 38], gradino ? 222 : H);
-  argento(doc, 108, 46, gradino ? 204 : H);
-  if (!gradino) sfumaVerso(doc, 168, 238, GRAFITE);
-  doc.setFillColor(...ROSSO).rect(M + 4, 252, 22, 0.9, 'F');
+  const sv: [number, number] | undefined = gradino ? undefined : [150, 232];
+  argento(doc, -150, 42, H, sv); rosso(doc, -92, 30, H, sv); argento(doc, -50, 5, H, sv);
+  fascia(doc, 95, 6, [120, 18, 24], [180, 28, 38], gradino ? 222 : 232, sv);
+  argento(doc, 108, 46, gradino ? 204 : 232, sv);
 };
 const tessera = (doc: jsPDF, logo: string, cx: number, y: number, w = 88, accento: RGB | null = ROSSO) => {
   const h = w * 1.07;
@@ -179,4 +182,11 @@ const stili: ((doc: jsPDF, logo: string, titolo: string, logoChiaro: string) => 
   },
 ];
 
-export const disegnaCopertina = (doc: jsPDF, stile: number, logo: string, titolo: string, logoChiaro = '') => (stili[stile] || stili[0])(doc, logo, titolo, logoChiaro);
+export const disegnaCopertina = (doc: jsPDF, stile: number, logo: string, titolo: string, logoChiaro = '', firmaDigitale = false) => {
+  (stili[stile] || stili[0])(doc, logo, titolo, logoChiaro);
+  if (!firmaDigitale) return;
+  const [x, y, w, h] = [W - M - 62, 14, 62, 26];
+  trasparenza(doc, 0.4, () => doc.setFillColor(10, 11, 13).roundedRect(x, y, w, h, 2, 2, 'F'));
+  trasparenza(doc, 0.7, () => doc.setDrawColor(...ARGENTO_C).setLineWidth(0.25).roundedRect(x, y, w, h, 2, 2));
+  doc.setFont('helvetica', 'normal').setFontSize(6.5).setTextColor(...ARGENTO_C).text('F I R M A   D I G I T A L E', x + w / 2, y + 4.6, { align: 'center' });
+};

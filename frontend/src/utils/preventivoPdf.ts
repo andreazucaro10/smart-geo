@@ -49,10 +49,10 @@ const piedeSu = (doc: jsPDF) => {
 };
 
 // Copertina e relazione tecnica preliminare su carta intestata
-const apertura = (p: Preventivo, logo: string, oggetto: string, logoChiaro: string) => {
+const apertura = (p: Preventivo, logo: string, oggetto: string, logoChiaro: string, firmaDigitale: boolean) => {
   const d = p.dossier!;
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-  disegnaCopertina(doc, (d.copertina || 1) - 1, logo, pulisci(d.titolo.trim() || oggetto), logoChiaro);
+  disegnaCopertina(doc, (d.copertina || 1) - 1, logo, pulisci(d.titolo.trim() || oggetto), logoChiaro, firmaDigitale);
 
   if (!d.paragrafi.some((x) => x.titolo.trim() || x.testo.trim())) return doc.output('arraybuffer');
   doc.addPage();
@@ -262,7 +262,7 @@ export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false)
   const allegati = await Promise.all(p.dossier.allegati.map((a) => scaricaAllegato(a.percorso)));
   let logoChiaro = '';
   try { logoChiaro = await leggiImmagine('/logo-copertina.png'); } catch { /* si usa il logo su fondo bianco */ }
-  const bytes = await unisci([apertura(p, logo, oggetto, logoChiaro), ...allegati, doc.output('arraybuffer')]);
+  const bytes = await unisci([apertura(p, logo, oggetto, logoChiaro, firmaDigitale), ...allegati, doc.output('arraybuffer')]);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
   a.download = nomeFile;
