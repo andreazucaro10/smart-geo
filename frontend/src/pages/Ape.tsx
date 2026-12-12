@@ -8,6 +8,7 @@ import { PagamentoToggle } from '../components/PagamentoToggle';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
+import { eliminaConCestino } from '../utils/cestino';
 import { cfg } from '../services/impostazioni';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDashboard';
@@ -1063,11 +1064,7 @@ export const ApePage: React.FC = () => {
     try {
       console.log('Deleting pratica:', id);
       
-      const { error } = await supabase
-        .from('ape')
-        .delete()
-        .eq('id', id)
-        .eq('user_id', user?.id);
+      const { error } = await eliminaConCestino('ape', id);
 
       if (error) {
         toast.error('Errore nell\'eliminazione della pratica');

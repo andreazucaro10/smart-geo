@@ -12,6 +12,7 @@ import {
   Settings,
   FileText,
   ShieldCheck,
+  Trash2,
   X
 } from 'lucide-react';
 import { clsx } from 'clsx';
@@ -97,6 +98,12 @@ const menuItems: MenuItem[] = [
     label: 'Sicurezza e accessi',
     icon: ShieldCheck,
     path: '/sicurezza',
+    category: 'configurazione'
+  },
+  {
+    label: 'Cestino',
+    icon: Trash2,
+    path: '/cestino',
     category: 'configurazione'
   }
 ];

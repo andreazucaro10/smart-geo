@@ -3,6 +3,7 @@ import { StoricoIncarichi } from '../components/rubrica/StoricoIncarichi';
 import { ReferentiEditor, ReferentiElenco, type Referente } from '../components/rubrica/Referenti';
 import { Plus, Search, X, Phone, Mail, Edit, Trash2, User, RefreshCw } from 'lucide-react';
 import { supabase } from '../services/supabase';
+import { eliminaConCestino } from '../utils/cestino';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { sincronizzaRubricaDaPratiche, propagaContattoAPratiche, nomiSimiliNellePratiche } from '../utils/rubricaSync';
 import type { Rubrica as RubricaType } from '../types';
@@ -90,10 +91,7 @@ export const Rubrica: React.FC = () => {
     }
 
     try {
-      const { error } = await supabase
-        .from('rubrica')
-        .delete()
-        .eq('id', id);
+      const { error } = await eliminaConCestino('rubrica', id);
 
       if (error) {
         toast.error('Errore nell\'eliminazione del contatto');

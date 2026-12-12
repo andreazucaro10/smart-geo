@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Filter, RotateCcw, Edit, Trash2, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { supabase } from '../services/supabase';
+import { eliminaConCestino } from '../utils/cestino';
 import { useAuthStore } from '../store/authStore';
 import { ContextMenu } from '../components/ContextMenu';
 import type { Fattura } from '../types';
@@ -625,11 +626,7 @@ setTutteFatture(sortedData);
  }
 
  try {
- const { error } = await supabase
- .from('fatture')
- .delete()
- .eq('id', id)
- .eq('user_id', user?.id);
+ const { error } = await eliminaConCestino('fatture', id);
 
  if (error) {
  toast.error('Errore nell\'eliminazione della fattura');

@@ -22,6 +22,7 @@ const pageTitles: Record<string, string> = {
   '/preventivi': 'Preventivi',
   '/parametri': 'Parametri di sistema',
   '/sicurezza': 'Sicurezza e accessi',
+  '/cestino': 'Cestino',
   '/user-settings': 'Impostazioni',
 };
 

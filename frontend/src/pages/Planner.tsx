@@ -32,6 +32,7 @@ import {
 import { useDroppable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
 import { supabase } from '../services/supabase';
+import { eliminaConCestino } from '../utils/cestino';
 import { useAuthStore } from '../store/authStore';
 import toast from 'react-hot-toast';
 
@@ -987,10 +988,7 @@ export const Planner: React.FC = () => {
 
     try {
       console.log('🗑️ Eliminazione task dal database...');
-      const { error } = await supabase
-        .from('planner_tasks')
-        .delete()
-        .eq('id', taskId);
+      const { error } = await eliminaConCestino('planner_tasks', taskId);
 
       if (error) throw error;
       

@@ -7,6 +7,7 @@ import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento, pross
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
+import { eliminaConCestino } from '../utils/cestino';
 import { cfg } from '../services/impostazioni';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDashboard';
@@ -648,11 +649,7 @@ const [columnFilters, setColumnFilters] = useState<{
     }
 
     try {
-      const { error } = await supabase
-        .from('varie')
-        .delete()
-        .eq('id', id)
-        .eq('user_id', user?.id);
+      const { error } = await eliminaConCestino('varie', id);
 
       if (error) {
         toast.error('Errore nell\'eliminazione della varia');

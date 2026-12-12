@@ -47,7 +47,7 @@ export const PREDEFINITE: Impostazioni = {
     gruppoPratiche: 'Pratiche', gruppoAmministrazione: 'Amministrazione', gruppoConfigurazione: 'Configurazione',
     '/': 'Dashboard', '/planner': 'Agenda settimanale', '/comune-catasto': 'Pratiche comunali e catastali',
     '/ape': 'APE', '/varie': 'Pratiche varie', '/preventivi': 'Preventivi',
-    '/contabilita': 'Contabilità', '/spese': 'Spese', '/rubrica': 'Rubrica', '/parametri': 'Parametri di sistema', '/sicurezza': 'Sicurezza e accessi',
+    '/contabilita': 'Contabilità', '/spese': 'Spese', '/rubrica': 'Rubrica', '/parametri': 'Parametri di sistema', '/sicurezza': 'Sicurezza e accessi', '/cestino': 'Cestino',
   },
   pronti: {},
   tema: { chiaro: {}, scuro: {} },

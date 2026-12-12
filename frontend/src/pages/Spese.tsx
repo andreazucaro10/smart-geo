@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Search, X, Calendar, Edit, Trash2 } from 'lucide-react';
 import { supabase } from '../services/supabase';
+import { eliminaConCestino } from '../utils/cestino';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useAuthStore } from '../store/authStore';
 import type { Scadenza } from '../types';
@@ -143,11 +144,7 @@ export const Spese: React.FC = () => {
     }
 
     try {
-      const { error } = await supabase
-        .from('scadenze')
-        .delete()
-        .eq('id', id)
-        .eq('user_id', user?.id);
+      const { error } = await eliminaConCestino('scadenze', id);
 
       if (error) {
         toast.error('Errore nell\'eliminazione della spesa');

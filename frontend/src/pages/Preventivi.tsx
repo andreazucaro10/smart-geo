@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Settings, Plus, Pencil, Trash2, CopyPlus, Search, X, Printer, FileCheck, ChevronRight, CornerDownRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../services/supabase';
+import { eliminaConCestino } from '../utils/cestino';
 import { useAuthStore } from '../store/authStore';
 import { calcolaTotali, numeroBase, prossimoNumero, preventivoVuoto, revisione, STATI_PREVENTIVO, type Preventivo, type StatoPreventivo } from '../utils/preventivi';
 import { ReportPreventivi } from '../components/preventivi/ReportPreventivi';
@@ -51,7 +52,7 @@ export const Preventivi: React.FC = () => {
 
   const elimina = async (p: Preventivo) => {
     if (!confirm(`Eliminare il preventivo di ${nomeCliente(p.cliente)}?`)) return;
-    const { error } = await supabase.from('preventivi').delete().eq('id', p.id!);
+    const { error } = await eliminaConCestino('preventivi', p.id!);
     if (error) return toast.error('Errore nell\'eliminazione');
     toast.success('Preventivo eliminato');
     ricarica();

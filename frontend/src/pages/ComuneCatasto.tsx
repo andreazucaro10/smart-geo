@@ -12,6 +12,7 @@ import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento, pross
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { supabase } from '../services/supabase';
+import { eliminaConCestino } from '../utils/cestino';
 import { cfg, salvaImpostazioni, salvaVista, useImpostazioni } from '../services/impostazioni';
 
 const COLONNE_CC = [
@@ -812,11 +813,7 @@ export const ComuneCatastoPage: React.FC = () => {
     }
 
     try {
-      const { error } = await supabase
-        .from('comune_catasto')
-        .delete()
-        .eq('id', id)
-        .eq('user_id', user?.id);
+      const { error } = await eliminaConCestino('comune_catasto', id);
 
       if (error) {
         toast.error('Errore nell\'eliminazione della pratica');
