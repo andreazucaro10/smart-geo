@@ -47,45 +47,56 @@ const piedeSu = (doc: jsPDF) => {
   });
 };
 
+// Fascia obliqua con la stessa pendenza delle aste del logo, sfumata a strisce
+const PENDENZA = 0.46;
+const fascia = (doc: jsPDF, xBase: number, larghezza: number, da: number[], a: number[]) => {
+  const n = 24;
+  for (let i = 0; i < n; i++) {
+    const t = Math.abs(i / (n - 1) - 0.5) * 2;
+    doc.setFillColor(...(da.map((c, k) => Math.round(c + (a[k] - c) * t)) as [number, number, number]));
+    const x0 = xBase + (larghezza * i) / n;
+    const w = larghezza / n + 0.15;
+    doc.lines([[w, 0], [297 * PENDENZA, -297], [-w, 0]], x0, 297, [1, 1], 'F', true);
+  }
+};
+
+// Copertina a tutto sfondo che richiama il logo
+const copertina = (doc: jsPDF, logo: string, titolo: string) => {
+  doc.setFillColor(26, 28, 32).rect(0, 0, W, 297, 'F');
+  fascia(doc, -150, 42, [120, 122, 128], [196, 198, 202]);
+  fascia(doc, -92, 30, [140, 18, 26], [205, 32, 44]);
+  fascia(doc, -50, 5, [150, 152, 158], [190, 192, 196]);
+  fascia(doc, 95, 6, [120, 18, 24], [180, 28, 38]);
+  fascia(doc, 108, 46, [118, 120, 126], [190, 192, 198]);
+  doc.setFillColor(26, 28, 32).lines([[W, 0], [0, 92], [-W, 46]], 0, 205, [1, 1], 'F', true);
+  doc.setFillColor(190, 26, 38).lines([[W, -46], [0, 1.6], [-W, 46]], 0, 251, [1, 1], 'F', true);
+  doc.setFillColor(255, 255, 255).roundedRect(W / 2 - 44, 46, 88, 94, 3, 3, 'F');
+  doc.setFillColor(190, 26, 38).rect(W / 2 - 44, 138.6, 88, 1.4, 'F');
+  if (logo) doc.addImage(logo, 'PNG', W / 2 - 34, 54, 68, 65, 'logo', 'FAST');
+  doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(200, 202, 206).text('P R E V E N T I V O', M + 4, 262);
+  doc.setFont('helvetica', 'bold').setFontSize(17).setTextColor(255, 255, 255);
+  const righe = doc.splitTextToSize(titolo.toUpperCase(), W - 2 * M - 8) as string[];
+  doc.text(righe, M + 4, 272, { lineHeightFactor: 1.3 });
+};
+
 // Copertina e relazione tecnica preliminare su carta intestata
-const apertura = (p: Preventivo, logo: string, oggetto: string, nomi: string[]) => {
+const apertura = (p: Preventivo, logo: string, oggetto: string) => {
   const d = p.dossier!;
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-  const GRIGIO: [number, number, number] = [110, 110, 110];
-  if (logo) doc.addImage(logo, 'PNG', W / 2 - 28, 38, 56, 53.5, 'logo', 'FAST');
-  doc.setDrawColor(...NERO).setLineWidth(0.25).line(W / 2 - 30, 108, W / 2 + 30, 108);
-  doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...GRIGIO).text('P R E V E N T I V O', W / 2, 122, { align: 'center' });
-  doc.setFont('helvetica', 'bold').setFontSize(19).setTextColor(...NERO);
-  const titolo = doc.splitTextToSize(pulisci(d.titolo.trim() || oggetto).toUpperCase(), 150) as string[];
-  doc.text(titolo, W / 2, 136, { align: 'center', lineHeightFactor: 1.3 });
-  let y = 136 + titolo.length * 8.6 + 14;
-  const blocco = (etichetta: string, righe: string[]) => {
-    if (!righe.filter(Boolean).length) return;
-    doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(...GRIGIO).text(etichetta.split('').join(' '), W / 2, y, { align: 'center' });
-    doc.setFont('helvetica', 'bold').setFontSize(11.5).setTextColor(...NERO);
-    righe.filter(Boolean).forEach((r, i) => doc.text(r, W / 2, y + 7 + i * 5.6, { align: 'center' }));
-    y += 7 + righe.filter(Boolean).length * 5.6 + 9;
-  };
-  blocco(nomi.length > 1 ? 'COMMITTENTI' : 'COMMITTENTE', nomi);
-  blocco('IMMOBILE', [pulisci([p.indirizzo_immobile, p.citta_immobile].filter(Boolean).join(', ')).toUpperCase()]);
-  doc.setFont('helvetica', 'normal').setFontSize(9.5).setTextColor(...GRIGIO).text(`Preventivo n\u00b0 ${p.numero}   \u00b7   ${studio().luogo}, ${dataLunga(p.data)}`, W / 2, 250, { align: 'center' });
-  piedeSu(doc);
+  copertina(doc, logo, pulisci(d.titolo.trim() || oggetto));
 
   if (!d.paragrafi.some((x) => x.titolo.trim() || x.testo.trim())) return doc.output('arraybuffer');
-  const intestazione = () => {
-    if (logo) doc.addImage(logo, 'PNG', W / 2 - 11, 7, 22, 21, 'logo', 'FAST');
-    doc.setDrawColor(...NERO).setLineWidth(0.09).line(M, 32, W - M, 32);
-    piedeSu(doc);
-    return 44;
-  };
   doc.addPage();
-  y = intestazione();
+  doc.setTextColor(...NERO).setDrawColor(...NERO);
+  if (logo) doc.addImage(logo, 'PNG', 87.8, 4.6, 34.2, 32.7, 'logo', 'FAST');
+  doc.setDrawColor(...NERO).setLineWidth(0.09).line(M, 44.7, W - M, 44.7);
+  let y = 58;
   doc.setFont('helvetica', 'bold').setFontSize(13).setTextColor(...NERO).text('RELAZIONE TECNICA PRELIMINARE', W / 2, y, { align: 'center' });
   doc.setFont('helvetica', 'italic').setFontSize(9.5);
   const sotto = doc.splitTextToSize(oggetto, W - 2 * M - 20) as string[];
   doc.text(sotto, W / 2, y + 6, { align: 'center' });
   y += 8 + sotto.length * 4.5 + 6;
-  const spazio = (h: number) => { if (y + h > 256) { doc.addPage(); y = intestazione(); } };
+  const spazio = (h: number) => { if (y + h > FONDO) { doc.addPage(); doc.setTextColor(...NERO).setDrawColor(...NERO); y = 22; } };
   d.paragrafi.filter((x) => x.titolo.trim() || x.testo.trim()).forEach((par, i) => {
     spazio(16);
     doc.setFont('helvetica', 'bold').setFontSize(10.5).setTextColor(...NERO).text(`${i + 1}.  ${pulisci(par.titolo.trim()).toUpperCase()}`, M, y);
@@ -108,6 +119,7 @@ const apertura = (p: Preventivo, logo: string, oggetto: string, nomi: string[]) 
     });
     y += 4;
   });
+  piedeSu(doc);
   return doc.output('arraybuffer');
 };
 
@@ -279,7 +291,7 @@ export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false)
   const nomeFile = `${nomeFilePreventivo(p.cliente)}.pdf`;
   if (!p.dossier?.attivo) return doc.save(nomeFile);
   const allegati = await Promise.all(p.dossier.allegati.map((a) => scaricaAllegato(a.percorso)));
-  const bytes = await unisci([apertura(p, logo, oggetto, nomi), ...allegati, doc.output('arraybuffer')]);
+  const bytes = await unisci([apertura(p, logo, oggetto), ...allegati, doc.output('arraybuffer')]);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
   a.download = nomeFile;
