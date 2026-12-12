@@ -10,6 +10,7 @@ import { creaFasi, eFase, ePrincipale, fascicoliAttivi, impostaPrincipale, membr
 import { FasiNuovaPratica } from '../components/FasiNuovaPratica';
 import { FolderOpen, CornerDownRight, Star } from 'lucide-react';
 import { SceltaColonne } from '../components/SceltaColonne';
+import { StatoRapido } from '../components/StatoRapido';
 import { CompensoPratica } from '../components/CompensoPratica';
 import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento, prossimoPagamento } from '../utils/compensoPratica';
 import { CommittenteSelect } from '../components/CommittenteSelect';
@@ -724,6 +725,8 @@ export const ComuneCatastoPage: React.FC = () => {
   };
 
   const verificaEAggiornaStatoCompletata = async (pratica: ComuneCatasto): Promise<number | null> => {
+    // Le fasi del fascicolo hanno stati parziali scelti a mano: i flag non li cambiano
+    if (eFase('comune_catasto', pratica.id)) return null;
     const tipoIncarico = pratica.tipo_incarico_info;
     if (!tipoIncarico) return null;
 
@@ -881,6 +884,17 @@ export const ComuneCatastoPage: React.FC = () => {
     } else if (action === 'delete') {
       handleDeletePratica(pratica.id);
     }
+  };
+
+  const cambiaStatoRapido = async (pratica: ComuneCatasto, stato: number) => {
+    const { error } = await supabase
+      .from('comune_catasto')
+      .update({ stato, ...(eSaltata(String(stato)) ? FLAG_AZZERATI : {}) })
+      .eq('id', pratica.id)
+      .eq('user_id', user?.id);
+    if (error) { toast.error('Errore nel cambio stato'); return; }
+    toast.success(`Stato: ${stati.find((s) => s.id === stato)?.descrizione}`);
+    fetchData();
   };
 
   const handleChangeStatusFromContextMenu = async () => {
@@ -1844,16 +1858,14 @@ export const ComuneCatastoPage: React.FC = () => {
                   righeFascicoli(pratiche, 'comune_catasto', fascicoliEspansi).map(({ riga: pratica, ruolo, altre }) => (
                     <tr key={pratica.id} className={`table-row cursor-pointer hover:bg-ink-50 ${ruolo === 'sotto' ? 'riga-sottopratica bg-ink-50/70 dark:bg-gray-800/60' : ''}`} onContextMenu={(e) => handleContextMenu(e, pratica)} onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, select, textarea')) openModal(pratica); }} title="Doppio clic per modificare" data-testid={`riga-pratica-${pratica.id}`}>
                       <td className="px-4 py-3">
-                        <button
-                          type="button"
-                          onClick={() => handleContextMenuAction('status', pratica)}
-                          title="Clicca per cambiare lo stato"
-                          data-testid={`stato-pratica-${pratica.id}`}
-                          className={`inline-flex whitespace-nowrap px-2 py-1 text-xs font-semibold rounded transition-[filter] hover:brightness-110 ${getStatoStyle(pratica.stato_info)}`}
-                          style={{ backgroundColor: getStatoBackgroundColor(pratica.stato_info) }}
-                        >
-                          {pratica.stato_info?.descrizione || 'N/A'}
-                        </button>
+                        <StatoRapido
+                          stati={stati}
+                          attuale={pratica.stato_info}
+                          colore={getStatoBackgroundColor}
+                          classe={getStatoStyle(pratica.stato_info)}
+                          onScegli={(id) => cambiaStatoRapido(pratica, id)}
+                          testId={`stato-pratica-${pratica.id}`}
+                        />
                       </td>
                       <td className="table-cell text-ink-600" title={pratica.committente}>
                         <div className="flex min-w-0 items-center">{ruolo === 'sotto' && <CornerDownRight className="mr-1.5 h-3.5 w-3.5 shrink-0 text-ink-400" data-testid={`sottopratica-${pratica.id}`} />}<span className="truncate">{pratica.committente}</span>
