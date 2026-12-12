@@ -6,7 +6,7 @@ import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDash
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Clock, Copy, ArrowRightCircle, User, Search, MapPin, FileText, ListChecks, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
 import { CompensoPratica } from '../components/CompensoPratica';
-import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, rateCoperte } from '../utils/compensoPratica';
+import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento } from '../utils/compensoPratica';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { supabase } from '../services/supabase';
@@ -1887,7 +1887,7 @@ export const ComuneCatastoPage: React.FC = () => {
                           omaggio={pratica.omaggio}
                           onClick={() => handleCiclaPagamento(pratica)}
                           testId={`pagamento-${pratica.id}`}
-                          parti={rateCoperte(pratica)}
+                          importi={importiPagamento({ ...pratica, pagamento: undefined })}
                         />
                         )}
                       </td>

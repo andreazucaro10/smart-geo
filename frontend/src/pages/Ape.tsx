@@ -3,7 +3,8 @@ import { useTonoColore } from '../utils/coloriTema';
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Save, Copy, ArrowRightCircle, User, Search, MapPin, FileText, Wallet, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
 import { CompensoPratica } from '../components/CompensoPratica';
-import { COMPENSO_VUOTO, compensoDaForm, compensoInForm } from '../utils/compensoPratica';
+import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento } from '../utils/compensoPratica';
+import { PagamentoToggle } from '../components/PagamentoToggle';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
@@ -1499,14 +1500,13 @@ export const ApePage: React.FC = () => {
                               Omaggio
                             </span>
                           ) : (
-                            <button
+                            <PagamentoToggle
+                              stato={pratica.pagamento ? 2 : pratica.acconto_importo ? 1 : 0}
                               onClick={() => handleTogglePagamento(pratica)}
-                              className="transition-colors cursor-pointer"
-                              title="Clicca per cambiare stato"
-                              data-testid={`ape-toggle-pagamento-${pratica.id}`}
-                            >
-                              {renderToggleButton(pratica.pagamento)}
-                            </button>
+                              testId={`ape-toggle-pagamento-${pratica.id}`}
+                              importi={importiPagamento({ ...pratica, acconto: undefined })}
+                              prossimo={pratica.pagamento ? 'clic per segnare da pagare' : 'clic per segnare pagata'}
+                            />
                           )}
                         </td>
                       </tr>

@@ -56,6 +56,14 @@ export const calcolaCompenso = (onorarioV: unknown, speseV: unknown, anno = new 
 
 type PraticaImporti = { onorario?: number | null; spese_anticipate?: number | null; acconto_importo?: number | null; rate?: number | null; piano_rate?: RataPiano[] | null; acconto?: boolean; saldo?: boolean; pagamento?: boolean; omaggio?: boolean; created_at?: string };
 
+// Quanto ha pagato il cliente e su quanto (null se la pratica non ha importi)
+export const importiPagamento = (p: PraticaImporti) => {
+  if (!num(p.onorario) && !num(p.spese_anticipate)) return null;
+  const c = calcolaCompenso(p.onorario, p.spese_anticipate, p.created_at ? new Date(p.created_at).getFullYear() : undefined, p.rate, p.piano_rate);
+  const pagato = p.saldo || p.pagamento ? c.fatturato : p.acconto || p.acconto === undefined ? num(p.acconto_importo) : 0;
+  return { pagato, totale: c.fatturato };
+};
+
 // Rate già coperte da quanto incassato (per il flag diviso in parti)
 export const rateCoperte = (p: PraticaImporti) => {
   const c = calcolaCompenso(p.onorario, p.spese_anticipate, p.created_at ? new Date(p.created_at).getFullYear() : undefined, p.rate, p.piano_rate);
