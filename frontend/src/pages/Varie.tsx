@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTonoColore } from '../utils/coloriTema';
 import { Plus, ChevronDown, Edit, Trash2, X, Minus, Copy, ArrowRightCircle, User, Search, MapPin, FileText, Wallet, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
+import { CompensoPratica } from '../components/CompensoPratica';
+import { COMPENSO_VUOTO, compensoDaForm, compensoInForm } from '../utils/compensoPratica';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
@@ -766,6 +768,7 @@ const [columnFilters, setColumnFilters] = useState<{
         proprieta2: formData.proprieta2.trim() || null,
         telefono2: formData.telefono2.trim() || null,
         ...(saltata ? { acconto: false, saldo: false, omaggio: false } : {}),
+        ...compensoDaForm(compenso, formData.omaggio || saltata),
         user_id: user?.id
       }, editingVaria?.mail2);
 
@@ -861,7 +864,9 @@ const [columnFilters, setColumnFilters] = useState<{
     fetchData({ columnFilters: cf, presetFilters: pf, page: 1 });
   });
 
+  const [compenso, setCompenso] = useState(COMPENSO_VUOTO);
   const openModal = (varia?: Varie) => {
+    setCompenso(varia ? compensoInForm(varia) : COMPENSO_VUOTO);
     if (varia) {
       setEditingVaria(varia);
       setFormData({
@@ -1586,6 +1591,7 @@ const [columnFilters, setColumnFilters] = useState<{
                     </label>
                   </div>
                   </fieldset>
+                  {!formData.omaggio && !formSaltata && <CompensoPratica value={compenso} onChange={setCompenso} acconto={formData.acconto} saldato={formData.saldo} anno={editingVaria ? new Date(editingVaria.created_at).getFullYear() : undefined} />}
                 </SezioneForm>
 
                 <SezioneForm titolo="Note" icona={StickyNote} testId="varie-sezione-note">

@@ -5,6 +5,7 @@ import { caricaDashboard, type DashboardData, type Conteggi } from '../utils/das
 import { Kpi, Riquadro, GraficoMesi, euro } from '../components/dashboard/Widgets';
 import { AccessoRapido, RiepilogoPreventivi, ScadenzeProssime, PraticheFerme } from '../components/dashboard/AltriWidget';
 import { BarChart3 } from 'lucide-react';
+import { IncassiInArrivo } from '../components/dashboard/IncassiInArrivo';
 
 const SezioneTitolo: React.FC<{ testo: string }> = ({ testo }) => (
   <h2 className="flex items-center gap-3 pt-2 text-xs font-bold uppercase tracking-[0.14em] text-ink-500 dark:text-gray-400" data-testid={`dashboard-sezione-${testo.toLowerCase().replace(/[^a-z]+/g, '-')}`}>
@@ -64,6 +65,8 @@ export const Dashboard: React.FC = () => {
               testId="kpi-fatturato"
             />
           </div>
+
+          <IncassiInArrivo />
 
           <SezioneTitolo testo="Crea velocemente" />
           <AccessoRapido />

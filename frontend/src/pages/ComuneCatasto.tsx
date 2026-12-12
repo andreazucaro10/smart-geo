@@ -5,6 +5,8 @@ import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDashboard';
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Clock, Copy, ArrowRightCircle, User, Search, MapPin, FileText, ListChecks, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
+import { CompensoPratica } from '../components/CompensoPratica';
+import { COMPENSO_VUOTO, compensoDaForm, compensoInForm } from '../utils/compensoPratica';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { supabase } from '../services/supabase';
@@ -997,6 +999,7 @@ export const ComuneCatastoPage: React.FC = () => {
         tipo_incarico: formData.tipo_incarico ? parseInt(formData.tipo_incarico) : null,
         tipo_pratica: formData.tipo_pratica && !soloCatasto ? parseInt(formData.tipo_pratica) : null,
         ...(saltata ? FLAG_AZZERATI : {}),
+        ...compensoDaForm(compenso, formData.omaggio || saltata),
         user_id: user?.id
       }, editingPratica?.mail2);
 
@@ -1182,7 +1185,9 @@ export const ComuneCatastoPage: React.FC = () => {
     fetchData({ columnFilters: cf, presetFilters: pf, page: 1 });
   });
 
+  const [compenso, setCompenso] = useState(COMPENSO_VUOTO);
   const openModal = (pratica?: ComuneCatasto) => {
+    setCompenso(pratica ? compensoInForm(pratica) : COMPENSO_VUOTO);
     if (pratica) {
       setEditingPratica(pratica);
       const editFormData = {
@@ -2308,6 +2313,7 @@ export const ComuneCatastoPage: React.FC = () => {
                         </label>
                       </div>
                     </fieldset>
+                    {!formData.omaggio && !formSaltata && <CompensoPratica value={compenso} onChange={setCompenso} acconto={formData.acconto} saldato={formData.saldo} anno={editingPratica ? new Date(editingPratica.created_at).getFullYear() : undefined} />}
                   </SezioneForm>
 
                   <SezioneForm titolo="Note" icona={StickyNote} testId="pratica-sezione-note">

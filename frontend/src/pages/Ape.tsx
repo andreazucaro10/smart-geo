@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTonoColore } from '../utils/coloriTema';
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Save, Copy, ArrowRightCircle, User, Search, MapPin, FileText, Wallet, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
+import { CompensoPratica } from '../components/CompensoPratica';
+import { COMPENSO_VUOTO, compensoDaForm, compensoInForm } from '../utils/compensoPratica';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
@@ -167,7 +169,9 @@ export const ApePage: React.FC = () => {
     };
   }, [contextMenu.pratica]);
 
+  const [compenso, setCompenso] = useState(COMPENSO_VUOTO);
   const resetForm = () => {
+    setCompenso(COMPENSO_VUOTO);
     progressivoAuto.current = false;
     setFormData({
       committente: '',
@@ -209,6 +213,7 @@ export const ApePage: React.FC = () => {
   });
 
   const openEditModal = (pratica: Ape) => {
+    setCompenso(compensoInForm(pratica));
     progressivoAuto.current = false;
     setFormData({
       committente: pratica.committente || '',
@@ -447,6 +452,7 @@ export const ApePage: React.FC = () => {
         progressivo: progressivoFinale || null,
         pagamento: saltata ? false : formData.pagamento,
         omaggio: saltata ? false : formData.omaggio,
+        ...compensoDaForm(compenso, formData.omaggio || saltata),
         created_at: formData.created_at,
         user_id: user?.id
       }, editingPratica?.mail2);
@@ -1819,6 +1825,7 @@ export const ApePage: React.FC = () => {
                       <span className="text-sm font-medium">Omaggio</span>
                     </label>
                     </fieldset>
+                    {!formData.omaggio && !formSaltata && <CompensoPratica value={compenso} onChange={setCompenso} acconto={false} saldato={formData.pagamento} anno={new Date(formData.created_at).getFullYear()} />}
               </SezioneForm>
 
               <SezioneForm titolo="Note" icona={StickyNote} testId="ape-sezione-note">

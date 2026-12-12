@@ -321,3 +321,4 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-12-12: Eliminazione contatto rubrica non tocca le pratiche (verificato); messaggio di conferma lo spiega.
 - 2026-12-12: Filtri di colonna di Comunali/APE/Varie applicati mentre si scrive (debounce 300ms); Rubrica, Spese, Preventivi erano già live.
 - 2026-12-12: Filtri live senza ricarica: fetchData({silenzioso:true}) non mostra lo spinner, tabella e focus restano.
+- 2026-12-12: Compenso pratica (CompensoPratica + utils/compensoPratica.ts) in CC/APE/Varie: onorario, spese anticipate, acconto ricevuto; calcolo cassa/bolli/tasse/totale/netto come Contabilità. Dashboard IncassiInArrivo (lordo+netto residuo). RICHIEDE SQL: onorario, spese_anticipate, acconto_importo numeric su comune_catasto, ape, varie. Senza colonne: salvataggi ok se campi vuoti, widget nascosto.

@@ -94,6 +94,9 @@ export interface ComuneCatasto {
   acconto: boolean;
   saldo: boolean;
   omaggio: boolean;
+  onorario?: number | null;
+  spese_anticipate?: number | null;
+  acconto_importo?: number | null;
   tipo_incarico?: number;
   tipo_pratica?: number;
   created_at: string;
@@ -120,6 +123,9 @@ export interface Ape {
   progressivo?: string;
   pagamento: boolean;
   omaggio: boolean;
+  onorario?: number | null;
+  spese_anticipate?: number | null;
+  acconto_importo?: number | null;
   created_at: string;
   updated_at: string;
   // Joined fields
@@ -144,6 +150,9 @@ export interface Varie {
   acconto: boolean;
   saldo: boolean;
   omaggio: boolean;
+  onorario?: number | null;
+  spese_anticipate?: number | null;
+  acconto_importo?: number | null;
   created_at: string;
   // Joined fields
   registrazione_info?: StatoVarie;
