@@ -1844,12 +1844,16 @@ export const ComuneCatastoPage: React.FC = () => {
                   righeFascicoli(pratiche, 'comune_catasto', fascicoliEspansi).map(({ riga: pratica, ruolo, altre }) => (
                     <tr key={pratica.id} className={`table-row cursor-pointer hover:bg-ink-50 ${ruolo === 'sotto' ? 'riga-sottopratica bg-ink-50/70 dark:bg-gray-800/60' : ''}`} onContextMenu={(e) => handleContextMenu(e, pratica)} onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, select, textarea')) openModal(pratica); }} title="Doppio clic per modificare" data-testid={`riga-pratica-${pratica.id}`}>
                       <td className="px-4 py-3">
-                        <span
-                          className={`inline-flex px-2 py-1 text-xs font-semibold rounded ${getStatoStyle(pratica.stato_info)}`}
+                        <button
+                          type="button"
+                          onClick={() => handleContextMenuAction('status', pratica)}
+                          title="Clicca per cambiare lo stato"
+                          data-testid={`stato-pratica-${pratica.id}`}
+                          className={`inline-flex whitespace-nowrap px-2 py-1 text-xs font-semibold rounded transition-[filter] hover:brightness-110 ${getStatoStyle(pratica.stato_info)}`}
                           style={{ backgroundColor: getStatoBackgroundColor(pratica.stato_info) }}
                         >
                           {pratica.stato_info?.descrizione || 'N/A'}
-                        </span>
+                        </button>
                       </td>
                       <td className="table-cell text-ink-600" title={pratica.committente}>
                         <div className="flex min-w-0 items-center">{ruolo === 'sotto' && <CornerDownRight className="mr-1.5 h-3.5 w-3.5 shrink-0 text-ink-400" data-testid={`sottopratica-${pratica.id}`} />}<span className="truncate">{pratica.committente}</span>
@@ -2486,7 +2490,7 @@ export const ComuneCatastoPage: React.FC = () => {
           <div className="modal w-full max-w-sm">
             <div className="modal-header">
               <h3 className="text-lg font-display font-semibold text-ink-700">
-                Cambia Stato - {selectedPraticaForContextMenu.committente}
+                Cambia Stato - {selectedPraticaForContextMenu.proprieta || selectedPraticaForContextMenu.committente}{eFase('comune_catasto', selectedPraticaForContextMenu.id) && selectedPraticaForContextMenu.note ? ` · ${selectedPraticaForContextMenu.note}` : ''}
               </h3>
             </div>
             <div className="modal-body">
@@ -2494,6 +2498,7 @@ export const ComuneCatastoPage: React.FC = () => {
                 value={newStatusForContextMenu}
                 onChange={(e) => setNewStatusForContextMenu(e.target.value)}
                 className="input w-full"
+                data-testid="cambia-stato-select"
               >
                 <option value="">Seleziona stato</option>
                 {stati.map((stato) => (
@@ -2519,6 +2524,7 @@ export const ComuneCatastoPage: React.FC = () => {
                 onClick={handleChangeStatusFromContextMenu}
                 disabled={!newStatusForContextMenu}
                 className="btn btn-primary"
+                data-testid="cambia-stato-conferma"
               >
                 Conferma
               </button>

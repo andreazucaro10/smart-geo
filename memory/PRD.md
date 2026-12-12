@@ -334,3 +334,4 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-12-12: Comune/Catasto: colonna Note più larga (22%) e testo delle note a capo per intero (niente '…').
 - 2026-12-12: Comune/Catasto, nuova pratica: sezione 'Fasi del fascicolo' (nomi scritti a mano). Al salvataggio la pratica è la principale (onorario/pagamenti); ogni fase diventa una pratica collegata con stessi dati cliente, nome fase nelle Note, flag/stato propri, colonna Pagamento 'Sulla principale' (chiavi in impostazioni.viste.fasi). Fasi in ordine di inserimento.
 - 2026-12-12: Fasi anche su pratiche già create: nella sezione Fascicolo (CC) campo 'Nuova fase' + 'Aggiungi fase' (crea pratica collegata copiando i dati; la pratica diventa principale se il fascicolo non ne ha una). Elenco del fascicolo mostra 'Fase: nome'.
+- 2026-12-12: CC: clic sul badge Stato in tabella apre 'Cambia stato' (titolo con proprietario e nome fase). Ogni fase ha stato indipendente dalla principale.
