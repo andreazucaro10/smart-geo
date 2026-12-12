@@ -63,6 +63,26 @@ export const ePrincipale = (codice: string | null | undefined, tabella: TabellaF
 export const impostaPrincipale = (codice: string, tabella: TabellaFascicolo, id: number) => salvaVista({ principali: { ...cfg().viste.principali, [codice]: chiavePratica(tabella, id) } });
 
 export type Ruolo = 'capo' | 'sotto' | null;
+
+// Fasi create insieme alla pratica principale: pagamenti solo sulla principale
+export const eFase = (tabella: TabellaFascicolo, id: number) => (cfg().viste.fasi || []).includes(chiavePratica(tabella, id));
+export const creaFasi = async (principale: { id: number } & Record<string, unknown>, nomi: string[]) => {
+  const codice = `F${Date.now().toString(36).toUpperCase()}`;
+  const { error } = await supabase.from('comune_catasto').update({ fascicolo: codice }).eq('id', principale.id);
+  if (error) throw error;
+  const { id: _id, created_at: _c, updated_at: _u, ...base } = principale;
+  const righe = nomi.map((nome) => ({
+    ...base, fascicolo: codice, note: nome, comune: false, catasto: false, fine_lavori: false,
+    onorario: null, spese_anticipate: null, acconto_importo: null, acconto: false, saldo: false, omaggio: false, rate: null, piano_rate: null,
+  }));
+  const { data, error: e2 } = await supabase.from('comune_catasto').insert(righe).select('id');
+  if (e2) throw e2;
+  const v = cfg().viste;
+  await salvaVista({
+    principali: { ...v.principali, [codice]: chiavePratica('comune_catasto', principale.id) },
+    fasi: [...(v.fasi || []), ...(data || []).map((r) => chiavePratica('comune_catasto', r.id))],
+  });
+};
 // Pratiche dello stesso fascicolo vicine: prima la principale, le altre solo se il fascicolo è aperto
 export const righeFascicoli = <T extends { id: number; fascicolo?: string | null }>(righe: T[], tabella: TabellaFascicolo, aperti: Set<string>) => {
   const visti = new Set<string>();
@@ -74,7 +94,7 @@ export const righeFascicoli = <T extends { id: number; fascicolo?: string | null
     const gruppo = righe.filter((x) => x.fascicolo === codice);
     if (gruppo.length < 2) return [{ riga: r, ruolo: null, altre: 0 }];
     const capo = gruppo.find((x) => ePrincipale(codice, tabella, x.id)) || gruppo[0];
-    const resto = gruppo.filter((x) => x !== capo);
+    const resto = gruppo.filter((x) => x !== capo).sort((a, b) => a.id - b.id);
     return [{ riga: capo, ruolo: 'capo', altre: resto.length }, ...(aperti.has(codice) ? resto.map((x) => ({ riga: x, ruolo: 'sotto' as Ruolo, altre: 0 })) : [])];
   });
 };

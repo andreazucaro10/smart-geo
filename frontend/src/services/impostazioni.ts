@@ -11,7 +11,7 @@ export interface Impostazioni {
   menu: Record<string, string>;
   pronti: Record<string, string>;
   tema: Tema;
-  viste: { principali: Record<string, string>; colonneNascosteCC: string[] };
+  viste: { principali: Record<string, string>; colonneNascosteCC: string[]; fasi: string[] };
 }
 
 export const PREDEFINITE: Impostazioni = {
@@ -51,7 +51,7 @@ export const PREDEFINITE: Impostazioni = {
   },
   pronti: {},
   tema: { chiaro: {}, scuro: {} },
-  viste: { principali: {}, colonneNascosteCC: ['tipo_incarico', 'tipo_pratica'] },
+  viste: { principali: {}, colonneNascosteCC: ['tipo_incarico', 'tipo_pratica'], fasi: [] },
 };
 
 export const salvaVista = (modifica: Partial<Impostazioni['viste']>) => salvaImpostazioni({ ...cfg(), viste: { ...cfg().viste, ...modifica } });

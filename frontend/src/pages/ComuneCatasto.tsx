@@ -6,7 +6,8 @@ import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDash
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Clock, Copy, ArrowRightCircle, User, Search, MapPin, FileText, ListChecks, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
 import { EtichettaFascicolo, FascicoloModale, FascicoloPannello } from '../components/FascicoloPratica';
-import { ePrincipale, fascicoliAttivi, impostaPrincipale, membriFascicoli, righeFascicoli, type Membro } from '../utils/fascicoli';
+import { creaFasi, eFase, ePrincipale, fascicoliAttivi, impostaPrincipale, membriFascicoli, righeFascicoli, type Membro } from '../utils/fascicoli';
+import { FasiNuovaPratica } from '../components/FasiNuovaPratica';
 import { FolderOpen, CornerDownRight, Star } from 'lucide-react';
 import { SceltaColonne } from '../components/SceltaColonne';
 import { CompensoPratica } from '../components/CompensoPratica';
@@ -1118,9 +1119,11 @@ export const ComuneCatastoPage: React.FC = () => {
         }
         toast.success(messaggioSuccesso);
       } else {
-        const { error } = await supabase
+        const { data: creata, error } = await supabase
           .from('comune_catasto')
-          .insert([dataToSave]);
+          .insert([dataToSave])
+          .select('*')
+          .single();
 
         if (error) {
           console.error('Errore inserimento:', error);
@@ -1138,6 +1141,17 @@ export const ComuneCatastoPage: React.FC = () => {
           }
         }
         toast.success(messaggioSuccesso);
+
+        const nomiFasi = fasiNuove.map((f) => f.trim()).filter(Boolean);
+        if (nomiFasi.length && creata) {
+          try {
+            await creaFasi(creata, nomiFasi);
+            toast.success(`Fascicolo creato con ${nomiFasi.length} ${nomiFasi.length === 1 ? 'fase' : 'fasi'}`);
+          } catch (e) {
+            console.error('Errore creazione fasi:', e);
+            toast.error('Pratica creata, ma non è stato possibile creare le fasi');
+          }
+        }
 
         if (tipoIncaricoSelezionato?.ape) {
           try {
@@ -1201,6 +1215,7 @@ export const ComuneCatastoPage: React.FC = () => {
   const [fascicoli, setFascicoli] = useState<Record<string, Membro[]>>({});
   const [fascicoloAperto, setFascicoloAperto] = useState<{ id: number; titolo: string } | null>(null);
   const [fascicoliEspansi, setFascicoliEspansi] = useState<Set<string>>(new Set());
+  const [fasiNuove, setFasiNuove] = useState<string[]>([]);
   const espandiFascicolo = (codice: string) => setFascicoliEspansi((s) => { const n = new Set(s); if (n.has(codice)) n.delete(codice); else n.add(codice); return n; });
   const colonneNascoste = useImpostazioni().viste.colonneNascosteCC;
   const cambiaColonne = (nascoste: string[]) => { salvaVista({ colonneNascosteCC: nascoste }).catch(() => toast.error('Salvataggio colonne non riuscito')); };
@@ -1213,6 +1228,7 @@ export const ComuneCatastoPage: React.FC = () => {
     return () => window.removeEventListener('fascicoli-aggiornati', aggiorna);
   }, []);
   const openModal = (pratica?: ComuneCatasto) => {
+    setFasiNuove([]);
     setCompenso(pratica ? compensoInForm(pratica) : COMPENSO_VUOTO);
     if (pratica) {
       setEditingPratica(pratica);
@@ -1913,7 +1929,7 @@ export const ComuneCatastoPage: React.FC = () => {
                         </button>
                       </td>
                       <td className="table-cell text-center">
-                        {eSaltata(pratica.stato) ? renderToggleButton(false, false) : (
+                        {eFase('comune_catasto', pratica.id) ? <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-400" title="Fase del fascicolo: i pagamenti sono sulla pratica principale" data-testid={`pagamento-fase-${pratica.id}`}>Sulla principale</span> : eSaltata(pratica.stato) ? renderToggleButton(false, false) : (
                         <PagamentoToggle
                           stato={statoPagamento(pratica.acconto, pratica.saldo)}
                           omaggio={pratica.omaggio}
@@ -2352,6 +2368,12 @@ export const ComuneCatastoPage: React.FC = () => {
                   {editingPratica && fascicoliAttivi() && (
                     <SezioneForm titolo="Fascicolo" icona={FolderOpen} testId="pratica-sezione-fascicolo">
                       <FascicoloPannello tabella="comune_catasto" id={editingPratica.id} onCambio={() => window.dispatchEvent(new Event('fascicoli-aggiornati'))} />
+                    </SezioneForm>
+                  )}
+
+                  {!editingPratica && fascicoliAttivi() && (
+                    <SezioneForm titolo="Fasi del fascicolo" icona={FolderOpen} testId="pratica-sezione-fasi">
+                      <FasiNuovaPratica fasi={fasiNuove} onChange={setFasiNuove} />
                     </SezioneForm>
                   )}
 
