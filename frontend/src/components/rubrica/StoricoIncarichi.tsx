@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Check, X } from 'lucide-react';
 import { supabase } from '../../services/supabase';
 import { useTonoColore } from '../../utils/coloriTema';
+import { chiaveNome, somiglianza, filtroNome } from '../../utils/rubricaSync';
 
 type Tipo = 'comune_catasto' | 'ape' | 'varie';
 interface Incarico { id: number; tipo: Tipo; data: string; immobile: string; descrizione: string; stato: string; colore: string; chiave: string; pagamento: 0 | 1 | 2 | 'omaggio' | 'nessuno'; simile?: string }
@@ -18,16 +19,7 @@ const SELECT: Record<Tipo, string> = {
   varie: 'id, created_at, committente, proprieta, proprieta2, indirizzo, citta, acconto, saldo, omaggio, tipo_incarico, registrazione_info:stati_varie(id, descrizione, colore)',
 };
 
-const chiaveNome = (s?: string) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[\s,.;-]+/).filter(Boolean).sort().join(' ');
-// 2 = stesso nome, 1 = un nome contiene tutte le parole dell'altro (es. «Sorbo» e «Sorbo Domenico»)
-const somiglianza = (a: string, b?: string) => {
-  const kb = chiaveNome(b);
-  if (!kb) return 0;
-  if (kb === a) return 2;
-  const pa = a.split(' '), pb = kb.split(' ');
-  const [corto, lungo] = pa.length <= pb.length ? [pa, pb] : [pb, pa];
-  return corto.every((p) => lungo.includes(p)) ? 1 : 0;
-};
+
 const STATO_CHIUSO = /saltat|annullat/i;
 
 const mappa = (tipo: Tipo, r: any): Incarico => {
@@ -42,9 +34,8 @@ const mappa = (tipo: Tipo, r: any): Incarico => {
 
 const carica = async (nome: string): Promise<Incarico[]> => {
   const chiave = chiaveNome(nome);
-  const parole = chiave.split(' ').filter((p) => p.length > 1);
-  if (!parole.length) return [];
-  const filtro = parole.flatMap((p) => ['committente', 'proprieta', 'proprieta2'].map((c) => `${c}.ilike.%${p.replace(/[%_,()]/g, '')}%`)).join(',');
+  const filtro = filtroNome(chiave, ['committente', 'proprieta', 'proprieta2']);
+  if (!filtro) return [];
   const risultati = await Promise.all((Object.keys(SELECT) as Tipo[]).map(async (t) => {
     const { data } = await supabase.from(t).select(SELECT[t]).or(filtro).limit(1000);
     return (data || []).map((r: any) => ({ r, m: Math.max(...[r.committente, r.proprieta, r.proprieta2].map((v) => somiglianza(chiave, v))) }))

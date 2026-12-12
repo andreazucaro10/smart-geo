@@ -171,23 +171,54 @@ export const syncRubricaFromPratica = async (
 };
 
 
-// Modifica in rubrica: riporta nome, telefono ed email nelle pratiche con quel proprietario (1 o 2)
+export const chiaveNome = (s?: string | null) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[\s,.;-]+/).filter(Boolean).sort().join(' ');
+// 2 = stesso nome (maiuscole, accenti, ordine non contano), 1 = un nome contiene tutte le parole dell'altro
+export const somiglianza = (chiave: string, b?: string | null) => {
+  const kb = chiaveNome(b);
+  if (!kb || !chiave) return 0;
+  if (kb === chiave) return 2;
+  const pa = chiave.split(' '), pb = kb.split(' ');
+  const [corto, lungo] = pa.length <= pb.length ? [pa, pb] : [pb, pa];
+  return corto.every((p) => lungo.includes(p)) ? 1 : 0;
+};
+export const filtroNome = (chiave: string, campi: string[]) =>
+  chiave.split(' ').filter((p) => p.length > 1).flatMap((p) => campi.map((c) => `${c}.ilike.%${p.replace(/[%,()]/g, '')}%`)).join(',');
+
+const TABELLE = ['comune_catasto', 'ape', 'varie'];
+const CAMPI: [string, string | null, string | null][] = [['proprieta', 'telefono', 'mail'], ['proprieta2', 'telefono2', 'mail2'], ['committente', null, null]];
+
+const candidati = async (vecchioNome: string) => {
+  const chiave = chiaveNome(vecchioNome);
+  const filtro = filtroNome(chiave, CAMPI.map((c) => c[0]));
+  if (!filtro) return [];
+  const righe = await Promise.all(TABELLE.map(async (tabella) => {
+    const { data, error } = await supabase.from(tabella).select('id, committente, proprieta, proprieta2').or(filtro).limit(2000);
+    if (error) throw error;
+    return (data || []).map((r: any) => ({ tabella, r }));
+  }));
+  return righe.flat().flatMap(({ tabella, r }) => CAMPI.map(([campo, tel, mail]) => ({ tabella, id: r.id, campo, tel, mail, valore: r[campo] as string, m: somiglianza(chiave, r[campo]) })))
+    .filter((x) => x.m > 0 && !(x.campo === 'committente' && x.m < 2));
+};
+
+// Nomi simili ma non identici (es. «Sorbo» e «Sorbo Domenico») presenti nelle pratiche
+export const nomiSimiliNellePratiche = async (vecchioNome: string) =>
+  [...new Set((await candidati(vecchioNome)).filter((x) => x.m === 1).map((x) => x.valore.trim()))];
+
+// Modifica in rubrica: il nome in rubrica comanda, e viene riportato con telefono ed email nelle pratiche
 export const propagaContattoAPratiche = async (
   vecchioNome: string,
-  nuovo: { nominativo: string; telefono: string | null; email: string | null }
+  nuovo: { nominativo: string; telefono: string | null; email: string | null },
+  includiSimili = false
 ): Promise<number> => {
-  const nome = vecchioNome.trim().replace(/[%_]/g, (c) => `\\${c}`);
-  if (!nome) return 0;
-  let aggiornate = 0;
-  for (const tabella of ['comune_catasto', 'ape', 'varie']) {
-    for (const [campoNome, campoTel, campoMail] of [['proprieta', 'telefono', 'mail'], ['proprieta2', 'telefono2', 'mail2']]) {
-      const dati: Record<string, string> = { [campoNome]: nuovo.nominativo };
-      if (nuovo.telefono) dati[campoTel] = nuovo.telefono;
-      if (nuovo.email) dati[campoMail] = nuovo.email;
-      const { data, error } = await supabase.from(tabella).update(dati).ilike(campoNome, nome).select('id');
-      if (error) throw error;
-      aggiornate += data?.length || 0;
-    }
+  const lista = (await candidati(vecchioNome)).filter((x) => x.m === 2 || includiSimili);
+  const pratiche = new Set<string>();
+  for (const x of lista) {
+    const dati: Record<string, string> = { [x.campo]: nuovo.nominativo };
+    if (x.tel && nuovo.telefono) dati[x.tel] = nuovo.telefono;
+    if (x.mail && nuovo.email) dati[x.mail] = nuovo.email;
+    const { error } = await supabase.from(x.tabella).update(dati).eq('id', x.id);
+    if (error) throw error;
+    pratiche.add(`${x.tabella}-${x.id}`);
   }
-  return aggiornate;
+  return pratiche.size;
 };

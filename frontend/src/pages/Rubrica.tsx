@@ -3,7 +3,7 @@ import { StoricoIncarichi } from '../components/rubrica/StoricoIncarichi';
 import { Plus, Search, X, Phone, Mail, Edit, Trash2, User, RefreshCw } from 'lucide-react';
 import { supabase } from '../services/supabase';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
-import { sincronizzaRubricaDaPratiche, propagaContattoAPratiche } from '../utils/rubricaSync';
+import { sincronizzaRubricaDaPratiche, propagaContattoAPratiche, nomiSimiliNellePratiche } from '../utils/rubricaSync';
 import type { Rubrica as RubricaType } from '../types';
 import toast from 'react-hot-toast';
 
@@ -197,7 +197,9 @@ export const Rubrica: React.FC = () => {
         const cambiato = editingContatto.nominativo !== contattoData.nominativo || (editingContatto.telefono || null) !== contattoData.telefono || (editingContatto.email || null) !== contattoData.email;
         if (cambiato) {
           try {
-            const n = await propagaContattoAPratiche(editingContatto.nominativo, contattoData);
+            const simili = editingContatto.nominativo !== contattoData.nominativo ? await nomiSimiliNellePratiche(editingContatto.nominativo) : [];
+            const includi = simili.length > 0 && confirm(`Ci sono pratiche intestate a nomi simili:\n\n${simili.join('\n')}\n\nRinominare anche queste in «${contattoData.nominativo}»?\n(OK = sì, Annulla = solo le pratiche con lo stesso nome)`);
+            const n = await propagaContattoAPratiche(editingContatto.nominativo, contattoData, includi);
             toast.success(n ? `Contatto modificato e aggiornato in ${n} ${n === 1 ? 'pratica' : 'pratiche'}` : 'Contatto modificato con successo');
           } catch (err) {
             console.error('Errore aggiornamento pratiche:', err);
