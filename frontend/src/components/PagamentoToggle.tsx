@@ -40,8 +40,8 @@ export const PagamentoToggle = ({ stato, omaggio, onClick, testId, importi, pros
       data-testid={testId}
       data-stato={stato}
     >
-      <span className="h-1.5 w-full overflow-hidden rounded-full bg-ink-200 dark:bg-gray-600">
-        <span className="block h-full rounded-full bg-topo-500 transition-[width] duration-300" style={{ width: `${Math.round(quota * 100)}%` }} />
+      <span className={`h-2.5 w-full overflow-hidden rounded-full border bg-white dark:bg-gray-800 ${quota > 0 ? 'border-topo-500' : 'border-ink-300 dark:border-gray-500'}`}>
+        <span className="block h-full bg-topo-100 transition-[width] duration-300" style={{ width: `${Math.round(quota * 100)}%` }} />
       </span>
       <span className={`whitespace-nowrap text-[11px] font-medium tabular-nums ${saldata ? 'text-topo-600' : stato === 0 && !pagato ? 'text-ink-500' : 'text-ink-700 dark:text-gray-200'}`} data-testid={`${testId}-testo`}>
         {testo}
