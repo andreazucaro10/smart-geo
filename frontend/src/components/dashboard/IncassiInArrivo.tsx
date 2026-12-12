@@ -9,7 +9,7 @@ import { Riquadro, euro } from './Widgets';
 interface Voce { id: number; rotta: string; sezione: string; cliente: string; immobile: string; lordo: number; netto: number }
 const TAB = [
   { t: 'comune_catasto', rotta: '/comune-catasto', sezione: 'Comunali e catastali', stato: 'stato_info:stati_generali(descrizione)', pag: 'acconto, saldo, rate' },
-  { t: 'ape', rotta: '/ape', sezione: 'APE', stato: 'registrazione_info:stati_ape(descrizione)', pag: 'pagamento' },
+  { t: 'ape', rotta: '/ape', sezione: 'Attestati di prestazione energetica', stato: 'registrazione_info:stati_ape(descrizione)', pag: 'pagamento' },
   { t: 'varie', rotta: '/varie', sezione: 'Varie', stato: 'registrazione_info:stati_varie(descrizione)', pag: 'acconto, saldo, rate' },
 ];
 
@@ -46,8 +46,8 @@ export const IncassiInArrivo: React.FC = () => {
         {TAB.map((x) => (
           <div key={x.t} className="rounded-lg border border-ink-200 px-3 py-3 dark:border-gray-700" data-testid={`incassi-${x.t}`}>
             <div className="text-xs text-ink-500">{x.sezione}</div>
-            <div className="text-lg font-bold tabular-nums text-ink-900 dark:text-white">{euro(somma('lordo', x.sezione))}</div>
-            <div className="text-xs tabular-nums text-ink-500">netto {euro(somma('netto', x.sezione))}</div>
+            <div className="text-lg font-bold tabular-nums text-ink-900 dark:text-white">{euro(somma('lordo', x.sezione), 2)}</div>
+            <div className="text-xs tabular-nums text-ink-500">netto {euro(somma('netto', x.sezione), 2)}</div>
           </div>
         ))}
       </div>
@@ -56,7 +56,7 @@ export const IncassiInArrivo: React.FC = () => {
           {voci.slice(0, 8).map((v) => (
             <li key={`${v.rotta}-${v.id}`}>
               <button onClick={() => navigate(`${v.rotta}?apri=${v.id}`)} className="flex w-full items-center gap-3 px-5 py-2.5 text-left hover:bg-ink-50 dark:hover:bg-gray-700/50" data-testid={`incasso-${v.rotta.slice(1)}-${v.id}`}>
-                <span className="w-36 shrink-0 text-xs text-ink-500">{v.sezione}</span>
+                <span className="w-44 shrink-0 text-xs text-ink-500">{v.sezione}</span>
                 <span className="min-w-0 flex-1 truncate text-sm"><span className="font-medium text-ink-900 dark:text-white">{v.cliente}</span> <span className="text-ink-500">{v.immobile}</span></span>
                 <span className="shrink-0 text-right text-sm tabular-nums font-semibold text-ink-900 dark:text-white">{euro(v.lordo, 2)}<span className="block text-xs font-normal text-ink-500">netto {euro(v.netto, 2)}</span></span>
               </button>

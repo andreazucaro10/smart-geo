@@ -1123,7 +1123,7 @@ export const ApePage: React.FC = () => {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-display font-bold text-ink-700">Gestione APE</h1>
+            <h1 className="text-2xl font-display font-bold text-ink-700">Gestione attestati di prestazione energetica</h1>
             <p className="text-ink-500">Gestione pratiche APE</p>
             {realtimeConnected && (
               <div className="flex items-center gap-2 mt-1">
