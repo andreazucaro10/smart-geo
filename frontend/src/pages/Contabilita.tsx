@@ -405,12 +405,15 @@ setTutteFatture(sortedData);
  }
  };
 
- const scegliPratica = (p: PraticaCollegabile | null) => {
+ const scegliPratica = async (p: PraticaCollegabile | null) => {
  setCollegata(p ? { tabella: p.tabella, id: p.id } : null);
  if (!p || !p.onorario || editingId) return;
- const quota = p.totale ? Math.max(0, p.totale - p.pagato) / p.totale : 1;
- const onorario = (Math.round(p.onorario * quota * 100) / 100).toString();
- const spese = p.spese ? (Math.round(p.spese * quota * 100) / 100).toString() : '';
+ // Propone quanto manca da fatturare: onorario e spese della pratica meno quelli già fatturati
+ const { data: gia } = await supabase.from('fatture').select('onorario, spese').eq('pratica_tabella', p.tabella).eq('pratica_id', p.id);
+ const resto = (tot: number | null, k: 'onorario' | 'spese') => Math.max(0, Math.round(((tot || 0) - (gia || []).reduce((t, f) => t + (Number(f[k]) || 0), 0)) * 100) / 100);
+ const onorario = resto(p.onorario, 'onorario').toString();
+ const speseNum = resto(p.spese, 'spese');
+ const spese = speseNum ? speseNum.toString() : '';
  setFormData((prev) => ({ ...prev, onorario, spese, ...calculateValues(onorario, spese) }));
  };
 
