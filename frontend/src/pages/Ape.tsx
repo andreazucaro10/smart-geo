@@ -528,10 +528,11 @@ export const ApePage: React.FC = () => {
     presetFilters?: typeof presetFilters;
     page?: number;
     perPage?: number;
+    silenzioso?: boolean;
   }) => {
     const mia = ++ultimaRichiesta.current;
     try {
-      setLoading(true);
+      if (!customFilters?.silenzioso) setLoading(true);
       
       if (!user?.id) {
         console.warn('Utente non autenticato, impossibile caricare i dati');
@@ -843,7 +844,7 @@ export const ApePage: React.FC = () => {
     setColumnFilters(prev => {
       const next = { ...prev, [key]: value };
       clearTimeout(timerFiltro.current);
-      timerFiltro.current = setTimeout(() => fetchRef.current?.({ columnFilters: next, page: 1 }), 300);
+      timerFiltro.current = setTimeout(() => fetchRef.current?.({ columnFilters: next, page: 1, silenzioso: true }), 300);
       return next;
     });
     setCurrentPage(1);
