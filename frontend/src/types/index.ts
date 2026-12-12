@@ -171,6 +171,7 @@ export interface Rubrica {
   email?: string;
   riferimento?: string;
   disattivato: boolean;
+  referenti?: { nome: string; ruolo: string; telefono: string }[] | null;
   created_at: string;
   updated_at: string;
 }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { StoricoIncarichi } from '../components/rubrica/StoricoIncarichi';
+import { ReferentiEditor, ReferentiElenco, type Referente } from '../components/rubrica/Referenti';
 import { Plus, Search, X, Phone, Mail, Edit, Trash2, User, RefreshCw } from 'lucide-react';
 import { supabase } from '../services/supabase';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
@@ -22,6 +23,7 @@ export const Rubrica: React.FC = () => {
     disattivato: false
   });
   const [submitting, setSubmitting] = useState(false);
+  const [referenti, setReferenti] = useState<Referente[]>([]);
   const [sincronizzando, setSincronizzando] = useState(false);
 
   const handleSincronizza = async () => {
@@ -127,6 +129,7 @@ export const Rubrica: React.FC = () => {
       riferimento: contatto.riferimento || '',
       disattivato: contatto.disattivato
     });
+    setReferenti(contatto.referenti || []);
     setShowModal(true);
   };
 
@@ -160,6 +163,7 @@ export const Rubrica: React.FC = () => {
       riferimento: '',
       disattivato: false
     });
+    setReferenti([]);
     setEditingContatto(null);
   };
 
@@ -180,6 +184,8 @@ export const Rubrica: React.FC = () => {
         riferimento: formData.riferimento.trim() || null,
         disattivato: formData.disattivato
       };
+      const referentiPuliti = referenti.map((r) => ({ nome: r.nome.trim(), ruolo: r.ruolo.trim(), telefono: r.telefono.trim() })).filter((r) => r.nome || r.telefono);
+      if (referentiPuliti.length || (editingContatto && 'referenti' in editingContatto)) Object.assign(contattoData, { referenti: referentiPuliti });
 
       if (editingContatto) {
         // Modifica contatto esistente
@@ -425,6 +431,7 @@ export const Rubrica: React.FC = () => {
                           </a>
                         )}
                       </div>
+                      <ReferentiElenco referenti={contatto.referenti} formatta={formatPhone} />
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-900 dark:text-gray-100">
                       <div className="flex items-center gap-2">
@@ -568,6 +575,9 @@ export const Rubrica: React.FC = () => {
                   className="input w-full"
                 />
               </div>
+
+              {/* Referenti */}
+              {contatti.some((c) => 'referenti' in c) && <ReferentiEditor value={referenti} onChange={setReferenti} />}
 
               {/* Stato */}
               <div>
