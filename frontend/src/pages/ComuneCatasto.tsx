@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTonoColore } from '../utils/coloriTema';
 import { useSearchParams } from 'react-router-dom';
 import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
@@ -525,8 +525,17 @@ export const ComuneCatastoPage: React.FC = () => {
     };
   }, [user?.id, stati, tipiIncarico, tipiPratica]);
 
+  const fetchRef = useRef<typeof fetchData>();
+  fetchRef.current = fetchData;
+  const timerFiltro = useRef<ReturnType<typeof setTimeout>>();
+  // Filtra mentre si scrive, senza premere Invio
   const handleColumnFilterChange = useCallback((key: keyof typeof columnFilters, value: string | 'all' | 'yes' | 'no') => {
-    setColumnFilters(prev => ({ ...prev, [key]: value }));
+    setColumnFilters(prev => {
+      const next = { ...prev, [key]: value };
+      clearTimeout(timerFiltro.current);
+      timerFiltro.current = setTimeout(() => fetchRef.current?.({ columnFilters: next, page: 1 }), 300);
+      return next;
+    });
     setCurrentPage(1);
   }, []);
 

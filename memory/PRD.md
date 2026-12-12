@@ -319,3 +319,4 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-12-12: Fix storico: match anche parziale (tutte le parole del nome più corto contenute nell'altro, es. 'SORBO' ↔ 'Sorbo Domenico'), con nota 'intestata a «...»'.
 - 2026-12-12: Rubrica comanda: rinomina contatto -> propagaContattoAPratiche aggiorna proprieta/proprieta2 (+tel/mail) e committente con match normalizzato; nomi simili (parziali) chiesti con conferma.
 - 2026-12-12: Eliminazione contatto rubrica non tocca le pratiche (verificato); messaggio di conferma lo spiega.
+- 2026-12-12: Filtri di colonna di Comunali/APE/Varie applicati mentre si scrive (debounce 300ms); Rubrica, Spese, Preventivi erano già live.

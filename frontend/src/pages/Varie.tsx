@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTonoColore } from '../utils/coloriTema';
 import { Plus, ChevronDown, Edit, Trash2, X, Minus, Copy, ArrowRightCircle, User, Search, MapPin, FileText, Wallet, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
@@ -465,8 +465,17 @@ const [columnFilters, setColumnFilters] = useState<{
     };
   }, [user?.id, stati]);
 
+  const fetchRef = useRef<typeof fetchData>();
+  fetchRef.current = fetchData;
+  const timerFiltro = useRef<ReturnType<typeof setTimeout>>();
+  // Filtra mentre si scrive, senza premere Invio
   const handleColumnFilterChange = useCallback((key: keyof typeof columnFilters, value: string) => {
-    setColumnFilters(prev => ({ ...prev, [key]: value }));
+    setColumnFilters(prev => {
+      const next = { ...prev, [key]: value };
+      clearTimeout(timerFiltro.current);
+      timerFiltro.current = setTimeout(() => fetchRef.current?.({ columnFilters: next, page: 1 }), 300);
+      return next;
+    });
     setCurrentPage(1);
   }, []);
 
