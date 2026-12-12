@@ -5,7 +5,8 @@ import { caricaDashboard, type DashboardData, type Conteggi } from '../utils/das
 import { Kpi, Riquadro, GraficoMesi, euro } from '../components/dashboard/Widgets';
 import { AccessoRapido, RiepilogoPreventivi, ScadenzeProssime, PraticheFerme } from '../components/dashboard/AltriWidget';
 import { BarChart3 } from 'lucide-react';
-import { IncassiInArrivo } from '../components/dashboard/IncassiInArrivo';
+import { IncassiInArrivo, caricaIncassi, type VoceIncasso } from '../components/dashboard/IncassiInArrivo';
+import { PrevisioneAnno } from '../components/dashboard/PrevisioneAnno';
 
 const SezioneTitolo: React.FC<{ testo: string }> = ({ testo }) => (
   <h2 className="flex items-center gap-3 pt-2 text-xs font-bold uppercase tracking-[0.14em] text-ink-500 dark:text-gray-400" data-testid={`dashboard-sezione-${testo.toLowerCase().replace(/[^a-z]+/g, '-')}`}>
@@ -26,7 +27,12 @@ const INCASSARE = { comune: 'incassare=1', varie: 'incassare=1', ape: 'incassare
 export const Dashboard: React.FC = () => {
   const { user } = useAuthStore();
   const [dati, setDati] = useState<DashboardData | null>(null);
+  const [incassi, setIncassi] = useState<VoceIncasso[] | null>(null);
   const anno = new Date().getFullYear();
+
+  useEffect(() => {
+    caricaIncassi().then(setIncassi);
+  }, []);
 
   useEffect(() => {
     if (user?.id) {
@@ -66,7 +72,9 @@ export const Dashboard: React.FC = () => {
             />
           </div>
 
-          <IncassiInArrivo />
+          <PrevisioneAnno anno={anno} fatturato={dati.fatturatoAnno} onorario={dati.onorarioAnno} netto={dati.nettoAnno} incassi={incassi} />
+
+          <IncassiInArrivo voci={incassi} />
 
           <SezioneTitolo testo="Crea velocemente" />
           <AccessoRapido />

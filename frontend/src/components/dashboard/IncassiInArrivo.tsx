@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Wallet } from 'lucide-react';
 import { supabase } from '../../services/supabase';
@@ -6,33 +6,30 @@ import { residuoCompenso } from '../../utils/compensoPratica';
 import { controllaColonnaPiano } from '../../utils/collegamentoPratica';
 import { Riquadro, euro } from './Widgets';
 
-interface Voce { id: number; rotta: string; sezione: string; cliente: string; immobile: string; lordo: number; netto: number }
+export interface VoceIncasso { id: number; rotta: string; sezione: string; cliente: string; immobile: string; lordo: number; netto: number; onorario: number }
+type Voce = VoceIncasso;
 const TAB = [
   { t: 'comune_catasto', rotta: '/comune-catasto', sezione: 'Comunali e catastali', stato: 'stato_info:stati_generali(descrizione)', pag: 'acconto, saldo, rate' },
   { t: 'ape', rotta: '/ape', sezione: 'Attestati di prestazione energetica', stato: 'registrazione_info:stati_ape(descrizione)', pag: 'pagamento' },
   { t: 'varie', rotta: '/varie', sezione: 'Varie', stato: 'registrazione_info:stati_varie(descrizione)', pag: 'acconto, saldo, rate' },
 ];
 
-const carica = async (): Promise<Voce[] | null> => {
+export const caricaIncassi = async (): Promise<Voce[] | null> => {
   let mancano = false;
   const parti = await Promise.all(TAB.map(async (x) => {
     const { data, error } = await supabase.from(x.t).select(`id, created_at, committente, proprieta, indirizzo, citta, omaggio, onorario, spese_anticipate, acconto_importo, ${x.pag}${x.t !== 'ape' && (await controllaColonnaPiano()) ? ', piano_rate' : ''}, ${x.stato}`).gt('onorario', 0).eq('omaggio', false);
     if (error) mancano = true;
     return (data || []).filter((r: any) => !/saltat|annullat/i.test((r.stato_info || r.registrazione_info)?.descrizione || '')).map((r: any) => {
       const res = residuoCompenso(r);
-      return { id: r.id, rotta: x.rotta, sezione: x.sezione, cliente: r.proprieta || r.committente, immobile: [r.indirizzo, r.citta].filter(Boolean).join(', '), lordo: res.lordo, netto: res.netto };
+      return { id: r.id, rotta: x.rotta, sezione: x.sezione, cliente: r.proprieta || r.committente, immobile: [r.indirizzo, r.citta].filter(Boolean).join(', '), lordo: res.lordo, netto: res.netto, onorario: res.onorario };
     });
   }));
   if (mancano) return null;
   return parti.flat().filter((v) => v.lordo > 0).sort((a, b) => b.lordo - a.lordo);
 };
 
-export const IncassiInArrivo: React.FC = () => {
-  const [voci, setVoci] = useState<Voce[] | null>(null);
+export const IncassiInArrivo: React.FC<{ voci: Voce[] | null }> = ({ voci }) => {
   const navigate = useNavigate();
-  useEffect(() => {
-    carica().then(setVoci);
-  }, []);
   if (!voci) return null;
   const somma = (k: 'lordo' | 'netto', s?: string) => voci.filter((v) => !s || v.sezione === s).reduce((t, v) => t + v[k], 0);
   return (

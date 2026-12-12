@@ -107,10 +107,8 @@ export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false)
     y = spazio(8 + Math.min(dettagli.length, 3) * 4.6, y);
     const titolo = v.descrizione.trim().replace(/\s+/g, ' ').toUpperCase();
     doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(...NERO);
-    const righeTitolo = doc.splitTextToSize(titolo, W - 2 * M - (conParziali ? 60 : dettagli.length ? 25 : 0)) as string[];
+    const righeTitolo = doc.splitTextToSize(titolo, W - 2 * M - (dettagli.length ? 25 : 0)) as string[];
     doc.text(righeTitolo, M, y);
-    if (conParziali) doc.setFont('helvetica', 'bolditalic').setFontSize(10).text(`${importo(Number(v.onorario) || 0)} \u20ac`, W - M, y, { align: 'right' });
-    doc.setFont('helvetica', 'bold').setFontSize(10);
     y += (righeTitolo.length - 1) * 4.6;
     // somma carattere per carattere: getTextWidth applica il kerning che il PDF non usa
     const larghezza = [...righeTitolo[righeTitolo.length - 1]].reduce((s, c) => s + doc.getTextWidth(c), 0);
@@ -124,6 +122,15 @@ export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false)
       doc.text(righe, M + 7, y);
       y += righe.length * 4.3 + 0.6;
     });
+    // Costo della singola prestazione, discreto, sotto il suo elenco di attività
+    if (conParziali) {
+      y = spazio(5, y + 0.6);
+      const cifra = `${importo(Number(v.onorario) || 0)} \u20ac`;
+      const larghezzaCifra = doc.setFont('helvetica', 'bolditalic').setFontSize(8.8).getTextWidth(cifra);
+      doc.setFont('helvetica', 'italic').setTextColor(110, 110, 110).text('Onorario prestazione: ', W - M - larghezzaCifra, y, { align: 'right' });
+      doc.setFont('helvetica', 'bolditalic').setTextColor(...NERO).text(cifra, W - M, y, { align: 'right' });
+      y += 2.5;
+    }
     y += 4;
   });
 

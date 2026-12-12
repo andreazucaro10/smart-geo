@@ -92,9 +92,9 @@ export const rateCoperte = (p: PraticaImporti) => {
 // Quanto resta da incassare (lordo e netto) dato lo stato dei pagamenti
 export const residuoCompenso = (p: PraticaImporti) => {
   const c = calcolaCompenso(p.onorario, p.spese_anticipate, p.created_at ? new Date(p.created_at).getFullYear() : undefined, p.rate, p.piano_rate);
-  if (p.omaggio || p.saldo || p.pagamento || !c.fatturato) return { lordo: 0, netto: 0, totale: c.fatturato };
+  if (p.omaggio || p.saldo || p.pagamento || !c.fatturato) return { lordo: 0, netto: 0, onorario: 0, totale: c.fatturato };
   const lordo = Math.max(0, c.fatturato - (p.acconto || p.acconto === undefined ? num(p.acconto_importo) : 0));
-  return { lordo, netto: c.netto * (lordo / c.fatturato), totale: c.fatturato };
+  return { lordo, netto: c.netto * (lordo / c.fatturato), onorario: c.onorario * (lordo / c.fatturato), totale: c.fatturato };
 };
 
 export const compensoDaForm = (f: CompensoForm, omaggio: boolean, conRate = false) => (!f.onorario && !f.spese_anticipate && !f.acconto_importo ? {} : {
