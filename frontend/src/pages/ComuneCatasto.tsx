@@ -5,10 +5,6 @@ import { useApriDaRicerca } from '../hooks/useApriDaRicerca';
 import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDashboard';
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Clock, Copy, ArrowRightCircle, User, Search, MapPin, FileText, ListChecks, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
-import { EtichettaFascicolo, FascicoloModale, FascicoloPannello } from '../components/FascicoloPratica';
-import { creaFasi, eFase, ePrincipale, fascicoliAttivi, impostaPrincipale, membriFascicoli, righeFascicoli, type Membro } from '../utils/fascicoli';
-import { FasiNuovaPratica } from '../components/FasiNuovaPratica';
-import { FolderOpen, CornerDownRight, Star } from 'lucide-react';
 import { SceltaColonne } from '../components/SceltaColonne';
 import { StatoRapido } from '../components/StatoRapido';
 import { CompensoPratica } from '../components/CompensoPratica';
@@ -725,8 +721,6 @@ export const ComuneCatastoPage: React.FC = () => {
   };
 
   const verificaEAggiornaStatoCompletata = async (pratica: ComuneCatasto): Promise<number | null> => {
-    // Le fasi del fascicolo hanno stati parziali scelti a mano: i flag non li cambiano
-    if (eFase('comune_catasto', pratica.id)) return null;
     const tipoIncarico = pratica.tipo_incarico_info;
     if (!tipoIncarico) return null;
 
@@ -1133,11 +1127,9 @@ export const ComuneCatastoPage: React.FC = () => {
         }
         toast.success(messaggioSuccesso);
       } else {
-        const { data: creata, error } = await supabase
+        const { error } = await supabase
           .from('comune_catasto')
-          .insert([dataToSave])
-          .select('*')
-          .single();
+          .insert([dataToSave]);
 
         if (error) {
           console.error('Errore inserimento:', error);
@@ -1155,17 +1147,6 @@ export const ComuneCatastoPage: React.FC = () => {
           }
         }
         toast.success(messaggioSuccesso);
-
-        const nomiFasi = fasiNuove.map((f) => f.trim()).filter(Boolean);
-        if (nomiFasi.length && creata) {
-          try {
-            await creaFasi(creata, nomiFasi);
-            toast.success(`Fascicolo creato con ${nomiFasi.length} ${nomiFasi.length === 1 ? 'fase' : 'fasi'}`);
-          } catch (e) {
-            console.error('Errore creazione fasi:', e);
-            toast.error('Pratica creata, ma non è stato possibile creare le fasi');
-          }
-        }
 
         if (tipoIncaricoSelezionato?.ape) {
           try {
@@ -1226,23 +1207,9 @@ export const ComuneCatastoPage: React.FC = () => {
   });
 
   const [compenso, setCompenso] = useState(COMPENSO_VUOTO);
-  const [fascicoli, setFascicoli] = useState<Record<string, Membro[]>>({});
-  const [fascicoloAperto, setFascicoloAperto] = useState<{ id: number; titolo: string } | null>(null);
-  const [fascicoliEspansi, setFascicoliEspansi] = useState<Set<string>>(new Set());
-  const [fasiNuove, setFasiNuove] = useState<string[]>([]);
-  const espandiFascicolo = (codice: string) => setFascicoliEspansi((s) => { const n = new Set(s); if (n.has(codice)) n.delete(codice); else n.add(codice); return n; });
   const colonneNascoste = useImpostazioni().viste.colonneNascosteCC;
   const cambiaColonne = (nascoste: string[]) => { salvaVista({ colonneNascosteCC: nascoste }).catch(() => toast.error('Salvataggio colonne non riuscito')); };
-  useEffect(() => {
-    membriFascicoli(pratiche.map((p) => p.fascicolo || '')).then(setFascicoli);
-  }, [pratiche]);
-  useEffect(() => {
-    const aggiorna = () => { fetchRef.current?.({ silenzioso: true }); };
-    window.addEventListener('fascicoli-aggiornati', aggiorna);
-    return () => window.removeEventListener('fascicoli-aggiornati', aggiorna);
-  }, []);
   const openModal = (pratica?: ComuneCatasto) => {
-    setFasiNuove([]);
     setCompenso(pratica ? compensoInForm(pratica) : COMPENSO_VUOTO);
     if (pratica) {
       setEditingPratica(pratica);
@@ -1855,8 +1822,8 @@ export const ComuneCatastoPage: React.FC = () => {
                     </td>
                   </tr>
                 ) : (
-                  righeFascicoli(pratiche, 'comune_catasto', fascicoliEspansi).map(({ riga: pratica, ruolo, altre }) => (
-                    <tr key={pratica.id} className={`table-row cursor-pointer hover:bg-ink-50 ${ruolo === 'sotto' ? 'riga-sottopratica bg-ink-50/70 dark:bg-gray-800/60' : ''}`} onContextMenu={(e) => handleContextMenu(e, pratica)} onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, select, textarea')) openModal(pratica); }} title="Doppio clic per modificare" data-testid={`riga-pratica-${pratica.id}`}>
+                  pratiche.map((pratica) => (
+                    <tr key={pratica.id} className="table-row cursor-pointer hover:bg-ink-50" onContextMenu={(e) => handleContextMenu(e, pratica)} onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, select, textarea')) openModal(pratica); }} title="Doppio clic per modificare" data-testid={`riga-pratica-${pratica.id}`}>
                       <td className="px-4 py-3">
                         <StatoRapido
                           stati={stati}
@@ -1868,8 +1835,7 @@ export const ComuneCatastoPage: React.FC = () => {
                         />
                       </td>
                       <td className="table-cell text-ink-600" title={pratica.committente}>
-                        <div className="flex min-w-0 items-center">{ruolo === 'sotto' && <CornerDownRight className="mr-1.5 h-3.5 w-3.5 shrink-0 text-ink-400" data-testid={`sottopratica-${pratica.id}`} />}<span className="truncate">{pratica.committente}</span>
-                        <EtichettaFascicolo membri={fascicoli[pratica.fascicolo || '']} espandibile={ruolo === 'capo'} aperto={fascicoliEspansi.has(pratica.fascicolo || '')} onClick={() => ruolo === 'capo' ? espandiFascicolo(pratica.fascicolo!) : setFascicoloAperto({ id: pratica.id, titolo: pratica.proprieta || pratica.committente })} testId={`fascicolo-etichetta-${pratica.id}`} />{ruolo === 'capo' && <span className="sr-only">{altre} pratiche nel fascicolo</span>}</div>
+                        <div className="truncate">{pratica.committente}</div>
                       </td>
                       <td className="table-cell text-ink-600">
                         {combineProprieta(pratica.proprieta, pratica.proprieta2)}
@@ -1945,7 +1911,7 @@ export const ComuneCatastoPage: React.FC = () => {
                         </button>
                       </td>
                       <td className="table-cell text-center">
-                        {eFase('comune_catasto', pratica.id) ? <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-400" title="Fase del fascicolo: i pagamenti sono sulla pratica principale" data-testid={`pagamento-fase-${pratica.id}`}>Sulla principale</span> : eSaltata(pratica.stato) ? renderToggleButton(false, false) : (
+                        {eSaltata(pratica.stato) ? renderToggleButton(false, false) : (
                         <PagamentoToggle
                           stato={statoPagamento(pratica.acconto, pratica.saldo)}
                           omaggio={pratica.omaggio}
@@ -2381,18 +2347,6 @@ export const ComuneCatastoPage: React.FC = () => {
                     {!formData.omaggio && !formSaltata && <CompensoPratica value={compenso} onChange={setCompenso} acconto={formData.acconto} saldato={formData.saldo} conRate anno={editingPratica ? new Date(editingPratica.created_at).getFullYear() : undefined} />}
                   </SezioneForm>
 
-                  {editingPratica && fascicoliAttivi() && (
-                    <SezioneForm titolo="Fascicolo" icona={FolderOpen} testId="pratica-sezione-fascicolo">
-                      <FascicoloPannello tabella="comune_catasto" id={editingPratica.id} onCambio={() => window.dispatchEvent(new Event('fascicoli-aggiornati'))} />
-                    </SezioneForm>
-                  )}
-
-                  {!editingPratica && fascicoliAttivi() && (
-                    <SezioneForm titolo="Fasi del fascicolo" icona={FolderOpen} testId="pratica-sezione-fasi">
-                      <FasiNuovaPratica fasi={fasiNuove} onChange={setFasiNuove} />
-                    </SezioneForm>
-                  )}
-
                   <SezioneForm titolo="Note" icona={StickyNote} testId="pratica-sezione-note">
                     <textarea
                       name="note"
@@ -2451,7 +2405,6 @@ export const ComuneCatastoPage: React.FC = () => {
       </div>
 
       {/* Menu Contestuale */}
-      {fascicoloAperto && <FascicoloModale tabella="comune_catasto" id={fascicoloAperto.id} titolo={fascicoloAperto.titolo} onClose={() => setFascicoloAperto(null)} />}
       {contextMenu.pratica && (
         <ContextMenu x={contextMenu.x} y={contextMenu.y}>
           <button
@@ -2461,22 +2414,6 @@ export const ComuneCatastoPage: React.FC = () => {
             <User className="w-4 h-4 text-info-500" />
             Contatto
           </button>
-          {fascicoliAttivi() && <button
-            onClick={() => { const p = contextMenu.pratica!; setContextMenu({ x: 0, y: 0, pratica: null }); setFascicoloAperto({ id: p.id, titolo: p.proprieta || p.committente }); }}
-            className="context-menu-item"
-            data-testid="menu-fascicolo"
-          >
-            <FolderOpen className="w-4 h-4 text-ink-500" />
-            Collega a fascicolo
-          </button>}
-          {fascicoliAttivi() && contextMenu.pratica?.fascicolo && (fascicoli[contextMenu.pratica.fascicolo]?.length || 0) > 1 && !ePrincipale(contextMenu.pratica.fascicolo, 'comune_catasto', contextMenu.pratica.id) && <button
-            onClick={() => { const p = contextMenu.pratica!; setContextMenu({ x: 0, y: 0, pratica: null }); impostaPrincipale(p.fascicolo!, 'comune_catasto', p.id).then(() => toast.success('Pratica principale del fascicolo aggiornata'), () => toast.error('Salvataggio non riuscito')); }}
-            className="context-menu-item"
-            data-testid="menu-fascicolo-principale"
-          >
-            <Star className="w-4 h-4 text-ink-500" />
-            Rendi principale del fascicolo
-          </button>}
           <div className="context-menu-separator" />
           <button
             onClick={() => handleContextMenuAction('duplicate', contextMenu.pratica!)}
@@ -2502,7 +2439,7 @@ export const ComuneCatastoPage: React.FC = () => {
           <div className="modal w-full max-w-sm">
             <div className="modal-header">
               <h3 className="text-lg font-display font-semibold text-ink-700">
-                Cambia Stato - {selectedPraticaForContextMenu.proprieta || selectedPraticaForContextMenu.committente}{eFase('comune_catasto', selectedPraticaForContextMenu.id) && selectedPraticaForContextMenu.note ? ` · ${selectedPraticaForContextMenu.note}` : ''}
+                Cambia Stato - {selectedPraticaForContextMenu.proprieta || selectedPraticaForContextMenu.committente}
               </h3>
             </div>
             <div className="modal-body">

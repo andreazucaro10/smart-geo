@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useAuthStore } from '../../store/authStore';
 import { creaSolleciti } from '../../utils/solleciti';
 import { controllaColonnaPiano } from '../../utils/collegamentoPratica';
-import { controllaFascicoli } from '../../utils/fascicoli';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
@@ -45,7 +44,6 @@ export const AppLayout: React.FC = () => {
     if (userId) {
       creaSolleciti(userId);
       controllaColonnaPiano();
-      controllaFascicoli();
     }
   }, [userId, location.pathname]);
 

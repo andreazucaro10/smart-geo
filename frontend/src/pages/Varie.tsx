@@ -2,10 +2,6 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useTonoColore } from '../utils/coloriTema';
 import { Plus, ChevronDown, Edit, Trash2, X, Minus, Copy, ArrowRightCircle, User, Search, MapPin, FileText, Wallet, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
-import { EtichettaFascicolo, FascicoloModale, FascicoloPannello } from '../components/FascicoloPratica';
-import { ePrincipale, fascicoliAttivi, impostaPrincipale, membriFascicoli, righeFascicoli, type Membro } from '../utils/fascicoli';
-import { FolderOpen, CornerDownRight, Star } from 'lucide-react';
-import { useImpostazioni } from '../services/impostazioni';
 import { CompensoPratica } from '../components/CompensoPratica';
 import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento, prossimoPagamento } from '../utils/compensoPratica';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
@@ -868,19 +864,6 @@ const [columnFilters, setColumnFilters] = useState<{
   });
 
   const [compenso, setCompenso] = useState(COMPENSO_VUOTO);
-  const [fascicoli, setFascicoli] = useState<Record<string, Membro[]>>({});
-  const [fascicoloAperto, setFascicoloAperto] = useState<{ id: number; titolo: string } | null>(null);
-  const [fascicoliEspansi, setFascicoliEspansi] = useState<Set<string>>(new Set());
-  const espandiFascicolo = (codice: string) => setFascicoliEspansi((s) => { const n = new Set(s); if (n.has(codice)) n.delete(codice); else n.add(codice); return n; });
-  useImpostazioni();
-  useEffect(() => {
-    membriFascicoli(varie.map((p) => p.fascicolo || '')).then(setFascicoli);
-  }, [varie]);
-  useEffect(() => {
-    const aggiorna = () => { fetchRef.current?.({ silenzioso: true }); };
-    window.addEventListener('fascicoli-aggiornati', aggiorna);
-    return () => window.removeEventListener('fascicoli-aggiornati', aggiorna);
-  }, []);
   const openModal = (varia?: Varie) => {
     setCompenso(varia ? compensoInForm(varia) : COMPENSO_VUOTO);
     if (varia) {
@@ -1264,8 +1247,8 @@ const [columnFilters, setColumnFilters] = useState<{
                   </td>
                 </tr>
               ) : (
-                righeFascicoli(varie, 'varie', fascicoliEspansi).map(({ riga: varia, ruolo }) => (
-                  <tr key={varia.id} className={`table-row cursor-pointer hover:bg-ink-50 ${ruolo === 'sotto' ? 'riga-sottopratica border-l-4 border-l-ink-300 bg-ink-50/70 dark:bg-gray-800/60' : (fascicoli[varia.fascicolo || '']?.length || 0) > 1 ? 'border-l-4 border-l-ink-400' : ''}`} onContextMenu={(e) => handleContextMenu(e, varia)} onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, select, textarea')) openModal(varia); }} title="Doppio clic per modificare" data-testid={`riga-varia-${varia.id}`}>
+                varie.map((varia) => (
+                  <tr key={varia.id} className="table-row cursor-pointer hover:bg-ink-50" onContextMenu={(e) => handleContextMenu(e, varia)} onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, select, textarea')) openModal(varia); }} title="Doppio clic per modificare" data-testid={`riga-varia-${varia.id}`}>
                     <td className="table-cell">
                       <span
                         className={`inline-flex px-2 py-1 text-xs font-semibold rounded ${getStatoStyle(varia.registrazione_info)}`}
@@ -1274,7 +1257,7 @@ const [columnFilters, setColumnFilters] = useState<{
                         {varia.registrazione_info?.descrizione || 'N/A'}
                       </span>
                     </td>
-                    <td className="table-cell text-ink-600">{ruolo === 'sotto' && <CornerDownRight className="mr-1.5 inline h-3.5 w-3.5 text-ink-400" data-testid={`sottopratica-${varia.id}`} />}{varia.committente === '-' ? '' : varia.committente}<EtichettaFascicolo membri={fascicoli[varia.fascicolo || '']} espandibile={ruolo === 'capo'} aperto={fascicoliEspansi.has(varia.fascicolo || '')} onClick={() => ruolo === 'capo' ? espandiFascicolo(varia.fascicolo!) : setFascicoloAperto({ id: varia.id, titolo: varia.proprieta || varia.committente })} testId={`fascicolo-etichetta-${varia.id}`} /></td>
+                    <td className="table-cell text-ink-600">{varia.committente === '-' ? '' : varia.committente}</td>
                     <td className="table-cell text-ink-600">{combineProprieta(varia.proprieta, varia.proprieta2)}</td>
                     <td className="table-cell text-ink-600">{varia.tipo_incarico || ''}</td>
                     <td className="table-cell text-ink-600 max-w-xs truncate">{varia.citta || ''}</td>
@@ -1611,12 +1594,6 @@ const [columnFilters, setColumnFilters] = useState<{
                   {!formData.omaggio && !formSaltata && <CompensoPratica value={compenso} onChange={setCompenso} acconto={formData.acconto} saldato={formData.saldo} conRate anno={editingVaria ? new Date(editingVaria.created_at).getFullYear() : undefined} />}
                 </SezioneForm>
 
-                {editingVaria && fascicoliAttivi() && (
-                  <SezioneForm titolo="Fascicolo" icona={FolderOpen} testId="varie-sezione-fascicolo">
-                    <FascicoloPannello tabella="varie" id={editingVaria.id} onCambio={() => window.dispatchEvent(new Event('fascicoli-aggiornati'))} />
-                  </SezioneForm>
-                )}
-
                 <SezioneForm titolo="Note" icona={StickyNote} testId="varie-sezione-note">
                   <textarea
                     name="note"
@@ -1664,7 +1641,6 @@ const [columnFilters, setColumnFilters] = useState<{
       )}
 
       {/* Menu Contestuale */}
-      {fascicoloAperto && <FascicoloModale tabella="varie" id={fascicoloAperto.id} titolo={fascicoloAperto.titolo} onClose={() => setFascicoloAperto(null)} />}
       {contextMenu.varia && (
         <ContextMenu x={contextMenu.x} y={contextMenu.y}>
           <button
@@ -1674,22 +1650,6 @@ const [columnFilters, setColumnFilters] = useState<{
             <User className="w-4 h-4 text-info-500" />
             Contatto
           </button>
-          {fascicoliAttivi() && <button
-            onClick={() => { const p = contextMenu.varia!; setContextMenu({ x: 0, y: 0, varia: null }); setFascicoloAperto({ id: p.id, titolo: p.proprieta || p.committente }); }}
-            className="context-menu-item"
-            data-testid="menu-fascicolo"
-          >
-            <FolderOpen className="w-4 h-4 text-ink-500" />
-            Collega a fascicolo
-          </button>}
-          {fascicoliAttivi() && contextMenu.varia?.fascicolo && (fascicoli[contextMenu.varia.fascicolo]?.length || 0) > 1 && !ePrincipale(contextMenu.varia.fascicolo, 'varie', contextMenu.varia.id) && <button
-            onClick={() => { const p = contextMenu.varia!; setContextMenu({ x: 0, y: 0, varia: null }); impostaPrincipale(p.fascicolo!, 'varie', p.id).then(() => toast.success('Pratica principale del fascicolo aggiornata'), () => toast.error('Salvataggio non riuscito')); }}
-            className="context-menu-item"
-            data-testid="menu-fascicolo-principale"
-          >
-            <Star className="w-4 h-4 text-ink-500" />
-            Rendi principale del fascicolo
-          </button>}
           <div className="context-menu-separator" />
           <button
             onClick={() => handleContextMenuAction('duplicate', contextMenu.varia!)}
