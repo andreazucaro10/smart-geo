@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, FileText, Paperclip, Plus, X } from 'lucide-react';
 import { supabase } from '../../services/supabase';
 import { useAuthStore } from '../../store/authStore';
 import type { Dossier } from '../../utils/preventivi';
+import { COPERTINE } from '../../utils/copertine';
 
 export const BUCKET_ALLEGATI = 'allegati-preventivi';
 const sposta = <T,>(a: T[], i: number, d: number) => { const n = [...a]; [n[i], n[i + d]] = [n[i + d], n[i]]; return n; };
@@ -31,6 +32,13 @@ export const DossierPreventivo: React.FC<{ dossier: Dossier; onChange: (d: Dossi
 
   return (
     <div className="space-y-5 rounded-xl border border-ink-200 bg-ink-50/50 p-5 dark:border-gray-700 dark:bg-gray-800/40" data-testid="dossier-preventivo">
+      <div>
+        <label className="label">Stile della copertina</label>
+        <select value={dossier.copertina || 1} onChange={(e) => set('copertina', Number(e.target.value))} className="input w-full" data-testid="dossier-copertina">
+          {COPERTINE.map((nome, i) => <option key={nome} value={i + 1}>{i + 1}. {nome}</option>)}
+        </select>
+      </div>
+
       <div>
         <label className="label">Titolo del lavoro in copertina</label>
         <input value={dossier.titolo} onChange={(e) => set('titolo', e.target.value)} placeholder="Es. Regolarizzazione edilizia e catastale dell'unità immobiliare" className="input w-full" data-testid="dossier-titolo" />

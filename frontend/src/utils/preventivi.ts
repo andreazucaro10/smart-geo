@@ -47,7 +47,7 @@ export interface Preventivo {
 // Preventivo completo: copertina, relazione tecnica preliminare, elaborati grafici in PDF, poi il preventivo
 export interface Allegato { nome: string; percorso: string }
 export interface Paragrafo { titolo: string; testo: string }
-export interface Dossier { attivo: boolean; titolo: string; paragrafi: Paragrafo[]; allegati: Allegato[] }
+export interface Dossier { attivo: boolean; copertina?: number; titolo: string; paragrafi: Paragrafo[]; allegati: Allegato[] }
 export const dossierVuoto = (): Dossier => ({ attivo: true, titolo: '', paragrafi: [{ titolo: 'Stato di fatto', testo: '' }, { titolo: 'Difformità riscontrate e soluzioni', testo: '' }, { titolo: 'Iter da seguire', testo: '' }], allegati: [] });
 
 export const STATI_PREVENTIVO: { id: StatoPreventivo; label: string; classe: string }[] = [

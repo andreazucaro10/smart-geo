@@ -5,6 +5,7 @@ import { nomeFilePreventivo, oggettoAutomatico, salutoAutomatico, soggetti } fro
 import { cfg } from '../services/impostazioni';
 import { supabase } from '../services/supabase';
 import { PDFDocument } from 'pdf-lib';
+import { disegnaCopertina } from './copertine';
 import { BUCKET_ALLEGATI } from '../components/preventivi/DossierPreventivo';
 
 const studio = () => {
@@ -47,43 +48,11 @@ const piedeSu = (doc: jsPDF) => {
   });
 };
 
-// Fascia obliqua con la stessa pendenza delle aste del logo, sfumata a strisce
-const PENDENZA = 0.46;
-const fascia = (doc: jsPDF, xBase: number, larghezza: number, da: number[], a: number[]) => {
-  const n = 24;
-  for (let i = 0; i < n; i++) {
-    const t = Math.abs(i / (n - 1) - 0.5) * 2;
-    doc.setFillColor(...(da.map((c, k) => Math.round(c + (a[k] - c) * t)) as [number, number, number]));
-    const x0 = xBase + (larghezza * i) / n;
-    const w = larghezza / n + 0.15;
-    doc.lines([[w, 0], [297 * PENDENZA, -297], [-w, 0]], x0, 297, [1, 1], 'F', true);
-  }
-};
-
-// Copertina a tutto sfondo che richiama il logo
-const copertina = (doc: jsPDF, logo: string, titolo: string) => {
-  doc.setFillColor(26, 28, 32).rect(0, 0, W, 297, 'F');
-  fascia(doc, -150, 42, [120, 122, 128], [196, 198, 202]);
-  fascia(doc, -92, 30, [140, 18, 26], [205, 32, 44]);
-  fascia(doc, -50, 5, [150, 152, 158], [190, 192, 196]);
-  fascia(doc, 95, 6, [120, 18, 24], [180, 28, 38]);
-  fascia(doc, 108, 46, [118, 120, 126], [190, 192, 198]);
-  doc.setFillColor(26, 28, 32).lines([[W, 0], [0, 92], [-W, 46]], 0, 205, [1, 1], 'F', true);
-  doc.setFillColor(190, 26, 38).lines([[W, -46], [0, 1.6], [-W, 46]], 0, 251, [1, 1], 'F', true);
-  doc.setFillColor(255, 255, 255).roundedRect(W / 2 - 44, 46, 88, 94, 3, 3, 'F');
-  doc.setFillColor(190, 26, 38).rect(W / 2 - 44, 138.6, 88, 1.4, 'F');
-  if (logo) doc.addImage(logo, 'PNG', W / 2 - 34, 54, 68, 65, 'logo', 'FAST');
-  doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(200, 202, 206).text('P R E V E N T I V O', M + 4, 262);
-  doc.setFont('helvetica', 'bold').setFontSize(17).setTextColor(255, 255, 255);
-  const righe = doc.splitTextToSize(titolo.toUpperCase(), W - 2 * M - 8) as string[];
-  doc.text(righe, M + 4, 272, { lineHeightFactor: 1.3 });
-};
-
 // Copertina e relazione tecnica preliminare su carta intestata
 const apertura = (p: Preventivo, logo: string, oggetto: string) => {
   const d = p.dossier!;
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-  copertina(doc, logo, pulisci(d.titolo.trim() || oggetto));
+  disegnaCopertina(doc, (d.copertina || 1) - 1, logo, pulisci(d.titolo.trim() || oggetto));
 
   if (!d.paragrafi.some((x) => x.titolo.trim() || x.testo.trim())) return doc.output('arraybuffer');
   doc.addPage();
