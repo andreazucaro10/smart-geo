@@ -399,6 +399,19 @@ h1, h2, h3, .font-display { font-family: 'Manrope', 'IBM Plex Sans', sans-serif;
     padding-right: 2rem;
   }
 
+  /* Pratiche comunali e catastali: tutta la tabella nella larghezza dello schermo */
+  @media (min-width: 1024px) {
+    .tabella-adatta { table-layout: fixed; }
+    .tabella-adatta th, .tabella-adatta td { overflow: hidden; text-overflow: ellipsis; }
+    .tabella-adatta thead tr:first-child th { white-space: normal; }
+    .tabella-adatta .table-cell { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .tabella-adatta tr > :nth-child(2) { padding-right: 0.75rem; }
+    .tabella-adatta td.px-2 { padding-left: 0.25rem; padding-right: 0.25rem; }
+    .tabella-adatta [class*="min-w-["] { min-width: 0; }
+    .tabella-adatta .etichetta-testo { display: none; }
+    .tabella-adatta thead tr:first-child th.text-center { padding-left: 0.25rem; padding-right: 0.25rem; letter-spacing: 0.04em; }
+  }
+
   /* Modal Styles */
   .modal-overlay {
     @apply fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/40 backdrop-blur-[3px];

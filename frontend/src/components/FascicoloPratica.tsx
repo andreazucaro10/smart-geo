@@ -92,8 +92,8 @@ export const FascicoloModale: React.FC<{ tabella: TabellaFascicolo; id: number; 
 export const EtichettaFascicolo: React.FC<{ membri?: Membro[]; onClick: () => void; testId: string }> = ({ membri, onClick, testId }) => {
   if (!membri || membri.length < 2) return null;
   return (
-    <button type="button" onClick={(e) => { e.stopPropagation(); onClick(); }} onDoubleClick={(e) => e.stopPropagation()} className="ml-2 inline-flex items-center gap-1 rounded bg-ink-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-600 hover:bg-ink-200 dark:bg-gray-700 dark:text-gray-200" title={membri.map((m) => `${SEZIONE_FASCICOLO[m.tabella].nome}: ${m.cliente} ${m.immobile}`).join('\n')} data-testid={testId}>
-      <FolderOpen className="h-3 w-3" /> Fascicolo · {membri.length}
+    <button type="button" onClick={(e) => { e.stopPropagation(); onClick(); }} onDoubleClick={(e) => e.stopPropagation()} className="ml-2 inline-flex shrink-0 items-center gap-1 rounded bg-ink-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-600 hover:bg-ink-200 dark:bg-gray-700 dark:text-gray-200" title={membri.map((m) => `${SEZIONE_FASCICOLO[m.tabella].nome}: ${m.cliente} ${m.immobile}`).join('\n')} data-testid={testId}>
+      <FolderOpen className="h-3 w-3" /> <span className="etichetta-testo">Fascicolo · </span>{membri.length}
     </button>
   );
 };

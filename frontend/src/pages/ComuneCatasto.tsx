@@ -1531,7 +1531,10 @@ export const ComuneCatastoPage: React.FC = () => {
         {/* Tabella - Container con altezza flessibile e scroll interno */}
         <div className="card card-flush p-0 flex-1" style={{ height: 'calc(100vh - 300px)', overflow: 'hidden' }}>
           <div className="overflow-x-auto h-full overflow-y-auto">
-            <table className="w-full table tabella-distesa" style={{ minHeight: '400px' }}>
+            <table className="w-full table tabella-distesa tabella-adatta" style={{ minHeight: '400px' }}>
+              <colgroup className="max-lg:hidden">
+                {['8.5rem', '13%', '12%', '8%', '14%', '11%', '11%', '9%', '4.5rem', '4.5rem', '4.5rem', '9rem'].map((w, i) => <col key={i} style={{ width: w }} />)}
+              </colgroup>
               <thead className="table-header">
                 <tr>
                   <th className="table-cell text-left">
@@ -1816,23 +1819,23 @@ export const ComuneCatastoPage: React.FC = () => {
                           {pratica.stato_info?.descrizione || 'N/A'}
                         </span>
                       </td>
-                      <td className="table-cell text-ink-600">
-                        {pratica.committente}
-                        <EtichettaFascicolo membri={fascicoli[pratica.fascicolo || '']} onClick={() => setFascicoloAperto({ id: pratica.id, titolo: pratica.proprieta || pratica.committente })} testId={`fascicolo-etichetta-${pratica.id}`} />
+                      <td className="table-cell text-ink-600" title={pratica.committente}>
+                        <div className="flex min-w-0 items-center"><span className="truncate">{pratica.committente}</span>
+                        <EtichettaFascicolo membri={fascicoli[pratica.fascicolo || '']} onClick={() => setFascicoloAperto({ id: pratica.id, titolo: pratica.proprieta || pratica.committente })} testId={`fascicolo-etichetta-${pratica.id}`} /></div>
                       </td>
                       <td className="table-cell text-ink-600">
                         {combineProprieta(pratica.proprieta, pratica.proprieta2)}
                       </td>
-                      <td className="table-cell text-ink-600">
+                      <td className="table-cell text-ink-600" title={pratica.citta || ''}>
                         {pratica.citta || ''}
                       </td>
-                      <td className="table-cell text-ink-600">
+                      <td className="table-cell text-ink-600" title={pratica.indirizzo || ''}>
                         {pratica.indirizzo || ''}
                       </td>
-                      <td className="table-cell text-ink-600">
+                      <td className="table-cell text-ink-600" title={pratica.note || ''}>
                         {pratica.note || ''}
                       </td>
-                      <td className="table-cell text-ink-600">
+                      <td className="table-cell text-ink-600" title={pratica.tipo_incarico_info?.descrizione || ''}>
                         {pratica.tipo_incarico_info?.descrizione || ''}
                       </td>
                       <td className="table-cell text-ink-600">
