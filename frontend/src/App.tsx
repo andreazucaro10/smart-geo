@@ -18,6 +18,7 @@ import { Rubrica } from './pages/Rubrica';
 import { Preventivi } from './pages/Preventivi';
 import { UserSettings } from './pages/UserSettings';
 import { Cestino } from './pages/Cestino';
+import { Collaboratori } from './pages/Collaboratori';
 import { attivaCampiEspandibili } from './utils/campiEspandibili';
 
 function App() {
@@ -60,6 +61,7 @@ function App() {
             <Route path="parametri" element={<Parametri />} />
             <Route path="sicurezza" element={<Sicurezza />} />
             <Route path="cestino" element={<Cestino />} />
+            <Route path="collaboratori" element={<Collaboratori />} />
             <Route path="user-settings" element={<UserSettings />} />
           </Route>
         </Routes>

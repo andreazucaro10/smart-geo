@@ -5,6 +5,7 @@ import type { AuthUser, AuthState } from '../types';
 import toast from 'react-hot-toast';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { registraEvento, registraTentativoFallito, type TipoEvento } from '../services/sicurezza';
+import { leggiRuolo } from '../services/ruolo';
 
 const SESSIONE_REGISTRATA = 'az-sessione-registrata';
 
@@ -12,6 +13,8 @@ const SESSIONE_REGISTRATA = 'az-sessione-registrata';
 const controllaAccesso = async (tipo: TipoEvento) => {
   sessionStorage.setItem(SESSIONE_REGISTRATA, '1');
   if (await registraEvento(tipo)) return true;
+  const r = await leggiRuolo();
+  if (r.collaboratore && r.attivo) return true;
   await supabase.auth.signOut();
   sessionStorage.removeItem(SESSIONE_REGISTRATA);
   toast.error('Questo account non è autorizzato ad accedere al gestionale');
@@ -30,7 +33,7 @@ interface AuthStore extends AuthState {
 }
 
 // Funzione helper per creare/recuperare il profilo utente con timeout
-const getUserProfile = async (session: Session): Promise<AuthUser | null> => {
+const profiloBase = async (session: Session): Promise<AuthUser | null> => {
   if (!session.user.email) {
     return null;
   }
@@ -116,6 +119,19 @@ const getUserProfile = async (session: Session): Promise<AuthUser | null> => {
 
 // Variabile globale per tenere traccia del listener
 let authListener: { data: { subscription: { unsubscribe: () => void } } } | null = null;
+
+// I collaboratori lavorano sui dati dello studio: user.id diventa l'id del titolare, authId resta il proprio
+const getUserProfile = async (session: Session): Promise<AuthUser | null> => {
+  const base = await profiloBase(session);
+  if (!base) return base;
+  const r = await leggiRuolo();
+  if (r.collaboratore && !r.attivo) {
+    await supabase.auth.signOut();
+    toast.error('Il tuo account è stato disattivato');
+    return null;
+  }
+  return { ...base, id: r.studio_id || base.id, authId: base.id, collaboratore: r.collaboratore };
+};
 
 export const useAuthStore = create<AuthStore>()(
   persist(

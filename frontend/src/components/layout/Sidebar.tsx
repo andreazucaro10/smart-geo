@@ -13,8 +13,11 @@ import {
   FileText,
   ShieldCheck,
   Trash2,
+  UserCog,
   X
 } from 'lucide-react';
+import { useAuthStore } from '../../store/authStore';
+import { SOLO_TITOLARE } from '../../services/ruolo';
 import { clsx } from 'clsx';
 import { useImpostazioni } from '../../services/impostazioni';
 
@@ -101,6 +104,12 @@ const menuItems: MenuItem[] = [
     category: 'configurazione'
   },
   {
+    label: 'Collaboratori',
+    icon: UserCog,
+    path: '/collaboratori',
+    category: 'configurazione'
+  },
+  {
     label: 'Cestino',
     icon: Trash2,
     path: '/cestino',
@@ -111,10 +120,12 @@ const menuItems: MenuItem[] = [
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProps) => {
   const location = useLocation();
   const { aspetto, menu } = useImpostazioni();
+  const collaboratore = useAuthStore((s) => !!s.user?.collaboratore);
+  const visibili = menuItems.filter((item) => !collaboratore || !SOLO_TITOLARE.includes(item.path));
 
-  const navigazioneItems = menuItems.filter(item => item.category === 'pratiche');
-  const strumentiItems = menuItems.filter(item => item.category === 'amministrazione');
-  const impostazioniItems = menuItems.filter(item => item.category === 'configurazione');
+  const navigazioneItems = visibili.filter(item => item.category === 'pratiche');
+  const strumentiItems = visibili.filter(item => item.category === 'amministrazione');
+  const impostazioniItems = visibili.filter(item => item.category === 'configurazione');
 
   const isActive = (path: string) => {
     if (path === '/') {

@@ -1,4 +1,5 @@
 import { supabase } from '../services/supabase';
+import { useAuthStore } from '../store/authStore';
 
 type ContattoPratica = { nominativo: string; telefono: string | null; email: string | null; riferimento: string | null };
 
@@ -21,7 +22,7 @@ const leggiTutto = async (tabella: string, campi: string, userId?: string) => {
 
 // Allinea la rubrica con i contatti inseriti in Comune/Catasto, APE e Varie
 export const sincronizzaRubricaDaPratiche = async (): Promise<{ aggiunti: number; aggiornati: number }> => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = useAuthStore.getState().user;
   const campi = 'proprieta, proprieta2, telefono, telefono2, mail, committente';
   const leggiPratiche = async (tabella: string) => {
     try {

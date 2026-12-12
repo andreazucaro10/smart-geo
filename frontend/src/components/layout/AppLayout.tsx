@@ -3,6 +3,8 @@ import { useAuthStore } from '../../store/authStore';
 import { creaSolleciti } from '../../utils/solleciti';
 import { controllaColonnaPiano } from '../../utils/collegamentoPratica';
 import { copiaGiornaliera } from '../../utils/backup';
+import { avviaSessione, SOLO_TITOLARE } from '../../services/ruolo';
+import { Navigate } from 'react-router-dom';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
@@ -40,14 +42,23 @@ export const AppLayout: React.FC = () => {
   const location = useLocation();
   const [pronto, setPronto] = useState(false);
   const userId = useAuthStore((s) => s.user?.id);
+  const collaboratore = useAuthStore((s) => !!s.user?.collaboratore);
 
   useEffect(() => {
     if (userId) {
       creaSolleciti(userId);
       controllaColonnaPiano();
-      copiaGiornaliera();
+      if (!collaboratore) copiaGiornaliera();
     }
-  }, [userId, location.pathname]);
+  }, [userId, collaboratore, location.pathname]);
+
+  useEffect(() => {
+    if (!userId) return;
+    let chiudi: () => void = () => undefined;
+    let attivo = true;
+    avviaSessione().then((c) => { if (attivo) chiudi = c; else c(); });
+    return () => { attivo = false; chiudi(); };
+  }, [userId]);
 
   useEffect(() => {
     caricaImpostazioni().catch((e) => console.error('Errore impostazioni:', e)).finally(() => setPronto(true));
@@ -60,6 +71,8 @@ export const AppLayout: React.FC = () => {
       </div>
     );
   }
+
+  if (collaboratore && SOLO_TITOLARE.some((p) => location.pathname.startsWith(p))) return <Navigate to="/" replace />;
 
   return (
     <div className="app-sfondo flex h-[100dvh] max-h-[100dvh] overflow-hidden bg-ink-50">

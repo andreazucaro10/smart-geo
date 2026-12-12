@@ -23,6 +23,7 @@ const pageTitles: Record<string, string> = {
   '/parametri': 'Parametri di sistema',
   '/sicurezza': 'Sicurezza e accessi',
   '/cestino': 'Cestino',
+  '/collaboratori': 'Collaboratori',
   '/user-settings': 'Impostazioni',
 };
 

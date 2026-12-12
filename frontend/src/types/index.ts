@@ -283,6 +283,8 @@ export interface SortInfo {
 // Tipi per l'autenticazione
 export interface AuthUser {
   id: string;
+  authId?: string;
+  collaboratore?: boolean;
   email?: string;
   username?: string;
   name?: string;

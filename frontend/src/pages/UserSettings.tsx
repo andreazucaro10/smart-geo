@@ -23,7 +23,7 @@ export const UserSettings: React.FC = () => {
         const { data, error } = await supabase
           .from('profiles')
           .select('name, surname')
-          .eq('id', user.id)
+          .eq('id', user.authId || user.id)
           .single();
 
         if (error) throw error;
@@ -52,7 +52,7 @@ export const UserSettings: React.FC = () => {
       const { error } = await supabase
         .from('profiles')
         .update({ name, surname })
-        .eq('id', user.id);
+        .eq('id', user.authId || user.id);
 
       if (error) throw error;
 
