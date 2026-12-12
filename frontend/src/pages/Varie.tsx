@@ -3,7 +3,7 @@ import { useTonoColore } from '../utils/coloriTema';
 import { Plus, ChevronDown, Edit, Trash2, X, Minus, Copy, ArrowRightCircle, User, Search, MapPin, FileText, Wallet, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
 import { CompensoPratica } from '../components/CompensoPratica';
-import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento } from '../utils/compensoPratica';
+import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento, prossimoPagamento } from '../utils/compensoPratica';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
@@ -621,8 +621,7 @@ const [columnFilters, setColumnFilters] = useState<{
 
   const handleCiclaPagamento = async (varia: Varie) => {
     if (varia.omaggio || eSaltata(varia.registrazione)) return;
-    const prossimo = (statoPagamento(varia.acconto, varia.saldo) + 1) % 3;
-    const updateData = { acconto: prossimo >= 1, saldo: prossimo === 2 };
+    const { dati: updateData, messaggio } = prossimoPagamento(varia);
     try {
       const { error } = await supabase
         .from('varie')
@@ -636,7 +635,7 @@ const [columnFilters, setColumnFilters] = useState<{
       }
 
       setVarie(prev => prev.map(v => (v.id === varia.id ? { ...v, ...updateData } as Varie : v)));
-      toast.success(['Pagamento azzerato', 'Acconto segnato', 'Saldo segnato'][prossimo]);
+      toast.success(messaggio);
     } catch (error) {
       console.error('Errore:', error);
       toast.error('Errore nell\'aggiornamento');

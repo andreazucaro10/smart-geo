@@ -6,7 +6,7 @@ import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDash
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Clock, Copy, ArrowRightCircle, User, Search, MapPin, FileText, ListChecks, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
 import { CompensoPratica } from '../components/CompensoPratica';
-import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento } from '../utils/compensoPratica';
+import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento, prossimoPagamento } from '../utils/compensoPratica';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { supabase } from '../services/supabase';
@@ -692,8 +692,7 @@ export const ComuneCatastoPage: React.FC = () => {
 
   const handleCiclaPagamento = async (pratica: ComuneCatasto) => {
     if (pratica.omaggio || eSaltata(pratica.stato)) return;
-    const prossimo = (statoPagamento(pratica.acconto, pratica.saldo) + 1) % 3;
-    const updateData = { acconto: prossimo >= 1, saldo: prossimo === 2 };
+    const { dati: updateData, messaggio } = prossimoPagamento(pratica);
 
     const { error } = await supabase
       .from('comune_catasto')
@@ -707,7 +706,7 @@ export const ComuneCatastoPage: React.FC = () => {
     }
 
     setPratiche(prev => prev.map(p => (p.id === pratica.id ? { ...p, ...updateData } : p)));
-    toast.success(['Pagamento azzerato', 'Acconto segnato', 'Saldo segnato'][prossimo]);
+    toast.success(messaggio);
   };
 
   const verificaEAggiornaStatoCompletata = async (pratica: ComuneCatasto): Promise<number | null> => {

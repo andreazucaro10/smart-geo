@@ -64,6 +64,22 @@ export const importiPagamento = (p: PraticaImporti) => {
   return { pagato, totale: c.fatturato };
 };
 
+// Clic sulla barra: segna la rata successiva (con importi) oppure cicla da pagare/acconto/saldo
+export const prossimoPagamento = (p: PraticaImporti) => {
+  const imp = importiPagamento({ ...p, pagamento: undefined });
+  if (!imp) {
+    const prossimo = ((p.saldo ? 2 : p.acconto ? 1 : 0) + 1) % 3;
+    return { dati: { acconto: prossimo >= 1, saldo: prossimo === 2 }, messaggio: ['Pagamento azzerato', 'Acconto segnato', 'Saldo segnato'][prossimo] };
+  }
+  if (p.saldo) return { dati: { acconto: false, saldo: false, acconto_importo: null }, messaggio: 'Pagamento azzerato' };
+  const c = calcolaCompenso(p.onorario, p.spese_anticipate, p.created_at ? new Date(p.created_at).getFullYear() : undefined, p.rate, p.piano_rate);
+  const { fatte } = rateCoperte({ ...p, acconto: true });
+  const k = Math.min(num(p.acconto_importo) > 0 ? fatte + 1 : 1, c.rate.length);
+  if (k >= c.rate.length) return { dati: { acconto: true, saldo: true, acconto_importo: tondo(c.fatturato) }, messaggio: 'Saldo segnato' };
+  const cumulato = tondo(c.rate.slice(0, k).reduce((t, r) => t + r.fatturato, 0));
+  return { dati: { acconto: true, saldo: false, acconto_importo: cumulato }, messaggio: `${c.rate[k - 1].nome} segnato: ${cumulato.toFixed(2).replace('.', ',')} € di ${tondo(c.fatturato).toFixed(2).replace('.', ',')} €` };
+};
+
 // Rate già coperte da quanto incassato (per il flag diviso in parti)
 export const rateCoperte = (p: PraticaImporti) => {
   const c = calcolaCompenso(p.onorario, p.spese_anticipate, p.created_at ? new Date(p.created_at).getFullYear() : undefined, p.rate, p.piano_rate);
