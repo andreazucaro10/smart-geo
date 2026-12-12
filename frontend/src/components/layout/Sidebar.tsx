@@ -216,7 +216,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
           </div>
 
           {/* Impostazioni */}
-          <div>
+          {impostazioniItems.length > 0 && <div>
             <div className="px-3 mb-2">
               <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider whitespace-nowrap">
                 {menu.gruppoConfigurazione}              </span>
@@ -226,7 +226,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
                 <NavItem key={item.path} item={item} />
               ))}
             </div>
-          </div>
+          </div>}
         </nav>
 
         {/* Footer */}
