@@ -5,7 +5,7 @@ import { supabase } from '../../services/supabase';
 import { useTonoColore } from '../../utils/coloriTema';
 
 type Tipo = 'comune_catasto' | 'ape' | 'varie';
-interface Incarico { id: number; tipo: Tipo; data: string; immobile: string; descrizione: string; stato: string; colore: string; chiave: string; pagamento: 0 | 1 | 2 | 'omaggio' | 'nessuno' }
+interface Incarico { id: number; tipo: Tipo; data: string; immobile: string; descrizione: string; stato: string; colore: string; chiave: string; pagamento: 0 | 1 | 2 | 'omaggio' | 'nessuno'; simile?: string }
 
 const TIPI: Record<Tipo, { label: string; rotta: string; classe: string; prefisso: string }> = {
   comune_catasto: { label: 'Comunali e catastali', rotta: '/comune-catasto', classe: 'bg-ink-900 text-white dark:bg-gray-200 dark:text-gray-900', prefisso: 'cc' },
@@ -19,6 +19,15 @@ const SELECT: Record<Tipo, string> = {
 };
 
 const chiaveNome = (s?: string) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[\s,.;-]+/).filter(Boolean).sort().join(' ');
+// 2 = stesso nome, 1 = un nome contiene tutte le parole dell'altro (es. «Sorbo» e «Sorbo Domenico»)
+const somiglianza = (a: string, b?: string) => {
+  const kb = chiaveNome(b);
+  if (!kb) return 0;
+  if (kb === a) return 2;
+  const pa = a.split(' '), pb = kb.split(' ');
+  const [corto, lungo] = pa.length <= pb.length ? [pa, pb] : [pb, pa];
+  return corto.every((p) => lungo.includes(p)) ? 1 : 0;
+};
 const STATO_CHIUSO = /saltat|annullat/i;
 
 const mappa = (tipo: Tipo, r: any): Incarico => {
@@ -35,10 +44,11 @@ const carica = async (nome: string): Promise<Incarico[]> => {
   const chiave = chiaveNome(nome);
   const parole = chiave.split(' ').filter((p) => p.length > 1);
   if (!parole.length) return [];
-  const filtro = ['committente', 'proprieta', 'proprieta2'].map((c) => `${c}.ilike.%${parole[0].replace(/[%_,()]/g, '')}%`).join(',');
+  const filtro = parole.flatMap((p) => ['committente', 'proprieta', 'proprieta2'].map((c) => `${c}.ilike.%${p.replace(/[%_,()]/g, '')}%`)).join(',');
   const risultati = await Promise.all((Object.keys(SELECT) as Tipo[]).map(async (t) => {
     const { data } = await supabase.from(t).select(SELECT[t]).or(filtro).limit(1000);
-    return (data || []).filter((r: any) => [r.committente, r.proprieta, r.proprieta2].some((v) => chiaveNome(v) === chiave)).map((r) => mappa(t, r));
+    return (data || []).map((r: any) => ({ r, m: Math.max(...[r.committente, r.proprieta, r.proprieta2].map((v) => somiglianza(chiave, v))) }))
+      .filter((x) => x.m > 0).map(({ r, m }) => ({ ...mappa(t, r), simile: m === 1 ? [r.proprieta, r.proprieta2, r.committente].find((v) => somiglianza(chiave, v) === 1) : undefined }));
   }));
   return risultati.flat().sort((a, b) => b.data.localeCompare(a.data));
 };
@@ -104,7 +114,7 @@ export const StoricoIncarichi: React.FC<{ nominativo: string }> = ({ nominativo 
                   <span className="w-20 shrink-0 text-xs tabular-nums text-ink-500">{new Date(i.data).toLocaleDateString('it-IT')}</span>
                   <span className="min-w-0 flex-1 text-sm">
                     <span className="block truncate font-medium text-ink-900 dark:text-white">{i.immobile}</span>
-                    <span className="block truncate text-xs text-ink-500">{i.descrizione}</span>
+                    <span className="block truncate text-xs text-ink-500">{i.descrizione}{i.simile && <span className="ml-1 text-amber-700 dark:text-amber-400">· intestata a «{i.simile}»</span>}</span>
                   </span>
                   <span className="flex shrink-0 items-center gap-3">
                     <span className="rounded-full px-2 py-0.5 text-xs font-medium text-white" style={{ backgroundColor: tono(i.colore, i.chiave) }}>{i.stato}</span>
