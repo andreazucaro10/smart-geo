@@ -23,7 +23,7 @@ export const calcolaCompenso = (onorarioV: unknown, speseV: unknown, anno = new 
 export const residuoCompenso = (p: { onorario?: number | null; spese_anticipate?: number | null; acconto_importo?: number | null; acconto?: boolean; saldo?: boolean; pagamento?: boolean; omaggio?: boolean; created_at?: string }) => {
   const c = calcolaCompenso(p.onorario, p.spese_anticipate, p.created_at ? new Date(p.created_at).getFullYear() : undefined);
   if (p.omaggio || p.saldo || p.pagamento || !c.fatturato) return { lordo: 0, netto: 0, totale: c.fatturato };
-  const lordo = Math.max(0, c.fatturato - (p.acconto ? num(p.acconto_importo) : 0));
+  const lordo = Math.max(0, c.fatturato - (p.acconto || p.acconto === undefined ? num(p.acconto_importo) : 0));
   return { lordo, netto: c.netto * (lordo / c.fatturato), totale: c.fatturato };
 };
 

@@ -201,6 +201,8 @@ export interface Fattura {
   fattura_per_detrazione: boolean;
   incassata?: boolean;
   sollecito_task_id?: number | null;
+  pratica_tabella?: 'comune_catasto' | 'ape' | 'varie' | null;
+  pratica_id?: number | null;
   data_creazione: string;
   data_modifica: string;
 }

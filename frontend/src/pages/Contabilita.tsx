@@ -7,6 +7,8 @@ import type { Fattura } from '../types';
 import toast from 'react-hot-toast';
 import { sincronizzaTasseInSpese } from '../utils/tasseSync';
 import { aliquotaTasse, coefficienteRedditivita, quotaCassa, riallineaTasseFatture } from '../utils/aliquotaTasse';
+import { CollegaPratica, type Collegamento } from '../components/contabilita/CollegaPratica';
+import { aggiornaPagamentoPratica, type PraticaCollegabile } from '../utils/collegamentoPratica';
 import { cfg } from '../services/impostazioni';
 
 export const Contabilita: React.FC = () => {
@@ -386,6 +388,32 @@ setTutteFatture(sortedData);
  };
  };
 
+ const [collegata, setCollegata] = useState<Collegamento>(null);
+ const [collegataPrima, setCollegataPrima] = useState<Collegamento>(null);
+ const colonnaPratica = tutteFatture.some((f) => 'pratica_id' in f);
+
+ // Riporta acconto/saldo sulle pratiche collegate alla fattura
+ const riportaSullePratiche = async (lista: Collegamento[]) => {
+ const uniche = lista.filter((c, i): c is NonNullable<Collegamento> => !!c && lista.findIndex((x) => x?.tabella === c.tabella && x?.id === c.id) === i);
+ for (const c of uniche) {
+ try {
+ const r = await aggiornaPagamentoPratica(c.tabella, c.id);
+ if (r) toast.success(r.saldata ? 'Pratica aggiornata: saldata' : r.pagato ? `Pratica aggiornata: acconto di ${r.pagato.toFixed(2).replace('.', ',')} €` : 'Pratica aggiornata: nessun pagamento');
+ } catch {
+ toast.error('Fattura salvata, ma non è stato possibile aggiornare la pratica');
+ }
+ }
+ };
+
+ const scegliPratica = (p: PraticaCollegabile | null) => {
+ setCollegata(p ? { tabella: p.tabella, id: p.id } : null);
+ if (!p || !p.onorario || editingId) return;
+ const quota = p.totale ? Math.max(0, p.totale - p.pagato) / p.totale : 1;
+ const onorario = (Math.round(p.onorario * quota * 100) / 100).toString();
+ const spese = p.spese ? (Math.round(p.spese * quota * 100) / 100).toString() : '';
+ setFormData((prev) => ({ ...prev, onorario, spese, ...calculateValues(onorario, spese) }));
+ };
+
  const handleFormChange = (field: string, value: any) => {
  const newFormData = { ...formData, [field]: value };
  
@@ -425,6 +453,8 @@ setTutteFatture(sortedData);
  fatturaPerDetrazione: false,
  nonIncassata: false
  });
+ setCollegata(null);
+ setCollegataPrima(null);
  setEditingId(null);
  await loadParametriTasse();
  setShowModal(true);
@@ -445,12 +475,16 @@ setTutteFatture(sortedData);
  fatturaPerDetrazione: fattura.fattura_per_detrazione ?? false,
  nonIncassata: fattura.incassata === false
  });
+ const link = fattura.pratica_tabella && fattura.pratica_id ? { tabella: fattura.pratica_tabella, id: fattura.pratica_id } : null;
+ setCollegata(link);
+ setCollegataPrima(link);
  setEditingId(fattura.id);
  setShowModal(true);
  loadParametriTasse();
  };
 
  const handleSaveFattura = async () => {
+ if (colonnaPratica && !collegata && !editingId && !confirm('La fattura non è collegata a nessuna pratica: il pagamento non verrà riportato.\n\nSalvare lo stesso?')) return;
  try {
  setSaving(true);
 
@@ -493,6 +527,7 @@ setTutteFatture(sortedData);
  guadagno_netto: calculatedValues.guadagnoNetto,
  fattura_per_detrazione: formData.fatturaPerDetrazione,
  ...(formData.nonIncassata || tutteFatture.some((f) => 'incassata' in f) ? { incassata: !formData.nonIncassata } : {}),
+ ...(collegata || collegataPrima ? { pratica_tabella: collegata?.tabella ?? null, pratica_id: collegata?.id ?? null } : {}),
  data_modifica: new Date().toISOString()
  })
  .eq('id', editingId)
@@ -524,6 +559,7 @@ setTutteFatture(sortedData);
  guadagno_netto: calculatedValues.guadagnoNetto,
  fattura_per_detrazione: formData.fatturaPerDetrazione,
  ...(formData.nonIncassata || tutteFatture.some((f) => 'incassata' in f) ? { incassata: !formData.nonIncassata } : {}),
+ ...(collegata ? { pratica_tabella: collegata.tabella, pratica_id: collegata.id } : {}),
  data_creazione: new Date().toISOString(),
  data_modifica: new Date().toISOString()
  });
@@ -543,6 +579,8 @@ setTutteFatture(sortedData);
  toast.success('Fattura salvata con successo!');
  }
 
+ await riportaSullePratiche([collegata, collegataPrima]);
+
  setShowModal(false);
  setEditingId(null);
  fetchAnniDisponibili();
@@ -560,6 +598,7 @@ setTutteFatture(sortedData);
  const { error } = await supabase.from('fatture').update({ incassata: true, data_modifica: new Date().toISOString() }).eq('id', fattura.id);
  if (error) return toast.error('Errore nell\'aggiornamento');
  toast.success('Fattura segnata come incassata');
+ await riportaSullePratiche([fattura.pratica_tabella && fattura.pratica_id ? { tabella: fattura.pratica_tabella, id: fattura.pratica_id } : null]);
  fetchFatture();
  };
 
@@ -581,6 +620,8 @@ setTutteFatture(sortedData);
  }
 
  toast.success('Fattura eliminata con successo');
+ const eliminata = tutteFatture.find((f) => f.id === id);
+ await riportaSullePratiche([eliminata?.pratica_tabella && eliminata.pratica_id ? { tabella: eliminata.pratica_tabella, id: eliminata.pratica_id } : null]);
  fetchAnniDisponibili();
  fetchFatture();
  } catch (error) {
@@ -992,6 +1033,15 @@ setTutteFatture(sortedData);
  ))}
  </select>
  </div>
+
+ {/* Pratica collegata */}
+ {colonnaPratica && <div className="md:col-span-2">
+ <label className="block text-sm font-medium text-ink-700 mb-2">
+ Pratica pagata con questa fattura
+ </label>
+ <CollegaPratica value={collegata} onChange={scegliPratica} />
+ <p className="text-xs text-ink-500 mt-1">Onorario e spese si compilano da soli; al salvataggio acconto o saldo della pratica si aggiornano.</p>
+ </div>}
 
  {/* Anno */}
  <div>
