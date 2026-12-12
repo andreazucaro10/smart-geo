@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Wallet } from 'lucide-react';
 import { supabase } from '../../services/supabase';
 import { residuoCompenso } from '../../utils/compensoPratica';
+import { controllaColonnaPiano } from '../../utils/collegamentoPratica';
 import { Riquadro, euro } from './Widgets';
 
 interface Voce { id: number; rotta: string; sezione: string; cliente: string; immobile: string; lordo: number; netto: number }
@@ -15,7 +16,7 @@ const TAB = [
 const carica = async (): Promise<Voce[] | null> => {
   let mancano = false;
   const parti = await Promise.all(TAB.map(async (x) => {
-    const { data, error } = await supabase.from(x.t).select(`id, created_at, committente, proprieta, indirizzo, citta, omaggio, onorario, spese_anticipate, acconto_importo, ${x.pag}, ${x.stato}`).gt('onorario', 0).eq('omaggio', false);
+    const { data, error } = await supabase.from(x.t).select(`id, created_at, committente, proprieta, indirizzo, citta, omaggio, onorario, spese_anticipate, acconto_importo, ${x.pag}${x.t !== 'ape' && (await controllaColonnaPiano()) ? ', piano_rate' : ''}, ${x.stato}`).gt('onorario', 0).eq('omaggio', false);
     if (error) mancano = true;
     return (data || []).filter((r: any) => !/saltat|annullat/i.test((r.stato_info || r.registrazione_info)?.descrizione || '')).map((r: any) => {
       const res = residuoCompenso(r);

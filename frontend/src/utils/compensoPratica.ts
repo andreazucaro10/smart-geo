@@ -1,14 +1,22 @@
 import { cfg } from '../services/impostazioni';
 import { aliquotaTasse, coefficienteRedditivita, quotaCassa } from './aliquotaTasse';
 
-export interface CompensoForm { onorario: string; spese_anticipate: string; acconto_importo: string; rate: string }
-export const COMPENSO_VUOTO: CompensoForm = { onorario: '', spese_anticipate: '', acconto_importo: '', rate: '1' };
+export interface CompensoForm { onorario: string; spese_anticipate: string; acconto_importo: string; rate: string; piano: RataPiano[] | null }
+export interface RataPiano { nome: string; perc: number }
+export const COMPENSO_VUOTO: CompensoForm = { onorario: '', spese_anticipate: '', acconto_importo: '', rate: '1', piano: null };
 export const PIANI_PAGAMENTO = [
   { rate: 1, label: 'Unica soluzione' },
   { rate: 2, label: 'Acconto + saldo' },
   { rate: 3, label: '2 acconti + saldo' },
 ];
-export const nomeRata = (k: number, n: number) => (k === n ? 'Saldo' : n === 2 ? 'Acconto' : k === 1 ? 'Primo acconto' : 'Secondo acconto');
+export const nomeRata = (k: number, n: number) => (k === n ? 'Saldo' : n === 2 ? 'Acconto' : k === 1 ? 'Primo acconto' : k === 2 ? 'Secondo acconto' : `${k}° acconto`);
+
+// Elenco delle rate: piano personalizzato in percentuale oppure parti uguali
+export const pianoDi = (rateV: unknown, piano?: RataPiano[] | null): RataPiano[] => {
+  if (piano && piano.length) return piano.map((r, i) => ({ nome: r.nome?.trim() || nomeRata(i + 1, piano.length), perc: Number(r.perc) || 0 }));
+  const n = Math.max(1, Math.round(Number(rateV)) || 1);
+  return Array.from({ length: n }, (_, i) => ({ nome: nomeRata(i + 1, n), perc: 100 / n }));
+};
 
 const num = (v: unknown) => {
   const n = parseFloat(String(v ?? '').replace(',', '.'));
@@ -16,35 +24,50 @@ const num = (v: unknown) => {
 };
 const tondo = (n: number) => Math.round(n * 100) / 100;
 
-// Onorario e spese della rata k su n, in parti uguali (l'ultima prende gli arrotondamenti)
-export const importiRata = (onorarioV: unknown, speseV: unknown, k: number, n: number) => {
-  const on = num(onorarioV), sp = num(speseV);
-  const parte = (tot: number) => (k === n ? tondo(tot - tondo(tot / n) * (n - 1)) : tondo(tot / n));
+let pianoOk = false;
+export const pianoDisponibile = () => pianoOk;
+export const impostaPianoDisponibile = (v: boolean) => { pianoOk = v; };
+
+// Onorario e spese della rata k (1..n) secondo le percentuali; l'ultima prende gli arrotondamenti
+export const importiRata = (onorarioV: unknown, speseV: unknown, k: number, piano: RataPiano[]) => {
+  const on = num(onorarioV), sp = num(speseV), n = piano.length;
+  const quota = (tot: number, i: number) => tondo(tot * piano[i].perc / 100);
+  const parte = (tot: number) => (k === n ? tondo(tot - piano.slice(0, n - 1).reduce((t, _, i) => t + quota(tot, i), 0)) : quota(tot, k - 1));
   return { onorario: parte(on), spese: parte(sp) };
 };
 
 // Stessa metodologia della Contabilità, ripetuta per ogni fattura (un bollo per fattura sopra soglia)
-export const calcolaCompenso = (onorarioV: unknown, speseV: unknown, anno = new Date().getFullYear(), rateV: unknown = 1) => {
-  const n = Math.min(3, Math.max(1, Math.round(num(rateV)) || 1));
-  const tot = { onorario: 0, spese: 0, cassa: 0, bolli: 0, tasse: 0, fatturato: 0, netto: 0, rate: [] as { nome: string; fatturato: number }[] };
+export const calcolaCompenso = (onorarioV: unknown, speseV: unknown, anno = new Date().getFullYear(), rateV: unknown = 1, pianoV?: RataPiano[] | null) => {
+  const piano = pianoDi(rateV, pianoV);
+  const n = piano.length;
+  const tot = { onorario: 0, spese: 0, cassa: 0, bolli: 0, tasse: 0, fatturato: 0, netto: 0, rate: [] as { nome: string; perc: number; fatturato: number }[] };
   for (let k = 1; k <= n; k++) {
-    const { onorario, spese } = importiRata(onorarioV, speseV, k, n);
+    const { onorario, spese } = importiRata(onorarioV, speseV, k, piano);
     const cassa = onorario * quotaCassa();
     const bolli = onorario + spese + cassa > cfg().fisco.bolloSoglia ? cfg().fisco.bolloImporto : 0;
     const tasse = (onorario + bolli) * coefficienteRedditivita() * aliquotaTasse(anno);
     const fatturato = onorario + spese + bolli + cassa;
     Object.assign(tot, { onorario: tot.onorario + onorario, spese: tot.spese + spese, cassa: tot.cassa + cassa, bolli: tot.bolli + bolli, tasse: tot.tasse + tasse, fatturato: tot.fatturato + fatturato });
-    tot.rate.push({ nome: nomeRata(k, n), fatturato });
+    tot.rate.push({ nome: piano[k - 1].nome, perc: piano[k - 1].perc, fatturato });
   }
   tot.netto = tot.fatturato - tot.tasse - tot.cassa - tot.bolli - tot.spese;
   return tot;
 };
 
-type PraticaImporti = { onorario?: number | null; spese_anticipate?: number | null; acconto_importo?: number | null; rate?: number | null; acconto?: boolean; saldo?: boolean; pagamento?: boolean; omaggio?: boolean; created_at?: string };
+type PraticaImporti = { onorario?: number | null; spese_anticipate?: number | null; acconto_importo?: number | null; rate?: number | null; piano_rate?: RataPiano[] | null; acconto?: boolean; saldo?: boolean; pagamento?: boolean; omaggio?: boolean; created_at?: string };
+
+// Rate già coperte da quanto incassato (per il flag diviso in parti)
+export const rateCoperte = (p: PraticaImporti) => {
+  const c = calcolaCompenso(p.onorario, p.spese_anticipate, p.created_at ? new Date(p.created_at).getFullYear() : undefined, p.rate, p.piano_rate);
+  if (p.saldo) return { fatte: c.rate.length, n: c.rate.length };
+  let somma = 0, fatte = 0;
+  for (const r of c.rate) { somma += r.fatturato; if (somma <= num(p.acconto_importo) + 0.01) fatte++; }
+  return { fatte: p.acconto && !fatte ? 1 : fatte, n: c.rate.length };
+};
 
 // Quanto resta da incassare (lordo e netto) dato lo stato dei pagamenti
 export const residuoCompenso = (p: PraticaImporti) => {
-  const c = calcolaCompenso(p.onorario, p.spese_anticipate, p.created_at ? new Date(p.created_at).getFullYear() : undefined, p.rate);
+  const c = calcolaCompenso(p.onorario, p.spese_anticipate, p.created_at ? new Date(p.created_at).getFullYear() : undefined, p.rate, p.piano_rate);
   if (p.omaggio || p.saldo || p.pagamento || !c.fatturato) return { lordo: 0, netto: 0, totale: c.fatturato };
   const lordo = Math.max(0, c.fatturato - (p.acconto || p.acconto === undefined ? num(p.acconto_importo) : 0));
   return { lordo, netto: c.netto * (lordo / c.fatturato), totale: c.fatturato };
@@ -54,12 +77,13 @@ export const compensoDaForm = (f: CompensoForm, omaggio: boolean, conRate = fals
   onorario: omaggio || !f.onorario ? null : num(f.onorario),
   spese_anticipate: omaggio || !f.spese_anticipate ? null : num(f.spese_anticipate),
   acconto_importo: omaggio || !f.acconto_importo ? null : num(f.acconto_importo),
-  ...(conRate ? { rate: Number(f.rate) || 1 } : {}),
-}) as Record<string, number | null>;
+  ...(conRate ? { rate: f.piano?.length || Number(f.rate) || 1, ...(pianoOk ? { piano_rate: f.piano?.length ? f.piano : null } : {}) } : {}),
+}) as Record<string, unknown>;
 
 export const compensoInForm = (p: PraticaImporti): CompensoForm => ({
   onorario: p.onorario != null ? String(p.onorario) : '',
   spese_anticipate: p.spese_anticipate != null ? String(p.spese_anticipate) : '',
   acconto_importo: p.acconto_importo != null ? String(p.acconto_importo) : '',
   rate: String(p.rate || 1),
+  piano: p.piano_rate?.length ? p.piano_rate : null,
 });

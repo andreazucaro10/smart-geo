@@ -97,6 +97,8 @@ export interface ComuneCatasto {
   onorario?: number | null;
   spese_anticipate?: number | null;
   acconto_importo?: number | null;
+  rate?: number | null;
+  piano_rate?: { nome: string; perc: number }[] | null;
   tipo_incarico?: number;
   tipo_pratica?: number;
   created_at: string;
@@ -126,6 +128,8 @@ export interface Ape {
   onorario?: number | null;
   spese_anticipate?: number | null;
   acconto_importo?: number | null;
+  rate?: number | null;
+  piano_rate?: { nome: string; perc: number }[] | null;
   created_at: string;
   updated_at: string;
   // Joined fields
@@ -153,6 +157,8 @@ export interface Varie {
   onorario?: number | null;
   spese_anticipate?: number | null;
   acconto_importo?: number | null;
+  rate?: number | null;
+  piano_rate?: { nome: string; perc: number }[] | null;
   created_at: string;
   // Joined fields
   registrazione_info?: StatoVarie;

@@ -3,7 +3,7 @@ import { useTonoColore } from '../utils/coloriTema';
 import { Plus, ChevronDown, Edit, Trash2, X, Minus, Copy, ArrowRightCircle, User, Search, MapPin, FileText, Wallet, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
 import { CompensoPratica } from '../components/CompensoPratica';
-import { COMPENSO_VUOTO, compensoDaForm, compensoInForm } from '../utils/compensoPratica';
+import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, rateCoperte } from '../utils/compensoPratica';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
@@ -1273,6 +1273,7 @@ const [columnFilters, setColumnFilters] = useState<{
                         omaggio={varia.omaggio}
                         onClick={() => handleCiclaPagamento(varia)}
                         testId={`varie-pagamento-${varia.id}`}
+                        parti={rateCoperte(varia)}
                       />
                       )}
                     </td>

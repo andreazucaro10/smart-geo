@@ -396,7 +396,7 @@ setTutteFatture(sortedData);
  // Rata scelta (primo/secondo acconto, saldo): onorario e spese in parti uguali
  const scegliRata = (p: PraticaCollegabile, k: number, fatte: number) => {
  setRata({ p, k, fatte });
- const imp = importiRata(p.onorario, p.spese, k, p.rate);
+ const imp = importiRata(p.onorario, p.spese, k, p.piano);
  const onorario = imp.onorario.toString();
  const spese = imp.spese ? imp.spese.toString() : '';
  setFormData((prev) => ({ ...prev, onorario, spese, ...calculateValues(onorario, spese) }));
@@ -1044,7 +1044,7 @@ setTutteFatture(sortedData);
  <span className="text-xs font-medium text-ink-600">Cosa ha pagato:</span>
  {Array.from({ length: rata.p.rate }, (_, i) => i + 1).map((k) => (
  <button key={k} type="button" onClick={() => scegliRata(rata.p, k, rata.fatte)} className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition-colors ${rata.k === k ? 'bg-ink-900 text-white ring-ink-900' : 'text-ink-700 ring-ink-200 hover:bg-ink-50'}`} data-testid={`fattura-rata-${k}`}>
- {nomeRata(k, rata.p.rate)}{k <= rata.fatte ? ' · già fatturato' : ''}
+ {rata.p.piano[k - 1]?.nome || nomeRata(k, rata.p.rate)}{k <= rata.fatte ? ' · già fatturato' : ''}
  </button>
  ))}
  </div>
