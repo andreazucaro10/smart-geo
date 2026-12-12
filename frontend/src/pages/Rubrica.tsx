@@ -83,7 +83,7 @@ export const Rubrica: React.FC = () => {
   };
 
   const handleDeleteContatto = async (id: number) => {
-    if (!confirm('Sei sicuro di voler eliminare questo contatto?')) {
+    if (!confirm('Sei sicuro di voler eliminare questo contatto?\n\nLe pratiche collegate (comunali e catastali, APE, varie) restano invariate, con nome e recapiti.')) {
       return;
     }
 
