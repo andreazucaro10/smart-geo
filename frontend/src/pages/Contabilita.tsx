@@ -793,34 +793,34 @@ setTutteFatture(sortedData);
  <table className="w-full tabella-mobile">
  <thead className="sticky top-0 z-10 bg-ink-50 border-b border-ink-200">
  <tr>
- <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
+ <th className="px-3 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
  Mese
  </th>
- <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
+ <th className="px-3 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
  Anno
  </th>
- <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
+ <th className="px-3 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
  N° Fattura
  </th>
- <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
+ <th className="px-3 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
  Onorario (€)
  </th>
- <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
+ <th className="px-3 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
  Spese (€)
  </th>
- <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
+ <th className="px-3 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
  Cassa Geometri (€)
  </th>
- <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
+ <th className="px-3 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
  Bolli (€)
  </th>
-          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
+          <th className="px-3 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
             Fatturato (€)
           </th>
-          <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
+          <th className="px-3 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
             Tasse (€)
           </th>
- <th className="px-6 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
+ <th className="px-3 py-3 text-left text-xs font-medium text-ink-500 uppercase tracking-wider">
  Guadagno Netto (€)
  </th>
  </tr>
@@ -892,13 +892,13 @@ setTutteFatture(sortedData);
  title="Doppio click per aprire la fattura"
  data-testid={`fattura-riga-${fattura.id}`}
  >
- <td className="px-6 py-4 whitespace-nowrap text-sm text-ink-900">
+ <td className="px-3 py-4 whitespace-nowrap text-sm text-ink-900">
  {fattura.mese_fattura}
  </td>
- <td className="px-6 py-4 whitespace-nowrap text-sm text-ink-900">
+ <td className="px-3 py-4 whitespace-nowrap text-sm text-ink-900">
  {fattura.anno_fattura}
  </td>
- <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-ink-900">
+ <td className="px-3 py-4 whitespace-nowrap text-sm font-medium text-ink-900">
  {fattura.numero_fattura}
  {fattura.fattura_per_detrazione && (
  <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800">
@@ -911,56 +911,56 @@ setTutteFatture(sortedData);
  </button>
  )}
  </td>
- <td className="px-6 py-4 whitespace-nowrap text-sm text-ink-900">
+ <td className="px-3 py-4 whitespace-nowrap text-sm text-ink-900">
  {formatCurrency(fattura.onorario)}
  </td>
- <td className="px-6 py-4 whitespace-nowrap text-sm text-ink-900">
+ <td className="px-3 py-4 whitespace-nowrap text-sm text-ink-900">
  {formatCurrency(fattura.spese)}
  </td>
- <td className="px-6 py-4 whitespace-nowrap text-sm text-ink-900">
+ <td className="px-3 py-4 whitespace-nowrap text-sm text-ink-900">
  {formatCurrency(fattura.cassa_geometri)}
  </td>
- <td className="px-6 py-4 whitespace-nowrap text-sm text-ink-900">
+ <td className="px-3 py-4 whitespace-nowrap text-sm text-ink-900">
 {formatCurrency(fattura.bolli)}
           </td>
-          <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-blue-600 dark:text-blue-400">
+          <td className="px-3 py-4 whitespace-nowrap text-sm font-semibold text-blue-600 dark:text-blue-400">
 {formatCurrency(fattura.fatturato)}
           </td>
-          <td className="conta-tasse px-6 py-4 whitespace-nowrap text-sm font-bold text-red-600 dark:text-red-400">
+          <td className="conta-tasse px-3 py-4 whitespace-nowrap text-sm font-bold text-red-600 dark:text-red-400">
 {formatCurrency(fattura.tasse)}
           </td>
-          <td className="guadagno-netto px-6 py-4 whitespace-nowrap text-sm font-semibold text-green-600">
+          <td className="guadagno-netto px-3 py-4 whitespace-nowrap text-sm font-semibold text-green-600">
             {formatCurrency(fattura.guadagno_netto)}
  </td>
  </tr>
 {/* Riga totali mensili */}
           {isLastInMonth && (
              <tr className="bg-signal-100 dark:bg-[#2A2A2A] border-t-2 border-b-2 border-signal-300 dark:border-signal-700" data-testid={`totale-mese-${fattura.mese_fattura}-${fattura.anno_fattura}`}>
-              <td className="px-6 py-3.5 text-sm font-bold uppercase tracking-wide text-signal-800 dark:text-white border-l-4 border-signal-500" colSpan={2}>
+              <td className="px-3 py-3.5 text-sm font-bold uppercase tracking-wide text-signal-800 dark:text-white border-l-4 border-signal-500" colSpan={2}>
                 Totale {fattura.mese_fattura} {fattura.anno_fattura}
               </td>
-              <td className="px-6 py-3.5 text-xs font-medium text-signal-700 dark:text-signal-200">
+              <td className="px-3 py-3.5 text-xs font-medium text-signal-700 dark:text-signal-200">
                 {mTotals.count} {mTotals.count === 1 ? 'fattura' : 'fatture'}
               </td>
-              <td className="px-6 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
+              <td className="px-3 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
                 {formatCurrency(mTotals.onorario)}
               </td>
-              <td className="px-6 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
+              <td className="px-3 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
                 {formatCurrency(mTotals.spese)}
               </td>
-              <td className="px-6 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
+              <td className="px-3 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
                 {formatCurrency(mTotals.cassaGeometri)}
               </td>
-              <td className="px-6 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
+              <td className="px-3 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
                 {formatCurrency(mTotals.bolli)}
               </td>
-              <td className="px-6 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
+              <td className="px-3 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
                 {formatCurrency(mTotals.fatturato)}
               </td>
-              <td className="px-6 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
+              <td className="px-3 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
                 {formatCurrency(mTotals.tasse)}
               </td>
-              <td className="px-6 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
+              <td className="px-3 py-3.5 text-sm font-bold text-signal-900 dark:text-white">
                 {formatCurrency(mTotals.guadagnoNetto)}
               </td>
             </tr>
@@ -976,28 +976,28 @@ setTutteFatture(sortedData);
  {fatture.length > 0 && (
   <tfoot className="sticky bottom-0 z-10 bg-signal-200 dark:bg-signal-800 border-t-2 border-signal-400 shadow-[0_-2px_6px_rgba(0,0,0,0.08)]" data-testid="totale-anno-row">
  <tr>
- <td className="px-6 py-4 text-[15px] font-bold [-webkit-text-stroke:0.5px_currentColor] uppercase tracking-wide text-signal-900 dark:text-white border-l-4 border-signal-600" colSpan={3}>
+ <td className="px-3 py-4 text-[15px] font-bold [-webkit-text-stroke:0.5px_currentColor] uppercase tracking-wide text-signal-900 dark:text-white border-l-4 border-signal-600" colSpan={3}>
  {filtroAnno ? `Totale anno ${filtroAnno}` : 'Totale complessivo'}
  </td>
- <td className="px-6 py-4 text-[15px] font-bold [-webkit-text-stroke:0.5px_currentColor] text-signal-900 dark:text-white">
+ <td className="px-3 py-4 text-[15px] font-bold [-webkit-text-stroke:0.5px_currentColor] text-signal-900 dark:text-white">
  {formatCurrency(totals.onorario)}
  </td>
- <td className="px-6 py-4 text-[15px] font-bold [-webkit-text-stroke:0.5px_currentColor] text-signal-900 dark:text-white">
+ <td className="px-3 py-4 text-[15px] font-bold [-webkit-text-stroke:0.5px_currentColor] text-signal-900 dark:text-white">
  {formatCurrency(totals.spese)}
  </td>
- <td className="px-6 py-4 text-[15px] font-bold [-webkit-text-stroke:0.5px_currentColor] text-signal-900 dark:text-white">
+ <td className="px-3 py-4 text-[15px] font-bold [-webkit-text-stroke:0.5px_currentColor] text-signal-900 dark:text-white">
  {formatCurrency(totals.cassaGeometri)}
  </td>
- <td className="px-6 py-4 text-[15px] font-bold [-webkit-text-stroke:0.5px_currentColor] text-signal-900 dark:text-white">
+ <td className="px-3 py-4 text-[15px] font-bold [-webkit-text-stroke:0.5px_currentColor] text-signal-900 dark:text-white">
  {formatCurrency(totals.bolli)}
  </td>
-<td className="px-6 py-4 text-[15px] font-bold [-webkit-text-stroke:0.5px_currentColor] text-signal-900 dark:text-white">
+<td className="px-3 py-4 text-[15px] font-bold [-webkit-text-stroke:0.5px_currentColor] text-signal-900 dark:text-white">
               {formatCurrency(totals.fatturato)}
   </td>
-<td className="px-6 py-4 text-[15px] font-bold [-webkit-text-stroke:0.5px_currentColor] text-signal-900 dark:text-white">
+<td className="px-3 py-4 text-[15px] font-bold [-webkit-text-stroke:0.5px_currentColor] text-signal-900 dark:text-white">
               {formatCurrency(totals.tasse)}
   </td>
-<td className="px-6 py-4 text-[15px] font-bold [-webkit-text-stroke:0.5px_currentColor] text-signal-900 dark:text-white">
+<td className="px-3 py-4 text-[15px] font-bold [-webkit-text-stroke:0.5px_currentColor] text-signal-900 dark:text-white">
               {formatCurrency(totals.guadagnoNetto)}
  </td>
  </tr>

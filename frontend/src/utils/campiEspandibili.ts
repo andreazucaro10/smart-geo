@@ -138,10 +138,19 @@ export const attivaCampiEspandibili = () => {
     if (e.target instanceof HTMLTextAreaElement) allargaArea(e.target);
     else if (e.isTrusted) controlla(e.target);
   };
+  let premuto = false;
+  const giu = () => { premuto = true; };
+  const su = () => { premuto = false; };
+  // Con il mouse premuto si aspetta la fine del clic: se l'area si restringe subito il pulsante si sposta e il clic va perso
   const suBlur = (e: FocusEvent) => {
     const t = e.target;
-    if (t instanceof HTMLTextAreaElement && ALTEZZE.has(t)) { t.style.height = ALTEZZE.get(t)!; ALTEZZE.delete(t); }
+    if (!(t instanceof HTMLTextAreaElement) || !ALTEZZE.has(t)) return;
+    const ripristina = () => { if (document.activeElement !== t && ALTEZZE.has(t)) { t.style.height = ALTEZZE.get(t)!; ALTEZZE.delete(t); } };
+    if (premuto) document.addEventListener('pointerup', () => setTimeout(ripristina, 0), { once: true });
+    else ripristina();
   };
+  document.addEventListener('pointerdown', giu, true);
+  document.addEventListener('pointerup', su, true);
   document.addEventListener('focusin', suFocus);
   document.addEventListener('input', suInput);
   document.addEventListener('focusout', suBlur);
@@ -149,6 +158,8 @@ export const attivaCampiEspandibili = () => {
     document.removeEventListener('focusin', suFocus);
     document.removeEventListener('input', suInput);
     document.removeEventListener('focusout', suBlur);
+    document.removeEventListener('pointerdown', giu, true);
+    document.removeEventListener('pointerup', su, true);
     chiudi();
   };
 };

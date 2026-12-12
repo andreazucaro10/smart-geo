@@ -27,13 +27,15 @@ export const StatoPreventivoStepper: React.FC<Props> = ({ valore, onChange, test
           role="radio"
           aria-checked={selezionato}
           onClick={() => !selezionato && onChange(id)}
+          title={label}
+          aria-label={label}
           data-testid={`${testId}-${id}`}
-          className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
+          className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium transition-colors duration-150 ${
             selezionato ? attivo : 'text-ink-500 hover:bg-white/60 hover:text-ink-800 dark:text-gray-400 dark:hover:text-white'
           }`}
         >
           <Icona className="h-3.5 w-3.5" strokeWidth={id === 'accettato' ? 3 : 2} />
-          {label}
+          {selezionato ? label : <span className="hidden 2xl:inline">{label}</span>}
         </button>
       );
     })}

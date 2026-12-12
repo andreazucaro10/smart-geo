@@ -936,7 +936,7 @@ export const Planner: React.FC = () => {
     setFormData({
       description: '',
       category: categories[0]?.id || 0,
-      day: 'monday',
+      day: giornoDiOggi(),
     });
     setShowModal(true);
   };

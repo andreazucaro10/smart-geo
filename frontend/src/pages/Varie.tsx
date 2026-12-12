@@ -656,6 +656,8 @@ const [columnFilters, setColumnFilters] = useState<{
         return;
       }
 
+      setVarie(prev => prev.filter(v => v.id !== id));
+      setTotalRecords(prev => Math.max(0, prev - 1));
       toast.success('Varia eliminata con successo');
     } catch (error) {
       console.error('Errore:', error);

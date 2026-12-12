@@ -41,7 +41,7 @@ const profiloBase = async (session: Session): Promise<AuthUser | null> => {
   try {
     // Timeout per evitare blocchi infiniti
     const timeoutPromise = new Promise((_, reject) => 
-      setTimeout(() => reject(new Error('Timeout recupero profilo')), 5000)
+      setTimeout(() => reject(new Error('Timeout recupero profilo')), 15000)
     );
 
     // Query per recuperare il profilo

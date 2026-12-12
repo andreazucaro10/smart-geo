@@ -103,14 +103,14 @@ export const Preventivi: React.FC = () => {
           <table className="w-full tabella-mobile">
             <thead className="border-b border-gray-200 bg-gray-50 dark:border-gray-600 dark:bg-gray-700">
               <tr>
-                {['N°', 'Data', 'Cliente', 'Immobile', 'Totale', 'Stato', ''].map((h) => <th key={h} className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{h}</th>)}
+                {['N°', 'Data', 'Cliente', 'Immobile', 'Totale', 'Stato', ''].map((h) => <th key={h} className="px-2.5 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">{h}</th>)}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
               {visibili.length === 0 && <tr><td colSpan={7} className="px-6 py-10 text-center text-sm text-ink-500">Nessun preventivo. Prima aggiungi le prestazioni in Parametri di sistema, poi crea il primo preventivo.</td></tr>}
               {righe.map(({ p, chiave, revisioni, sotto }) => (
                 <tr key={p.id} onDoubleClick={(e) => !(e.target as HTMLElement).closest('button, a, input') && setAperto(p)} className={`cursor-pointer select-none hover:bg-ink-50/60 dark:hover:bg-gray-700/50 ${sotto ? 'bg-ink-50/70 dark:bg-gray-800/60' : ''}`} title="Doppio click per modificare" data-testid={`preventivo-riga-${p.id}`}>
-                  <td className="whitespace-nowrap px-6 py-3 text-sm font-semibold tabular-nums text-ink-900 dark:text-white" data-testid={`preventivo-numero-${p.id}`}>
+                  <td className="whitespace-nowrap px-2.5 py-3 text-sm font-semibold tabular-nums text-ink-900 dark:text-white" data-testid={`preventivo-numero-${p.id}`}>
                     <span className="inline-flex items-center gap-1.5">
                       {sotto && <CornerDownRight className="h-3.5 w-3.5 text-ink-400" />}
                       {p.numero}
@@ -121,14 +121,14 @@ export const Preventivi: React.FC = () => {
                       )}
                     </span>
                   </td>
-                  <td className="whitespace-nowrap px-6 py-3 text-sm text-ink-600">{new Date(`${p.data}T00:00:00`).toLocaleDateString('it-IT')}</td>
-                  <td className="px-6 py-3 text-sm text-ink-900 dark:text-gray-100">{nomeCliente(p.cliente)}</td>
-                  <td className="max-w-xs truncate px-6 py-3 text-sm text-ink-600">{[p.indirizzo_immobile, p.citta_immobile].filter((x) => x?.trim()).join(', ') || '-'}</td>
-                  <td className="whitespace-nowrap px-6 py-3 text-sm font-semibold tabular-nums text-ink-900 dark:text-white">{euro(calcolaTotali(p).totale)}</td>
-                  <td className="px-6 py-3">
+                  <td className="whitespace-nowrap px-2.5 py-3 text-sm text-ink-600">{new Date(`${p.data}T00:00:00`).toLocaleDateString('it-IT')}</td>
+                  <td className="px-2.5 py-3 text-sm text-ink-900 dark:text-gray-100">{nomeCliente(p.cliente)}</td>
+                  <td className="max-w-[10rem] truncate px-2.5 py-3 text-sm text-ink-600">{[p.indirizzo_immobile, p.citta_immobile].filter((x) => x?.trim()).join(', ') || '-'}</td>
+                  <td className="whitespace-nowrap px-2.5 py-3 text-sm font-semibold tabular-nums text-ink-900 dark:text-white">{euro(calcolaTotali(p).totale)}</td>
+                  <td className="px-2.5 py-3">
                     <StatoPreventivoStepper valore={p.stato} onChange={(s) => cambiaStato(p, s)} testId={`preventivo-stato-${p.id}`} />
                   </td>
-                  <td className="whitespace-nowrap px-6 py-3 text-right">
+                  <td className="whitespace-nowrap px-2.5 py-3 text-right">
                     <div className="flex items-center justify-end gap-1.5">
                       {[
                         { azione: () => setAperto(p), label: 'Modifica', Icona: Pencil, id: 'modifica', icona: true, stile: 'border-blue-200 text-blue-700 hover:bg-blue-50' },
@@ -137,7 +137,7 @@ export const Preventivi: React.FC = () => {
                         { azione: () => nuovo(p), label: 'Duplica', Icona: CopyPlus, id: 'duplica', icona: true, stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
                         { azione: () => elimina(p), label: 'Elimina', Icona: Trash2, id: 'elimina', icona: true, stile: 'border-red-200 text-red-600 hover:bg-red-50' },
                       ].map(({ azione, label, Icona, id, icona, stile }) => (
-                        <button key={id} onClick={azione} title={label} aria-label={label} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border bg-white px-2.5 py-1.5 text-xs font-semibold transition-colors dark:bg-gray-800 ${stile}`} data-testid={`preventivo-${id}-${p.id}`}>
+                        <button key={id} onClick={azione} title={label} aria-label={label} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border bg-white px-2 py-1.5 text-xs font-semibold transition-colors dark:bg-gray-800 ${stile}`} data-testid={`preventivo-${id}-${p.id}`}>
                           <Icona className="h-4 w-4" /> {!icona && label}
                         </button>
                       ))}
