@@ -59,7 +59,7 @@ export const Dashboard: React.FC = () => {
             <Kpi
               label={`Fatturato ${anno}`}
               valore={euro(dati.fatturatoAnno)}
-              dettaglio={[{ label: 'Onorario', valore: euro(dati.onorarioAnno, 2) }]}
+              dettaglio={[{ label: 'Onorario', valore: euro(dati.onorarioAnno, 2) }, { label: 'Guadagno netto', valore: euro(dati.nettoAnno, 2) }]}
               to="/contabilita"
               accento="bg-signal-500"
               testId="kpi-fatturato"

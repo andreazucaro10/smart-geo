@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Settings, Plus, Pencil, Trash2, CopyPlus, Search, X, Printer, FileCheck } from 'lucide-react';
+import { Settings, Plus, Pencil, Trash2, CopyPlus, Search, X, Printer, FileCheck, ChevronRight, CornerDownRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../services/supabase';
 import { useAuthStore } from '../store/authStore';
-import { calcolaTotali, prossimoNumero, preventivoVuoto, STATI_PREVENTIVO, type Preventivo, type StatoPreventivo } from '../utils/preventivi';
+import { calcolaTotali, numeroBase, prossimoNumero, preventivoVuoto, revisione, STATI_PREVENTIVO, type Preventivo, type StatoPreventivo } from '../utils/preventivi';
 import { ReportPreventivi } from '../components/preventivi/ReportPreventivi';
 import { esportaPreventivoPdf } from '../utils/preventivoPdf';
 import { PreventivoForm } from '../components/preventivi/PreventivoForm';
@@ -21,6 +21,8 @@ export const Preventivi: React.FC = () => {
   const [aperto, setAperto] = useState<Preventivo | null>(null);
   const [filtroStato, setFiltroStato] = useState<StatoPreventivo | ''>('');
   const [cerca, setCerca] = useState('');
+  const [aperti, setAperti] = useState<Set<string>>(new Set());
+  const apriChiudi = (k: string) => setAperti((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
   useApriDaRicerca<Preventivo>('preventivi', (r) => setAperto(r));
   useFiltroDashboard(!!user?.id, ({ nuovo: crea }) => {
     if (crea) nuovo();
@@ -60,6 +62,12 @@ export const Preventivi: React.FC = () => {
     (!filtroStato || p.stato === filtroStato) &&
     (!testo || [p.numero, p.cliente, p.indirizzo_immobile, p.citta_immobile].some((v) => (v || '').toLowerCase().includes(testo))),
   );
+  // Revisioni (5.1/2026, 5.2/2026...) raccolte sotto il preventivo originale, in un menu a tendina
+  const gruppi = visibili.reduce<Record<string, Preventivo[]>>((g, p) => ({ ...g, [numeroBase(p.numero)]: [...(g[numeroBase(p.numero)] || []), p] }), {});
+  const righe = [...new Set(visibili.map((p) => numeroBase(p.numero)))].flatMap((k) => {
+    const [capo, ...revisioni] = [...gruppi[k]].sort((a, b) => revisione(a.numero) - revisione(b.numero));
+    return [{ p: capo, chiave: k, revisioni: revisioni.length, sotto: false }, ...(aperti.has(k) ? revisioni.map((r) => ({ p: r, chiave: k, revisioni: 0, sotto: true })) : [])];
+  });
 
   return (
     <div className="space-y-4" data-testid="pagina-preventivi">
@@ -99,9 +107,19 @@ export const Preventivi: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
               {visibili.length === 0 && <tr><td colSpan={7} className="px-6 py-10 text-center text-sm text-ink-500">Nessun preventivo. Prima aggiungi le prestazioni in Parametri di sistema, poi crea il primo preventivo.</td></tr>}
-              {visibili.map((p) => (
-                <tr key={p.id} onDoubleClick={(e) => !(e.target as HTMLElement).closest('button, a, input') && setAperto(p)} className="cursor-pointer select-none hover:bg-ink-50/60 dark:hover:bg-gray-700/50" title="Doppio click per modificare" data-testid={`preventivo-riga-${p.id}`}>
-                  <td className="whitespace-nowrap px-6 py-3 text-sm font-semibold tabular-nums text-ink-900 dark:text-white" data-testid={`preventivo-numero-${p.id}`}>{p.numero}</td>
+              {righe.map(({ p, chiave, revisioni, sotto }) => (
+                <tr key={p.id} onDoubleClick={(e) => !(e.target as HTMLElement).closest('button, a, input') && setAperto(p)} className={`cursor-pointer select-none hover:bg-ink-50/60 dark:hover:bg-gray-700/50 ${sotto ? 'bg-ink-50/70 dark:bg-gray-800/60' : ''}`} title="Doppio click per modificare" data-testid={`preventivo-riga-${p.id}`}>
+                  <td className="whitespace-nowrap px-6 py-3 text-sm font-semibold tabular-nums text-ink-900 dark:text-white" data-testid={`preventivo-numero-${p.id}`}>
+                    <span className="inline-flex items-center gap-1.5">
+                      {sotto && <CornerDownRight className="h-3.5 w-3.5 text-ink-400" />}
+                      {p.numero}
+                      {revisioni > 0 && (
+                        <button type="button" onClick={() => apriChiudi(chiave)} className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold transition-colors ${aperti.has(chiave) ? 'bg-ink-800 text-white' : 'bg-ink-100 text-ink-600 hover:bg-ink-200'}`} title={`${aperti.has(chiave) ? 'Nascondi' : 'Mostra'} le revisioni`} aria-expanded={aperti.has(chiave)} data-testid={`preventivo-revisioni-${p.id}`}>
+                          <ChevronRight className={`h-3 w-3 transition-transform ${aperti.has(chiave) ? 'rotate-90' : ''}`} /> {revisioni} {revisioni === 1 ? 'revisione' : 'revisioni'}
+                        </button>
+                      )}
+                    </span>
+                  </td>
                   <td className="whitespace-nowrap px-6 py-3 text-sm text-ink-600">{new Date(`${p.data}T00:00:00`).toLocaleDateString('it-IT')}</td>
                   <td className="px-6 py-3 text-sm text-ink-900 dark:text-gray-100">{nomeCliente(p.cliente)}</td>
                   <td className="max-w-xs truncate px-6 py-3 text-sm text-ink-600">{[p.indirizzo_immobile, p.citta_immobile].filter((x) => x?.trim()).join(', ') || '-'}</td>

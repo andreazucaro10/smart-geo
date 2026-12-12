@@ -27,6 +27,7 @@ export interface DashboardData {
   daIncassare: Conteggi;
   fatturatoAnno: number;
   onorarioAnno: number;
+  nettoAnno: number;
   fatturatoMesi: { anno: number[]; precedente: number[] };
   ferme: PraticaDash[];
   preventivi: { conteggi: Record<StatoPreventivo, number>; accettatiAnno: number; inAttesa: number };
@@ -76,7 +77,7 @@ export const caricaDashboard = async (userId: string): Promise<DashboardData> =>
     supabase.from('comune_catasto').select(`${campi}, updated_at, stato, acconto, saldo`).eq('user_id', userId).limit(10000),
     supabase.from('varie').select(`${campi}, registrazione, acconto, saldo`).eq('user_id', userId).limit(10000),
     supabase.from('ape').select(`${campi}, updated_at, registrazione, pagamento`).eq('user_id', userId).limit(10000),
-    supabase.from('fatture').select('anno_fattura, mese_fattura, fatturato, onorario').eq('user_id', userId).gte('anno_fattura', anno - 1).limit(10000),
+    supabase.from('fatture').select('anno_fattura, mese_fattura, fatturato, onorario, guadagno_netto').eq('user_id', userId).gte('anno_fattura', anno - 1).limit(10000),
     supabase.from('preventivi').select('id, data, stato, voci, spese_interne, bollo, sconto').eq('user_id', userId).limit(10000),
     supabase.from('scadenze').select('*').eq('user_id', userId).eq('pagamento', false).not('data_scadenza', 'is', null).lte('data_scadenza', limiteScadenze).order('data_scadenza', { ascending: true }),
   ]);
@@ -106,6 +107,7 @@ export const caricaDashboard = async (userId: string): Promise<DashboardData> =>
     daIncassare: conta(daIncassare),
     fatturatoAnno: somma(fattAnno, 'fatturato'),
     onorarioAnno: somma(fattAnno, 'onorario'),
+    nettoAnno: somma(fattAnno, 'guadagno_netto'),
     fatturatoMesi: { anno: perMese(anno), precedente: perMese(anno - 1) },
     ferme: tutte.map(({ p }) => p).filter((p) => (p.stato === 'Da fare' || p.stato === 'In istruttoria') && p.giorniFermo >= giorniFermo()).sort((a, b) => b.giorniFermo - a.giorniFermo),
     preventivi: {

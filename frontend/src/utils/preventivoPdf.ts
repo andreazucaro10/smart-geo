@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { calcolaTotali, normalizzaPreventivo, type Preventivo } from './preventivi';
+import { calcolaTotali, normalizzaPreventivo, parzialiVisibili, type Preventivo } from './preventivi';
 import { nomeFilePreventivo, oggettoAutomatico, salutoAutomatico, soggetti } from './saluto';
 import { cfg } from '../services/impostazioni';
 
@@ -101,13 +101,16 @@ export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false)
   doc.text(intro, M, y);
   y += intro.length * 4.2 + 6;
 
+  const conParziali = parzialiVisibili(p.spese_interne);
   p.voci.forEach((v) => {
     const dettagli = (v.dettagli || '').split('\n').map((r) => r.trim().replace(/[;.,:]+$/, '')).filter(Boolean).map((r, k, a) => r.charAt(0).toLowerCase() + r.slice(1) + (k === a.length - 1 ? '.' : ';'));
     y = spazio(8 + Math.min(dettagli.length, 3) * 4.6, y);
     const titolo = v.descrizione.trim().replace(/\s+/g, ' ').toUpperCase();
     doc.setFont('helvetica', 'bold').setFontSize(10).setTextColor(...NERO);
-    const righeTitolo = doc.splitTextToSize(titolo, W - 2 * M - (dettagli.length ? 25 : 0)) as string[];
+    const righeTitolo = doc.splitTextToSize(titolo, W - 2 * M - (conParziali ? 60 : dettagli.length ? 25 : 0)) as string[];
     doc.text(righeTitolo, M, y);
+    if (conParziali) doc.setFont('helvetica', 'bolditalic').setFontSize(10).text(`${importo(Number(v.onorario) || 0)} \u20ac`, W - M, y, { align: 'right' });
+    doc.setFont('helvetica', 'bold').setFontSize(10);
     y += (righeTitolo.length - 1) * 4.6;
     // somma carattere per carattere: getTextWidth applica il kerning che il PDF non usa
     const larghezza = [...righeTitolo[righeTitolo.length - 1]].reduce((s, c) => s + doc.getTextWidth(c), 0);

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X, Save, User, Home, Plus, Trash2, Printer, FileCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../services/supabase';
-import { calcolaTotali, normalizzaPreventivo, STATI_PREVENTIVO, type Preventivo } from '../../utils/preventivi';
+import { calcolaTotali, impostaParziali, normalizzaPreventivo, parzialiVisibili, prossimaRevisione, STATI_PREVENTIVO, type Preventivo } from '../../utils/preventivi';
 import { esportaPreventivoPdf } from '../../utils/preventivoPdf';
 import { caricaPrestazioni, type Prestazione } from '../PrestazioniSection';
 import { VociPreventivo } from './VociPreventivo';
@@ -73,14 +73,14 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
     if (!p.indirizzo_immobile.trim()) return toast.error("Inserisci l'indirizzo dell'immobile");
     if (p.voci.length === 0) return toast.error('Aggiungi almeno una prestazione');
     setSalvando(true);
-    const { id, ...dati } = p;
-    const payload = { ...dati, cliente: nomi.map((n) => n.trim()).filter(Boolean).join('\n'), saluto: salutoAutomatico(p.cliente), oggetto: oggettoAutomatico(p.citta_immobile, p.indirizzo_immobile), updated_at: new Date().toISOString() };
-    const { data, error } = id
-      ? await supabase.from('preventivi').update(payload).eq('id', id).select().single()
-      : await supabase.from('preventivi').insert([payload]).select().single();
+    const { id, created_at: _c, ...dati } = p;
+    // Modificare un preventivo salvato crea una revisione (5/2026 -> 5.1/2026), l'originale resta com'era
+    const numero = id ? await prossimaRevisione(p.numero) : p.numero;
+    const payload = { ...dati, numero, cliente: nomi.map((n) => n.trim()).filter(Boolean).join('\n'), saluto: salutoAutomatico(p.cliente), oggetto: oggettoAutomatico(p.citta_immobile, p.indirizzo_immobile), updated_at: new Date().toISOString() };
+    const { data, error } = await supabase.from('preventivi').insert([payload]).select().single();
     setSalvando(false);
     if (error) return toast.error('Errore nel salvataggio del preventivo');
-    toast.success('Preventivo salvato');
+    toast.success(id ? `Modifiche salvate come preventivo n° ${numero}` : 'Preventivo salvato');
     if (poiPdf) await esportaPreventivoPdf(data as Preventivo, firmaDigitale);
     onSaved();
   };
@@ -90,6 +90,7 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
       <div className="w-full max-w-5xl rounded-xl bg-white shadow-xl dark:bg-gray-800">
         <header className="flex items-center justify-between border-b border-ink-100 px-6 py-4 dark:border-gray-700">
           <h2 className="text-lg font-bold text-ink-900 dark:text-white">{p.id ? `Preventivo n° ${p.numero} - ${nomeCliente(p.cliente)}` : `Nuovo preventivo n° ${p.numero}`}</h2>
+          {p.id && <span className="ml-3 mr-auto text-xs text-ink-500" data-testid="preventivo-avviso-revisione">Salvando, le modifiche diventano una nuova revisione (es. {p.numero.split('/')[0].split('.')[0]}.1/{p.numero.split('/')[1]}); questo resta com'è</span>}
           <button onClick={onClose} className="text-ink-400 hover:text-ink-700" data-testid="preventivo-chiudi"><X className="h-6 w-6" /></button>
         </header>
 
@@ -148,6 +149,10 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
           </div>
 
           <VociPreventivo voci={p.voci} prestazioni={prestazioni} onChange={(v) => set('voci', v)} />
+          <label className="-mt-3 flex w-fit cursor-pointer items-center gap-2 text-sm text-ink-700 dark:text-gray-200" data-testid="preventivo-mostra-parziali">
+            <input type="checkbox" checked={parzialiVisibili(p.spese_interne)} onChange={(e) => set('spese_interne', impostaParziali(p.spese_interne, e.target.checked))} className="h-4 w-4 rounded border-ink-300" data-testid="preventivo-mostra-parziali-checkbox" />
+            Mostra nel PDF il costo di ogni singola prestazione
+          </label>
 
           <SpeseInterne righe={p.spese_interne} onChange={(r) => set('spese_interne', r)} perCategoria={t.perCategoria} tasse={t.tasse} speseEsatte={t.speseEsatte} spese={t.spese} />
 

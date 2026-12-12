@@ -65,6 +65,23 @@ export const tasseEscluse = (righe: SpesaInterna[] = []) => righe.some((s) => (s
 export const impostaTasse = (righe: SpesaInterna[], escludi: boolean): SpesaInterna[] =>
   escludi ? [...righe.filter((s) => (s.categoria as string) !== SENZA_TASSE), { categoria: SENZA_TASSE as CategoriaSpesaInterna, descrizione: '', importo: 0 }] : righe.filter((s) => (s.categoria as string) !== SENZA_TASSE);
 
+// Segnaposto in spese_interne: nel PDF compare l'onorario di ogni singola prestazione
+const CON_PARZIALI = 'mostra_parziali';
+export const parzialiVisibili = (righe: SpesaInterna[] = []) => righe.some((s) => (s.categoria as string) === CON_PARZIALI);
+export const impostaParziali = (righe: SpesaInterna[], mostra: boolean): SpesaInterna[] =>
+  mostra ? [...righe.filter((s) => (s.categoria as string) !== CON_PARZIALI), { categoria: CON_PARZIALI as CategoriaSpesaInterna, descrizione: '', importo: 0 }] : righe.filter((s) => (s.categoria as string) !== CON_PARZIALI);
+
+// Numerazione revisioni: 5/2026 -> 5.1/2026, 5.2/2026...
+const parti = (numero: string) => { const [n, anno] = numero.split('/'); return { base: n.split('.')[0], anno }; };
+export const numeroBase = (numero: string) => { const { base, anno } = parti(numero); return `${base}/${anno}`; };
+export const revisione = (numero: string) => Number(numero.split('/')[0].split('.')[1]) || 0;
+export const prossimaRevisione = async (numero: string) => {
+  const { base, anno } = parti(numero);
+  const { data } = await supabase.from('preventivi').select('numero').like('numero', `${base}.%/${anno}`);
+  const max = (data || []).filter((r) => parti(r.numero).base === base).reduce((m, r) => Math.max(m, revisione(r.numero)), 0);
+  return `${base}.${max + 1}/${anno}`;
+};
+
 const n = (v: unknown) => Number(v) || 0;
 const arrotonda = (v: number) => Math.round(v * 100) / 100;
 
