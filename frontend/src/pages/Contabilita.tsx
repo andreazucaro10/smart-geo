@@ -846,12 +846,12 @@ setTutteFatture(sortedData);
  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-ink-900">
  {fattura.numero_fattura}
  {fattura.fattura_per_detrazione && (
- <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
+ <span className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800">
  Detrazione
  </span>
  )}
  {fattura.incassata === false && (
- <button onClick={(e) => { e.stopPropagation(); segnaIncassata(fattura); }} onDoubleClick={(e) => e.stopPropagation()} className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800 hover:bg-amber-200" title="Clicca per segnarla come incassata" data-testid={`fattura-da-incassare-${fattura.id}`}>
+ <button onClick={(e) => { e.stopPropagation(); segnaIncassata(fattura); }} onDoubleClick={(e) => e.stopPropagation()} className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 hover:bg-red-200" title="Clicca per segnarla come incassata" data-testid={`fattura-da-incassare-${fattura.id}`}>
  Da incassare
  </button>
  )}
