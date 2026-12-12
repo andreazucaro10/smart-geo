@@ -19,15 +19,15 @@ const dataLunga = (d: string) => {
   return s.replace(/ (\p{L})/u, (_, c) => ` ${c.toUpperCase()}`);
 };
 
-const caricaLogo = async () => {
-  if (cfg().preventivi.logoPdf) return cfg().preventivi.logoPdf;
-  const blob = await fetch('/logo-preventivo.png').then((r) => r.blob());
+const leggiImmagine = async (url: string) => {
+  const blob = await fetch(url).then((r) => r.blob());
   return new Promise<string>((res) => {
     const fr = new FileReader();
     fr.onload = () => res(fr.result as string);
     fr.readAsDataURL(blob);
   });
 };
+const caricaLogo = async () => cfg().preventivi.logoPdf || leggiImmagine('/logo-preventivo.png');
 
 const NERO: [number, number, number] = [0, 0, 0];
 // Helvetica standard non ha apostrofi tipografici
@@ -49,10 +49,10 @@ const piedeSu = (doc: jsPDF) => {
 };
 
 // Copertina e relazione tecnica preliminare su carta intestata
-const apertura = (p: Preventivo, logo: string, oggetto: string) => {
+const apertura = (p: Preventivo, logo: string, oggetto: string, logoChiaro: string) => {
   const d = p.dossier!;
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
-  disegnaCopertina(doc, (d.copertina || 1) - 1, logo, pulisci(d.titolo.trim() || oggetto));
+  disegnaCopertina(doc, (d.copertina || 1) - 1, logo, pulisci(d.titolo.trim() || oggetto), logoChiaro);
 
   if (!d.paragrafi.some((x) => x.titolo.trim() || x.testo.trim())) return doc.output('arraybuffer');
   doc.addPage();
@@ -260,7 +260,9 @@ export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false)
   const nomeFile = `${nomeFilePreventivo(p.cliente)}.pdf`;
   if (!p.dossier?.attivo) return doc.save(nomeFile);
   const allegati = await Promise.all(p.dossier.allegati.map((a) => scaricaAllegato(a.percorso)));
-  const bytes = await unisci([apertura(p, logo, oggetto), ...allegati, doc.output('arraybuffer')]);
+  let logoChiaro = '';
+  try { logoChiaro = await leggiImmagine('/logo-copertina.png'); } catch { /* si usa il logo su fondo bianco */ }
+  const bytes = await unisci([apertura(p, logo, oggetto, logoChiaro), ...allegati, doc.output('arraybuffer')]);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
   a.download = nomeFile;

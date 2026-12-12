@@ -10,7 +10,7 @@ const ROSSO: RGB = [190, 26, 38];
 const ARGENTO_S: RGB = [118, 120, 126];
 const ARGENTO_C: RGB = [196, 198, 202];
 
-export const COPERTINE = ['Aste oblique', 'Rosso studio', 'Argento', 'Taglio diagonale', 'Blueprint', 'Triangoli', 'Cornice', 'Fascia verticale', 'Curve di livello', 'Planimetria'];
+export const COPERTINE = ['Aste oblique', 'Rosso studio', 'Argento', 'Taglio diagonale', 'Blueprint', 'Triangoli', 'Cornice', 'Fascia verticale', 'Curve di livello', 'Planimetria', 'Aste oblique a gradino', 'Aste oblique con vetro'];
 
 const mix = (a: number[], b: number[], t: number) => a.map((c, k) => Math.round(c + (b[k] - c) * t)) as RGB;
 const poly = (doc: jsPDF, pts: [number, number][], c: RGB) => {
@@ -27,16 +27,34 @@ const trasparenza = (doc: jsPDF, opacity: number, disegna: () => void) => {
   doc.restoreGraphicsState();
 };
 // Fascia obliqua con la stessa pendenza delle aste del logo, sfumata come il metallo
-const fascia = (doc: jsPDF, xBase: number, larghezza: number, da: RGB, a: RGB) => {
+const fascia = (doc: jsPDF, xBase: number, larghezza: number, da: RGB, a: RGB, fine = H) => {
   const n = 24;
+  const x = xBase + (H - fine) * PENDENZA;
   for (let i = 0; i < n; i++) {
-    const x0 = xBase + (larghezza * i) / n;
+    const x0 = x + (larghezza * i) / n;
     const w = larghezza / n + 0.15;
-    poly(doc, [[x0, H], [x0 + w, H], [x0 + w + H * PENDENZA, 0], [x0 + H * PENDENZA, 0]], mix(da, a, Math.abs(i / (n - 1) - 0.5) * 2));
+    poly(doc, [[x0, fine], [x0 + w, fine], [x0 + w + fine * PENDENZA, 0], [x0 + fine * PENDENZA, 0]], mix(da, a, Math.abs(i / (n - 1) - 0.5) * 2));
   }
 };
-const argento = (doc: jsPDF, x: number, w: number) => fascia(doc, x, w, ARGENTO_S, ARGENTO_C);
-const rosso = (doc: jsPDF, x: number, w: number) => fascia(doc, x, w, [140, 18, 26], [205, 32, 44]);
+const argento = (doc: jsPDF, x: number, w: number, fine = H) => fascia(doc, x, w, ARGENTO_S, ARGENTO_C, fine);
+const rosso = (doc: jsPDF, x: number, w: number, fine = H) => fascia(doc, x, w, [140, 18, 26], [205, 32, 44], fine);
+// Dissolvenza verso il fondo pagina, senza linee di taglio
+const sfumaVerso = (doc: jsPDF, y0: number, y1: number, c: RGB) => {
+  for (let i = 0; i < 60; i++) trasparenza(doc, 0.07, () => doc.setFillColor(...c).rect(0, y0 + ((y1 - y0) * i) / 60, W, H, 'F'));
+};
+// Logo con fondo trasparente e scritte chiare, direttamente sullo sfondo
+const logoLibero = (doc: jsPDF, logo: string, logoChiaro: string, y: number) => {
+  if (!logoChiaro) return tessera(doc, logo, W / 2, y);
+  doc.addImage(logoChiaro, 'PNG', W / 2 - 41, y, 82, 78.4, 'logoChiaro', 'FAST');
+};
+const asteOblique = (doc: jsPDF, gradino: boolean) => {
+  doc.setFillColor(...GRAFITE).rect(0, 0, W, H, 'F');
+  argento(doc, -150, 42); rosso(doc, -92, 30); argento(doc, -50, 5);
+  fascia(doc, 95, 6, [120, 18, 24], [180, 28, 38], gradino ? 222 : H);
+  argento(doc, 108, 46, gradino ? 204 : H);
+  if (!gradino) sfumaVerso(doc, 168, 238, GRAFITE);
+  doc.setFillColor(...ROSSO).rect(M + 4, 252, 22, 0.9, 'F');
+};
 const tessera = (doc: jsPDF, logo: string, cx: number, y: number, w = 88, accento: RGB | null = ROSSO) => {
   const h = w * 1.07;
   doc.setFillColor(255, 255, 255).roundedRect(cx - w / 2, y, w, h, 3, 3, 'F');
@@ -50,14 +68,10 @@ const intestazione = (doc: jsPDF, titolo: string, x: number, y: number, testo: R
   doc.text(doc.splitTextToSize(titolo.toUpperCase(), larghezza) as string[], x, y + 10, { lineHeightFactor: 1.3, align });
 };
 
-const stili: ((doc: jsPDF, logo: string, titolo: string) => void)[] = [
-  (doc, logo, t) => {
-    doc.setFillColor(...GRAFITE).rect(0, 0, W, H, 'F');
-    argento(doc, -150, 42); rosso(doc, -92, 30); argento(doc, -50, 5);
-    fascia(doc, 95, 6, [120, 18, 24], [180, 28, 38]); argento(doc, 108, 46);
-    poly(doc, [[0, 251], [W, 205], [W, H], [0, H]], GRAFITE);
-    poly(doc, [[0, 251], [W, 205], [W, 206.6], [0, 252.6]], ROSSO);
-    tessera(doc, logo, W / 2, 46);
+const stili: ((doc: jsPDF, logo: string, titolo: string, logoChiaro: string) => void)[] = [
+  (doc, logo, t, chiaro) => {
+    asteOblique(doc, false);
+    logoLibero(doc, logo, chiaro, 52);
     intestazione(doc, t, M + 4, 262, [255, 255, 255], [200, 202, 206]);
   },
   (doc, logo, t) => {
@@ -151,6 +165,18 @@ const stili: ((doc: jsPDF, logo: string, titolo: string) => void)[] = [
     doc.setFillColor(...ROSSO).rect(0, 240, W, 1.2, 'F');
     intestazione(doc, t, M + 4, 258, [255, 255, 255], [200, 202, 206]);
   },
+  (doc, logo, t, chiaro) => {
+    asteOblique(doc, true);
+    logoLibero(doc, logo, chiaro, 52);
+    intestazione(doc, t, M + 4, 262, [255, 255, 255], [200, 202, 206]);
+  },
+  (doc, logo, t, chiaro) => {
+    asteOblique(doc, false);
+    trasparenza(doc, 0.06, () => doc.setFillColor(255, 255, 255).roundedRect(W / 2 - 50, 40, 100, 104, 6, 6, 'F'));
+    trasparenza(doc, 0.45, () => doc.setDrawColor(...ARGENTO_C).setLineWidth(0.3).roundedRect(W / 2 - 50, 40, 100, 104, 6, 6));
+    logoLibero(doc, logo, chiaro, 52);
+    intestazione(doc, t, M + 4, 262, [255, 255, 255], [200, 202, 206]);
+  },
 ];
 
-export const disegnaCopertina = (doc: jsPDF, stile: number, logo: string, titolo: string) => (stili[stile] || stili[0])(doc, logo, titolo);
+export const disegnaCopertina = (doc: jsPDF, stile: number, logo: string, titolo: string, logoChiaro = '') => (stili[stile] || stili[0])(doc, logo, titolo, logoChiaro);
