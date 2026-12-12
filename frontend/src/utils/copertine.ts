@@ -185,8 +185,7 @@ const stili: ((doc: jsPDF, logo: string, titolo: string, logoChiaro: string) => 
 export const disegnaCopertina = (doc: jsPDF, stile: number, logo: string, titolo: string, logoChiaro = '', firmaDigitale = false) => {
   (stili[stile] || stili[0])(doc, logo, titolo, logoChiaro);
   if (!firmaDigitale) return;
-  const [x, y, w, h] = [W - M - 48, 10, 48, 10];
-  trasparenza(doc, 0.92, () => doc.setFillColor(246, 246, 247).roundedRect(x, y, w, h, 1.5, 1.5, 'F'));
-  doc.setDrawColor(...ARGENTO_C).setLineWidth(0.25).roundedRect(x, y, w, h, 1.5, 1.5);
-  doc.setFillColor(...ROSSO).rect(x, y + 2, 0.8, h - 4, 'F');
+  const [x, y, w, h] = [W - 8 - 48, 8, 48, 10];
+  doc.setFillColor(176, 178, 183).roundedRect(x, y, w, h, 1.5, 1.5, 'F');
+  doc.setDrawColor(...ARGENTO_S).setLineWidth(0.2).roundedRect(x, y, w, h, 1.5, 1.5);
 };
