@@ -3,6 +3,9 @@ import autoTable from 'jspdf-autotable';
 import { calcolaTotali, normalizzaPreventivo, parzialiVisibili, type Preventivo } from './preventivi';
 import { nomeFilePreventivo, oggettoAutomatico, salutoAutomatico, soggetti } from './saluto';
 import { cfg } from '../services/impostazioni';
+import { supabase } from '../services/supabase';
+import { PDFDocument } from 'pdf-lib';
+import { BUCKET_ALLEGATI } from '../components/preventivi/DossierPreventivo';
 
 const studio = () => {
   const p = cfg().preventivi;
@@ -31,6 +34,97 @@ const pulisci = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, 
 const W = 210;
 const M = 16;
 const FONDO = 262;
+const largDi = (doc: jsPDF) => (s: string) => doc.getTextWidth(s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/°/g, 'o').replace(/€/g, 'C'));
+// Piè di pagina con i dati dello studio
+const piedeSu = (doc: jsPDF) => {
+  const larg = largDi(doc);
+  doc.setDrawColor(...NERO).setLineWidth(0.09).line(M, 264.6, W - M, 264.6);
+  doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...NERO);
+  studio().piede.forEach((col, c) => {
+    const w0 = larg(col[0] || '');
+    const x = [M + w0 / 2, W / 2, W - M - 0.3 - w0 / 2][c];
+    col.forEach((r, i) => doc.text(r, x, 271 + i * 7.9, { align: 'center' }));
+  });
+};
+
+// Copertina e relazione tecnica preliminare su carta intestata
+const apertura = (p: Preventivo, logo: string, oggetto: string, nomi: string[]) => {
+  const d = p.dossier!;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const GRIGIO: [number, number, number] = [110, 110, 110];
+  if (logo) doc.addImage(logo, 'PNG', W / 2 - 28, 38, 56, 53.5, 'logo', 'FAST');
+  doc.setDrawColor(...NERO).setLineWidth(0.25).line(W / 2 - 30, 108, W / 2 + 30, 108);
+  doc.setFont('helvetica', 'normal').setFontSize(10).setTextColor(...GRIGIO).text('P R E V E N T I V O', W / 2, 122, { align: 'center' });
+  doc.setFont('helvetica', 'bold').setFontSize(19).setTextColor(...NERO);
+  const titolo = doc.splitTextToSize(pulisci(d.titolo.trim() || oggetto).toUpperCase(), 150) as string[];
+  doc.text(titolo, W / 2, 136, { align: 'center', lineHeightFactor: 1.3 });
+  let y = 136 + titolo.length * 8.6 + 14;
+  const blocco = (etichetta: string, righe: string[]) => {
+    if (!righe.filter(Boolean).length) return;
+    doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(...GRIGIO).text(etichetta.split('').join(' '), W / 2, y, { align: 'center' });
+    doc.setFont('helvetica', 'bold').setFontSize(11.5).setTextColor(...NERO);
+    righe.filter(Boolean).forEach((r, i) => doc.text(r, W / 2, y + 7 + i * 5.6, { align: 'center' }));
+    y += 7 + righe.filter(Boolean).length * 5.6 + 9;
+  };
+  blocco(nomi.length > 1 ? 'COMMITTENTI' : 'COMMITTENTE', nomi);
+  blocco('IMMOBILE', [pulisci([p.indirizzo_immobile, p.citta_immobile].filter(Boolean).join(', ')).toUpperCase()]);
+  doc.setFont('helvetica', 'normal').setFontSize(9.5).setTextColor(...GRIGIO).text(`Preventivo n\u00b0 ${p.numero}   \u00b7   ${studio().luogo}, ${dataLunga(p.data)}`, W / 2, 250, { align: 'center' });
+  piedeSu(doc);
+
+  if (!d.paragrafi.some((x) => x.titolo.trim() || x.testo.trim())) return doc.output('arraybuffer');
+  const intestazione = () => {
+    if (logo) doc.addImage(logo, 'PNG', W / 2 - 11, 7, 22, 21, 'logo', 'FAST');
+    doc.setDrawColor(...NERO).setLineWidth(0.09).line(M, 32, W - M, 32);
+    piedeSu(doc);
+    return 44;
+  };
+  doc.addPage();
+  y = intestazione();
+  doc.setFont('helvetica', 'bold').setFontSize(13).setTextColor(...NERO).text('RELAZIONE TECNICA PRELIMINARE', W / 2, y, { align: 'center' });
+  doc.setFont('helvetica', 'italic').setFontSize(9.5);
+  const sotto = doc.splitTextToSize(oggetto, W - 2 * M - 20) as string[];
+  doc.text(sotto, W / 2, y + 6, { align: 'center' });
+  y += 8 + sotto.length * 4.5 + 6;
+  const spazio = (h: number) => { if (y + h > 256) { doc.addPage(); y = intestazione(); } };
+  d.paragrafi.filter((x) => x.titolo.trim() || x.testo.trim()).forEach((par, i) => {
+    spazio(16);
+    doc.setFont('helvetica', 'bold').setFontSize(10.5).setTextColor(...NERO).text(`${i + 1}.  ${pulisci(par.titolo.trim()).toUpperCase()}`, M, y);
+    y += 7;
+    doc.setFont('helvetica', 'normal').setFontSize(10);
+    pulisci(par.testo).split(/\n\s*\n/).map((c) => c.trim()).filter(Boolean).forEach((capoverso) => {
+      capoverso.split('\n').reduce<string[]>((acc, r) => (r.trim().startsWith('-') || !acc.length ? [...acc, r.trim()] : [...acc.slice(0, -1), `${acc[acc.length - 1]} ${r.trim()}`]), []).forEach((riga) => {
+        const elenco = riga.startsWith('-');
+        const x = elenco ? M + 7 : M;
+        const righe = doc.splitTextToSize(elenco ? riga.replace(/^-\s*/, '') : riga, W - M - x) as string[];
+        righe.forEach((r, k) => {
+          spazio(5);
+          if (elenco && k === 0) doc.setFillColor(...NERO).circle(M + 3, y - 1.2, 0.6, 'F');
+          doc.text(r, x, y, k < righe.length - 1 ? { align: 'justify', maxWidth: W - M - x } : undefined);
+          y += 5;
+        });
+        y += elenco ? 0.6 : 0;
+      });
+      y += 2.5;
+    });
+    y += 4;
+  });
+  return doc.output('arraybuffer');
+};
+
+const unisci = async (parti: ArrayBuffer[]) => {
+  const unito = await PDFDocument.create();
+  for (const parte of parti) {
+    const src = await PDFDocument.load(parte, { ignoreEncryption: true });
+    (await unito.copyPages(src, src.getPageIndices())).forEach((pg) => unito.addPage(pg));
+  }
+  return unito.save();
+};
+
+const scaricaAllegato = async (percorso: string) => {
+  const { data, error } = await supabase.storage.from(BUCKET_ALLEGATI).download(percorso);
+  if (error) throw error;
+  return data.arrayBuffer();
+};
 
 export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false) => {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
@@ -42,15 +136,7 @@ export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false)
   try { logo = await caricaLogo(); } catch { /* logo non disponibile */ }
 
   // Piè di pagina come nel modello dello studio: solo nell'ultima pagina
-  const piede = () => {
-    doc.setDrawColor(...NERO).setLineWidth(0.09).line(M, 264.6, W - M, 264.6);
-    doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...NERO);
-    studio().piede.forEach((col, c) => {
-      const w0 = larg(col[0] || '');
-      const x = [M + w0 / 2, W / 2, W - M - 0.3 - w0 / 2][c];
-      col.forEach((r, i) => doc.text(r, x, 271 + i * 7.9, { align: 'center' }));
-    });
-  };
+  const piede = () => piedeSu(doc);
   const spazio = (h: number, y: number) => {
     if (y + h <= FONDO) return y;
     doc.addPage();
@@ -190,5 +276,13 @@ export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false)
   for (let i = 0; i < firme; i++) doc.line(36, y + 36 + i * 12, 94, y + 36 + i * 12);
 
   piede();
-  doc.save(`${nomeFilePreventivo(p.cliente)}.pdf`);
+  const nomeFile = `${nomeFilePreventivo(p.cliente)}.pdf`;
+  if (!p.dossier?.attivo) return doc.save(nomeFile);
+  const allegati = await Promise.all(p.dossier.allegati.map((a) => scaricaAllegato(a.percorso)));
+  const bytes = await unisci([apertura(p, logo, oggetto, nomi), ...allegati, doc.output('arraybuffer')]);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
+  a.download = nomeFile;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };

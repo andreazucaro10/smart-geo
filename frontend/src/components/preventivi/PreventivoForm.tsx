@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { DossierPreventivo } from './DossierPreventivo';
 import { X, Save, User, Home, Plus, Trash2, Printer, FileCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../services/supabase';
-import { calcolaTotali, impostaParziali, normalizzaPreventivo, parzialiVisibili, prossimaRevisione, STATI_PREVENTIVO, type Preventivo } from '../../utils/preventivi';
+import { calcolaTotali, dossierVuoto, impostaParziali, normalizzaPreventivo, parzialiVisibili, prossimaRevisione, STATI_PREVENTIVO, type Preventivo } from '../../utils/preventivi';
 import { esportaPreventivoPdf } from '../../utils/preventivoPdf';
 import { caricaPrestazioni, type Prestazione } from '../PrestazioniSection';
 import { VociPreventivo } from './VociPreventivo';
@@ -146,6 +147,14 @@ export const PreventivoForm: React.FC<Props> = ({ iniziale, onClose, onSaved }) 
               <input value={salutoAutomatico(p.cliente)} readOnly tabIndex={-1} className="input w-full cursor-not-allowed bg-gray-100 text-gray-600" data-testid="preventivo-saluto-input" />
             </Campo>
             <Campo label="Oggetto"><input value={oggettoAutomatico(p.citta_immobile, p.indirizzo_immobile)} readOnly tabIndex={-1} className="input w-full cursor-not-allowed bg-gray-100 text-gray-600" data-testid="preventivo-oggetto-input" /></Campo>
+          </div>
+
+          <div className="space-y-3">
+            <label className="flex w-fit cursor-pointer items-center gap-2 text-sm font-medium text-ink-800 dark:text-gray-100" data-testid="preventivo-completo">
+              <input type="checkbox" checked={!!p.dossier?.attivo} onChange={(e) => set('dossier', e.target.checked ? { ...(p.dossier || dossierVuoto()), attivo: true } : p.dossier ? { ...p.dossier, attivo: false } : null)} className="h-4 w-4 rounded border-ink-300" data-testid="preventivo-completo-checkbox" />
+              Preventivo completo: copertina, relazione tecnica preliminare ed elaborati grafici
+            </label>
+            {p.dossier?.attivo && <DossierPreventivo dossier={p.dossier} onChange={(d) => set('dossier', d)} />}
           </div>
 
           <VociPreventivo voci={p.voci} prestazioni={prestazioni} onChange={(v) => set('voci', v)} />
