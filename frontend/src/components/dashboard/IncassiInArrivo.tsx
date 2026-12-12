@@ -7,9 +7,9 @@ import { Riquadro, euro } from './Widgets';
 
 interface Voce { id: number; rotta: string; sezione: string; cliente: string; immobile: string; lordo: number; netto: number }
 const TAB = [
-  { t: 'comune_catasto', rotta: '/comune-catasto', sezione: 'Comunali e catastali', stato: 'stato_info:stati_generali(descrizione)', pag: 'acconto, saldo' },
+  { t: 'comune_catasto', rotta: '/comune-catasto', sezione: 'Comunali e catastali', stato: 'stato_info:stati_generali(descrizione)', pag: 'acconto, saldo, rate' },
   { t: 'ape', rotta: '/ape', sezione: 'APE', stato: 'registrazione_info:stati_ape(descrizione)', pag: 'pagamento' },
-  { t: 'varie', rotta: '/varie', sezione: 'Varie', stato: 'registrazione_info:stati_varie(descrizione)', pag: 'acconto, saldo' },
+  { t: 'varie', rotta: '/varie', sezione: 'Varie', stato: 'registrazione_info:stati_varie(descrizione)', pag: 'acconto, saldo, rate' },
 ];
 
 const carica = async (): Promise<Voce[] | null> => {

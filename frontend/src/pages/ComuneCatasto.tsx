@@ -999,7 +999,7 @@ export const ComuneCatastoPage: React.FC = () => {
         tipo_incarico: formData.tipo_incarico ? parseInt(formData.tipo_incarico) : null,
         tipo_pratica: formData.tipo_pratica && !soloCatasto ? parseInt(formData.tipo_pratica) : null,
         ...(saltata ? FLAG_AZZERATI : {}),
-        ...compensoDaForm(compenso, formData.omaggio || saltata),
+        ...compensoDaForm(compenso, formData.omaggio || saltata, true),
         user_id: user?.id
       }, editingPratica?.mail2);
 
@@ -2313,7 +2313,7 @@ export const ComuneCatastoPage: React.FC = () => {
                         </label>
                       </div>
                     </fieldset>
-                    {!formData.omaggio && !formSaltata && <CompensoPratica value={compenso} onChange={setCompenso} acconto={formData.acconto} saldato={formData.saldo} anno={editingPratica ? new Date(editingPratica.created_at).getFullYear() : undefined} />}
+                    {!formData.omaggio && !formSaltata && <CompensoPratica value={compenso} onChange={setCompenso} acconto={formData.acconto} saldato={formData.saldo} conRate anno={editingPratica ? new Date(editingPratica.created_at).getFullYear() : undefined} />}
                   </SezioneForm>
 
                   <SezioneForm titolo="Note" icona={StickyNote} testId="pratica-sezione-note">

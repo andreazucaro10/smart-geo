@@ -9,6 +9,7 @@ import { sincronizzaTasseInSpese } from '../utils/tasseSync';
 import { aliquotaTasse, coefficienteRedditivita, quotaCassa, riallineaTasseFatture } from '../utils/aliquotaTasse';
 import { CollegaPratica, type Collegamento } from '../components/contabilita/CollegaPratica';
 import { aggiornaPagamentoPratica, type PraticaCollegabile } from '../utils/collegamentoPratica';
+import { importiRata, nomeRata } from '../utils/compensoPratica';
 import { cfg } from '../services/impostazioni';
 
 export const Contabilita: React.FC = () => {
@@ -390,6 +391,16 @@ setTutteFatture(sortedData);
 
  const [collegata, setCollegata] = useState<Collegamento>(null);
  const [collegataPrima, setCollegataPrima] = useState<Collegamento>(null);
+ const [rata, setRata] = useState<{ p: PraticaCollegabile; k: number; fatte: number } | null>(null);
+
+ // Rata scelta (primo/secondo acconto, saldo): onorario e spese in parti uguali
+ const scegliRata = (p: PraticaCollegabile, k: number, fatte: number) => {
+ setRata({ p, k, fatte });
+ const imp = importiRata(p.onorario, p.spese, k, p.rate);
+ const onorario = imp.onorario.toString();
+ const spese = imp.spese ? imp.spese.toString() : '';
+ setFormData((prev) => ({ ...prev, onorario, spese, ...calculateValues(onorario, spese) }));
+ };
  const colonnaPratica = tutteFatture.some((f) => 'pratica_id' in f);
 
  // Riporta acconto/saldo sulle pratiche collegate alla fattura
@@ -407,9 +418,11 @@ setTutteFatture(sortedData);
 
  const scegliPratica = async (p: PraticaCollegabile | null) => {
  setCollegata(p ? { tabella: p.tabella, id: p.id } : null);
+ setRata(null);
  if (!p || !p.onorario || editingId) return;
  // Propone quanto manca da fatturare: onorario e spese della pratica meno quelli già fatturati
  const { data: gia } = await supabase.from('fatture').select('onorario, spese').eq('pratica_tabella', p.tabella).eq('pratica_id', p.id);
+ if (p.rate > 1) return scegliRata(p, Math.min((gia || []).length + 1, p.rate), (gia || []).length);
  const resto = (tot: number | null, k: 'onorario' | 'spese') => Math.max(0, Math.round(((tot || 0) - (gia || []).reduce((t, f) => t + (Number(f[k]) || 0), 0)) * 100) / 100);
  const onorario = resto(p.onorario, 'onorario').toString();
  const speseNum = resto(p.spese, 'spese');
@@ -458,6 +471,7 @@ setTutteFatture(sortedData);
  });
  setCollegata(null);
  setCollegataPrima(null);
+ setRata(null);
  setEditingId(null);
  await loadParametriTasse();
  setShowModal(true);
@@ -1043,6 +1057,16 @@ setTutteFatture(sortedData);
  Pratica pagata con questa fattura
  </label>
  <CollegaPratica value={collegata} onChange={scegliPratica} />
+ {rata && (
+ <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="fattura-scelta-rata">
+ <span className="text-xs font-medium text-ink-600">Cosa ha pagato:</span>
+ {Array.from({ length: rata.p.rate }, (_, i) => i + 1).map((k) => (
+ <button key={k} type="button" onClick={() => scegliRata(rata.p, k, rata.fatte)} className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition-colors ${rata.k === k ? 'bg-ink-900 text-white ring-ink-900' : 'text-ink-700 ring-ink-200 hover:bg-ink-50'}`} data-testid={`fattura-rata-${k}`}>
+ {nomeRata(k, rata.p.rate)}{k <= rata.fatte ? ' · già fatturato' : ''}
+ </button>
+ ))}
+ </div>
+ )}
  <p className="text-xs text-ink-500 mt-1">Onorario e spese si compilano da soli; al salvataggio acconto o saldo della pratica si aggiornano.</p>
  </div>}
 

@@ -768,7 +768,7 @@ const [columnFilters, setColumnFilters] = useState<{
         proprieta2: formData.proprieta2.trim() || null,
         telefono2: formData.telefono2.trim() || null,
         ...(saltata ? { acconto: false, saldo: false, omaggio: false } : {}),
-        ...compensoDaForm(compenso, formData.omaggio || saltata),
+        ...compensoDaForm(compenso, formData.omaggio || saltata, true),
         user_id: user?.id
       }, editingVaria?.mail2);
 
@@ -1591,7 +1591,7 @@ const [columnFilters, setColumnFilters] = useState<{
                     </label>
                   </div>
                   </fieldset>
-                  {!formData.omaggio && !formSaltata && <CompensoPratica value={compenso} onChange={setCompenso} acconto={formData.acconto} saldato={formData.saldo} anno={editingVaria ? new Date(editingVaria.created_at).getFullYear() : undefined} />}
+                  {!formData.omaggio && !formSaltata && <CompensoPratica value={compenso} onChange={setCompenso} acconto={formData.acconto} saldato={formData.saldo} conRate anno={editingVaria ? new Date(editingVaria.created_at).getFullYear() : undefined} />}
                 </SezioneForm>
 
                 <SezioneForm titolo="Note" icona={StickyNote} testId="varie-sezione-note">
