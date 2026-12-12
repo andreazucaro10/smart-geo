@@ -6,14 +6,24 @@ import { useFiltroDashboard, filtroDashboardInUrl } from '../hooks/useFiltroDash
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Clock, Copy, ArrowRightCircle, User, Search, MapPin, FileText, ListChecks, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
 import { EtichettaFascicolo, FascicoloModale, FascicoloPannello } from '../components/FascicoloPratica';
-import { fascicoliAttivi, membriFascicoli, ordinaPerFascicolo, type Membro } from '../utils/fascicoli';
-import { FolderOpen } from 'lucide-react';
+import { ePrincipale, fascicoliAttivi, impostaPrincipale, membriFascicoli, righeFascicoli, type Membro } from '../utils/fascicoli';
+import { FolderOpen, CornerDownRight, Star } from 'lucide-react';
+import { SceltaColonne } from '../components/SceltaColonne';
 import { CompensoPratica } from '../components/CompensoPratica';
 import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento, prossimoPagamento } from '../utils/compensoPratica';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { supabase } from '../services/supabase';
-import { cfg, salvaImpostazioni, useImpostazioni } from '../services/impostazioni';
+import { cfg, salvaImpostazioni, salvaVista, useImpostazioni } from '../services/impostazioni';
+
+const COLONNE_CC = [
+  { chiave: 'stato', nome: 'Stato', larghezza: '8.5rem' }, { chiave: 'committente', nome: 'Committente', larghezza: '13%' },
+  { chiave: 'proprieta', nome: 'Proprietà', larghezza: '12%' }, { chiave: 'citta', nome: 'Città', larghezza: '8%' },
+  { chiave: 'indirizzo', nome: 'Indirizzo', larghezza: '14%' }, { chiave: 'note', nome: 'Note', larghezza: '11%' },
+  { chiave: 'tipo_incarico', nome: 'Tipo incarico', larghezza: '11%' }, { chiave: 'tipo_pratica', nome: 'Tipo pratica', larghezza: '9%' },
+  { chiave: 'comune', nome: 'Comune', larghezza: '4.5rem' }, { chiave: 'catasto', nome: 'Catasto', larghezza: '4.5rem' },
+  { chiave: 'fine_lavori', nome: 'Fine lavori', larghezza: '4.5rem' }, { chiave: 'pagamento', nome: 'Pagamento', larghezza: '9rem' },
+];
 import { useAuthStore } from '../store/authStore';
 import { syncRubricaFromPratica } from '../utils/rubricaSync';
 import { conMail2, mail2Opzionale } from '../utils/mail2';
@@ -1190,6 +1200,10 @@ export const ComuneCatastoPage: React.FC = () => {
   const [compenso, setCompenso] = useState(COMPENSO_VUOTO);
   const [fascicoli, setFascicoli] = useState<Record<string, Membro[]>>({});
   const [fascicoloAperto, setFascicoloAperto] = useState<{ id: number; titolo: string } | null>(null);
+  const [fascicoliEspansi, setFascicoliEspansi] = useState<Set<string>>(new Set());
+  const espandiFascicolo = (codice: string) => setFascicoliEspansi((s) => { const n = new Set(s); if (n.has(codice)) n.delete(codice); else n.add(codice); return n; });
+  const colonneNascoste = useImpostazioni().viste.colonneNascosteCC;
+  const cambiaColonne = (nascoste: string[]) => { salvaVista({ colonneNascosteCC: nascoste }).catch(() => toast.error('Salvataggio colonne non riuscito')); };
   useEffect(() => {
     membriFascicoli(pratiche.map((p) => p.fascicolo || '')).then(setFascicoli);
   }, [pratiche]);
@@ -1526,14 +1540,16 @@ export const ComuneCatastoPage: React.FC = () => {
             />
             Omaggio
           </label>
+          <SceltaColonne colonne={COLONNE_CC.slice(1)} nascoste={colonneNascoste} onChange={cambiaColonne} />
         </div>
 
         {/* Tabella - Container con altezza flessibile e scroll interno */}
         <div className="card card-flush p-0 flex-1" style={{ height: 'calc(100vh - 300px)', overflow: 'hidden' }}>
           <div className="overflow-x-auto h-full overflow-y-auto">
-            <table className="w-full table tabella-distesa tabella-adatta" style={{ minHeight: '400px' }}>
+            <style>{COLONNE_CC.map((c, i) => colonneNascoste.includes(c.chiave) ? `.tabella-cc tr > :nth-child(${i + 1}) { display: none !important; }` : '').join('\n')}</style>
+            <table className="w-full table tabella-distesa tabella-adatta tabella-cc" style={{ minHeight: '400px' }}>
               <colgroup className="max-lg:hidden">
-                {['8.5rem', '13%', '12%', '8%', '14%', '11%', '11%', '9%', '4.5rem', '4.5rem', '4.5rem', '9rem'].map((w, i) => <col key={i} style={{ width: w }} />)}
+                {COLONNE_CC.filter((c) => !colonneNascoste.includes(c.chiave)).map((c) => <col key={c.chiave} style={{ width: c.larghezza }} />)}
               </colgroup>
               <thead className="table-header">
                 <tr>
@@ -1809,8 +1825,8 @@ export const ComuneCatastoPage: React.FC = () => {
                     </td>
                   </tr>
                 ) : (
-                  ordinaPerFascicolo(pratiche).map((pratica) => (
-                    <tr key={pratica.id} className={`table-row cursor-pointer hover:bg-ink-50 ${(fascicoli[pratica.fascicolo || '']?.length || 0) > 1 ? 'border-l-4 border-l-ink-400' : ''}`} onContextMenu={(e) => handleContextMenu(e, pratica)} onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, select, textarea')) openModal(pratica); }} title="Doppio clic per modificare" data-testid={`riga-pratica-${pratica.id}`}>
+                  righeFascicoli(pratiche, 'comune_catasto', fascicoliEspansi).map(({ riga: pratica, ruolo, altre }) => (
+                    <tr key={pratica.id} className={`table-row cursor-pointer hover:bg-ink-50 ${ruolo === 'sotto' ? 'riga-sottopratica border-l-4 border-l-ink-300 bg-ink-50/70 dark:bg-gray-800/60' : (fascicoli[pratica.fascicolo || '']?.length || 0) > 1 ? 'border-l-4 border-l-ink-400' : ''}`} onContextMenu={(e) => handleContextMenu(e, pratica)} onDoubleClick={(e) => { if (!(e.target as HTMLElement).closest('button, a, input, select, textarea')) openModal(pratica); }} title="Doppio clic per modificare" data-testid={`riga-pratica-${pratica.id}`}>
                       <td className="px-4 py-3">
                         <span
                           className={`inline-flex px-2 py-1 text-xs font-semibold rounded ${getStatoStyle(pratica.stato_info)}`}
@@ -1820,8 +1836,8 @@ export const ComuneCatastoPage: React.FC = () => {
                         </span>
                       </td>
                       <td className="table-cell text-ink-600" title={pratica.committente}>
-                        <div className="flex min-w-0 items-center"><span className="truncate">{pratica.committente}</span>
-                        <EtichettaFascicolo membri={fascicoli[pratica.fascicolo || '']} onClick={() => setFascicoloAperto({ id: pratica.id, titolo: pratica.proprieta || pratica.committente })} testId={`fascicolo-etichetta-${pratica.id}`} /></div>
+                        <div className="flex min-w-0 items-center">{ruolo === 'sotto' && <CornerDownRight className="mr-1.5 h-3.5 w-3.5 shrink-0 text-ink-400" data-testid={`sottopratica-${pratica.id}`} />}<span className="truncate">{pratica.committente}</span>
+                        <EtichettaFascicolo membri={fascicoli[pratica.fascicolo || '']} espandibile={ruolo === 'capo'} aperto={fascicoliEspansi.has(pratica.fascicolo || '')} onClick={() => ruolo === 'capo' ? espandiFascicolo(pratica.fascicolo!) : setFascicoloAperto({ id: pratica.id, titolo: pratica.proprieta || pratica.committente })} testId={`fascicolo-etichetta-${pratica.id}`} />{ruolo === 'capo' && <span className="sr-only">{altre} pratiche nel fascicolo</span>}</div>
                       </td>
                       <td className="table-cell text-ink-600">
                         {combineProprieta(pratica.proprieta, pratica.proprieta2)}
@@ -2414,6 +2430,14 @@ export const ComuneCatastoPage: React.FC = () => {
           >
             <FolderOpen className="w-4 h-4 text-ink-500" />
             Collega a fascicolo
+          </button>}
+          {fascicoliAttivi() && contextMenu.pratica?.fascicolo && (fascicoli[contextMenu.pratica.fascicolo]?.length || 0) > 1 && !ePrincipale(contextMenu.pratica.fascicolo, 'comune_catasto', contextMenu.pratica.id) && <button
+            onClick={() => { const p = contextMenu.pratica!; setContextMenu({ x: 0, y: 0, pratica: null }); impostaPrincipale(p.fascicolo!, 'comune_catasto', p.id).then(() => toast.success('Pratica principale del fascicolo aggiornata'), () => toast.error('Salvataggio non riuscito')); }}
+            className="context-menu-item"
+            data-testid="menu-fascicolo-principale"
+          >
+            <Star className="w-4 h-4 text-ink-500" />
+            Rendi principale del fascicolo
           </button>}
           <div className="context-menu-separator" />
           <button

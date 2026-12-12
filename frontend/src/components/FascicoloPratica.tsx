@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FolderOpen, Search, Unlink, X } from 'lucide-react';
+import { ChevronRight, FolderOpen, Search, Star, Unlink, X } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { cercaCollegabili, collegaPratiche, leggiMembro, membriFascicoli, scollegaPratica, SEZIONE_FASCICOLO, type Membro, type TabellaFascicolo } from '../utils/fascicoli';
+import { useImpostazioni } from '../services/impostazioni';
+import { cercaCollegabili, collegaPratiche, ePrincipale, impostaPrincipale, leggiMembro, membriFascicoli, scollegaPratica, SEZIONE_FASCICOLO, type Membro, type TabellaFascicolo } from '../utils/fascicoli';
 
 // Pratiche del fascicolo e ricerca per collegarne altre dello stesso cliente
 export const FascicoloPannello: React.FC<{ tabella: TabellaFascicolo; id: number; onCambio?: () => void }> = ({ tabella, id, onCambio }) => {
@@ -11,6 +12,7 @@ export const FascicoloPannello: React.FC<{ tabella: TabellaFascicolo; id: number
   const [testo, setTesto] = useState('');
   const [risultati, setRisultati] = useState<Awaited<ReturnType<typeof cercaCollegabili>>>([]);
   const navigate = useNavigate();
+  useImpostazioni();
 
   const ricarica = async () => {
     const m = await leggiMembro(tabella, id);
@@ -38,6 +40,10 @@ export const FascicoloPannello: React.FC<{ tabella: TabellaFascicolo; id: number
     await ricarica(); onCambio?.();
   };
   const altri = membri.filter((m) => !(m.tabella === tabella && m.id === id));
+  const rendiPrincipale = async () => {
+    try { await impostaPrincipale(io!.fascicolo!, tabella, id); toast.success('Ora è la pratica principale del fascicolo'); }
+    catch { toast.error('Salvataggio non riuscito'); }
+  };
 
   return (
     <div className="space-y-3" data-testid="fascicolo-pannello">
@@ -49,11 +55,15 @@ export const FascicoloPannello: React.FC<{ tabella: TabellaFascicolo; id: number
                 <FolderOpen className="h-4 w-4 shrink-0 text-ink-400" />
                 <span className="w-32 shrink-0 text-xs text-ink-500">{SEZIONE_FASCICOLO[m.tabella].nome}</span>
                 <span className="min-w-0 flex-1 truncate"><span className="font-medium text-ink-900 dark:text-white">{m.cliente}</span> <span className="text-ink-500">{m.immobile}</span></span>
+                {ePrincipale(m.fascicolo, m.tabella, m.id) && <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-amber-600"><Star className="h-3 w-3 fill-current" /> Principale</span>}
               </button>
             </li>
           ))}
         </ul>
       ) : <p className="text-xs text-ink-500">Questa pratica non fa parte di un fascicolo.</p>}
+      {io?.fascicolo && altri.length > 0 && (ePrincipale(io.fascicolo, tabella, id)
+        ? <p className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600" data-testid="fascicolo-e-principale"><Star className="h-3.5 w-3.5 fill-current" /> Questa è la pratica principale: in tabella le altre stanno sotto, nel menu a tendina</p>
+        : <button type="button" onClick={rendiPrincipale} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-ink-700 hover:bg-ink-100 dark:text-gray-200 dark:hover:bg-gray-700" data-testid="fascicolo-rendi-principale"><Star className="h-3.5 w-3.5" /> Rendi questa la pratica principale</button>)}
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />
         <input value={testo} onChange={(e) => setTesto(e.target.value)} placeholder="Collega un'altra pratica: cerca cliente o indirizzo..." className="input pl-9" data-testid="fascicolo-cerca" />
@@ -89,11 +99,12 @@ export const FascicoloModale: React.FC<{ tabella: TabellaFascicolo; id: number; 
   </div>
 );
 
-export const EtichettaFascicolo: React.FC<{ membri?: Membro[]; onClick: () => void; testId: string }> = ({ membri, onClick, testId }) => {
+export const EtichettaFascicolo: React.FC<{ membri?: Membro[]; onClick: () => void; testId: string; aperto?: boolean; espandibile?: boolean }> = ({ membri, onClick, testId, aperto, espandibile }) => {
   if (!membri || membri.length < 2) return null;
+  const elenco = membri.map((m) => `${SEZIONE_FASCICOLO[m.tabella].nome}: ${m.cliente} ${m.immobile}`).join('\n');
   return (
-    <button type="button" onClick={(e) => { e.stopPropagation(); onClick(); }} onDoubleClick={(e) => e.stopPropagation()} className="ml-2 inline-flex shrink-0 items-center gap-1 rounded bg-ink-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-600 hover:bg-ink-200 dark:bg-gray-700 dark:text-gray-200" title={membri.map((m) => `${SEZIONE_FASCICOLO[m.tabella].nome}: ${m.cliente} ${m.immobile}`).join('\n')} data-testid={testId}>
-      <FolderOpen className="h-3 w-3" /> <span className="etichetta-testo">Fascicolo · </span>{membri.length}
+    <button type="button" onClick={(e) => { e.stopPropagation(); onClick(); }} onDoubleClick={(e) => e.stopPropagation()} className={`ml-2 inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider transition-colors ${aperto ? 'bg-ink-800 text-white dark:bg-gray-200 dark:text-gray-900' : 'bg-ink-100 text-ink-600 hover:bg-ink-200 dark:bg-gray-700 dark:text-gray-200'}`} title={espandibile ? `${aperto ? 'Chiudi' : 'Apri'} il fascicolo\n${elenco}` : elenco} aria-expanded={espandibile ? !!aperto : undefined} data-testid={testId}>
+      {espandibile ? <ChevronRight className={`h-3 w-3 transition-transform ${aperto ? 'rotate-90' : ''}`} /> : <FolderOpen className="h-3 w-3" />} <span className="etichetta-testo">Fascicolo · </span>{membri.length}
     </button>
   );
 };

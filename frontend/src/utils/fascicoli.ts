@@ -1,5 +1,6 @@
 import { supabase } from '../services/supabase';
 import { cercaPratiche } from './collegamentoPratica';
+import { cfg, salvaVista } from '../services/impostazioni';
 
 export type TabellaFascicolo = 'comune_catasto' | 'varie';
 export interface Membro { tabella: TabellaFascicolo; id: number; cliente: string; immobile: string; fascicolo: string | null }
@@ -56,13 +57,24 @@ export const scollegaPratica = async (m: { tabella: TabellaFascicolo; id: number
   if (resto.length === 1) await supabase.from(resto[0].tabella).update({ fascicolo: null }).eq('id', resto[0].id);
 };
 
-// Ordina le righe tenendo vicine le pratiche dello stesso fascicolo
-export const ordinaPerFascicolo = <T extends { id: number; fascicolo?: string | null }>(righe: T[]) => {
+// Pratica principale del fascicolo (scelta dall'utente), salvata nelle impostazioni
+export const chiavePratica = (tabella: TabellaFascicolo, id: number) => `${tabella}:${id}`;
+export const ePrincipale = (codice: string | null | undefined, tabella: TabellaFascicolo, id: number) => !!codice && cfg().viste.principali[codice] === chiavePratica(tabella, id);
+export const impostaPrincipale = (codice: string, tabella: TabellaFascicolo, id: number) => salvaVista({ principali: { ...cfg().viste.principali, [codice]: chiavePratica(tabella, id) } });
+
+export type Ruolo = 'capo' | 'sotto' | null;
+// Pratiche dello stesso fascicolo vicine: prima la principale, le altre solo se il fascicolo è aperto
+export const righeFascicoli = <T extends { id: number; fascicolo?: string | null }>(righe: T[], tabella: TabellaFascicolo, aperti: Set<string>) => {
   const visti = new Set<string>();
-  return righe.flatMap((r) => {
-    if (!r.fascicolo) return [r];
-    if (visti.has(r.fascicolo)) return [];
-    visti.add(r.fascicolo);
-    return righe.filter((x) => x.fascicolo === r.fascicolo);
+  return righe.flatMap((r): { riga: T; ruolo: Ruolo; altre: number }[] => {
+    const codice = r.fascicolo;
+    if (!codice) return [{ riga: r, ruolo: null, altre: 0 }];
+    if (visti.has(codice)) return [];
+    visti.add(codice);
+    const gruppo = righe.filter((x) => x.fascicolo === codice);
+    if (gruppo.length < 2) return [{ riga: r, ruolo: null, altre: 0 }];
+    const capo = gruppo.find((x) => ePrincipale(codice, tabella, x.id)) || gruppo[0];
+    const resto = gruppo.filter((x) => x !== capo);
+    return [{ riga: capo, ruolo: 'capo', altre: resto.length }, ...(aperti.has(codice) ? resto.map((x) => ({ riga: x, ruolo: 'sotto' as Ruolo, altre: 0 })) : [])];
   });
 };
