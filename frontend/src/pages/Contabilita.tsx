@@ -1033,24 +1033,6 @@ setTutteFatture(sortedData);
  {/* Form */}
  <div className="p-6">
  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
- {/* Mese */}
- <div>
- <label className="block text-sm font-medium text-ink-700 mb-2">
- Mese
- </label>
- <select
- value={formData.mese}
- onChange={(e) => handleFormChange('mese', e.target.value)}
- className="input"
- >
- {mesi.map((mese) => (
- <option key={mese} value={mese}>
- {mese}
- </option>
- ))}
- </select>
- </div>
-
  {/* Pratica collegata */}
  {colonnaPratica && <div className="md:col-span-2">
  <label className="block text-sm font-medium text-ink-700 mb-2">
@@ -1069,6 +1051,24 @@ setTutteFatture(sortedData);
  )}
  <p className="text-xs text-ink-500 mt-1">Onorario e spese si compilano da soli; al salvataggio acconto o saldo della pratica si aggiornano.</p>
  </div>}
+
+ {/* Mese */}
+ <div>
+ <label className="block text-sm font-medium text-ink-700 mb-2">
+ Mese
+ </label>
+ <select
+ value={formData.mese}
+ onChange={(e) => handleFormChange('mese', e.target.value)}
+ className="input"
+ >
+ {mesi.map((mese) => (
+ <option key={mese} value={mese}>
+ {mese}
+ </option>
+ ))}
+ </select>
+ </div>
 
  {/* Anno */}
  <div>
