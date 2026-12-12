@@ -72,9 +72,9 @@ export const Dashboard: React.FC = () => {
             />
           </div>
 
-          <PrevisioneAnno anno={anno} fatturato={dati.fatturatoAnno} onorario={dati.onorarioAnno} netto={dati.nettoAnno} incassi={incassi} />
-
           <IncassiInArrivo voci={incassi} />
+
+          <PrevisioneAnno anno={anno} fatturato={dati.fatturatoAnno} onorario={dati.onorarioAnno} netto={dati.nettoAnno} incassi={incassi} />
 
           <SezioneTitolo testo="Crea velocemente" />
           <AccessoRapido />
