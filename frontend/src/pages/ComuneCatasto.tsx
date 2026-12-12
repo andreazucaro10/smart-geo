@@ -17,9 +17,9 @@ import { supabase } from '../services/supabase';
 import { cfg, salvaImpostazioni, salvaVista, useImpostazioni } from '../services/impostazioni';
 
 const COLONNE_CC = [
-  { chiave: 'stato', nome: 'Stato', larghezza: '8.5rem' }, { chiave: 'committente', nome: 'Committente', larghezza: '13%' },
-  { chiave: 'proprieta', nome: 'Proprietà', larghezza: '12%' }, { chiave: 'citta', nome: 'Città', larghezza: '8%' },
-  { chiave: 'indirizzo', nome: 'Indirizzo', larghezza: '14%' }, { chiave: 'note', nome: 'Note', larghezza: '11%' },
+  { chiave: 'stato', nome: 'Stato', larghezza: '8.5rem' }, { chiave: 'committente', nome: 'Committente', larghezza: '12%' },
+  { chiave: 'proprieta', nome: 'Proprietà', larghezza: '11%' }, { chiave: 'citta', nome: 'Città', larghezza: '7%' },
+  { chiave: 'indirizzo', nome: 'Indirizzo', larghezza: '13%' }, { chiave: 'note', nome: 'Note', larghezza: '22%' },
   { chiave: 'tipo_incarico', nome: 'Tipo incarico', larghezza: '11%' }, { chiave: 'tipo_pratica', nome: 'Tipo pratica', larghezza: '9%' },
   { chiave: 'comune', nome: 'Comune', larghezza: '4.5rem' }, { chiave: 'catasto', nome: 'Catasto', larghezza: '4.5rem' },
   { chiave: 'fine_lavori', nome: 'Fine lavori', larghezza: '4.5rem' }, { chiave: 'pagamento', nome: 'Pagamento', larghezza: '9rem' },
@@ -1848,7 +1848,7 @@ export const ComuneCatastoPage: React.FC = () => {
                       <td className="table-cell text-ink-600" title={pratica.indirizzo || ''}>
                         {pratica.indirizzo || ''}
                       </td>
-                      <td className="table-cell text-ink-600" title={pratica.note || ''}>
+                      <td className="table-cell text-ink-600 cella-note" title={pratica.note || ''} data-testid={`note-pratica-${pratica.id}`}>
                         {pratica.note || ''}
                       </td>
                       <td className="table-cell text-ink-600" title={pratica.tipo_incarico_info?.descrizione || ''}>

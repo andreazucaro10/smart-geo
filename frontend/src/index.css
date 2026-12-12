@@ -409,6 +409,7 @@ h1, h2, h3, .font-display { font-family: 'Manrope', 'IBM Plex Sans', sans-serif;
     .tabella-adatta td.px-2 { padding-left: 0.25rem; padding-right: 0.25rem; }
     .tabella-adatta [class*="min-w-["] { min-width: 0; }
     .tabella-adatta .etichetta-testo { display: none; }
+    .tabella-adatta td.cella-note { white-space: normal; overflow-wrap: anywhere; font-size: 0.8125rem; line-height: 1.35; }
     .tabella-adatta thead tr:first-child th.text-center { padding-left: 0.25rem; padding-right: 0.25rem; letter-spacing: 0.04em; }
   }
 
