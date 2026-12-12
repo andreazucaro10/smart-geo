@@ -3,14 +3,14 @@ import { cercaPratiche } from './collegamentoPratica';
 import { cfg, salvaVista } from '../services/impostazioni';
 
 export type TabellaFascicolo = 'comune_catasto' | 'varie';
-export interface Membro { tabella: TabellaFascicolo; id: number; cliente: string; immobile: string; fascicolo: string | null }
+export interface Membro { tabella: TabellaFascicolo; id: number; cliente: string; immobile: string; fascicolo: string | null; note?: string | null }
 export const SEZIONE_FASCICOLO: Record<TabellaFascicolo, { nome: string; rotta: string }> = {
   comune_catasto: { nome: 'Comunale/Catastale', rotta: '/comune-catasto' },
   varie: { nome: 'Varia', rotta: '/varie' },
 };
 const TABELLE: TabellaFascicolo[] = ['comune_catasto', 'varie'];
-const CAMPI = 'id, proprieta, committente, indirizzo, citta, fascicolo';
-const verso = (tabella: TabellaFascicolo, r: any): Membro => ({ tabella, id: r.id, cliente: r.proprieta || r.committente || '-', immobile: [r.indirizzo, r.citta].filter(Boolean).join(', '), fascicolo: r.fascicolo });
+const CAMPI = 'id, proprieta, committente, indirizzo, citta, fascicolo, note';
+const verso = (tabella: TabellaFascicolo, r: any): Membro => ({ tabella, id: r.id, cliente: r.proprieta || r.committente || '-', immobile: [r.indirizzo, r.citta].filter(Boolean).join(', '), fascicolo: r.fascicolo, note: r.note });
 
 // La colonna fascicolo esiste solo dopo l'aggiornamento del database: si controlla una volta
 let attivi = false;
@@ -66,10 +66,12 @@ export type Ruolo = 'capo' | 'sotto' | null;
 
 // Fasi create insieme alla pratica principale: pagamenti solo sulla principale
 export const eFase = (tabella: TabellaFascicolo, id: number) => (cfg().viste.fasi || []).includes(chiavePratica(tabella, id));
-export const creaFasi = async (principale: { id: number } & Record<string, unknown>, nomi: string[]) => {
-  const codice = `F${Date.now().toString(36).toUpperCase()}`;
-  const { error } = await supabase.from('comune_catasto').update({ fascicolo: codice }).eq('id', principale.id);
-  if (error) throw error;
+export const creaFasi = async (principale: { id: number; fascicolo?: string | null } & Record<string, unknown>, nomi: string[]) => {
+  const codice = principale.fascicolo || `F${Date.now().toString(36).toUpperCase()}`;
+  if (!principale.fascicolo) {
+    const { error } = await supabase.from('comune_catasto').update({ fascicolo: codice }).eq('id', principale.id);
+    if (error) throw error;
+  }
   const { id: _id, created_at: _c, updated_at: _u, ...base } = principale;
   const righe = nomi.map((nome) => ({
     ...base, fascicolo: codice, note: nome, comune: false, catasto: false, fine_lavori: false,
@@ -79,9 +81,16 @@ export const creaFasi = async (principale: { id: number } & Record<string, unkno
   if (e2) throw e2;
   const v = cfg().viste;
   await salvaVista({
-    principali: { ...v.principali, [codice]: chiavePratica('comune_catasto', principale.id) },
+    principali: v.principali[codice] ? v.principali : { ...v.principali, [codice]: chiavePratica('comune_catasto', principale.id) },
     fasi: [...(v.fasi || []), ...(data || []).map((r) => chiavePratica('comune_catasto', r.id))],
   });
+};
+
+// Aggiunge fasi a una pratica comunale/catastale già salvata
+export const aggiungiFasi = async (id: number, nomi: string[]) => {
+  const { data, error } = await supabase.from('comune_catasto').select('*').eq('id', id).single();
+  if (error) throw error;
+  await creaFasi(data, nomi);
 };
 // Pratiche dello stesso fascicolo vicine: prima la principale, le altre solo se il fascicolo è aperto
 export const righeFascicoli = <T extends { id: number; fascicolo?: string | null }>(righe: T[], tabella: TabellaFascicolo, aperti: Set<string>) => {
