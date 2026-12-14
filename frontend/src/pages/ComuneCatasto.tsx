@@ -8,7 +8,7 @@ import { SezioneForm } from '../components/SezioneForm';
 import { SceltaColonne } from '../components/SceltaColonne';
 import { StatoRapido } from '../components/StatoRapido';
 import { CompensoPratica } from '../components/CompensoPratica';
-import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento, prossimoPagamento, pianoSfora } from '../utils/compensoPratica';
+import { COMPENSO_VUOTO, colonne, compensoDaForm, compensoInForm, importiPagamento, prossimoPagamento, pianoSfora } from '../utils/compensoPratica';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { supabase } from '../services/supabase';
@@ -980,6 +980,7 @@ export const ComuneCatastoPage: React.FC = () => {
   const [rubricaFlags, setRubricaFlags] = useState<RubricaFlags>(RUBRICA_DEFAULT);
   const { chiedi: chiediConfermaRubrica, dialog: dialogRubrica } = useConfermaRubrica();
 
+  const sanatoria = /sanatoria/i.test(tipiPratica.find(t => String(t.id) === String(formData.tipo_pratica))?.descrizione || '');
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const saltata = eSaltata(formData.stato);
@@ -1019,6 +1020,7 @@ export const ComuneCatastoPage: React.FC = () => {
         tipo_pratica: formData.tipo_pratica && !soloCatasto ? parseInt(formData.tipo_pratica) : null,
         ...(saltata ? FLAG_AZZERATI : {}),
         ...compensoDaForm(compenso, formData.omaggio || saltata, true),
+        ...(colonne.sanzione ? { sanzione: sanatoria && !formData.omaggio && !saltata && parseFloat(compenso.sanzione || '') > 0 ? parseFloat(compenso.sanzione || '') : null } : {}),
         user_id: user?.id
       }, editingPratica?.mail2);
 
@@ -2342,7 +2344,7 @@ export const ComuneCatastoPage: React.FC = () => {
                         </label>
                       </div>
                     </fieldset>
-                    {!formData.omaggio && !formSaltata && <CompensoPratica value={compenso} onChange={setCompenso} acconto={formData.acconto} saldato={formData.saldo} conRate anno={editingPratica ? new Date(editingPratica.created_at).getFullYear() : undefined} />}
+                    {!formData.omaggio && !formSaltata && <CompensoPratica value={compenso} onChange={setCompenso} acconto={formData.acconto} saldato={formData.saldo} conRate sanatoria={sanatoria && colonne.sanzione} anno={editingPratica ? new Date(editingPratica.created_at).getFullYear() : undefined} />}
                   </SezioneForm>
 
                   <SezioneForm titolo="Note" icona={StickyNote} testId="pratica-sezione-note">

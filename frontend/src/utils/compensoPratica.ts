@@ -1,7 +1,7 @@
 import { cfg } from '../services/impostazioni';
 import { aliquotaTasse, coefficienteRedditivita, quotaCassa } from './aliquotaTasse';
 
-export interface CompensoForm { onorario: string; spese_anticipate: string; acconto_importo: string; rate: string; piano: RataPiano[] | null }
+export interface CompensoForm { onorario: string; spese_anticipate: string; acconto_importo: string; rate: string; piano: RataPiano[] | null; sanzione?: string }
 export interface RataPiano { nome: string; perc: number; importo?: number }
 export const COMPENSO_VUOTO: CompensoForm = { onorario: '', spese_anticipate: '', acconto_importo: '', rate: '1', piano: null };
 export const PIANI_PAGAMENTO = [
@@ -41,19 +41,29 @@ export const pianoSfora = (f: CompensoForm) => {
 };
 
 let pianoOk = false;
+// Colonne aggiunte dopo: rate negli APE, sanzione nelle comunali, rata nelle fatture
+export const colonne = { apeRate: false, sanzione: false, rataFattura: false };
 export const pianoDisponibile = () => pianoOk;
 export const impostaPianoDisponibile = (v: boolean) => { pianoOk = v; };
 
 // Onorario e spese della rata k (1..n) secondo le percentuali; l'ultima prende gli arrotondamenti
-export const importiRata = (onorarioV: unknown, speseV: unknown, k: number, piano: RataPiano[]) => {
+export const importiRata = (onorarioV: unknown, speseV: unknown, k: number, piano: RataPiano[], sanzioneV: unknown = 0) => {
   const on = num(onorarioV), sp = num(speseV), n = piano.length;
   const quota = (tot: number, i: number) => tondo(tot * piano[i].perc / 100);
   const parte = (tot: number) => (k === n ? tondo(tot - piano.slice(0, n - 1).reduce((t, _, i) => t + quota(tot, i), 0)) : quota(tot, k - 1));
-  return { onorario: parte(on), spese: parte(sp) };
+  return { onorario: parte(on), spese: tondo(parte(sp) + (k === 1 ? num(sanzioneV) : 0)) };
 };
 
 // Stessa metodologia della Contabilità, ripetuta per ogni fattura (un bollo per fattura sopra soglia)
-export const calcolaCompenso = (onorarioV: unknown, speseV: unknown, anno = new Date().getFullYear(), rateV: unknown = 1, pianoV?: RataPiano[] | null) => {
+// La sanzione amministrativa va per intero sulla prima fattura, così com'è: niente cassa, tasse, non è guadagno
+export const calcolaCompenso = (onorarioV: unknown, speseV: unknown, anno = new Date().getFullYear(), rateV: unknown = 1, pianoV?: RataPiano[] | null, sanzioneV: unknown = 0) => {
+  const c = calcolaBase(onorarioV, speseV, anno, rateV, pianoV);
+  const s = num(sanzioneV);
+  if (s > 0 && c.rate.length) { c.rate[0] = { ...c.rate[0], fatturato: tondo(c.rate[0].fatturato + s) }; c.fatturato = tondo(c.fatturato + s); }
+  return { ...c, sanzione: s };
+};
+
+const calcolaBase = (onorarioV: unknown, speseV: unknown, anno = new Date().getFullYear(), rateV: unknown = 1, pianoV?: RataPiano[] | null) => {
   if (aImporti(pianoV)) {
     const on = num(onorarioV), sp = num(speseV);
     const rate = pianoImporti(pianoV!, on + sp).map((r, i) => ({ nome: r.nome?.trim() || nomeRata(i + 1, pianoV!.length), perc: r.perc, fatturato: r.importo! }));
@@ -75,12 +85,13 @@ export const calcolaCompenso = (onorarioV: unknown, speseV: unknown, anno = new 
   return { ...tot, personalizzato: false };
 };
 
-type PraticaImporti = { onorario?: number | null; spese_anticipate?: number | null; acconto_importo?: number | null; rate?: number | null; piano_rate?: RataPiano[] | null; acconto?: boolean; saldo?: boolean; pagamento?: boolean; omaggio?: boolean; created_at?: string };
+type PraticaImporti = { onorario?: number | null; spese_anticipate?: number | null; acconto_importo?: number | null; rate?: number | null; piano_rate?: RataPiano[] | null; sanzione?: number | null; acconto?: boolean; saldo?: boolean; pagamento?: boolean; omaggio?: boolean; created_at?: string };
+const compensoDi = (p: PraticaImporti) => calcolaCompenso(p.onorario, p.spese_anticipate, p.created_at ? new Date(p.created_at).getFullYear() : undefined, p.rate, p.piano_rate, p.sanzione);
 
 // Quanto ha pagato il cliente e su quanto (null se la pratica non ha importi)
 export const importiPagamento = (p: PraticaImporti) => {
   if (!num(p.onorario) && !num(p.spese_anticipate)) return null;
-  const c = calcolaCompenso(p.onorario, p.spese_anticipate, p.created_at ? new Date(p.created_at).getFullYear() : undefined, p.rate, p.piano_rate);
+  const c = compensoDi(p);
   const pagato = p.saldo || p.pagamento ? c.fatturato : p.acconto || p.acconto === undefined ? num(p.acconto_importo) : 0;
   return { pagato, totale: c.fatturato };
 };
@@ -93,7 +104,7 @@ export const prossimoPagamento = (p: PraticaImporti) => {
     return { dati: { acconto: prossimo >= 1, saldo: prossimo === 2 }, messaggio: ['Pagamento azzerato', 'Acconto segnato', 'Saldo segnato'][prossimo] };
   }
   if (p.saldo) return { dati: { acconto: false, saldo: false, acconto_importo: null }, messaggio: 'Pagamento azzerato' };
-  const c = calcolaCompenso(p.onorario, p.spese_anticipate, p.created_at ? new Date(p.created_at).getFullYear() : undefined, p.rate, p.piano_rate);
+  const c = compensoDi(p);
   // Con un incasso parziale (meno della prima rata) si completa prima la rata in corso
   let somma = 0, fatte = 0;
   for (const r of c.rate) { somma += r.fatturato; if (somma <= num(p.acconto_importo) + 0.01) fatte++; }
@@ -105,7 +116,7 @@ export const prossimoPagamento = (p: PraticaImporti) => {
 
 // Rate già coperte da quanto incassato (per il flag diviso in parti)
 export const rateCoperte = (p: PraticaImporti) => {
-  const c = calcolaCompenso(p.onorario, p.spese_anticipate, p.created_at ? new Date(p.created_at).getFullYear() : undefined, p.rate, p.piano_rate);
+  const c = compensoDi(p);
   if (p.saldo) return { fatte: c.rate.length, n: c.rate.length };
   let somma = 0, fatte = 0;
   for (const r of c.rate) { somma += r.fatturato; if (somma <= num(p.acconto_importo) + 0.01) fatte++; }
@@ -114,7 +125,7 @@ export const rateCoperte = (p: PraticaImporti) => {
 
 // Quanto resta da incassare (lordo e netto) dato lo stato dei pagamenti
 export const residuoCompenso = (p: PraticaImporti) => {
-  const c = calcolaCompenso(p.onorario, p.spese_anticipate, p.created_at ? new Date(p.created_at).getFullYear() : undefined, p.rate, p.piano_rate);
+  const c = compensoDi(p);
   if (p.omaggio || p.saldo || p.pagamento || !c.fatturato) return { lordo: 0, netto: 0, onorario: 0, totale: c.fatturato };
   const lordo = Math.max(0, c.fatturato - (p.acconto || p.acconto === undefined ? num(p.acconto_importo) : 0));
   return { lordo, netto: c.netto * (lordo / c.fatturato), onorario: c.onorario * (lordo / c.fatturato), totale: c.fatturato };
@@ -133,4 +144,5 @@ export const compensoInForm = (p: PraticaImporti): CompensoForm => ({
   acconto_importo: p.acconto_importo != null ? String(p.acconto_importo) : '',
   rate: String(p.rate || 1),
   piano: p.piano_rate?.length ? p.piano_rate : null,
+  sanzione: p.sanzione != null ? String(p.sanzione) : '',
 });

@@ -9,8 +9,8 @@ import toast from 'react-hot-toast';
 import { sincronizzaTasseInSpese } from '../utils/tasseSync';
 import { aliquotaTasse, coefficienteRedditivita, quotaCassa, riallineaTasseFatture } from '../utils/aliquotaTasse';
 import { CollegaPratica, type Collegamento } from '../components/contabilita/CollegaPratica';
-import { aggiornaPagamentoPratica, type PraticaCollegabile } from '../utils/collegamentoPratica';
-import { importiRata, nomeRata } from '../utils/compensoPratica';
+import { aggiornaPagamentoPratica, incassatoSenzaFattura, type PraticaCollegabile } from '../utils/collegamentoPratica';
+import { colonne, importiRata, nomeRata } from '../utils/compensoPratica';
 import { cfg } from '../services/impostazioni';
 
 export const Contabilita: React.FC = () => {
@@ -392,12 +392,12 @@ setTutteFatture(sortedData);
 
  const [collegata, setCollegata] = useState<Collegamento>(null);
  const [collegataPrima, setCollegataPrima] = useState<Collegamento>(null);
- const [rata, setRata] = useState<{ p: PraticaCollegabile; k: number; fatte: number } | null>(null);
+ const [rata, setRata] = useState<{ p: PraticaCollegabile; k: number; fatte: number[] } | null>(null);
 
- // Rata scelta (primo/secondo acconto, saldo): onorario e spese in parti uguali
- const scegliRata = (p: PraticaCollegabile, k: number, fatte: number) => {
+ // Rata scelta dal piano della pratica: la sanzione amministrativa va tutta sulla prima
+ const scegliRata = (p: PraticaCollegabile, k: number, fatte: number[]) => {
  setRata({ p, k, fatte });
- const imp = importiRata(p.onorario, p.spese, k, p.piano);
+ const imp = importiRata(p.onorario, p.spese, k, p.piano, p.sanzione);
  const onorario = imp.onorario.toString();
  const spese = imp.spese ? imp.spese.toString() : '';
  setFormData((prev) => ({ ...prev, onorario, spese, ...calculateValues(onorario, spese) }));
@@ -405,11 +405,13 @@ setTutteFatture(sortedData);
  const colonnaPratica = tutteFatture.some((f) => 'pratica_id' in f);
 
  // Riporta acconto/saldo sulle pratiche collegate alla fattura
- const riportaSullePratiche = async (lista: Collegamento[]) => {
- const uniche = lista.filter((c, i): c is NonNullable<Collegamento> => !!c && lista.findIndex((x) => x?.tabella === c.tabella && x?.id === c.id) === i);
- for (const c of uniche) {
+ const uniche = (lista: Collegamento[]) => lista.filter((c, i): c is NonNullable<Collegamento> => !!c && lista.findIndex((x) => x?.tabella === c.tabella && x?.id === c.id) === i);
+ // Prima di salvare: quanto la pratica aveva incassato senza fattura, da non perdere nel ricalcolo
+ const fotografa = async (lista: Collegamento[]) => Object.fromEntries(await Promise.all(uniche(lista).map(async (c) => [`${c.tabella}-${c.id}`, await incassatoSenzaFattura(c.tabella, c.id).catch(() => 0)] as const)));
+ const riportaSullePratiche = async (lista: Collegamento[], prima: Record<string, number> = {}) => {
+ for (const c of uniche(lista)) {
  try {
- const r = await aggiornaPagamentoPratica(c.tabella, c.id);
+ const r = await aggiornaPagamentoPratica(c.tabella, c.id, prima[`${c.tabella}-${c.id}`] || 0);
  if (r) toast.success(r.saldata ? 'Pratica aggiornata: saldata' : r.pagato ? `Pratica aggiornata: acconto di ${r.pagato.toFixed(2).replace('.', ',')} €` : 'Pratica aggiornata: nessun pagamento');
  } catch {
  toast.error('Fattura salvata, ma non è stato possibile aggiornare la pratica');
@@ -422,11 +424,20 @@ setTutteFatture(sortedData);
  setRata(null);
  if (!p || !p.onorario || editingId) return;
  // Propone quanto manca da fatturare: onorario e spese della pratica meno quelli già fatturati
- const { data: gia } = await supabase.from('fatture').select('onorario, spese').eq('pratica_tabella', p.tabella).eq('pratica_id', p.id);
- if (p.rate > 1) return scegliRata(p, Math.min((gia || []).length + 1, p.rate), (gia || []).length);
- const resto = (tot: number | null, k: 'onorario' | 'spese') => Math.max(0, Math.round(((tot || 0) - (gia || []).reduce((t, f) => t + (Number(f[k]) || 0), 0)) * 100) / 100);
+ const { data: gia } = await supabase.from('fatture').select(colonne.rataFattura ? 'onorario, spese, pratica_rata' : 'onorario, spese').eq('pratica_tabella', p.tabella).eq('pratica_id', p.id);
+ const elenco = (gia || []) as { onorario: number | null; spese: number | null; pratica_rata?: number | null }[];
+ if (p.rate > 1) {
+ // Rate già fatturate: quelle segnate sulle fatture, altrimenti quelle coperte da quanto già incassato
+ const segnate = elenco.map((f) => f.pratica_rata).filter((k): k is number => !!k);
+ let somma = 0;
+ const coperte = p.importiRate.map((v, i) => { somma += v; return somma <= p.pagato + 0.01 ? i + 1 : 0; }).filter(Boolean);
+ const fatte = segnate.length ? segnate : coperte.length >= elenco.length ? coperte : Array.from({ length: Math.min(elenco.length, p.rate) }, (_, i) => i + 1);
+ const prossima = Array.from({ length: p.rate }, (_, i) => i + 1).find((k) => !fatte.includes(k)) || p.rate;
+ return scegliRata(p, prossima, fatte);
+ }
+ const resto = (tot: number | null, k: 'onorario' | 'spese') => Math.max(0, Math.round(((tot || 0) - elenco.reduce((t, f) => t + (Number(f[k]) || 0), 0)) * 100) / 100);
  const onorario = resto(p.onorario, 'onorario').toString();
- const speseNum = resto(p.spese, 'spese');
+ const speseNum = resto((p.spese || 0) + (p.sanzione || 0), 'spese');
  const spese = speseNum ? speseNum.toString() : '';
  setFormData((prev) => ({ ...prev, onorario, spese, ...calculateValues(onorario, spese) }));
  };
@@ -505,6 +516,7 @@ setTutteFatture(sortedData);
  if (colonnaPratica && !collegata && !editingId && !confirm('La fattura non è collegata a nessuna pratica: il pagamento non verrà riportato.\n\nSalvare lo stesso?')) return;
  try {
  setSaving(true);
+ const prima = await fotografa([collegata, collegataPrima]);
 
  // Assicura che i parametri fatturazione esistano per l'anno corrente
  const percentualeTasse = await ensureParametriTasse();
@@ -546,6 +558,8 @@ setTutteFatture(sortedData);
  fattura_per_detrazione: formData.fatturaPerDetrazione,
  ...(formData.nonIncassata || tutteFatture.some((f) => 'incassata' in f) ? { incassata: !formData.nonIncassata } : {}),
  ...(collegata || collegataPrima ? { pratica_tabella: collegata?.tabella ?? null, pratica_id: collegata?.id ?? null } : {}),
+ ...(colonne.rataFattura && rata && collegata ? { pratica_rata: rata.k } : {}),
+ ...(colonne.rataFattura && !collegata && collegataPrima ? { pratica_rata: null } : {}),
  data_modifica: new Date().toISOString()
  })
  .eq('id', editingId)
@@ -577,7 +591,7 @@ setTutteFatture(sortedData);
  guadagno_netto: calculatedValues.guadagnoNetto,
  fattura_per_detrazione: formData.fatturaPerDetrazione,
  ...(formData.nonIncassata || tutteFatture.some((f) => 'incassata' in f) ? { incassata: !formData.nonIncassata } : {}),
- ...(collegata ? { pratica_tabella: collegata.tabella, pratica_id: collegata.id } : {}),
+ ...(collegata ? { pratica_tabella: collegata.tabella, pratica_id: collegata.id, ...(colonne.rataFattura && rata ? { pratica_rata: rata.k } : {}) } : {}),
  data_creazione: new Date().toISOString(),
  data_modifica: new Date().toISOString()
  });
@@ -597,7 +611,7 @@ setTutteFatture(sortedData);
  toast.success('Fattura salvata con successo!');
  }
 
- await riportaSullePratiche([collegata, collegataPrima]);
+ await riportaSullePratiche([collegata, collegataPrima], prima);
 
  setShowModal(false);
  setEditingId(null);
@@ -613,10 +627,12 @@ setTutteFatture(sortedData);
 
  const segnaIncassata = async (fattura: Fattura) => {
  if (!confirm(`Segnare la fattura ${fattura.numero_fattura} come incassata?`)) return;
+ const link: Collegamento = fattura.pratica_tabella && fattura.pratica_id ? { tabella: fattura.pratica_tabella, id: fattura.pratica_id } : null;
+ const prima = await fotografa([link]);
  const { error } = await supabase.from('fatture').update({ incassata: true, data_modifica: new Date().toISOString() }).eq('id', fattura.id);
  if (error) return toast.error('Errore nell\'aggiornamento');
  toast.success('Fattura segnata come incassata');
- await riportaSullePratiche([fattura.pratica_tabella && fattura.pratica_id ? { tabella: fattura.pratica_tabella, id: fattura.pratica_id } : null]);
+ await riportaSullePratiche([link], prima);
  fetchFatture();
  };
 
@@ -626,6 +642,9 @@ setTutteFatture(sortedData);
  }
 
  try {
+ const eliminata = tutteFatture.find((f) => f.id === id);
+ const link: Collegamento = eliminata?.pratica_tabella && eliminata.pratica_id ? { tabella: eliminata.pratica_tabella, id: eliminata.pratica_id } : null;
+ const prima = await fotografa([link]);
  const { error } = await eliminaConCestino('fatture', id);
 
  if (error) {
@@ -634,8 +653,7 @@ setTutteFatture(sortedData);
  }
 
  toast.success('Fattura eliminata con successo');
- const eliminata = tutteFatture.find((f) => f.id === id);
- await riportaSullePratiche([eliminata?.pratica_tabella && eliminata.pratica_id ? { tabella: eliminata.pratica_tabella, id: eliminata.pratica_id } : null]);
+ await riportaSullePratiche([link], prima);
  fetchAnniDisponibili();
  fetchFatture();
  } catch (error) {
@@ -1038,10 +1056,10 @@ setTutteFatture(sortedData);
  <CollegaPratica value={collegata} onChange={scegliPratica} />
  {rata && (
  <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="fattura-scelta-rata">
- <span className="text-xs font-medium text-ink-600">Cosa ha pagato:</span>
+ <span className="text-xs font-medium text-ink-600">Quale rata fatturi:</span>
  {Array.from({ length: rata.p.rate }, (_, i) => i + 1).map((k) => (
  <button key={k} type="button" onClick={() => scegliRata(rata.p, k, rata.fatte)} className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition-colors ${rata.k === k ? 'bg-ink-900 text-white ring-ink-900' : 'text-ink-700 ring-ink-200 hover:bg-ink-50'}`} data-testid={`fattura-rata-${k}`}>
- {rata.p.piano[k - 1]?.nome || nomeRata(k, rata.p.rate)}{k <= rata.fatte ? ' · già fatturato' : ''}
+ {rata.p.piano[k - 1]?.nome || nomeRata(k, rata.p.rate)} ({Math.round((rata.p.piano[k - 1]?.perc || 0) * 100) / 100}%){k === 1 && rata.p.sanzione ? ' + sanzione' : ''}{rata.fatte.includes(k) ? ' · già fatturata' : ''}
  </button>
  ))}
  </div>

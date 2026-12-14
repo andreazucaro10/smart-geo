@@ -3,7 +3,7 @@ import { useTonoColore } from '../utils/coloriTema';
 import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Save, Copy, ArrowRightCircle, User, Search, MapPin, FileText, Wallet, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
 import { CompensoPratica } from '../components/CompensoPratica';
-import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento } from '../utils/compensoPratica';
+import { COMPENSO_VUOTO, colonne, compensoDaForm, compensoInForm, importiPagamento } from '../utils/compensoPratica';
 import { PagamentoToggle } from '../components/PagamentoToggle';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { FiltroSelect } from '../components/FiltroSelect';
@@ -454,7 +454,7 @@ export const ApePage: React.FC = () => {
         progressivo: progressivoFinale || null,
         pagamento: saltata ? false : formData.pagamento,
         omaggio: saltata ? false : formData.omaggio,
-        ...compensoDaForm(compenso, formData.omaggio || saltata),
+        ...compensoDaForm(compenso, formData.omaggio || saltata, colonne.apeRate),
         created_at: formData.created_at,
         user_id: user?.id
       }, editingPratica?.mail2);
@@ -1822,7 +1822,7 @@ export const ApePage: React.FC = () => {
                       <span className="text-sm font-medium">Omaggio</span>
                     </label>
                     </fieldset>
-                    {!formData.omaggio && !formSaltata && <CompensoPratica value={compenso} onChange={setCompenso} acconto={false} saldato={formData.pagamento} anno={new Date(formData.created_at).getFullYear()} />}
+                    {!formData.omaggio && !formSaltata && <CompensoPratica value={compenso} onChange={setCompenso} acconto={false} saldato={formData.pagamento} conRate={colonne.apeRate} soloImporti anno={new Date(formData.created_at).getFullYear()} />}
               </SezioneForm>
 
               <SezioneForm titolo="Note" icona={StickyNote} testId="ape-sezione-note">
