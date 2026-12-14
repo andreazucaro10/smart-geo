@@ -3,7 +3,7 @@ import { useTonoColore } from '../utils/coloriTema';
 import { Plus, ChevronDown, Edit, Trash2, X, Minus, Copy, ArrowRightCircle, User, Search, MapPin, FileText, Wallet, StickyNote } from 'lucide-react';
 import { SezioneForm } from '../components/SezioneForm';
 import { CompensoPratica } from '../components/CompensoPratica';
-import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento, prossimoPagamento } from '../utils/compensoPratica';
+import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento, prossimoPagamento, pianoSfora } from '../utils/compensoPratica';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
@@ -734,6 +734,7 @@ const [columnFilters, setColumnFilters] = useState<{
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const saltata = formSaltata;
+    if (!saltata && !formData.omaggio && pianoSfora(compenso)) { toast.error('Le rate superano il totale: correggi gli importi di pagamento'); return; }
 
     if (!saltata && !formData.committente.trim()) {
       toast.error('Il campo committente è obbligatorio');

@@ -13,7 +13,7 @@ export const nomeRata = (k: number, n: number) => (k === n ? 'Saldo' : n === 2 ?
 
 // Elenco delle rate: piano personalizzato in percentuale oppure parti uguali
 export const pianoDi = (rateV: unknown, piano?: RataPiano[] | null): RataPiano[] => {
-  if (piano && piano.length) return piano.map((r, i) => ({ nome: r.nome?.trim() || nomeRata(i + 1, piano.length), perc: Number(r.perc) || 0 }));
+  if (piano && piano.length) return piano.map((r, i) => ({ nome: r.nome?.trim() || nomeRata(i + 1, piano.length), perc: i === piano.length - 1 ? Math.max(0, tondo(100 - piano.slice(0, -1).reduce((t, x) => t + (Number(x.perc) || 0), 0))) : Number(r.perc) || 0 }));
   const n = Math.max(1, Math.round(Number(rateV)) || 1);
   return Array.from({ length: n }, (_, i) => ({ nome: nomeRata(i + 1, n), perc: 100 / n }));
 };
@@ -32,6 +32,12 @@ export const pianoImporti = (piano: RataPiano[], totale: number): RataPiano[] =>
     const importo = i === piano.length - 1 ? Math.max(0, tondo(totale - altre)) : Number(r.importo) || 0;
     return { nome: r.nome, importo, perc: totale ? tondo((importo / totale) * 100) : 0 };
   });
+};
+
+export const pianoSfora = (f: CompensoForm) => {
+  if (!f.piano?.length) return false;
+  const altre = f.piano.slice(0, -1).reduce((t, r) => t + (Number(aImporti(f.piano) ? r.importo : r.perc) || 0), 0);
+  return tondo(altre) > (aImporti(f.piano) ? tondo(num(f.onorario) + num(f.spese_anticipate)) : 100);
 };
 
 let pianoOk = false;

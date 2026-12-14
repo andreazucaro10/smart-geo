@@ -8,7 +8,7 @@ import { SezioneForm } from '../components/SezioneForm';
 import { SceltaColonne } from '../components/SceltaColonne';
 import { StatoRapido } from '../components/StatoRapido';
 import { CompensoPratica } from '../components/CompensoPratica';
-import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento, prossimoPagamento } from '../utils/compensoPratica';
+import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento, prossimoPagamento, pianoSfora } from '../utils/compensoPratica';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { supabase } from '../services/supabase';
@@ -983,6 +983,7 @@ export const ComuneCatastoPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const saltata = eSaltata(formData.stato);
+    if (!saltata && !formData.omaggio && pianoSfora(compenso)) { toast.error('Le rate superano il totale: correggi gli importi di pagamento'); return; }
 
     if (!saltata && !formData.committente.trim()) {
       toast.error('Il campo committente è obbligatorio');

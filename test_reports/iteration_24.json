@@ -1,0 +1,33 @@
+{
+  "summary": "Frontend-only test on REAL Supabase data, logged in as studio@geometrazucaro.it (1440 desktop + 390 mobile). Everything in the request PASSES. (1) Dashboard order: Situazione pratiche KPIs, then the 'Crea velocemente' section title and accesso-rapido, then incassi-in-arrivo, then previsione-anno. All 3 Previsione rows read 'Attualmente X €' and 'In arrivo Y €', with no 'Fatto' left. (2) riquadro-preventivi shows 5 counters on one row (In bozza 0, Inviati 2, Accettati 3, Rifiutati 0, Non necessari 1). Each is about 108px wide on desktop and 71px on mobile, there is no horizontal overflow, and on mobile 'Non necessari' wraps onto 2 lines but stays readable. (3) Percentuali personalizzate: a cleared field is '' (no leading 0). Typing 80 into perc-0 is clamped to 70 and the last row becomes 0. perc-1 with 50 is clamped to 30. The last row is a read-only DIV holding 100 minus the others (for example 44,5). (4) Importi personalizzati: starts with 1 row showing the Saldo (1200 = onorario 1000 + spese 200), and its delete button is disabled. Aggiungi adds a row before the Saldo. 500 leaves 700 in the last row, and 5000 is clamped to 1200. The cassa, bolli and tasse rows are hidden. compenso-totale = 1.200 and compenso-netto = 800. The explanatory note is shown. (5) Saved TEST_ Comune/Catasto practice id 197 (1000/200, importi 500+700, Acconto checked, note typed in the textarea and then Salva clicked: the save worked, so the textarea bug has not come back). POST piano_rate = [{importo 500, perc 41.67}, {Saldo, importo 700, perc 58.33}]. On reopen, the Importi tab is active with 500/700. Payment bar: 0 → toast 'Acconto segnato: 500,00 € di 1200,00 €' (DB acconto_importo 500) → 'Saldo segnato' (saldo true, 1200) → azzerato. Then the same practice was edited to Percentuali 20/30/50 and saved. DB perc 20/30/50, and the reopen shows 20/30/50. Bar clicks give 252 → 629 → Saldata 1256. (6) Pratiche varie: TEST_ practice id 1616 with onorario 800 and spese 100, importi 1 row = 900, netto 700. Saved with the piano persisted. One bar click marks Saldata 900, and the reopen keeps the Importi tab. (7) Regression for onorario 1000 / spese 200: Unica soluzione gives cassa 50, bolli 2, tasse 39,08, totale 1.252, netto 960,92. Acconto+saldo gives bolli 4 and totale 1.254. 2 acconti gives bolli 6 and totale 1.256. These figures are unchanged. No page errors. CLEANUP: comune_catasto 197 and varie 1616 were deleted directly by id through the REST API (not through the Cestino, so no cestino rows were created). Queries afterwards for TEST_ in comune_catasto (committente and proprieta), varie, rubrica and cestino all return []. Dashboard Incassi totals are back to 12.708,50 €.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CompensoPratica elenco rate (Percentuali personalizzate, unsaved form)", "issue": "The last chip shows the stale stored perc. After changing row 1 from 30 to 20, the editor shows Saldo 50 but the chip says 'Saldo (40%): 627,00 €'. The amount is right but the % label is wrong until save and reopen. calcolaCompenso/pianoDi uses piano[n-1].perc as typed, not the remainder.", "selector": "[data-testid=compenso-elenco-rate]", "priority": "LOW"},
+      {"component": "EditorPiano number inputs", "issue": "value={campo(r) || ''} wipes a typed '0', so decimals below 1 cannot be typed naturally. Typing '0.5' leaves the input showing '.5'. This is cosmetic and the value still parses.", "selector": "[data-testid^=compenso-piano-perc-], [data-testid^=compenso-piano-importo-]", "priority": "LOW"},
+      {"component": "Importi personalizzati validation", "issue": "If onorario or spese is lowered after the rates are entered (for example onorario 200 with a 500 rate), the editor shows 'Le rate superano il totale' and the chip shows 'Acconto (125%)', but handleSubmit does not block saving. An over-total plan can be persisted.", "selector": "[data-testid=compenso-piano-somma]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Comune/Catasto list toast", "issues": ["The payment toast amounts have no thousands separator ('500,00 € di 1200,00 €') while the bar shows '1.200 €'. prossimoPagamento uses toFixed instead of the it-IT format."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "LOW: in calcolaCompenso (percentage branch), use the remainder (100 − others) as the perc of the last rata so the chip label matches the editor before saving",
+    "LOW: block or warn on save when an importi plan's non-final rates exceed onorario+spese (compenso-piano-somma sfora state)",
+    "LOW: allow typing a leading '0' for decimals in the EditorPiano inputs (keep the raw string while editing)",
+    "LOW: format toast amounts in prossimoPagamento with it-IT grouping"
+  ],
+  "critical_code_review_comments": [
+    "compensoPratica.ts: pianoImporti recomputes the last importo from the totale at save time, which is good. But perc is rounded to 2 decimals and stored alongside, so a later edit of onorario changes the importi semantics only for the last row (by design).",
+    "The rate key in compenso-elenco-rate uses r.nome. Two rows with the same custom name would give duplicate React keys.",
+    "IMPORTI_ESEMPIO has a single row and EditorPiano disables delete at length 1. This is consistent with the 'one or more' installments requirement."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% of requested features (3 low-priority polish issues)"},
+  "seed_data_creation": "Created and then deleted comune_catasto id 197 (committente 'TEST_Importi Committente', proprieta 'TEST_Importi Proprietario') and varie id 1616 ('TEST_Varie Committente'). Both were deleted by id through REST with the user's own JWT. No cestino or rubrica rows were created. A verification query found no TEST_ rows anywhere.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login studio@geometrazucaro.it / Geometra00.gest (REAL data). Navigate with the dashboard accesso-rapido-comune/varie buttons or with history.pushState + popstate. The modal checkboxes are sr-only: click 'label:has(input[name=acconto])'. Proprietario has no testid: use input[placeholder='Nome proprietario']. Row ids: riga-pratica-{id} / riga-varia-{id}; payment bars: pagamento-{id} / varie-pagamento-{id}. For cleanup, capture the apikey and authorization headers from any /rest/v1 request and DELETE ?id=eq.X directly, which avoids creating cestino rows."
+}
