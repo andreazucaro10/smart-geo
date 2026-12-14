@@ -6,8 +6,6 @@ import {
   ChevronRight, 
   Trash2,
   X,
-  Columns3,
-  LayoutGrid,
   Forward,
   Check
 } from 'lucide-react';
@@ -200,7 +198,7 @@ interface DraggableTaskProps {
 
 // Vista per giorno a corsie: ogni categoria occupa le stesse righe in tutti i giorni; altezza della riga secondo lo spazio
 const ALTEZZE_CORSIA = [48, 34, 28, 24];
-const SPAZIO_RIGA = 3, SPAZIO_CORSIA = 8;
+const SPAZIO_RIGA = 3, SPAZIO_CORSIA = 16;
 
 const DraggableTask: React.FC<DraggableTaskProps & { mostraCategoria?: boolean; altezza?: number }> = ({ task, category, onEdit, onDelete, mostraCategoria, altezza }) => {
   const agenda = React.useContext(AgendaCtx);
@@ -545,11 +543,6 @@ export const Planner: React.FC = () => {
   );
   const isMobile = useIsMobile();
   const [giornoMobile, setGiornoMobile] = useState(giornoDiOggi);
-  const [vista, setVista] = useState<'giorni' | 'categorie'>(() => (localStorage.getItem('agenda-vista') === 'categorie' ? 'categorie' : 'giorni'));
-  const cambiaVista = (v: 'giorni' | 'categorie') => {
-    setVista(v);
-    localStorage.setItem('agenda-vista', v);
-  };
   const [spostando, setSpostando] = useState(false);
 
   // Carica categorie dal database
@@ -714,7 +707,7 @@ export const Planner: React.FC = () => {
     else if (overId && /^\d+-[a-z]+$/.test(overId)) { const [c, d] = overId.split('-'); category = Number(c); day = d; }
     else if (overId && /^\d+$/.test(overId)) {
       const o = tasks.find(t => t.id === Number(overId));
-      if (o) { day = o.day; if (vista === 'categorie' || isMobile) category = o.category; }
+      if (o) { day = o.day; if (isMobile) category = o.category; }
     }
     const pos = tasks.filter(t => t.category === category && t.day === day).map(t => t.order_position);
     const order_position = pos.length ? Math.max(...pos) + 1 : 0;
@@ -755,7 +748,7 @@ export const Planner: React.FC = () => {
     const overId = over.id as string;
 
     // Vista per giorno: rilascio su un'altra task sposta solo il giorno (la categoria resta)
-    const overTaskGiorni = vista === 'giorni' && !isMobile && !overId.includes('-') ? tasks.find(t => t.id === Number(overId)) : undefined;
+    const overTaskGiorni = !isMobile && !overId.includes('-') ? tasks.find(t => t.id === Number(overId)) : undefined;
     const taskAttiva = tasks.find(t => t.id === activeId);
     const versoGiorno = overId.startsWith('daychip-') || overId.startsWith('day-') || (overTaskGiorni && taskAttiva && (overTaskGiorni.day !== taskAttiva.day || overTaskGiorni.category !== taskAttiva.category));
     if (versoGiorno) {
@@ -1199,7 +1192,7 @@ export const Planner: React.FC = () => {
     if (!el) return;
     const top = el.getBoundingClientRect().top + (el.closest('main')?.scrollTop || 0);
     setSpazio(Math.max(320, window.innerHeight - top - 16));
-  }, [finestra, vista, isMobile, categories.length]);
+  }, [finestra, isMobile, categories.length]);
   const corsie: Corsia[] = categories
     .map((c) => ({ id: c.id, n: Math.max(0, ...DAYS_OF_WEEK.map((d) => tasks.filter((t) => t.day === d.key && t.category === c.id).length)) }))
     .filter((c) => c.n > 0);
@@ -1228,15 +1221,6 @@ export const Planner: React.FC = () => {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {!isMobile && (
-            <div className="inline-flex rounded-lg border border-ink-200 bg-white p-0.5 dark:border-gray-600 dark:bg-gray-800" data-testid="planner-vista-switch">
-              {([['giorni', 'Per giorno', Columns3], ['categorie', 'Per categoria', LayoutGrid]] as const).map(([v, label, Icona]) => (
-                <button key={v} onClick={() => cambiaVista(v)} className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${vista === v ? 'bg-ink-900 text-white' : 'text-ink-600 hover:text-ink-900 dark:text-gray-300'}`} data-testid={`planner-switch-${v}`}>
-                  <Icona className="h-3.5 w-3.5" /> {label}
-                </button>
-              ))}
-            </div>
-          )}
           <button onClick={spostaAllaSettimanaDopo} disabled={!tasks.some(t => !t.completata) || spostando} className="btn btn-secondary flex items-center gap-2 px-3 text-sm disabled:opacity-50" data-testid="planner-sposta-settimana" title="Porta le attività rimaste alla settimana successiva">
             <Forward className="w-4 h-4" />
             {spostando ? 'Spostamento…' : 'Sposta alla settimana dopo'}
@@ -1330,7 +1314,7 @@ export const Planner: React.FC = () => {
                     ))}
                   </div>
                 </div>
-              ) : vista === 'giorni' ? (
+              ) : (
                 <div className="overflow-x-auto" data-testid="planner-vista-giorni">
                   <div ref={grigliaRef} className="grid min-w-[1020px] grid-cols-6" style={{ height: altezzaGriglia }} data-altezza-riga={altezzaRiga}>
                     {DAYS_OF_WEEK.map((day, i) => (
@@ -1339,45 +1323,6 @@ export const Planner: React.FC = () => {
                     ))}
                   </div>
                 </div>
-              ) : (
-              <div className="overflow-x-auto" data-testid="planner-vista-categorie">
-                <div className="min-w-[900px]">
-                {/* Header giorni */}
-                <div className="grid grid-cols-[11rem_repeat(6,minmax(0,1fr))]">
-                  <div className="border-b border-r border-ink-100 bg-ink-50 px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-ink-500 dark:border-gray-700 dark:bg-gray-700">
-                    Categoria
-                  </div>
-                  {DAYS_OF_WEEK.map((day, i) => (
-                    <IntestazioneGiorno key={day.key} day={day} date={dataGiorno(i)} oggi={formatDateLocal(dataGiorno(i)) === oggiStr} conteggio={0} />
-                  ))}
-                </div>
-
-                {/* Righe categorie */}
-                {categories.map((category) => (
-                  <div key={category.id} className="grid grid-cols-[11rem_repeat(6,minmax(0,1fr))]" data-testid={`planner-riga-${category.id}`}>
-                    {/* Nome categoria */}
-                    <div className="flex items-center gap-2 border-b border-r border-ink-100 bg-ink-50/60 px-3 py-2 dark:border-gray-700 dark:bg-gray-700" style={{ boxShadow: `inset 3px 0 0 ${category.color}` }}>
-                      <span className="text-xs font-semibold uppercase tracking-wider text-ink-800 dark:text-white">
-                        {category.name}
-                      </span>
-                    </div>
-                    
-                    {/* Celle giorni */}
-                    {DAYS_OF_WEEK.map((day, i) => (
-                      <GridCell
-                        key={`${category.slug}-${day.key}`}
-                        category={category}
-                        day={day.key}
-                        tasks={getTasksForCategoryAndDay(category.id, day.key)}
-                        onEdit={handleEditTask}
-                        onDelete={handleDeleteTask}
-                        oggi={formatDateLocal(dataGiorno(i)) === oggiStr}
-                      />
-                    ))}
-                  </div>
-                ))}
-                </div>
-              </div>
               )}
               </div>
             </div>
@@ -1390,7 +1335,7 @@ export const Planner: React.FC = () => {
                     category={categories.find(c => c.id === activeTask.category) || categories[0]}
                     onEdit={() => {}}
                     onDelete={() => {}}
-                    mostraCategoria={vista === 'giorni'}
+                    mostraCategoria
                   />
                 </div>
               ) : null}
