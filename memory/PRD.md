@@ -297,6 +297,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-12-14 (8): Menu laterale in 4 gruppi apribili/chiudibili (Lavoro: Dashboard, Agenda; Prestazioni professionali: Comune/Catasto, APE, Varie; Amministrazione; Configurazione). Stato aperto/chiuso salvato nel browser, il gruppo della pagina aperta resta visibile. Nuovo nome gruppo modificabile in Parametri (menu.gruppoPrestazioni).
 - 2026-12-14 (9): Più committenti: «di seguito denominati “Committente”» (sempre singolare, parte contrattuale). Il vecchio testo col plurale salvato nel modello viene sostituito in automatico (chiusuraPiu).
 - 2026-12-14 (10): Nuova fattura → collega pratica: mostra solo pratiche non saldate (saldo/pagamento falsi) e con residuo da fatturare (daFatturare in collegamentoPratica). Importi personalizzati: esclusi da Fatturato/Onorario (attuale: fatture collegate a pratiche a importi; previsto: incassi in arrivo con personalizzato) ma inclusi nel Guadagno netto previsto (dashboardData.praticheAImporti, VoceIncasso.personalizzato).
+- 2026-12-14 (11): Agenda, vista per giorno (desktop): la griglia occupa l'altezza fino al fondo dello schermo, niente scorrimento; densità automatica 0-5 (normale → compatta con etichetta in riga → senza etichetta 11px → una riga → 2-3 colonne per giorno) scelta misurando lo sforamento (Planner.tsx, DENSITA_MAX). Testo completo nel tooltip.
+
 
 
 
