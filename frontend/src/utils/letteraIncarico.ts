@@ -12,7 +12,7 @@ export interface Soggetto {
 }
 export interface DatiLettera {
   data: string; luogoCitta: string; luogoIndirizzo: string; committenti: Soggetto[];
-  immCitta: string; immProv: string; immIndirizzo: string; prestazioni: string; polizza: Polizza;
+  immCitta: string; immProv: string; immIndirizzo: string; prestazioni: string; polizza: Polizza; modello?: Blocco[];
 }
 export interface Lettera { id?: number; created_at?: string; data: string; destinatario: string; preventivo_id: number | null; dati: DatiLettera }
 
@@ -146,42 +146,48 @@ export const inLettere = (n: number) => {
 };
 const numerica = (s: string) => s.split('-').reverse().join('/');
 const giornoInLettere = (g: number) => (g === 1 ? 'primo' : inLettere(g));
-// «quattordici Dicembre duemilaventisei (14/12/2026)»
-const estesa = (s: string) => { if (!s) return '__/__/____'; const [a, m, g] = s.split('-'); return `${giornoInLettere(Number(g))} ${MESI[Number(m) - 1]} ${inLettere(Number(a))} (${numerica(s)})`; };
+// Primo paragrafo: «quattordici», «duemilaventisei»; altrove la data resta GG/MM/AAAA come nel modello originale
+const cifre = (s: string) => (s ? numerica(s) : '__/__/____');
+const lunga = (s: string) => { const [a, m, g] = s.split('-'); return `${Number(g)} ${MESI[Number(m) - 1]} ${a}`; };
 const pr = (p: string) => (p.trim() ? ` (${p.trim().toUpperCase()})` : '');
 const vuoto = (s: string, segnaposto = '______') => s.trim() || segnaposto;
 const ARTICOLO: Record<string, string> = { 'Sig.': 'Il Sig.', 'Sig.ra': 'La Sig.ra', 'Spett.le': 'La società' };
 
+const qualifica = (q: string) => { const t = vuoto(q.trim().toLowerCase(), 'proprietario'); return t[0].toUpperCase() + t.slice(1); };
 const persona = (s: Soggetto) => {
   const soc = s.titolo === 'Spett.le', f = s.titolo === 'Sig.ra';
-  const parti = [capitalizza(vuoto(s.nome, '__________'))];
-  if (!soc) parti.push(`${f ? 'nata' : 'nato'} in ${capitalizza(vuoto(s.nascitaCitta))}${pr(s.nascitaProv)} il ${estesa(s.nascitaData)}`);
+  const parti = [`${ARTICOLO[s.titolo] || 'Il Sig.'} ${capitalizza(vuoto(s.nome, '__________'))}`];
+  if (!soc) parti.push(`${f ? 'nata' : 'nato'} in ${capitalizza(vuoto(s.nascitaCitta))}${pr(s.nascitaProv)} il ${cifre(s.nascitaData)}`);
   parti.push(`C.F. ${vuoto(s.cf.toUpperCase(), '________________')}`);
   if (s.piva.trim()) parti.push(`P.IVA ${s.piva.trim()}`);
   parti.push(`${soc ? 'con sede legale in' : 'residente in'} ${capitalizza(vuoto(s.sedeCitta))}${pr(s.sedeProv)}, ${capitalizza(vuoto(s.sedeIndirizzo))}`);
-  return `${parti.join(', ')}, in proprio ed in qualità di ${vuoto(s.qualita.trim().toLowerCase(), 'proprietario')}`;
+  return `${parti.join(', ')};`;
 };
-const committente = (d: DatiLettera) => {
-  const cc = d.committenti, piu = cc.length > 1;
-  const art = piu ? 'I Sigg.' : ARTICOLO[cc[0].titolo] || 'Il Sig.';
-  const elenco = cc.map(persona).join(', e ');
-  const immobile = `${capitalizza(vuoto(d.immCitta))}${pr(d.immProv)}, ${capitalizza(vuoto(d.immIndirizzo))}`;
-  return `${art} ${elenco}${piu ? ',' : ''} dell’immobile sito in ${immobile}, di seguito ${piu ? 'denominati' : 'denominato'} “Committente”;`;
-};
+// Ogni committente in un paragrafo suo, seguito dalla sua qualifica
+const blocchiCommittenti = (d: DatiLettera): Blocco[] => d.committenti.flatMap((s, i) => [
+  ...(i ? [{ t: 'spazio' as const, s: '' }] : []),
+  { t: 'riga' as const, s: persona(s) },
+  { t: 'par' as const, s: `In qualità di: ${qualifica(s.qualita)}` },
+]);
 
-type Blocco = { t: 'titolo' | 'centro' | 'art' | 'par' | 'voce'; s: string; l?: string };
-const testo = (d: DatiLettera): Blocco[] => {
-  const [a, m, g] = d.data.split('-');
-  const p = d.polizza;
-  return [
+export type TipoBlocco = 'titolo' | 'centro' | 'art' | 'par' | 'voce' | 'committenti' | 'riga' | 'spazio';
+export interface Blocco { t: TipoBlocco; s: string; l?: string }
+export const SEGNAPOSTO: [string, string][] = [
+  ['{giorno}', 'giorno della lettera in lettere'], ['{mese}', 'mese della lettera'], ['{anno}', 'anno in lettere'], ['{data}', 'data GG/MM/AAAA'],
+  ['{luogo_citta}', 'città dello studio'], ['{luogo_indirizzo}', 'indirizzo dello studio'], ['{immobile}', 'città (PR), indirizzo dell’immobile'],
+  ['{denominato}', '«denominato» o «denominati»'], ['{prestazioni}', 'prestazioni richieste'], ['{polizza_numero}', 'numero polizza'],
+  ['{polizza_compagnia}', 'compagnia'], ['{polizza_dal}', 'inizio polizza'], ['{polizza_al}', 'fine polizza'], ['{polizza_massimale}', 'massimale'],
+];
+export const MODELLO_PREDEFINITO: Blocco[] = [
     { t: 'titolo', s: 'SCRITTURA PRIVATA PER IL CONFERIMENTO DELL’INCARICO PROFESSIONALE' },
-    { t: 'par', s: `Il giorno ${giornoInLettere(Number(g))} del mese di ${MESI[Number(m) - 1]} dell’anno ${inLettere(Number(a))} (${numerica(d.data)}), presso i locali siti in ${capitalizza(d.luogoCitta)}, ${capitalizza(d.luogoIndirizzo)}, con la presente scrittura privata, da valere ad ogni effetto di legge,` },
+    { t: 'par', s: 'Il giorno {giorno} del mese di {mese} dell’anno {anno} ({data}), presso i locali siti in {luogo_citta}, {luogo_indirizzo}, con la presente scrittura privata, da valere ad ogni effetto di legge,' },
     { t: 'centro', s: 'TRA' },
-    { t: 'par', s: committente(d) },
+    { t: 'committenti', s: '' },
+    { t: 'par', s: 'relativamente all’immobile sito in {immobile}, di seguito {denominato} “Committente”;' },
     { t: 'centro', s: 'ED' },
-    { t: 'par', s: `Il Geom. Andrea Zucaro, nato a Torino il ${estesa('2000-04-10')}, C.F. ZCRNDR00D10L219O, P.IVA 12658470013, iscritto al Collegio dei Geometri e dei Geometri Laureati di Torino e Provincia, al n. 10347, di seguito denominato “Geometra”.` },
+    { t: 'par', s: 'Il Geom. Andrea Zucaro, nato a Torino il 10/04/2000, C.F. ZCRNDR00D10L219O, P.IVA 12658470013, iscritto al Collegio dei Geometri e dei Geometri Laureati di Torino e Provincia, al n. 10347, di seguito denominato “Geometra”.' },
     { t: 'art', s: 'Art. 1 - Conferimento ed oggetto dell’incarico' },
-    { t: 'par', s: `Il committente conferisce incarico professionale al Geometra di svolgere le prestazioni necessarie per “${vuoto(d.prestazioni, '__________')}”.` },
+    { t: 'par', s: 'Il committente conferisce incarico professionale al Geometra di svolgere le prestazioni necessarie per “{prestazioni}”.' },
     { t: 'art', s: 'Art. 2 - Accettazione dell’incarico professionale' },
     { t: 'par', s: 'Il Geometra accetta l’incarico professionale garantendo la qualità della prestazione nell’esclusivo interesse del Committente.' },
     { t: 'art', s: 'Art. 3 - Modalità e tempi di svolgimento dell’incarico' },
@@ -190,7 +196,7 @@ const testo = (d: DatiLettera): Blocco[] => {
     { t: 'voce', l: 'b)', s: 'il Geometra non ha l’obbligo di risultato riguardo alle istanze da lui presentate alla Pubblica Amministrazione nell’interesse del committente;' },
     { t: 'voce', l: 'c)', s: 'le prestazioni di cui all’articolo precedente non sono richieste con carattere d’urgenza;' },
     { t: 'voce', l: 'd)', s: 'eventuali impedimenti derivanti da situazioni non conosciute che si dovessero verificare durante l’espletamento dell’incarico non saranno attribuibili ad una o ad entrambe le parti;' },
-    { t: 'voce', l: 'e)', s: `il Geometra informa di aver stipulato assicurazione per la responsabilità civile contro i rischi derivanti dall’esercizio dell’attività professionale, con polizza n. ${p.numero}, compagnia assicuratrice ${p.compagnia}, dalle ore 24 del ${estesa(p.dal)} alle ore 24 del ${estesa(p.al)}, massimale ${p.massimale} €.` },
+    { t: 'voce', l: 'e)', s: 'il Geometra informa di aver stipulato assicurazione per la responsabilità civile contro i rischi derivanti dall’esercizio dell’attività professionale, con polizza n. {polizza_numero}, compagnia assicuratrice {polizza_compagnia}, dalle ore 24 del {polizza_dal} alle ore 24 del {polizza_al}, massimale {polizza_massimale} €.' },
     { t: 'art', s: 'Art. 4 - Obblighi del Geometra' },
     { t: 'par', s: 'Con l\'assunzione dell\'incarico il Geometra si impegna a prestare la propria opera usando la diligenza richiesta dalla natura dell\'attività da esercitare, dalle leggi e dalle norme deontologiche della professione del geometra.' },
     { t: 'par', s: 'Il Geometra, ai sensi dell\'art. 2235 c.c., custodisce la documentazione fornita dal Committente per il tempo strettamente necessario all’espletamento dell’incarico (salvo diversi accordi con il Committente) e per quello ulteriore eventualmente previsto dalla legge.' },
@@ -210,7 +216,20 @@ const testo = (d: DatiLettera): Blocco[] => {
     { t: 'par', s: 'Il Geometra dichiara di non trovarsi, per l\'espletamento dell\'incarico, in alcuna condizione di incompatibilità ai sensi delle disposizioni di legge.' },
     { t: 'art', s: 'Art. 10 - Dichiarazione del Committente sulla conoscenza delle modalità di svolgimento dell’incarico professionale affidato al Geometra' },
     { t: 'par', s: 'Il Committente afferma di essere stato reso edotto dal Geometra, con dichiarazioni verbali comprensibili e dettagliate, di aver compreso l’entità delle procedure e degli adempimenti necessari per conseguire il risultato.' },
-  ];
+];
+
+export const modelloAttuale = (): Blocco[] => (cfg().lettere.modello.length ? cfg().lettere.modello : MODELLO_PREDEFINITO);
+const testo = (d: DatiLettera): Blocco[] => {
+  const [a, m, g] = d.data.split('-');
+  const p = d.polizza;
+  const valori: Record<string, string> = {
+    giorno: giornoInLettere(Number(g)), mese: MESI[Number(m) - 1], anno: inLettere(Number(a)), data: numerica(d.data),
+    luogo_citta: capitalizza(d.luogoCitta), luogo_indirizzo: capitalizza(d.luogoIndirizzo),
+    immobile: `${capitalizza(vuoto(d.immCitta))}${pr(d.immProv)}, ${capitalizza(vuoto(d.immIndirizzo))}`,
+    denominato: d.committenti.length > 1 ? 'denominati' : 'denominato', prestazioni: vuoto(d.prestazioni, '__________'),
+    polizza_numero: p.numero, polizza_compagnia: p.compagnia, polizza_dal: cifre(p.dal), polizza_al: cifre(p.al), polizza_massimale: p.massimale,
+  };
+  return (d.modello?.length ? d.modello : MODELLO_PREDEFINITO).flatMap((b) => (b.t === 'committenti' ? blocchiCommittenti(d) : [{ ...b, s: b.s.replace(/\{(\w+)\}/g, (x, k: string) => valori[k] ?? x) }]));
 };
 
 const M = 16, W = 210, LARG = W - 2 * M, FONDO = 284, FONDO_PIEDE = 258, RIGA = 4.4;
@@ -242,17 +261,19 @@ export const creaPdfLettera = async (dati: DatiLettera, firmaDigitale = false) =
   const tieniInsieme = (s: string, w: number) => { doc.setFont('helvetica', 'normal').setFontSize(10); const n = (doc.splitTextToSize(pulisciTesto(s), w) as string[]).length; if (n <= 5) spazio(n * RIGA); };
   testo(d).forEach((b) => {
     if (b.t === 'voce') tieniInsieme(b.s, LARG - 9);
-    else if (b.t === 'par') tieniInsieme(b.s, LARG);
+    else if (b.t === 'par' || b.t === 'riga') tieniInsieme(b.s, LARG);
     if (b.t === 'titolo') { sottolinea(scrivi(b.s, M, LARG, 'bolditalic', 'center'), M, true); y += 3; }
     else if (b.t === 'centro') { y += 1.5; sottolinea(scrivi(b.s, M, LARG, 'bold', 'center'), M, true); y += 1.5; }
     else if (b.t === 'art') { y += 2.5; spazio(RIGA * 3); sottolinea(scrivi(b.s, M, LARG, 'bolditalic', 'left'), M); }
     else if (b.t === 'voce') { spazio(RIGA); doc.setFont('helvetica', 'normal').text(b.l!, M + 3, y); scrivi(b.s, M + 9, LARG - 9, 'normal'); }
-    else { scrivi(b.s, M, LARG, 'normal'); y += 1.2; }
+    else if (b.t === 'riga') scrivi(b.s, M, LARG, 'normal');
+    else if (b.t === 'spazio') y += 3;
+    else if (b.t !== 'committenti') { scrivi(b.s, M, LARG, 'normal'); y += 1.2; }
   });
   y += 4;
   if (y + 56 + (d.committenti.length - 1) * 14 > FONDO_PIEDE) nuovaPagina();
   piedeSu(doc);
-  scrivi(`${capitalizza(d.luogoCitta)}, lì ${estesa(d.data)}`, M, LARG, 'normal', 'left');
+  scrivi(`${capitalizza(d.luogoCitta)}, lì ${lunga(d.data)}`, M, LARG, 'normal', 'left');
   y += 8; doc.setFont('helvetica', 'bold').setFontSize(12).text('FIRMA PER ACCETTAZIONE', W / 2, y, { align: 'center' });
   y += 12; doc.setFont('helvetica', 'normal').setFontSize(10).text(d.committenti.length > 1 ? 'I committenti' : 'Il committente', W / 4 + 8, y, { align: 'center' }).text('Il professionista', (3 * W) / 4 - 8, y, { align: 'center' });
   const firme = Math.max(1, d.committenti.length);

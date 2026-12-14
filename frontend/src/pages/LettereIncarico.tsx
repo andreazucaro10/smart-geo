@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { FileSignature, Plus, Printer, Eye, Pencil, Trash2, ShieldCheck, X, UserPlus, FileCheck } from 'lucide-react';
+import { FileSignature, Plus, Printer, Eye, Pencil, Trash2, ShieldCheck, X, UserPlus, FileCheck, FileText } from 'lucide-react';
+import { ModelloLettera } from '../components/lettere/ModelloLettera';
 import { supabase } from '../services/supabase';
 import { cfg, salvaImpostazioni } from '../services/impostazioni';
 import { normalizzaPreventivo, type Preventivo } from '../utils/preventivi';
 import {
   anteprimaLettera, campiMancanti, capitalizza, daCodiceFiscale, daPreventivo, datiNoti, letteraVuota, nataAllEstero, nomiDestinatari, normalizzaDati,
-  provinciaDi, qualitaPer, soggettoVuoto, stampaLettera, type DatiLettera, type Lettera, type Polizza, type Soggetto,
+  provinciaDi, qualitaPer, modelloAttuale, soggettoVuoto, stampaLettera, type DatiLettera, type Lettera, type Polizza, type Soggetto,
 } from '../utils/letteraIncarico';
 
 type CampoProps = { l: string; v: string; on: (v: string) => void; id: string; tipo?: string; ampio?: boolean; onBlur?: () => void; obbl?: boolean; errore?: boolean };
@@ -58,6 +59,7 @@ const SchedaSoggetto: React.FC<SchedaProps> = ({ s, i, n, err, onCambia, onTogli
     const vuoti = Object.fromEntries(Object.entries(noti).filter(([k, v]) => v && !String(s[k as keyof Soggetto] || '').trim()));
     if (Object.keys(vuoti).length) onCambia({ ...s, ...vuoti });
   };
+  const provinciaSede = async () => { const p = await provinciaDi(s.sedeCitta); if (p) onCambia({ ...s, sedeProv: p }); };
   const titoli = n > 1 ? ['Sig.', 'Sig.ra'] : ['Sig.', 'Sig.ra', 'Spett.le'];
   return (
     <Gruppo t={n > 1 ? `Committente ${i + 1}` : 'Committente'} azione={n > 1 && <button onClick={onTogli} className="rounded p-0.5 text-red-600 hover:bg-red-50" title="Togli committente" data-testid={`lettera-${id('togli')}`}><Trash2 className="h-3.5 w-3.5" /></button>}>
@@ -73,7 +75,7 @@ const SchedaSoggetto: React.FC<SchedaProps> = ({ s, i, n, err, onCambia, onTogli
           <Campo l="Data di nascita" v={s.nascitaData} on={set('nascitaData')} id={id('nascita-data')} tipo="date" obbl errore={err(`${i}.nascitaData`)} />
         </div>
       </>}
-      <Campo l={soc ? 'Sede legale (città)' : 'Residenza (città)'} v={s.sedeCitta} on={set('sedeCitta')} id={id('sede-citta')} obbl errore={err(`${i}.sedeCitta`)} />
+      <Campo l={soc ? 'Sede legale (città)' : 'Residenza (città)'} v={s.sedeCitta} on={set('sedeCitta')} onBlur={provinciaSede} id={id('sede-citta')} obbl errore={err(`${i}.sedeCitta`)} />
       <Campo l={soc ? 'Prov. della sede' : 'Prov. di residenza'} v={s.sedeProv} on={(v) => set('sedeProv')(v.toUpperCase())} id={id('sede-prov')} obbl errore={err(`${i}.sedeProv`)} />
       <Campo l={soc ? 'Indirizzo della sede' : 'Indirizzo di residenza'} v={s.sedeIndirizzo} on={set('sedeIndirizzo')} id={id('sede-indirizzo')} ampio obbl errore={err(`${i}.sedeIndirizzo`)} />
       <Campo l="In qualità di" v={s.qualita} on={set('qualita')} id={id('qualita')} obbl errore={err(`${i}.qualita`)} />
@@ -95,7 +97,8 @@ const Editor: React.FC<{ iniziale: Lettera; preventivi: Preventivo[]; onChiudi: 
     const dati = daPreventivo(d, p);
     const committenti = await Promise.all(dati.committenti.map(async (c) => {
       const da = c.titolo !== 'Spett.le' && c.cf ? await daCodiceFiscale(c.cf) : null;
-      return da ? { ...c, ...da, qualita: qualitaPer(da.titolo!, c.qualita) } : c;
+      const sedeProv = c.sedeProv || (await provinciaDi(c.sedeCitta));
+      return da ? { ...c, ...da, sedeProv, qualita: qualitaPer(da.titolo!, c.qualita) } : { ...c, sedeProv };
     }));
     const immProv = (await provinciaDi(dati.immCitta)) || dati.immProv;
     setL((x) => ({ ...x, preventivo_id: p.id ?? null, dati: { ...dati, committenti, immProv } }));
@@ -106,7 +109,7 @@ const Editor: React.FC<{ iniziale: Lettera; preventivi: Preventivo[]; onChiudi: 
     const mancano = campiMancanti(d);
     setTentato(true);
     if (mancano.length) return toast.error(`Compila i campi obbligatori (${mancano.length} mancanti, evidenziati in rosso)`);
-    const dati = { ...d, polizza: l.id ? d.polizza : { ...cfg().polizza } };
+    const dati = { ...d, polizza: l.id ? d.polizza : { ...cfg().polizza }, modello: l.id ? d.modello : modelloAttuale() };
     const riga = { data: d.data, destinatario: nomiDestinatari(dati).split('\n').join(' e '), preventivo_id: l.preventivo_id, dati };
     const { error } = l.id ? await supabase.from('lettere_incarico').update(riga).eq('id', l.id).select().single() : await supabase.from('lettere_incarico').insert(riga).select().single();
     if (error) return toast.error('Lettera non salvata');
@@ -143,7 +146,7 @@ const Editor: React.FC<{ iniziale: Lettera; preventivi: Preventivo[]; onChiudi: 
           <textarea value={d.prestazioni} onChange={(e) => set('prestazioni')(e.target.value)} rows={3} className={`input w-full ${err('prestazioni') ? 'border-red-500 ring-1 ring-red-300' : ''}`} data-testid="lettera-prestazioni" /></label>
         <div className="flex justify-end gap-2">
           <button onClick={onChiudi} className="btn btn-ghost" data-testid="lettera-annulla">Annulla</button>
-          <button onClick={() => anteprimaLettera(d)} className="btn btn-ghost inline-flex items-center gap-1" data-testid="lettera-anteprima"><Eye className="h-4 w-4" /> Anteprima</button>
+          <button onClick={() => anteprimaLettera({ ...d, modello: l.id ? d.modello : modelloAttuale() })} className="btn btn-ghost inline-flex items-center gap-1" data-testid="lettera-anteprima"><Eye className="h-4 w-4" /> Anteprima</button>
           <button onClick={salva} className="btn btn-primary" data-testid="lettera-salva">Salva</button>
         </div>
       </div>
@@ -156,6 +159,7 @@ export default function LettereIncarico() {
   const [manca, setManca] = useState(false);
   const [preventivi, setPreventivi] = useState<Preventivo[]>([]);
   const [aperta, setAperta] = useState<Lettera | null>(null);
+  const [modello, setModello] = useState(false);
   const carica = async () => {
     const { data, error } = await supabase.from('lettere_incarico').select('*').order('created_at', { ascending: false });
     if (error) { setManca(true); setLettere([]); return; }
@@ -176,7 +180,10 @@ export default function LettereIncarico() {
     <div className="space-y-6" data-testid="lettere-incarico-page">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="flex items-center gap-2 text-2xl font-bold text-ink-900"><FileSignature className="h-6 w-6" /> Lettere d’incarico</h1>
-        <button onClick={() => setAperta({ data: '', destinatario: '', preventivo_id: null, dati: letteraVuota() })} className="btn btn-primary inline-flex items-center gap-1" data-testid="lettera-nuova"><Plus className="h-4 w-4" /> Nuova lettera</button>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => setModello(true)} className="btn btn-ghost inline-flex items-center gap-1" data-testid="lettera-modello"><FileText className="h-4 w-4" /> Modifica modello</button>
+          <button onClick={() => setAperta({ data: '', destinatario: '', preventivo_id: null, dati: letteraVuota() })} className="btn btn-primary inline-flex items-center gap-1" data-testid="lettera-nuova"><Plus className="h-4 w-4" /> Nuova lettera</button>
+        </div>
       </div>
       {manca && <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">Manca la tabella delle lettere nel database: esegui lo script SQL indicato.</p>}
       <CardPolizza />
@@ -207,6 +214,7 @@ export default function LettereIncarico() {
           </tbody>
         </table>
       </div>
+      {modello && <ModelloLettera onChiudi={() => setModello(false)} />}
       {aperta && <Editor iniziale={aperta} preventivi={preventivi} onChiudi={() => setAperta(null)} onSalvata={() => { setAperta(null); carica(); }} />}
     </div>
   );

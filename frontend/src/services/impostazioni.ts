@@ -13,6 +13,7 @@ export interface Impostazioni {
   tema: Tema;
   viste: { colonneNascosteCC: string[] };
   polizza: { numero: string; compagnia: string; dal: string; al: string; massimale: string };
+  lettere: { modello: { t: import('../utils/letteraIncarico').TipoBlocco; s: string; l?: string }[] };
 }
 
 export const PREDEFINITE: Impostazioni = {
@@ -54,6 +55,7 @@ export const PREDEFINITE: Impostazioni = {
   tema: { chiaro: {}, scuro: {} },
   viste: { colonneNascosteCC: ['tipo_incarico', 'tipo_pratica'] },
   polizza: { numero: 'IFL0004942.093157', compagnia: 'AIG EUROPE S.A', dal: '2026-03-31', al: '2027-03-31', massimale: '250.000,00' },
+  lettere: { modello: [] },
 };
 
 export const salvaVista = (modifica: Partial<Impostazioni['viste']>) => salvaImpostazioni({ ...cfg(), viste: { ...cfg().viste, ...modifica } });
