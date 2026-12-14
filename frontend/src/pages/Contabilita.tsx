@@ -431,7 +431,7 @@ setTutteFatture(sortedData);
  const segnate = elenco.map((f) => f.pratica_rata).filter((k): k is number => !!k);
  let somma = 0;
  const coperte = p.importiRate.map((v, i) => { somma += v; return somma <= p.pagato + 0.01 ? i + 1 : 0; }).filter(Boolean);
- const fatte = segnate.length ? segnate : coperte.length >= elenco.length ? coperte : Array.from({ length: Math.min(elenco.length, p.rate) }, (_, i) => i + 1);
+ const fatte = segnate.length ? Array.from(new Set([...segnate, ...coperte.slice(0, Math.max(0, coperte.length - segnate.length))])) : coperte.length >= elenco.length ? coperte : Array.from({ length: Math.min(elenco.length, p.rate) }, (_, i) => i + 1);
  const prossima = Array.from({ length: p.rate }, (_, i) => i + 1).find((k) => !fatte.includes(k)) || p.rate;
  return scegliRata(p, prossima, fatte);
  }
