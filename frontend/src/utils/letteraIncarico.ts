@@ -1,7 +1,7 @@
 import { jsPDF } from 'jspdf';
 import { supabase } from '../services/supabase';
 import { cfg } from '../services/impostazioni';
-import { caricaLogo, intestazioneSu, piedeSu, pulisciTesto } from './preventivoPdf';
+import { caricaLogo, intestazioneSu, piedeSu, pulisciTesto, studio } from './preventivoPdf';
 import { nomeFileLettera, soggetti, titoloDestinatario } from './saluto';
 import type { Preventivo } from './preventivi';
 
@@ -17,8 +17,10 @@ export interface DatiLettera {
 export interface Lettera { id?: number; created_at?: string; data: string; destinatario: string; preventivo_id: number | null; dati: DatiLettera }
 
 const oggi = () => new Date().toISOString().slice(0, 10);
+// «proprietario» / «proprietaria» secondo il titolo, se non è stata scritta un'altra qualità
+export const qualitaPer = (titolo: string, attuale = '') => (!attuale.trim() || /^proprietari[oa]$/i.test(attuale.trim()) ? (titolo === 'Sig.' ? 'proprietario' : 'proprietaria') : attuale);
 export const soggettoVuoto = (nome = '', titolo = 'Sig.'): Soggetto => ({
-  titolo, nome, nascitaCitta: '', nascitaProv: '', nascitaData: '', cf: '', piva: '', sedeCitta: '', sedeProv: '', sedeIndirizzo: '', qualita: 'proprietario',
+  titolo, nome, nascitaCitta: '', nascitaProv: '', nascitaData: '', cf: '', piva: '', sedeCitta: '', sedeProv: '', sedeIndirizzo: '', qualita: qualitaPer(titolo),
 });
 export const letteraVuota = (): DatiLettera => ({
   data: oggi(), luogoCitta: 'San Mauro Torinese', luogoIndirizzo: 'Via Monte Grappa n° 10', committenti: [soggettoVuoto()],
@@ -37,10 +39,12 @@ export const daPreventivo = (d: DatiLettera, p: Preventivo): DatiLettera => {
   const nomi = soggetti(p.cliente || '');
   const soc = titoloDestinatario(p.cliente || '') === 'Spett.le';
   const base = { sedeIndirizzo: p.indirizzo_cliente || '', sedeCitta: p.citta_cliente || '', sedeProv: p.provincia_cliente || '' };
-  const committenti = (nomi.length ? nomi : ['']).map((n, i) => ({ ...soggettoVuoto(n, soc ? 'Spett.le' : genere(n)), ...base, cf: i === 0 ? p.codice_fiscale_cliente || '' : '' }));
+  const grezzo = (p.codice_fiscale_cliente || '').toUpperCase();
+  const cfs = grezzo.match(/[A-Z0-9]{16}/g) || [];
+  const committenti = (nomi.length ? nomi : ['']).map((n, i) => ({ ...soggettoVuoto(n, soc ? 'Spett.le' : genere(n)), ...base, cf: cfs[i] || (i === 0 && !cfs.length ? grezzo.trim() : '') }));
   return {
     ...d, committenti, immIndirizzo: p.indirizzo_immobile || d.immIndirizzo, immCitta: p.citta_immobile || d.immCitta,
-    prestazioni: (p.voci || []).map((v) => v.descrizione.trim()).filter(Boolean).join('; ') || d.prestazioni,
+    prestazioni: (p.voci || []).map((v) => formattaPrestazione(v.descrizione)).filter(Boolean).join('; ') || d.prestazioni,
   };
 };
 
@@ -63,10 +67,37 @@ export const daCodiceFiscale = async (cf: string): Promise<Partial<Soggetto> | n
   if (!CodiceFiscale.check(cf)) return null;
   try {
     const x = CodiceFiscale.computeInverse(cf);
-    return { nascitaCitta: capitalizza(x.birthplace), nascitaProv: x.birthplaceProvincia === 'EE' ? '' : x.birthplaceProvincia, nascitaData: x.birthday, titolo: x.gender === 'F' ? 'Sig.ra' : 'Sig.' };
+    return { nascitaCitta: capitalizza(accenta(x.birthplace)), nascitaProv: x.birthplaceProvincia === 'EE' ? '' : x.birthplaceProvincia, nascitaData: x.birthday, titolo: x.gender === 'F' ? 'Sig.ra' : 'Sig.' };
   } catch { return null; }
 };
 export const nataAllEstero = (cf: string) => cf.length === 16 && cf[11] === 'Z';
+
+// Nell'elenco dei comuni le lettere accentate finali sono scritte con l'apostrofo (CANTU')
+const accenta = (s: string) => s.replace(/([AEIOU])'(?=\s|$)/gi, (_, v: string) => ({ a: 'à', e: 'è', i: 'ì', o: 'ò', u: 'ù' } as Record<string, string>)[v.toLowerCase()]);
+const normComune = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’`]/g, "'").toUpperCase().replace(/\s+/g, ' ').trim().replace(/'$/, '');
+// Provincia di un comune italiano attivo; vuota se il nome non esiste o è ambiguo
+export const provinciaDi = async (citta: string) => {
+  const n = normComune(citta);
+  if (n.length < 2) return '';
+  const { COMUNI } = await import('codice-fiscale-js/src/lista-comuni.js');
+  const prov = new Set(COMUNI.filter((c) => c[3] === 1 && normComune(c[2]) === n).map((c) => c[1]));
+  return prov.size === 1 ? [...prov][0] : '';
+};
+
+const SIGLE: Record<string, string> = {
+  CILAS: 'comunicazione di inizio lavori asseverata per il superbonus', CILA: 'comunicazione di inizio lavori asseverata', CIL: 'comunicazione di inizio lavori',
+  SCIA: 'segnalazione certificata di inizio attività', SCA: 'segnalazione certificata di agibilità', PDC: 'permesso di costruire', DIA: 'denuncia di inizio attività',
+  DOCFA: 'aggiornamento catastale dei fabbricati', PREGEO: 'aggiornamento catastale dei terreni', APE: 'attestato di prestazione energetica', AQE: 'attestato di qualificazione energetica',
+  CDU: 'certificato di destinazione urbanistica', SUE: 'sportello unico per l’edilizia', SUAP: 'sportello unico per le attività produttive', CSE: 'coordinamento della sicurezza in fase di esecuzione',
+  CSP: 'coordinamento della sicurezza in fase di progettazione', DL: 'direzione lavori', PSC: 'piano di sicurezza e coordinamento', IMU: 'imposta municipale propria',
+};
+// Prestazioni dal preventivo: tutto minuscolo, sigle sostituite dalla dicitura per esteso
+export const formattaPrestazione = (s: string) => {
+  const senzaSigle = s.trim()
+    .replace(/\s*\((?:[A-Z]\.?){2,}\)/g, '')
+    .replace(/\b(?:[A-Z]\.){2,}(?![A-Za-z])|\b[A-Z]{2,}\b/g, (m) => SIGLE[m.replace(/\./g, '')] ?? m.replace(/\./g, ''));
+  return senzaSigle.toLowerCase().replace(/\s+/g, ' ').replace(/[\s.;]+$/, '');
+};
 
 // Campi obbligatori mancanti, come chiavi "0.nome" o "immCitta"
 export const campiMancanti = (d: DatiLettera) => {
@@ -90,9 +121,33 @@ export const capitalizza = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerC
   return w.replace(/(^|['’\-.(])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
 }).join(' ');
 
-const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+const MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+const UNITA = ['zero', 'uno', 'due', 'tre', 'quattro', 'cinque', 'sei', 'sette', 'otto', 'nove', 'dieci', 'undici', 'dodici', 'tredici', 'quattordici', 'quindici', 'sedici', 'diciassette', 'diciotto', 'diciannove'];
+const DECINE = ['', '', 'venti', 'trenta', 'quaranta', 'cinquanta', 'sessanta', 'settanta', 'ottanta', 'novanta'];
+const sotto100 = (n: number): string => {
+  if (n < 20) return UNITA[n];
+  const d = DECINE[Math.floor(n / 10)], u = n % 10;
+  if (!u) return d;
+  return (u === 1 || u === 8 ? d.slice(0, -1) : d) + (u === 3 ? 'tré' : UNITA[u]);
+};
+const sotto1000 = (n: number): string => {
+  const c = Math.floor(n / 100), r = n % 100;
+  if (!c) return r ? sotto100(r) : '';
+  const cento = c === 1 ? 'cento' : `${UNITA[c]}cento`;
+  if (!r) return cento;
+  const resto = sotto100(r);
+  return (Math.floor(r / 10) === 8 || r === 8 ? cento.slice(0, -1) : cento) + resto;
+};
+// Numero in lettere (fino a 9999), es. 2026 → duemilaventisei
+export const inLettere = (n: number) => {
+  const m = Math.floor(n / 1000), r = n % 1000;
+  const migliaia = !m ? '' : m === 1 ? 'mille' : `${sotto100(m)}mila`;
+  return migliaia + sotto1000(r) || 'zero';
+};
 const numerica = (s: string) => s.split('-').reverse().join('/');
-const estesa = (s: string) => { if (!s) return '__/__/____'; const [a, m, g] = s.split('-'); return `${Number(g)} ${MESI[Number(m) - 1]} ${a} (${numerica(s)})`; };
+const giornoInLettere = (g: number) => (g === 1 ? 'primo' : inLettere(g));
+// «quattordici Dicembre duemilaventisei (14/12/2026)»
+const estesa = (s: string) => { if (!s) return '__/__/____'; const [a, m, g] = s.split('-'); return `${giornoInLettere(Number(g))} ${MESI[Number(m) - 1]} ${inLettere(Number(a))} (${numerica(s)})`; };
 const pr = (p: string) => (p.trim() ? ` (${p.trim().toUpperCase()})` : '');
 const vuoto = (s: string, segnaposto = '______') => s.trim() || segnaposto;
 const ARTICOLO: Record<string, string> = { 'Sig.': 'Il Sig.', 'Sig.ra': 'La Sig.ra', 'Spett.le': 'La società' };
@@ -120,7 +175,7 @@ const testo = (d: DatiLettera): Blocco[] => {
   const p = d.polizza;
   return [
     { t: 'titolo', s: 'SCRITTURA PRIVATA PER IL CONFERIMENTO DELL’INCARICO PROFESSIONALE' },
-    { t: 'par', s: `Il giorno ${Number(g)} del mese di ${MESI[Number(m) - 1]} dell’anno ${a} (${numerica(d.data)}), presso i locali siti in ${capitalizza(d.luogoCitta)}, ${capitalizza(d.luogoIndirizzo)}, con la presente scrittura privata, da valere ad ogni effetto di legge,` },
+    { t: 'par', s: `Il giorno ${giornoInLettere(Number(g))} del mese di ${MESI[Number(m) - 1]} dell’anno ${inLettere(Number(a))} (${numerica(d.data)}), presso i locali siti in ${capitalizza(d.luogoCitta)}, ${capitalizza(d.luogoIndirizzo)}, con la presente scrittura privata, da valere ad ogni effetto di legge,` },
     { t: 'centro', s: 'TRA' },
     { t: 'par', s: committente(d) },
     { t: 'centro', s: 'ED' },
@@ -159,7 +214,7 @@ const testo = (d: DatiLettera): Blocco[] => {
 };
 
 const M = 16, W = 210, LARG = W - 2 * M, FONDO = 284, FONDO_PIEDE = 258, RIGA = 4.4;
-export const creaPdfLettera = async (dati: DatiLettera) => {
+export const creaPdfLettera = async (dati: DatiLettera, firmaDigitale = false) => {
   const d = normalizzaDati(dati);
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   let logo = '';
@@ -203,10 +258,13 @@ export const creaPdfLettera = async (dati: DatiLettera) => {
   const firme = Math.max(1, d.committenti.length);
   doc.setDrawColor(150, 150, 150).setLineWidth(0.2);
   for (let i = 0; i < firme; i++) doc.line(W / 4 - 16, y + 26 + i * 14, W / 4 + 32, y + 26 + i * 14);
-  doc.line((3 * W) / 4 - 32, y + 26, (3 * W) / 4 + 16, y + 26);
+  if (firmaDigitale) {
+    doc.setFont('helvetica', 'normal').setFontSize(9.5).setTextColor(0, 0, 0).text('Firmato digitalmente', (3 * W) / 4 - 8, y + 20, { align: 'center' });
+    doc.setFont('helvetica', 'bold').setFontSize(9).text(studio().firma, (3 * W) / 4 - 8, y + 24.5, { align: 'center' });
+  } else doc.line((3 * W) / 4 - 32, y + 26, (3 * W) / 4 + 16, y + 26);
   return doc;
 };
 
 export const nomiDestinatari = (d: DatiLettera) => normalizzaDati(d).committenti.map((c) => capitalizza(c.nome)).filter(Boolean).join('\n');
-export const stampaLettera = async (l: Lettera) => (await creaPdfLettera(l.dati)).save(`${nomeFileLettera(nomiDestinatari(l.dati) || l.destinatario)}.pdf`);
-export const apriLettera = async (l: Lettera) => window.open((await creaPdfLettera(l.dati)).output('bloburl'), '_blank');
+export const stampaLettera = async (l: Lettera, firmaDigitale = false) => (await creaPdfLettera(l.dati, firmaDigitale)).save(`${nomeFileLettera(nomiDestinatari(l.dati) || l.destinatario)}.pdf`);
+export const anteprimaLettera = async (dati: DatiLettera) => window.open((await creaPdfLettera(dati)).output('bloburl'), '_blank');

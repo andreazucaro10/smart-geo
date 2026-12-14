@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { RotateCcw, Trash2, Search } from 'lucide-react';
-import { eliminaPerSempre, GIORNI_CESTINO, leggiCestino, ripristina, SEZIONI_CESTINO, type VoceCestino } from '../utils/cestino';
+import { eliminaPerSempre, GIORNI_CESTINO, leggiCestino, ripristina, SEZIONI_CESTINO, svuotaCestino, type VoceCestino } from '../utils/cestino';
 
 const giorniRimasti = (d: string) => Math.max(0, GIORNI_CESTINO - Math.floor((Date.now() - new Date(d).getTime()) / 86400000));
 
@@ -21,6 +21,7 @@ export const Cestino: React.FC = () => {
   const [voci, setVoci] = useState<VoceCestino[] | null | undefined>(undefined);
   const [sezione, setSezione] = useState('');
   const [cerca, setCerca] = useState('');
+  const [conferma, setConferma] = useState(false);
   const carica = () => { leggiCestino().then(setVoci); };
   useEffect(() => { carica(); }, []);
 
@@ -34,6 +35,12 @@ export const Cestino: React.FC = () => {
     if (error) toast.error('Eliminazione non riuscita'); else { toast.success('Eliminato per sempre'); carica(); }
   };
 
+  const svuota = async () => {
+    setConferma(false);
+    const { error } = await svuotaCestino();
+    if (error) toast.error('Svuotamento non riuscito'); else { toast.success('Cestino svuotato'); carica(); }
+  };
+
   if (voci === null) return (
     <div className="card space-y-3 p-6" data-testid="cestino-da-attivare">
       <h1 className="text-2xl font-bold text-ink-900 dark:text-white">Cestino</h1>
@@ -45,10 +52,25 @@ export const Cestino: React.FC = () => {
   const filtrate = (voci || []).filter((v) => (!sezione || v.tabella === sezione) && (!cerca || v.titolo?.toLowerCase().includes(cerca.toLowerCase())));
   return (
     <div className="space-y-6" data-testid="cestino">
-      <div>
-        <h1 className="text-2xl font-bold text-ink-900 dark:text-white">Cestino</h1>
-        <p className="mt-1 text-sm text-ink-500">Pratiche, clienti, documenti e attività eliminati. Restano qui {GIORNI_CESTINO} giorni, poi si cancellano per sempre.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-ink-900 dark:text-white">Cestino</h1>
+          <p className="mt-1 text-sm text-ink-500">Pratiche, clienti, documenti e attività eliminati. Restano qui {GIORNI_CESTINO} giorni, poi si cancellano per sempre.</p>
+        </div>
+        <button type="button" onClick={() => setConferma(true)} disabled={!voci?.length} className="inline-flex items-center gap-1.5 rounded-md border border-red-200 bg-white px-3 py-2 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:opacity-40 dark:bg-gray-800" data-testid="cestino-svuota"><Trash2 className="h-4 w-4" /> Svuota cestino</button>
       </div>
+      {conferma && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" data-testid="cestino-svuota-conferma">
+          <div className="w-full max-w-md space-y-4 rounded-xl bg-white p-6 shadow-xl dark:bg-gray-900">
+            <h2 className="text-lg font-semibold text-ink-900 dark:text-white">Svuotare il cestino?</h2>
+            <p className="text-sm text-ink-600">Verranno eliminati per sempre tutti i {voci?.length} elementi presenti. Non sarà più possibile recuperarli.</p>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setConferma(false)} className="btn btn-ghost" data-testid="cestino-svuota-annulla">Annulla</button>
+              <button type="button" onClick={svuota} className="inline-flex items-center gap-1.5 rounded-md bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700" data-testid="cestino-svuota-ok"><Trash2 className="h-4 w-4" /> Elimina tutto per sempre</button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative w-full max-w-xs">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" />

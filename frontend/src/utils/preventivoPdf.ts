@@ -33,7 +33,7 @@ export const intestazioneSu = (doc: jsPDF, logo: string) => {
   if (logo) doc.addImage(logo, 'PNG', 87.8, 4.6, 34.2, 32.7, 'logo', 'FAST');
   doc.setDrawColor(0, 0, 0).setLineWidth(0.09).line(16, 44.7, 194, 44.7);
 };
-export { caricaLogo, pulisci as pulisciTesto };
+export { caricaLogo, pulisci as pulisciTesto, studio };
 
 const NERO: [number, number, number] = [0, 0, 0];
 // Helvetica standard non ha apostrofi tipografici
@@ -113,7 +113,7 @@ const scaricaAllegato = async (percorso: string) => {
   return data.arrayBuffer();
 };
 
-export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false) => {
+export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false, anteprima = false) => {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   // jsPDF sottostima i caratteri non ASCII (À, °, €): si misura la versione senza accenti
   const larg = (s: string) => doc.getTextWidth(s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/°/g, 'o').replace(/€/g, 'C'));
@@ -264,14 +264,19 @@ export const esportaPreventivoPdf = async (p: Preventivo, firmaDigitale = false)
 
   piede();
   const nomeFile = `${nomeFilePreventivo(p.cliente)}.pdf`;
-  if (!p.dossier?.attivo) return doc.save(nomeFile);
+  const consegna = (blob: Blob) => {
+    const url = URL.createObjectURL(blob);
+    if (anteprima) { window.open(url, '_blank'); return; }
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nomeFile;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  };
+  if (!p.dossier?.attivo) return consegna(doc.output('blob'));
   const allegati = await Promise.all(p.dossier.allegati.map((a) => scaricaAllegato(a.percorso)));
   let logoChiaro = '';
   try { logoChiaro = await leggiImmagine('/logo-copertina.png'); } catch { /* si usa il logo su fondo bianco */ }
   const bytes = await unisci([apertura(p, logo, oggetto, logoChiaro, firmaDigitale), ...allegati, doc.output('arraybuffer')]);
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
-  a.download = nomeFile;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  consegna(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
 };

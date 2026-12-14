@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Settings, Plus, Pencil, Trash2, CopyPlus, Search, X, Printer, FileCheck, ChevronRight, CornerDownRight } from 'lucide-react';
+import { Settings, Plus, Pencil, Trash2, CopyPlus, Search, X, Printer, FileCheck, ChevronRight, CornerDownRight, Eye } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../services/supabase';
 import { eliminaConCestino } from '../utils/cestino';
@@ -132,6 +132,7 @@ export const Preventivi: React.FC = () => {
                     <div className="flex items-center justify-end gap-1.5">
                       {[
                         { azione: () => setAperto(p), label: 'Modifica', Icona: Pencil, id: 'modifica', icona: true, stile: 'border-blue-200 text-blue-700 hover:bg-blue-50' },
+                        { azione: () => esportaPreventivoPdf(p, false, true), label: 'Anteprima PDF', Icona: Eye, id: 'anteprima', icona: true, stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
                         { azione: () => esportaPreventivoPdf(p, true), label: 'PDF con firma digitale', Icona: FileCheck, id: 'pdf-firmato', icona: true, stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
                         { azione: () => esportaPreventivoPdf(p, false), label: 'PDF da firmare a mano', Icona: Printer, id: 'pdf-da-firmare', icona: true, stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
                         { azione: () => nuovo(p), label: 'Duplica', Icona: CopyPlus, id: 'duplica', icona: true, stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },

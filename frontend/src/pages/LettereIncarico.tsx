@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { FileSignature, Plus, Printer, Eye, Pencil, Trash2, ShieldCheck, X, UserPlus } from 'lucide-react';
+import { FileSignature, Plus, Printer, Eye, Pencil, Trash2, ShieldCheck, X, UserPlus, FileCheck } from 'lucide-react';
 import { supabase } from '../services/supabase';
 import { cfg, salvaImpostazioni } from '../services/impostazioni';
 import { normalizzaPreventivo, type Preventivo } from '../utils/preventivi';
 import {
-  apriLettera, campiMancanti, capitalizza, daCodiceFiscale, daPreventivo, datiNoti, letteraVuota, nataAllEstero, nomiDestinatari, normalizzaDati,
-  soggettoVuoto, stampaLettera, type DatiLettera, type Lettera, type Polizza, type Soggetto,
+  anteprimaLettera, campiMancanti, capitalizza, daCodiceFiscale, daPreventivo, datiNoti, letteraVuota, nataAllEstero, nomiDestinatari, normalizzaDati,
+  provinciaDi, qualitaPer, soggettoVuoto, stampaLettera, type DatiLettera, type Lettera, type Polizza, type Soggetto,
 } from '../utils/letteraIncarico';
 
 type CampoProps = { l: string; v: string; on: (v: string) => void; id: string; tipo?: string; ampio?: boolean; onBlur?: () => void; obbl?: boolean; errore?: boolean };
@@ -51,7 +51,7 @@ const SchedaSoggetto: React.FC<SchedaProps> = ({ s, i, n, err, onCambia, onTogli
     const cf = v.toUpperCase().replace(/\s/g, '');
     onCambia({ ...s, cf });
     const da = cf.length === 16 ? await daCodiceFiscale(cf) : null;
-    if (da) { onCambia({ ...s, cf, ...da, titolo: soc ? s.titolo : da.titolo! }); toast.success('Dati di nascita ricavati dal codice fiscale'); }
+    if (da) { const titolo = soc ? s.titolo : da.titolo!; onCambia({ ...s, cf, ...da, titolo, qualita: qualitaPer(titolo, s.qualita) }); toast.success('Dati di nascita ricavati dal codice fiscale'); }
   };
   const completa = async () => {
     const noti = await datiNoti(s.nome);
@@ -62,7 +62,7 @@ const SchedaSoggetto: React.FC<SchedaProps> = ({ s, i, n, err, onCambia, onTogli
   return (
     <Gruppo t={n > 1 ? `Committente ${i + 1}` : 'Committente'} azione={n > 1 && <button onClick={onTogli} className="rounded p-0.5 text-red-600 hover:bg-red-50" title="Togli committente" data-testid={`lettera-${id('togli')}`}><Trash2 className="h-3.5 w-3.5" /></button>}>
       <label className="block"><span className="mb-1 block text-xs font-medium text-ink-600">Titolo<span className="text-red-600"> *</span></span>
-        <select value={s.titolo} onChange={(e) => set('titolo')(e.target.value)} className="input w-full" data-testid={`lettera-${id('titolo')}`}>{titoli.map((t) => <option key={t}>{t}</option>)}</select></label>
+        <select value={s.titolo} onChange={(e) => onCambia({ ...s, titolo: e.target.value, qualita: qualitaPer(e.target.value, s.qualita) })} className="input w-full" data-testid={`lettera-${id('titolo')}`}>{titoli.map((t) => <option key={t}>{t}</option>)}</select></label>
       <Campo l={soc ? 'Denominazione' : 'Nome e cognome'} v={s.nome} on={set('nome')} onBlur={completa} id={id('nome')} obbl errore={err(`${i}.nome`)} />
       <Campo l={soc ? 'Codice fiscale' : 'Codice fiscale (compila da solo nascita e data)'} v={s.cf} on={cambiaCf} id={id('cf')} obbl errore={err(`${i}.cf`)} />
       <Campo l="Partita IVA" v={s.piva} on={set('piva')} id={id('piva')} />
@@ -89,22 +89,28 @@ const Editor: React.FC<{ iniziale: Lettera; preventivi: Preventivo[]; onChiudi: 
   const aggiorna = (dati: DatiLettera) => setL((x) => ({ ...x, dati }));
   const set = (k: 'data' | 'luogoCitta' | 'luogoIndirizzo' | 'immCitta' | 'immProv' | 'immIndirizzo' | 'prestazioni') => (v: string) => aggiorna({ ...d, [k]: v });
   const setSoggetto = (i: number) => (s: Soggetto) => setL((x) => ({ ...x, dati: { ...x.dati, committenti: x.dati.committenti.map((c, j) => (j === i ? s : c)) } }));
-  const collega = (id: string) => {
+  const collega = async (id: string) => {
     const p = preventivi.find((x) => String(x.id) === id);
-    setL({ ...l, preventivo_id: p?.id ?? null, dati: p ? daPreventivo(d, p) : d });
-    if (p && p.codice_fiscale_cliente) daCodiceFiscale(p.codice_fiscale_cliente.toUpperCase()).then((da) => da && setL((x) => ({ ...x, dati: { ...x.dati, committenti: x.dati.committenti.map((c, j) => (j === 0 && c.titolo !== 'Spett.le' ? { ...c, ...da } : c)) } })));
+    if (!p) return setL({ ...l, preventivo_id: null });
+    const dati = daPreventivo(d, p);
+    const committenti = await Promise.all(dati.committenti.map(async (c) => {
+      const da = c.titolo !== 'Spett.le' && c.cf ? await daCodiceFiscale(c.cf) : null;
+      return da ? { ...c, ...da, qualita: qualitaPer(da.titolo!, c.qualita) } : c;
+    }));
+    const immProv = (await provinciaDi(dati.immCitta)) || dati.immProv;
+    setL((x) => ({ ...x, preventivo_id: p.id ?? null, dati: { ...dati, committenti, immProv } }));
   };
+  const provinciaImmobile = async () => { const p = await provinciaDi(d.immCitta); if (p) setL((x) => ({ ...x, dati: { ...x.dati, immProv: p } })); };
   const err = (k: string) => errori.includes(k);
-  const salva = async (stampa: boolean) => {
+  const salva = async () => {
     const mancano = campiMancanti(d);
     setTentato(true);
     if (mancano.length) return toast.error(`Compila i campi obbligatori (${mancano.length} mancanti, evidenziati in rosso)`);
     const dati = { ...d, polizza: l.id ? d.polizza : { ...cfg().polizza } };
     const riga = { data: d.data, destinatario: nomiDestinatari(dati).split('\n').join(' e '), preventivo_id: l.preventivo_id, dati };
-    const { data, error } = l.id ? await supabase.from('lettere_incarico').update(riga).eq('id', l.id).select().single() : await supabase.from('lettere_incarico').insert(riga).select().single();
+    const { error } = l.id ? await supabase.from('lettere_incarico').update(riga).eq('id', l.id).select().single() : await supabase.from('lettere_incarico').insert(riga).select().single();
     if (error) return toast.error('Lettera non salvata');
     toast.success('Lettera salvata');
-    if (stampa) await stampaLettera(data as Lettera);
     onSalvata();
   };
   return (
@@ -129,16 +135,16 @@ const Editor: React.FC<{ iniziale: Lettera; preventivi: Preventivo[]; onChiudi: 
         ))}
         <button onClick={() => aggiorna({ ...d, committenti: [...d.committenti.map((c) => (c.titolo === 'Spett.le' ? { ...c, titolo: 'Sig.' } : c)), soggettoVuoto()] })} className="btn btn-ghost inline-flex items-center gap-1" data-testid="lettera-aggiungi-committente"><UserPlus className="h-4 w-4" /> Aggiungi committente</button>
         <Gruppo t="Immobile">
-          <Campo l="Città" v={d.immCitta} on={set('immCitta')} id="imm-citta" obbl errore={err('immCitta')} />
-          <Campo l="Provincia" v={d.immProv} on={(v) => set('immProv')(v.toUpperCase())} id="imm-prov" obbl errore={err('immProv')} />
+          <Campo l="Città" v={d.immCitta} on={set('immCitta')} onBlur={provinciaImmobile} id="imm-citta" obbl errore={err('immCitta')} />
+          <Campo l="Provincia (si compila dalla città)" v={d.immProv} on={(v) => set('immProv')(v.toUpperCase())} id="imm-prov" obbl errore={err('immProv')} />
           <Campo l="Indirizzo dell’immobile" v={d.immIndirizzo} on={set('immIndirizzo')} id="imm-indirizzo" ampio obbl errore={err('immIndirizzo')} />
         </Gruppo>
         <label className="block"><span className="mb-1 block text-xs font-medium text-ink-600">Incarico · Prestazioni richieste (Art. 1)<span className="text-red-600"> *</span></span>
           <textarea value={d.prestazioni} onChange={(e) => set('prestazioni')(e.target.value)} rows={3} className={`input w-full ${err('prestazioni') ? 'border-red-500 ring-1 ring-red-300' : ''}`} data-testid="lettera-prestazioni" /></label>
         <div className="flex justify-end gap-2">
           <button onClick={onChiudi} className="btn btn-ghost" data-testid="lettera-annulla">Annulla</button>
-          <button onClick={() => salva(false)} className="btn btn-ghost" data-testid="lettera-salva">Salva</button>
-          <button onClick={() => salva(true)} className="btn btn-primary inline-flex items-center gap-1" data-testid="lettera-stampa"><Printer className="h-4 w-4" /> Salva e genera PDF</button>
+          <button onClick={() => anteprimaLettera(d)} className="btn btn-ghost inline-flex items-center gap-1" data-testid="lettera-anteprima"><Eye className="h-4 w-4" /> Anteprima</button>
+          <button onClick={salva} className="btn btn-primary" data-testid="lettera-salva">Salva</button>
         </div>
       </div>
     </div>
@@ -185,11 +191,16 @@ export default function LettereIncarico() {
                 <td className="px-4 py-3 font-medium text-ink-900">{titolo(l)} {l.destinatario}</td>
                 <td className="px-4 py-3 text-ink-600">{[l.dati.immIndirizzo, l.dati.immCitta].filter(Boolean).map(capitalizza).join(', ')}</td>
                 <td className="px-4 py-3 text-ink-600">{numeroPrev(l.preventivo_id)}</td>
-                <td className="px-4 py-3"><div className="flex justify-end gap-1">
-                  <button onClick={() => apriLettera(l)} className="rounded p-1.5 hover:bg-ink-100" title="Apri PDF" data-testid={`lettera-apri-${l.id}`}><Eye className="h-4 w-4" /></button>
-                  <button onClick={() => stampaLettera(l)} className="rounded p-1.5 hover:bg-ink-100" title="Scarica / stampa PDF" data-testid={`lettera-scarica-${l.id}`}><Printer className="h-4 w-4" /></button>
-                  <button onClick={() => setAperta(l)} className="rounded p-1.5 hover:bg-ink-100" title="Modifica" data-testid={`lettera-modifica-${l.id}`}><Pencil className="h-4 w-4" /></button>
-                  <button onClick={() => elimina(l)} className="rounded p-1.5 text-red-600 hover:bg-red-50" title="Elimina" data-testid={`lettera-elimina-${l.id}`}><Trash2 className="h-4 w-4" /></button>
+                <td className="px-4 py-3"><div className="flex justify-end gap-1.5">
+                  {[
+                    { azione: () => setAperta(l), label: 'Modifica', Icona: Pencil, id: 'modifica', stile: 'border-blue-200 text-blue-700 hover:bg-blue-50' },
+                    { azione: () => anteprimaLettera(l.dati), label: 'Anteprima PDF', Icona: Eye, id: 'anteprima', stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
+                    { azione: () => stampaLettera(l, true), label: 'PDF con firma digitale', Icona: FileCheck, id: 'pdf-firmato', stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
+                    { azione: () => stampaLettera(l, false), label: 'PDF da firmare a mano', Icona: Printer, id: 'pdf-da-firmare', stile: 'border-gray-300 text-gray-800 hover:bg-gray-100' },
+                    { azione: () => elimina(l), label: 'Elimina', Icona: Trash2, id: 'elimina', stile: 'border-red-200 text-red-600 hover:bg-red-50' },
+                  ].map(({ azione, label, Icona, id, stile }) => (
+                    <button key={id} onClick={azione} title={label} aria-label={label} className={`inline-flex items-center rounded-md border bg-white px-2 py-1.5 transition-colors dark:bg-gray-800 ${stile}`} data-testid={`lettera-${id}-${l.id}`}><Icona className="h-4 w-4" /></button>
+                  ))}
                 </div></td>
               </tr>
             ))}

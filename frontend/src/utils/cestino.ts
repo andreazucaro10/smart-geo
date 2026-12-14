@@ -38,3 +38,4 @@ export const ripristina = async (v: VoceCestino) => {
 };
 
 export const eliminaPerSempre = (id: number) => supabase.from('cestino').delete().eq('id', id);
+export const svuotaCestino = () => supabase.from('cestino').delete().gte('id', 0);
