@@ -108,12 +108,12 @@ const testo = (d: DatiLettera): Blocco[] => {
   ];
 };
 
-const M = 16, W = 210, LARG = W - 2 * M, FONDO = 258, RIGA = 4.6;
+const M = 16, W = 210, LARG = W - 2 * M, FONDO = 284, FONDO_PIEDE = 252, RIGA = 4.4;
 export const creaPdfLettera = async (d: DatiLettera) => {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   let logo = '';
   try { logo = await caricaLogo(); } catch { /* senza logo */ }
-  const carta = () => { intestazioneSu(doc, logo); piedeSu(doc); return 55; };
+  const carta = () => { intestazioneSu(doc, logo); return 55; };
   let y = carta();
   const spazio = (h: number) => { if (y + h > FONDO) { doc.addPage(); y = carta(); } };
   const scrivi = (s: string, x: number, w: number, stile: string, align: 'justify' | 'left' | 'center' = 'justify') => {
@@ -137,10 +137,12 @@ export const creaPdfLettera = async (d: DatiLettera) => {
     else if (b.t === 'centro') { y += 1.5; sottolinea(scrivi(b.s, M, LARG, 'bold', 'center'), M, true); y += 1.5; }
     else if (b.t === 'art') { y += 2.5; spazio(RIGA * 3); sottolinea(scrivi(b.s, M, LARG, 'bolditalic', 'left'), M); }
     else if (b.t === 'voce') { spazio(RIGA); doc.setFont('helvetica', 'normal').text(b.l!, M + 3, y); scrivi(b.s, M + 9, LARG - 9, 'normal'); }
-    else { scrivi(b.s, M, LARG, 'normal'); y += 1.5; }
+    else { scrivi(b.s, M, LARG, 'normal'); y += 1.2; }
   });
   const [a, m, g] = d.data.split('-');
-  y += 4; spazio(50);
+  y += 4;
+  if (y + 56 > FONDO_PIEDE) { doc.addPage(); y = carta(); }
+  piedeSu(doc);
   scrivi(`${d.luogoCitta}, lì ${Number(g)} ${MESI[Number(m) - 1]} ${a}`, M, LARG, 'normal', 'left');
   y += 8; doc.setFont('helvetica', 'normal').setFontSize(12).text('FIRMA PER ACCETTAZIONE', W / 2, y, { align: 'center' });
   y += 12; doc.setFontSize(10).text('Il committente', W / 4 + 8, y, { align: 'center' }).text('Il professionista', (3 * W) / 4 - 8, y, { align: 'center' });

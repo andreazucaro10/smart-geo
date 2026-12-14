@@ -140,8 +140,8 @@ export default function LettereIncarico() {
       </div>
       {manca && <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">Manca la tabella delle lettere nel database: esegui lo script SQL indicato.</p>}
       <CardPolizza />
-      <div className="overflow-hidden rounded-xl border border-ink-200 bg-white dark:bg-gray-800">
-        <table className="w-full text-sm">
+      <div className="overflow-x-auto rounded-xl border border-ink-200 bg-white dark:bg-gray-800">
+        <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-ink-50 text-left text-xs uppercase text-ink-500"><tr><th className="px-4 py-3">Data</th><th className="px-4 py-3">Committente</th><th className="px-4 py-3">Immobile</th><th className="px-4 py-3">Preventivo</th><th className="px-4 py-3 text-right">Azioni</th></tr></thead>
           <tbody className="divide-y divide-ink-100">
             {(lettere || []).length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-ink-500">Nessuna lettera d’incarico ancora creata.</td></tr>}
