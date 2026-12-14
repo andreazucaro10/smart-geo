@@ -2,9 +2,19 @@ import React, { useEffect, useState } from 'react';
 import { BellRing, Check, Plus, RotateCcw, Archive } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { supabase } from '../../services/supabase';
+import { cfg } from '../../services/impostazioni';
 
 interface Avviso { id: number; testo: string; created_at: string; dismesso_il: string | null }
 const data = (d: string) => new Date(d).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+// Dal 28 marzo, se la polizza non è ancora stata rinnovata, crea una volta l'avviso per aggiornarla
+const avvisoPolizza = async (righe: Avviso[]) => {
+  const oggi = new Date(), anno = oggi.getFullYear();
+  if (oggi < new Date(anno, 2, 28) || cfg().polizza.al > `${anno}-03-31`) return false;
+  const testo = `Polizza ${anno}: aggiorna il numero della polizza assicurativa nelle Lettere d’incarico (scade il 31/03/${anno})`;
+  if (righe.some((a) => a.testo.startsWith(`Polizza ${anno}:`))) return false;
+  return !(await supabase.from('avvisi').insert({ testo })).error;
+};
 
 // Promemoria personali: si scrivono a mano, si dismettono e restano in archivio
 export const Avvisi: React.FC = () => {
@@ -16,6 +26,7 @@ export const Avvisi: React.FC = () => {
   const carica = async () => {
     const { data: righe, error } = await supabase.from('avvisi').select('id, testo, created_at, dismesso_il').order('created_at', { ascending: false });
     if (error) { setManca(true); setAvvisi([]); return; }
+    if (await avvisoPolizza(righe as Avviso[])) return carica();
     setAvvisi(righe as Avviso[]);
   };
   useEffect(() => { carica(); }, []);

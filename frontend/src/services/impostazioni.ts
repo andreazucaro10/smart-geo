@@ -12,6 +12,7 @@ export interface Impostazioni {
   pronti: Record<string, string>;
   tema: Tema;
   viste: { colonneNascosteCC: string[] };
+  polizza: { numero: string; compagnia: string; dal: string; al: string; massimale: string };
 }
 
 export const PREDEFINITE: Impostazioni = {
@@ -52,6 +53,7 @@ export const PREDEFINITE: Impostazioni = {
   pronti: {},
   tema: { chiaro: {}, scuro: {} },
   viste: { colonneNascosteCC: ['tipo_incarico', 'tipo_pratica'] },
+  polizza: { numero: 'IFL0004942.093157', compagnia: 'AIG EUROPE S.A', dal: '2026-03-31', al: '2027-03-31', massimale: '250.000,00' },
 };
 
 export const salvaVista = (modifica: Partial<Impostazioni['viste']>) => salvaImpostazioni({ ...cfg(), viste: { ...cfg().viste, ...modifica } });

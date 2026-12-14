@@ -37,3 +37,12 @@ export const salutoAutomatico = (cliente: string) => {
 
 export const nomeFilePreventivo = (cliente: string) =>
   `Preventivo ${salutoAutomatico(cliente).replace(/^(Gentile|Gentili|Spett\.le)\s+/, '')}`.replace(/[\\/:*?"<>|]/g, '').trim();
+
+// Stesse regole del preventivo: Sig. / Sig.ra / Sigg. / Spett.le
+export const titoloDestinatario = (cliente: string) => {
+  const nomi = soggetti(cliente);
+  if (nomi.some(societa)) return 'Spett.le';
+  if (nomi.length > 1) return 'Sigg.';
+  return nomi[0] && genere(nomi[0]) === 'F' ? 'Sig.ra' : 'Sig.';
+};
+export const nomeFileLettera = (cliente: string) => nomeFilePreventivo(cliente).replace(/^Preventivo/, "Lettera d'incarico professionale –");

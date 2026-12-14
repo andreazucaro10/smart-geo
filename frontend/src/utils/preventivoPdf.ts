@@ -28,6 +28,12 @@ const leggiImmagine = async (url: string) => {
   });
 };
 const caricaLogo = async () => cfg().preventivi.logoPdf || leggiImmagine('/logo-preventivo.png');
+// Carta intestata dei preventivi, riusata dalle lettere d'incarico
+export const intestazioneSu = (doc: jsPDF, logo: string) => {
+  if (logo) doc.addImage(logo, 'PNG', 87.8, 4.6, 34.2, 32.7, 'logo', 'FAST');
+  doc.setDrawColor(0, 0, 0).setLineWidth(0.09).line(16, 44.7, 194, 44.7);
+};
+export { caricaLogo, pulisci as pulisciTesto };
 
 const NERO: [number, number, number] = [0, 0, 0];
 // Helvetica standard non ha apostrofi tipografici
@@ -37,7 +43,7 @@ const M = 16;
 const FONDO = 262;
 const largDi = (doc: jsPDF) => (s: string) => doc.getTextWidth(s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/°/g, 'o').replace(/€/g, 'C'));
 // Piè di pagina con i dati dello studio
-const piedeSu = (doc: jsPDF) => {
+export const piedeSu = (doc: jsPDF) => {
   const larg = largDi(doc);
   doc.setDrawColor(...NERO).setLineWidth(0.09).line(M, 264.6, W - M, 264.6);
   doc.setFont('helvetica', 'normal').setFontSize(9).setTextColor(...NERO);

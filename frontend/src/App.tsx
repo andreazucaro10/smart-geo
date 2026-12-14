@@ -16,6 +16,7 @@ import Sicurezza from './pages/Sicurezza';
 import { Planner } from './pages/Planner';
 import { Rubrica } from './pages/Rubrica';
 import { Preventivi } from './pages/Preventivi';
+import LettereIncarico from './pages/LettereIncarico';
 import { UserSettings } from './pages/UserSettings';
 import { Cestino } from './pages/Cestino';
 import { Collaboratori } from './pages/Collaboratori';
@@ -58,6 +59,7 @@ function App() {
             <Route path="varie" element={<VariePage />} />
             <Route path="rubrica" element={<Rubrica />} />
             <Route path="preventivi" element={<Preventivi />} />
+            <Route path="lettere-incarico" element={<LettereIncarico />} />
             <Route path="parametri" element={<Parametri />} />
             <Route path="sicurezza" element={<Sicurezza />} />
             <Route path="cestino" element={<Cestino />} />

@@ -11,6 +11,7 @@ import {
   Users,
   Settings,
   FileText,
+  FileSignature,
   ShieldCheck,
   Trash2,
   UserCog,
@@ -70,6 +71,12 @@ const menuItems: MenuItem[] = [
     label: 'Preventivi',
     icon: FileText,
     path: '/preventivi',
+    category: 'amministrazione'
+  },
+  {
+    label: 'Lettere d’incarico',
+    icon: FileSignature,
+    path: '/lettere-incarico',
     category: 'amministrazione'
   },
   {
