@@ -2,7 +2,7 @@ import { supabase } from '../services/supabase';
 import { calcolaCompenso, colonne, impostaPianoDisponibile, pianoDi, pianoDisponibile, type RataPiano } from './compensoPratica';
 
 export type TabellaPratica = 'comune_catasto' | 'ape' | 'varie';
-export interface PraticaCollegabile { tabella: TabellaPratica; id: number; sezione: string; cliente: string; immobile: string; onorario: number | null; spese: number | null; sanzione: number; pagato: number; totale: number; rate: number; piano: RataPiano[]; importiRate: number[] }
+export interface PraticaCollegabile { tabella: TabellaPratica; id: number; sezione: string; cliente: string; immobile: string; onorario: number | null; spese: number | null; sanzione: number; pagato: number; totale: number; rate: number; piano: RataPiano[]; importiRate: number[]; personalizzato: boolean }
 
 export const SEZIONI: Record<TabellaPratica, string> = { comune_catasto: 'Comunale/Catastale', ape: 'APE', varie: 'Varia' };
 
@@ -12,7 +12,7 @@ const verso = (tabella: TabellaPratica, r: any): PraticaCollegabile => {
     tabella, id: r.id, sezione: SEZIONI[tabella], cliente: r.proprieta || r.committente || '-',
     immobile: [r.indirizzo, r.citta].filter(Boolean).join(', '),
     onorario: r.onorario, spese: r.spese_anticipate, sanzione: Number(r.sanzione) || 0, pagato: Number(r.acconto_importo) || 0, rate: pianoDi(r.rate, r.piano_rate).length, piano: pianoDi(r.rate, r.piano_rate),
-    totale: c.fatturato, importiRate: c.rate.map((x) => x.fatturato),
+    totale: c.fatturato, importiRate: c.rate.map((x) => x.fatturato), personalizzato: c.personalizzato,
   };
 };
 const CAMPI_BASE = 'id, created_at, committente, proprieta, proprieta2, indirizzo, citta, onorario, spese_anticipate, acconto_importo';

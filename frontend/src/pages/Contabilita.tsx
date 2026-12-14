@@ -397,7 +397,9 @@ setTutteFatture(sortedData);
  // Rata scelta dal piano della pratica: la sanzione amministrativa va tutta sulla prima
  const scegliRata = (p: PraticaCollegabile, k: number, fatte: number[]) => {
  setRata({ p, k, fatte });
- const imp = importiRata(p.onorario, p.spese, k, p.piano, p.sanzione);
+ const base = importiRata(p.onorario, p.spese, k, p.piano, p.sanzione);
+ // Importi personalizzati: la rata è già il totale, le spese ne fanno parte
+ const imp = p.personalizzato ? { spese: base.spese, onorario: Math.max(0, Math.round(((p.importiRate[k - 1] || 0) - base.spese) * 100) / 100) } : base;
  const onorario = imp.onorario.toString();
  const spese = imp.spese ? imp.spese.toString() : '';
  setFormData((prev) => ({ ...prev, onorario, spese, ...calculateValues(onorario, spese) }));
