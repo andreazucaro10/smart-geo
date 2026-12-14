@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { ArrowDown, ArrowUp, Eye, Plus, RotateCcw, Trash2, X } from 'lucide-react';
 import { cfg, salvaImpostazioni } from '../../services/impostazioni';
-import { anteprimaLettera, CHIUSURA_PIU, CHIUSURA_SINGOLO, letteraVuota, MODELLO_PREDEFINITO, modelloAttuale, SEGNAPOSTO, type Blocco, type TipoBlocco } from '../../utils/letteraIncarico';
+import { anteprimaLettera, chiusuraPiu, CHIUSURA_SINGOLO, letteraVuota, MODELLO_PREDEFINITO, modelloAttuale, SEGNAPOSTO, type Blocco, type TipoBlocco } from '../../utils/letteraIncarico';
 
 const TIPI: [TipoBlocco, string][] = [['titolo', 'Titolo'], ['centro', 'Scritta centrata'], ['art', 'Titolo articolo'], ['par', 'Paragrafo'], ['voce', 'Punto elenco']];
 
@@ -23,7 +23,7 @@ const RigaBlocco: React.FC<{ b: Blocco; i: number; n: number; on: (b: Blocco) =>
       <label className="block text-xs text-ink-600">Con un solo committente, la frase continua dopo «in qualità di proprietario» con:
         <textarea value={b.s || CHIUSURA_SINGOLO} onChange={(e) => on({ ...b, s: e.target.value })} rows={2} className="input mt-1 w-full text-sm" data-testid={`modello-chiusura-singolo-${i}`} /></label>
       <label className="block text-xs text-ink-600">Con più committenti, dopo l’elenco segue il paragrafo:
-        <textarea value={b.l || CHIUSURA_PIU} onChange={(e) => on({ ...b, l: e.target.value })} rows={2} className="input mt-1 w-full text-sm" data-testid={`modello-chiusura-piu-${i}`} /></label>
+        <textarea value={chiusuraPiu(b.l)} onChange={(e) => on({ ...b, l: e.target.value })} rows={2} className="input mt-1 w-full text-sm" data-testid={`modello-chiusura-piu-${i}`} /></label>
     </div>}
     {b.t !== 'committenti' && <textarea value={b.s} onChange={(e) => on({ ...b, s: e.target.value })} rows={b.t === 'par' || b.t === 'voce' ? 3 : 1} className="input w-full text-sm" data-testid={`modello-testo-${i}`} />}
   </div>

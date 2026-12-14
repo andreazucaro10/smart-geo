@@ -174,14 +174,17 @@ const denominazione = (cc: Soggetto[]) => {
   return cc.every(femm) ? 'denominate' : 'denominati';
 };
 export const CHIUSURA_SINGOLO = 'dell’immobile sito in {immobile}, di seguito {denominato} “Committente”;';
-export const CHIUSURA_PIU = 'relativamente all’immobile sito in {immobile}, di seguito {denominato} “Committenti”.';
+export const CHIUSURA_PIU = 'relativamente all’immobile sito in {immobile}, di seguito {denominato} “Committente”.';
+// Testo predefinito precedente, col plurale «Committenti»: si usa quello nuovo
+const CHIUSURA_PIU_VECCHIA = 'relativamente all’immobile sito in {immobile}, di seguito {denominato} “Committenti”.';
+export const chiusuraPiu = (l = '') => (!l.trim() || l.trim() === CHIUSURA_PIU_VECCHIA ? CHIUSURA_PIU : l.trim());
 const qual = (s: Soggetto) => vuoto(s.qualita.trim().toLowerCase(), 'proprietario');
 const blocchiCommittenti = (d: DatiLettera, b: Blocco, riempi: (s: string) => string): Blocco[] => (d.committenti.length === 1
   ? [{ t: 'par', s: `${persona(d.committenti[0])}, in qualità di ${qual(d.committenti[0])} ${riempi(b.s.trim() || CHIUSURA_SINGOLO)}` }]
   : [...d.committenti.flatMap((s, i) => [
     ...(i ? [{ t: 'spazio' as const, s: '' }] : []),
     { t: 'riga' as const, s: `${persona(s)}, in qualità di ${qual(s)},` },
-  ]), { t: 'spazio', s: '' }, { t: 'par', s: riempi((b.l || '').trim() || CHIUSURA_PIU) }]);
+  ]), { t: 'spazio', s: '' }, { t: 'par', s: riempi(chiusuraPiu(b.l)) }]);
 
 export type TipoBlocco = 'titolo' | 'centro' | 'art' | 'par' | 'voce' | 'committenti' | 'riga' | 'spazio';
 export interface Blocco { t: TipoBlocco; s: string; l?: string }
