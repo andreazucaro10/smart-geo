@@ -24,6 +24,20 @@ import toast from 'react-hot-toast';
 import { caricaTipiIncaricoVarie, type TipoIncaricoVarie } from '../components/TipiIncaricoVarieSection';
 import { ContattiPraticaModal } from '../components/ContattiPraticaModal';
 
+// Accesso agli atti: lo stato segue le note, ma solo se in questo salvataggio non l'hai cambiato a mano
+const STATO_ATTI = { istruttoria: 5, attesa: 2, completata: 3 };
+const MANCA = /manca\s+pagamento/i;
+const INVIATA = /inviata\s+in\s+data\s*:?\s*\d{1,2}\s*[/.-]\s*\d{1,2}/i;
+const statoAutomaticoAtti = (f: { tipo_incarico: string; note: string; registrazione: string }, prima: Varie | null, saltata: boolean) => {
+  if (saltata || !/accesso.*atti/i.test(f.tipo_incarico || '')) return null;
+  if (prima && String(prima.registrazione ?? '') !== f.registrazione) return null;
+  const vecchie = prima?.note || '', nuove = f.note || '';
+  const stato = MANCA.test(nuove) && !MANCA.test(vecchie) ? STATO_ATTI.attesa
+    : !MANCA.test(nuove) && MANCA.test(vecchie) ? STATO_ATTI.completata
+    : INVIATA.test(nuove) && !INVIATA.test(vecchie) ? STATO_ATTI.istruttoria : null;
+  return stato ? { registrazione: stato } : null;
+};
+
 
 export const VariePage: React.FC = () => {
   const [varie, setVarie] = useState<Varie[]>([]);
@@ -768,6 +782,7 @@ const [columnFilters, setColumnFilters] = useState<{
         telefono2: formData.telefono2.trim() || null,
         ...(saltata ? { acconto: false, saldo: false, omaggio: false } : {}),
         ...compensoDaForm(compenso, formData.omaggio || saltata, true),
+        ...(statoAutomaticoAtti(formData, editingVaria, saltata) ?? {}),
         user_id: user?.id
       }, editingVaria?.mail2);
 

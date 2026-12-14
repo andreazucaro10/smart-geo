@@ -4,6 +4,7 @@ import { Building2, FileCheck, FolderOpen, FileText, ChevronRight, Wallet, Hourg
 import { STATI_PREVENTIVO } from '../../utils/preventivi';
 import { giorniFermo, giorniScadenze, type DashboardData } from '../../utils/dashboardData';
 import { Riquadro, PERCORSO, euro } from './Widgets';
+import { COLORI_SEZIONE } from './coloriSezioni';
 
 const AZIONI = [
   { label: 'Pratica comunale / catastale', to: '/comune-catasto?nuovo=1', Icona: Building2, id: 'comune' },
@@ -114,9 +115,9 @@ export const PraticheFerme: React.FC<{ pratiche: DashboardData['ferme'] }> = ({ 
       {pratiche.length === 0 ? <p className="px-5 py-6 text-sm text-ink-500">Nessuna pratica ferma: tutto procede.</p> : (
         <div>
           {gruppi.map(({ g, righe }) => (
-            <section key={g} data-testid={`ferme-gruppo-${g.toLowerCase().replace(/[^a-z]+/g, '-')}`}>
-              <h3 className="flex items-center justify-between border-y border-ink-100 bg-ink-100/60 px-5 py-2 text-sm font-semibold text-ink-800 dark:border-gray-700 dark:bg-gray-700 dark:text-gray-100">
-                {g}<span className="rounded-full bg-white px-2 py-0.5 text-xs tabular-nums text-ink-600 dark:bg-gray-800 dark:text-gray-300">{righe.length}</span>
+            <section key={g} className={`border-l-4 ${COLORI_SEZIONE[g]?.bordo || ''}`} data-testid={`ferme-gruppo-${g.toLowerCase().replace(/[^a-z]+/g, '-')}`}>
+              <h3 className={`flex items-center justify-between border-y border-ink-200 px-5 py-2.5 text-sm font-bold text-ink-900 dark:border-gray-700 dark:text-gray-100 ${COLORI_SEZIONE[g]?.testa || ''}`}>
+                <span className="flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${COLORI_SEZIONE[g]?.punto || ''}`} />{g}</span><span className="rounded-full bg-white px-2 py-0.5 text-xs tabular-nums text-ink-600 dark:bg-gray-800 dark:text-gray-300">{righe.length}</span>
               </h3>
               <ul className="divide-y divide-ink-100 dark:divide-gray-700">{righe.map((p) => <RigaFerma key={`${p.sezione}-${p.id}`} p={p} />)}</ul>
             </section>

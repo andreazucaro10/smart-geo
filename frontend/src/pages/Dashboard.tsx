@@ -7,6 +7,7 @@ import { AccessoRapido, RiepilogoPreventivi, ScadenzeProssime, PraticheFerme } f
 import { BarChart3 } from 'lucide-react';
 import { IncassiInArrivo, caricaIncassi, type VoceIncasso } from '../components/dashboard/IncassiInArrivo';
 import { PrevisioneAnno } from '../components/dashboard/PrevisioneAnno';
+import { Avvisi } from '../components/dashboard/Avvisi';
 
 const SezioneTitolo: React.FC<{ testo: string }> = ({ testo }) => (
   <h2 className="flex items-center gap-3 pt-2 text-xs font-bold uppercase tracking-[0.14em] text-ink-500 dark:text-gray-400" data-testid={`dashboard-sezione-${testo.toLowerCase().replace(/[^a-z]+/g, '-')}`}>
@@ -48,6 +49,8 @@ export const Dashboard: React.FC = () => {
           {new Date().toLocaleDateString('it-IT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
         </p>
       </div>
+
+      <Avvisi />
 
       <AvvisoScadenzeSpese userId={user?.id} />
 

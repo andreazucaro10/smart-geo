@@ -74,7 +74,7 @@ export const CompensoPratica: React.FC<{ value: CompensoForm; onChange: (v: Comp
   const accontoNum = acconto ? parseFloat(value.acconto_importo) || 0 : 0;
   const residuo = saldato ? 0 : Math.max(0, c.fatturato - accontoNum);
   const set = (k: keyof CompensoForm) => (v: string) => onChange({ ...value, [k]: v });
-  const totaleForm = (parseFloat(value.onorario) || 0) + (parseFloat(value.spese_anticipate) || 0);
+  const totaleForm = parseFloat(value.onorario) || 0;
   return (
     <div className="mt-4 rounded-lg border border-ink-200 p-4 dark:border-gray-700" data-testid="compenso-pratica">
       {conRate && (
@@ -88,11 +88,11 @@ export const CompensoPratica: React.FC<{ value: CompensoForm; onChange: (v: Comp
             {pianoDisponibile() && <button type="button" onClick={() => onChange({ ...value, piano: aImporti(value.piano) ? value.piano : IMPORTI_ESEMPIO })} className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${aImporti(value.piano) ? 'bg-white text-ink-900 shadow-sm dark:bg-gray-900 dark:text-white' : 'text-ink-600 hover:text-ink-900 dark:text-gray-300'}`} data-testid="compenso-rate-importi">Importi personalizzati</button>}
           </div>
           {value.piano && <EditorPiano piano={value.piano} onChange={(piano) => onChange({ ...value, piano })} totale={aImporti(value.piano) ? totaleForm : undefined} />}
-          {aImporti(value.piano) && <p className="mt-2 text-xs text-ink-500" data-testid="compenso-importi-nota">Si incassano onorario e spese anticipate, senza cassa geometri, bolli e tasse. Netto = onorario − spese anticipate.</p>}
+          {aImporti(value.piano) && <p className="mt-2 text-xs text-ink-500" data-testid="compenso-importi-nota">Il cliente paga il totale, senza cassa geometri, bolli e tasse. Netto = totale − spese anticipate.</p>}
         </div>
       )}
       <div className={`grid gap-3 ${[true, true, acconto, sanatoria].filter(Boolean).length > 2 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
-        <Campo label="Onorario" value={value.onorario} onChange={set('onorario')} testId="compenso-onorario" />
+        <Campo label={aImporti(value.piano) && conRate ? 'Totale' : 'Onorario'} value={value.onorario} onChange={set('onorario')} testId="compenso-onorario" />
         <Campo label="Spese anticipate" value={value.spese_anticipate} onChange={set('spese_anticipate')} testId="compenso-spese" />
         {sanatoria && <Campo label="Sanzione amministrativa (facoltativa)" value={value.sanzione || ''} onChange={set('sanzione')} testId="compenso-sanzione" />}
         {acconto && (

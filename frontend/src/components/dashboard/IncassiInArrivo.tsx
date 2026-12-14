@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Wallet } from 'lucide-react';
+import { COLORI_SEZIONE } from './coloriSezioni';
 import { supabase } from '../../services/supabase';
 import { residuoCompenso } from '../../utils/compensoPratica';
 import { campiExtra, controllaColonnaPiano } from '../../utils/collegamentoPratica';
@@ -30,40 +31,53 @@ export const caricaIncassi = async (): Promise<Voce[] | null> => {
   return parti.flat().filter((v) => v.lordo > 0).sort((a, b) => ORDINE.indexOf(a.sezione) - ORDINE.indexOf(b.sezione) || b.lordo - a.lordo);
 };
 
-export const IncassiInArrivo: React.FC<{ voci: Voce[] | null }> = ({ voci }) => {
+const PRIME = 5;
+
+// Un blocco per sezione: intestazione colorata con totali, poi le pratiche (le altre si aprono sotto, senza scorrimento interno)
+const BloccoSezione: React.FC<{ x: (typeof TAB)[number]; voci: Voce[] }> = ({ x, voci }) => {
   const navigate = useNavigate();
+  const [tutte, setTutte] = useState(false);
+  const c = COLORI_SEZIONE[x.sezione];
+  const somma = (k: 'lordo' | 'netto') => voci.reduce((t, v) => t + v[k], 0);
+  return (
+    <section className={`overflow-hidden rounded-lg border border-ink-200 border-l-4 dark:border-gray-700 ${c.bordo}`} data-testid={`incassi-${x.t}`}>
+      <header className={`flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 ${c.testa}`}>
+        <span className="flex items-center gap-2 text-sm font-bold text-ink-900 dark:text-white"><span className={`h-2.5 w-2.5 rounded-full ${c.punto}`} />{x.sezione}<span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold tabular-nums text-ink-600 dark:bg-gray-800 dark:text-gray-300">{voci.length}</span></span>
+        <span className="text-right text-sm font-bold tabular-nums text-ink-900 dark:text-white" data-testid={`incassi-${x.t}-totale`}>{euro(somma('lordo'), 2)} <span className="text-xs font-normal text-ink-500">· netto {euro(somma('netto'), 2)}</span></span>
+      </header>
+      <ul className="divide-y divide-ink-100 dark:divide-gray-700">
+        {(tutte ? voci : voci.slice(0, PRIME)).map((v) => (
+          <li key={`${v.rotta}-${v.id}`}>
+            <button onClick={() => navigate(`${v.rotta}?apri=${v.id}`)} className="flex w-full items-center gap-3 px-4 py-2 text-left hover:bg-ink-50 dark:hover:bg-gray-700/50" data-testid={`incasso-${v.rotta.slice(1)}-${v.id}`}>
+              <span className="min-w-0 flex-1 truncate text-sm"><span className="font-medium text-ink-900 dark:text-white">{v.cliente}</span> <span className="text-ink-500">{v.immobile}</span></span>
+              <span className="shrink-0 text-right text-sm font-semibold tabular-nums text-ink-900 dark:text-white">{euro(v.lordo, 2)}<span className="block text-xs font-normal text-ink-500">netto {euro(v.netto, 2)}</span></span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {voci.length > PRIME && (
+        <button onClick={() => setTutte(!tutte)} className="w-full border-t border-ink-100 px-4 py-2 text-left text-xs font-semibold text-ink-700 hover:bg-ink-50 dark:border-gray-700 dark:text-gray-200" data-testid={`incassi-${x.t}-altre`}>
+          {tutte ? 'Mostra meno' : `Mostra altre ${voci.length - PRIME}`}
+        </button>
+      )}
+    </section>
+  );
+};
+
+export const IncassiInArrivo: React.FC<{ voci: Voce[] | null }> = ({ voci }) => {
   if (!voci) return null;
-  const somma = (k: 'lordo' | 'netto', s?: string) => voci.filter((v) => !s || v.sezione === s).reduce((t, v) => t + v[k], 0);
+  const somma = (k: 'lordo' | 'netto') => voci.reduce((t, v) => t + v[k], 0);
   const presenti = TAB.filter((x) => voci.some((v) => v.sezione === x.sezione));
   return (
     <Riquadro titolo="Incassi in arrivo dai clienti" sottotitolo="Pratiche a pagamento non ancora saldate, acconti già tolti" icona={Wallet} conteggio={voci.length} testId="incassi-in-arrivo">
-      <div className="grid grid-cols-2 gap-3 p-5 sm:grid-cols-5">
-        <div className="col-span-2 rounded-lg bg-ink-900 px-4 py-3 text-white dark:bg-gray-700">
-          <div className="text-xs opacity-70">Totale da incassare</div>
-          <div className="text-2xl font-bold tabular-nums" data-testid="incassi-lordo">{euro(somma('lordo'), 2)}</div>
-          <div className="text-xs opacity-80">Netto per te: <span className="font-semibold tabular-nums" data-testid="incassi-netto">{euro(somma('netto'), 2)}</span></div>
+      <div className="space-y-4 p-5" data-testid="incassi-elenco">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg bg-ink-900 px-4 py-3 text-white dark:bg-gray-700">
+          <span className="text-sm opacity-80">Totale da incassare</span>
+          <span><span className="text-2xl font-bold tabular-nums" data-testid="incassi-lordo">{euro(somma('lordo'), 2)}</span> <span className="text-xs opacity-80">netto per te <span className="font-semibold tabular-nums" data-testid="incassi-netto">{euro(somma('netto'), 2)}</span></span></span>
         </div>
-        {presenti.map((x) => (
-          <div key={x.t} className="rounded-lg border border-ink-200 px-3 py-3 dark:border-gray-700" data-testid={`incassi-${x.t}`}>
-            <div className="text-xs text-ink-500">{x.sezione}</div>
-            <div className="text-lg font-bold tabular-nums text-ink-900 dark:text-white">{euro(somma('lordo', x.sezione), 2)}</div>
-            <div className="text-xs tabular-nums text-ink-500">netto {euro(somma('netto', x.sezione), 2)}</div>
-          </div>
-        ))}
+        {voci.length === 0 ? <p className="text-sm text-ink-500">Nessun incasso in sospeso: inserisci onorario e spese nelle pratiche a pagamento.</p>
+          : presenti.map((x) => <BloccoSezione key={x.t} x={x} voci={voci.filter((v) => v.sezione === x.sezione)} />)}
       </div>
-      {voci.length === 0 ? <p className="px-5 pb-5 text-sm text-ink-500">Nessun incasso in sospeso: inserisci onorario e spese nelle pratiche a pagamento.</p> : (
-        <ul className="max-h-[28rem] divide-y divide-ink-100 overflow-y-auto border-t border-ink-100 dark:divide-gray-700 dark:border-gray-700" data-testid="incassi-elenco">
-          {voci.map((v) => (
-            <li key={`${v.rotta}-${v.id}`}>
-              <button onClick={() => navigate(`${v.rotta}?apri=${v.id}`)} className="flex w-full flex-col gap-0.5 px-5 py-2.5 text-left hover:bg-ink-50 sm:flex-row sm:items-center sm:gap-3 dark:hover:bg-gray-700/50" data-testid={`incasso-${v.rotta.slice(1)}-${v.id}`}>
-                <span className="shrink-0 text-xs text-ink-500 sm:w-56">{TAB.find((x) => x.sezione === v.sezione)?.singolare}</span>
-                <span className="min-w-0 flex-1 truncate text-sm"><span className="font-medium text-ink-900 dark:text-white">{v.cliente}</span> <span className="text-ink-500">{v.immobile}</span></span>
-                <span className="shrink-0 text-right text-sm tabular-nums font-semibold text-ink-900 dark:text-white">{euro(v.lordo, 2)}<span className="block text-xs font-normal text-ink-500">netto {euro(v.netto, 2)}</span></span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
     </Riquadro>
   );
 };

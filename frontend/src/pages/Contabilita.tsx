@@ -1058,7 +1058,7 @@ setTutteFatture(sortedData);
  <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="fattura-scelta-rata">
  <span className="text-xs font-medium text-ink-600">Quale rata fatturi:</span>
  {Array.from({ length: rata.p.rate }, (_, i) => i + 1).map((k) => (
- <button key={k} type="button" onClick={() => scegliRata(rata.p, k, rata.fatte)} className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition-colors ${rata.k === k ? 'bg-ink-900 text-white ring-ink-900' : 'text-ink-700 ring-ink-200 hover:bg-ink-50'}`} data-testid={`fattura-rata-${k}`}>
+ <button key={k} type="button" disabled={rata.fatte.includes(k)} onClick={() => scegliRata(rata.p, k, rata.fatte)} className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 transition-colors ${rata.fatte.includes(k) ? 'cursor-not-allowed bg-ink-600 text-ink-200 ring-ink-600' : rata.k === k ? 'bg-topo-600 text-white ring-topo-600' : 'text-ink-700 ring-ink-200 hover:bg-ink-50'}`} title={rata.fatte.includes(k) ? 'Rata già fatturata' : undefined} data-testid={`fattura-rata-${k}`}>
  {rata.p.piano[k - 1]?.nome || nomeRata(k, rata.p.rate)} ({Math.round((rata.p.piano[k - 1]?.perc || 0) * 100) / 100}%){k === 1 && rata.p.sanzione ? ' + sanzione' : ''}{rata.fatte.includes(k) ? ' · già fatturata' : ''}
  </button>
  ))}

@@ -37,7 +37,7 @@ export const pianoImporti = (piano: RataPiano[], totale: number): RataPiano[] =>
 export const pianoSfora = (f: CompensoForm) => {
   if (!f.piano?.length) return false;
   const altre = f.piano.slice(0, -1).reduce((t, r) => t + (Number(aImporti(f.piano) ? r.importo : r.perc) || 0), 0);
-  return tondo(altre) > (aImporti(f.piano) ? tondo(num(f.onorario) + num(f.spese_anticipate)) : 100);
+  return tondo(altre) > (aImporti(f.piano) ? tondo(num(f.onorario)) : 100);
 };
 
 let pianoOk = false;
@@ -66,8 +66,8 @@ export const calcolaCompenso = (onorarioV: unknown, speseV: unknown, anno = new 
 const calcolaBase = (onorarioV: unknown, speseV: unknown, anno = new Date().getFullYear(), rateV: unknown = 1, pianoV?: RataPiano[] | null) => {
   if (aImporti(pianoV)) {
     const on = num(onorarioV), sp = num(speseV);
-    const rate = pianoImporti(pianoV!, on + sp).map((r, i) => ({ nome: r.nome?.trim() || nomeRata(i + 1, pianoV!.length), perc: r.perc, fatturato: r.importo! }));
-    return { onorario: on, spese: sp, cassa: 0, bolli: 0, tasse: 0, fatturato: on + sp, netto: on - sp, rate, personalizzato: true };
+    const rate = pianoImporti(pianoV!, on).map((r, i) => ({ nome: r.nome?.trim() || nomeRata(i + 1, pianoV!.length), perc: r.perc, fatturato: r.importo! }));
+    return { onorario: on, spese: sp, cassa: 0, bolli: 0, tasse: 0, fatturato: on, netto: on - sp, rate, personalizzato: true };
   }
   const piano = pianoDi(rateV, pianoV);
   const n = piano.length;
@@ -135,7 +135,7 @@ export const compensoDaForm = (f: CompensoForm, omaggio: boolean, conRate = fals
   onorario: omaggio || !f.onorario ? null : num(f.onorario),
   spese_anticipate: omaggio || !f.spese_anticipate ? null : num(f.spese_anticipate),
   acconto_importo: omaggio || !f.acconto_importo ? null : num(f.acconto_importo),
-  ...(conRate ? { rate: f.piano?.length || Number(f.rate) || 1, ...(pianoOk ? { piano_rate: !f.piano?.length ? null : aImporti(f.piano) ? pianoImporti(f.piano, num(f.onorario) + num(f.spese_anticipate)) : f.piano.map((r, i, a) => (i === a.length - 1 ? { ...r, perc: Math.max(0, tondo(100 - a.slice(0, -1).reduce((t, x) => t + (Number(x.perc) || 0), 0))) } : r)) } : {}) } : {}),
+  ...(conRate ? { rate: f.piano?.length || Number(f.rate) || 1, ...(pianoOk ? { piano_rate: !f.piano?.length ? null : aImporti(f.piano) ? pianoImporti(f.piano, num(f.onorario)) : f.piano.map((r, i, a) => (i === a.length - 1 ? { ...r, perc: Math.max(0, tondo(100 - a.slice(0, -1).reduce((t, x) => t + (Number(x.perc) || 0), 0))) } : r)) } : {}) } : {}),
 }) as Record<string, unknown>;
 
 export const compensoInForm = (p: PraticaImporti): CompensoForm => ({
