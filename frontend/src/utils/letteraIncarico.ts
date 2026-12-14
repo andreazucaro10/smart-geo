@@ -48,8 +48,8 @@ export const daPreventivo = (d: DatiLettera, p: Preventivo): DatiLettera => {
   };
 };
 
-// Due prestazioni separate da virgola; da tre in su virgole e « e » prima dell'ultima
-export const elencoPrestazioni = (v: string[]) => (v.length < 3 ? v.join(', ') : `${v.slice(0, -1).join(', ')} e ${v[v.length - 1]}`);
+// Una prestazione da sola; dalla seconda in su virgole e « e » prima dell'ultima, senza virgola davanti
+export const elencoPrestazioni = (v: string[]) => (v.length < 2 ? v.join('') : `${v.slice(0, -1).join(', ')} e ${v[v.length - 1]}`);
 
 // Ultimi dati noti di un committente dalle lettere precedenti
 export const datiNoti = async (nome: string): Promise<Partial<Soggetto>> => {
@@ -158,7 +158,6 @@ const pr = (p: string) => (p.trim() ? ` (${p.trim().toUpperCase()})` : '');
 const vuoto = (s: string, segnaposto = '______') => s.trim() || segnaposto;
 const ARTICOLO: Record<string, string> = { 'Sig.': 'Il Sig.', 'Sig.ra': 'La Sig.ra', 'Spett.le': 'La società' };
 
-const qualifica = (q: string) => { const t = vuoto(q.trim().toLowerCase(), 'proprietario'); return t[0].toUpperCase() + t.slice(1); };
 const persona = (s: Soggetto) => {
   const soc = s.titolo === 'Spett.le', f = s.titolo === 'Sig.ra';
   const parti = [`${ARTICOLO[s.titolo] || 'Il Sig.'} ${capitalizza(vuoto(s.nome, '__________'))}`];
@@ -168,13 +167,19 @@ const persona = (s: Soggetto) => {
   parti.push(`${soc ? 'con sede legale in' : 'residente in'} ${capitalizza(vuoto(s.sedeCitta))}${pr(s.sedeProv)}, ${capitalizza(vuoto(s.sedeIndirizzo))}`);
   return parti.join(', ');
 };
-// Un committente: un solo paragrafo, che prosegue con la riga dell'immobile; più committenti: un paragrafo ciascuno
-const blocchiCommittenti = (d: DatiLettera): Blocco[] => (d.committenti.length === 1
-  ? [{ t: 'par', s: `${persona(d.committenti[0])}, in qualità di ${vuoto(d.committenti[0].qualita.trim().toLowerCase(), 'proprietario')}` }]
-  : d.committenti.flatMap((s, i) => [
+// Un committente: un solo paragrafo con qualifica e immobile; più committenti: un paragrafo ciascuno, poi l'immobile
+const denominazione = (cc: Soggetto[]) => {
+  const femm = (s: Soggetto) => s.titolo !== 'Sig.';
+  if (cc.length === 1) return `${femm(cc[0]) ? 'denominata' : 'denominato'} “Committente”`;
+  return `${cc.every(femm) ? 'denominate' : 'denominati'} “Committenti”`;
+};
+const qual = (s: Soggetto) => vuoto(s.qualita.trim().toLowerCase(), 'proprietario');
+const blocchiCommittenti = (d: DatiLettera, immobile: string): Blocco[] => (d.committenti.length === 1
+  ? [{ t: 'par', s: `${persona(d.committenti[0])}, in qualità di ${qual(d.committenti[0])} dell’immobile sito in ${immobile}, di seguito ${denominazione(d.committenti)};` }]
+  : [...d.committenti.flatMap((s, i) => [
     ...(i ? [{ t: 'spazio' as const, s: '' }] : []),
-    { t: 'riga' as const, s: `${persona(s)}, in qualità di: ${qualifica(s.qualita)};` },
-  ]));
+    { t: 'riga' as const, s: `${persona(s)}, in qualità di ${qual(s)},` },
+  ]), { t: 'spazio', s: '' }, { t: 'par', s: `Relativamente all’immobile sito in ${immobile}. Di seguito ${denominazione(d.committenti)}.` }]);
 
 export type TipoBlocco = 'titolo' | 'centro' | 'art' | 'par' | 'voce' | 'committenti' | 'riga' | 'spazio';
 export interface Blocco { t: TipoBlocco; s: string; l?: string }
@@ -189,7 +194,6 @@ export const MODELLO_PREDEFINITO: Blocco[] = [
     { t: 'par', s: 'Il giorno {giorno} del mese di {mese} dell’anno {anno} ({data}), presso i locali siti in {luogo_citta}, {luogo_indirizzo}, con la presente scrittura privata, da valere ad ogni effetto di legge,' },
     { t: 'centro', s: 'TRA' },
     { t: 'committenti', s: '' },
-    { t: 'par', s: 'relativamente all’immobile sito in {immobile}, di seguito {denominato} “Committente”;' },
     { t: 'centro', s: 'ED' },
     { t: 'par', s: 'Il Geom. Andrea Zucaro, nato a Torino il 10/04/2000, C.F. ZCRNDR00D10L219O, P.IVA 12658470013, iscritto al Collegio dei Geometri e dei Geometri Laureati di Torino e Provincia, al n. 10347, di seguito denominato “Geometra”.' },
     { t: 'art', s: 'Art. 1 - Conferimento ed oggetto dell’incarico' },
@@ -242,12 +246,9 @@ const testo = (d: DatiLettera): Blocco[] => {
   modello.forEach((b, i) => {
     if (i === salta) return;
     if (b.t !== 'committenti') { out.push({ ...b, s: riempi(b.s) }); return; }
-    out.push(...blocchiCommittenti(d));
-    const dopo = modello[i + 1];
-    if (d.committenti.length === 1 && dopo?.t === 'par' && /^\p{Ll}/u.test(dopo.s.trim())) {
-      out[out.length - 1].s += `, ${riempi(dopo.s.trim())}`;
-      salta = i + 1;
-    }
+    out.push(...blocchiCommittenti(d, valori.immobile));
+    // La vecchia riga dell'immobile ora è compresa nel paragrafo dei committenti
+    if (modello[i + 1]?.t === 'par' && modello[i + 1].s.includes('{immobile}') && /^relativamente/i.test(modello[i + 1].s.trim())) salta = i + 1;
   });
   return out;
 };
