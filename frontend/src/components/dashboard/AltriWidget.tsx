@@ -30,13 +30,15 @@ export const AccessoRapido: React.FC = () => {
   );
 };
 
+const PLURALI: Record<string, string> = { bozza: 'In bozza', inviato: 'Inviati', accettato: 'Accettati', rifiutato: 'Rifiutati', non_necessario: 'Non necessari' };
+
 export const RiepilogoPreventivi: React.FC<{ dati: DashboardData['preventivi']; anno: number }> = ({ dati, anno }) => (
   <Riquadro titolo="Preventivi" sottotitolo="Stato dei preventivi e importi" icona={FileText} azione={{ label: 'Preventivi', to: '/preventivi' }} testId="riquadro-preventivi">
-    <div className="grid grid-cols-4 divide-x divide-ink-100 border-b border-ink-100 dark:divide-gray-700 dark:border-gray-700">
+    <div className="grid grid-cols-5 divide-x divide-ink-100 border-b border-ink-100 dark:divide-gray-700 dark:border-gray-700">
       {STATI_PREVENTIVO.map((s) => (
-        <div key={s.id} className="px-3 py-4 text-center" data-testid={`preventivi-conteggio-${s.id}`}>
+        <div key={s.id} className="px-1.5 py-4 text-center" data-testid={`preventivi-conteggio-${s.id}`}>
           <div className="text-2xl font-bold tabular-nums text-ink-900 dark:text-white">{dati.conteggi[s.id] || 0}</div>
-          <div className="mt-1 text-xs font-medium text-ink-600 dark:text-gray-300">{s.label}</div>
+          <div className="mt-1 text-[11px] font-medium leading-tight text-ink-600 dark:text-gray-300">{PLURALI[s.id] || s.label}</div>
         </div>
       ))}
     </div>

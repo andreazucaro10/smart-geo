@@ -72,12 +72,12 @@ export const Dashboard: React.FC = () => {
             />
           </div>
 
+          <SezioneTitolo testo="Crea velocemente" />
+          <AccessoRapido />
+
           <IncassiInArrivo voci={incassi} />
 
           <PrevisioneAnno anno={anno} fatturato={dati.fatturatoAnno} onorario={dati.onorarioAnno} netto={dati.nettoAnno} incassi={incassi} />
-
-          <SezioneTitolo testo="Crea velocemente" />
-          <AccessoRapido />
 
           <SezioneTitolo testo="Andamento e scadenze" />
           <Riquadro titolo={`Fatturato mensile ${anno}`} sottotitolo={`Confronto con il ${anno - 1}`} icona={BarChart3} azione={{ label: 'Contabilità', to: '/contabilita' }} testId="riquadro-fatturato">

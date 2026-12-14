@@ -2,7 +2,7 @@ import { cfg } from '../services/impostazioni';
 import { aliquotaTasse, coefficienteRedditivita, quotaCassa } from './aliquotaTasse';
 
 export interface CompensoForm { onorario: string; spese_anticipate: string; acconto_importo: string; rate: string; piano: RataPiano[] | null }
-export interface RataPiano { nome: string; perc: number }
+export interface RataPiano { nome: string; perc: number; importo?: number }
 export const COMPENSO_VUOTO: CompensoForm = { onorario: '', spese_anticipate: '', acconto_importo: '', rate: '1', piano: null };
 export const PIANI_PAGAMENTO = [
   { rate: 1, label: 'Unica soluzione' },
@@ -24,6 +24,16 @@ const num = (v: unknown) => {
 };
 const tondo = (n: number) => Math.round(n * 100) / 100;
 
+// Importi personalizzati: rate in euro, senza cassa, bolli e tasse; l'ultima rata prende il resto
+export const aImporti = (piano?: RataPiano[] | null) => !!piano?.length && piano.every((r) => r.importo !== undefined && r.importo !== null);
+export const pianoImporti = (piano: RataPiano[], totale: number): RataPiano[] => {
+  const altre = tondo(piano.slice(0, -1).reduce((t, r) => t + (Number(r.importo) || 0), 0));
+  return piano.map((r, i) => {
+    const importo = i === piano.length - 1 ? Math.max(0, tondo(totale - altre)) : Number(r.importo) || 0;
+    return { nome: r.nome, importo, perc: totale ? tondo((importo / totale) * 100) : 0 };
+  });
+};
+
 let pianoOk = false;
 export const pianoDisponibile = () => pianoOk;
 export const impostaPianoDisponibile = (v: boolean) => { pianoOk = v; };
@@ -38,6 +48,11 @@ export const importiRata = (onorarioV: unknown, speseV: unknown, k: number, pian
 
 // Stessa metodologia della Contabilità, ripetuta per ogni fattura (un bollo per fattura sopra soglia)
 export const calcolaCompenso = (onorarioV: unknown, speseV: unknown, anno = new Date().getFullYear(), rateV: unknown = 1, pianoV?: RataPiano[] | null) => {
+  if (aImporti(pianoV)) {
+    const on = num(onorarioV), sp = num(speseV);
+    const rate = pianoImporti(pianoV!, on + sp).map((r, i) => ({ nome: r.nome?.trim() || nomeRata(i + 1, pianoV!.length), perc: r.perc, fatturato: r.importo! }));
+    return { onorario: on, spese: sp, cassa: 0, bolli: 0, tasse: 0, fatturato: on + sp, netto: on - sp, rate, personalizzato: true };
+  }
   const piano = pianoDi(rateV, pianoV);
   const n = piano.length;
   const tot = { onorario: 0, spese: 0, cassa: 0, bolli: 0, tasse: 0, fatturato: 0, netto: 0, rate: [] as { nome: string; perc: number; fatturato: number }[] };
@@ -51,7 +66,7 @@ export const calcolaCompenso = (onorarioV: unknown, speseV: unknown, anno = new 
     tot.rate.push({ nome: piano[k - 1].nome, perc: piano[k - 1].perc, fatturato });
   }
   tot.netto = tot.fatturato - tot.tasse - tot.cassa - tot.bolli - tot.spese;
-  return tot;
+  return { ...tot, personalizzato: false };
 };
 
 type PraticaImporti = { onorario?: number | null; spese_anticipate?: number | null; acconto_importo?: number | null; rate?: number | null; piano_rate?: RataPiano[] | null; acconto?: boolean; saldo?: boolean; pagamento?: boolean; omaggio?: boolean; created_at?: string };
@@ -103,7 +118,7 @@ export const compensoDaForm = (f: CompensoForm, omaggio: boolean, conRate = fals
   onorario: omaggio || !f.onorario ? null : num(f.onorario),
   spese_anticipate: omaggio || !f.spese_anticipate ? null : num(f.spese_anticipate),
   acconto_importo: omaggio || !f.acconto_importo ? null : num(f.acconto_importo),
-  ...(conRate ? { rate: f.piano?.length || Number(f.rate) || 1, ...(pianoOk ? { piano_rate: f.piano?.length ? f.piano : null } : {}) } : {}),
+  ...(conRate ? { rate: f.piano?.length || Number(f.rate) || 1, ...(pianoOk ? { piano_rate: !f.piano?.length ? null : aImporti(f.piano) ? pianoImporti(f.piano, num(f.onorario) + num(f.spese_anticipate)) : f.piano.map((r, i, a) => (i === a.length - 1 ? { ...r, perc: Math.max(0, tondo(100 - a.slice(0, -1).reduce((t, x) => t + (Number(x.perc) || 0), 0))) } : r)) } : {}) } : {}),
 }) as Record<string, unknown>;
 
 export const compensoInForm = (p: PraticaImporti): CompensoForm => ({

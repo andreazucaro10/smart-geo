@@ -26,7 +26,7 @@ export const PrevisioneAnno: React.FC<{ anno: number; fatturato: number; onorari
                 <div className={`h-full rounded-full ${i === 0 ? 'bg-white' : 'bg-ink-700 dark:bg-gray-300'}`} style={{ width: `${quota}%` }} />
               </div>
               <div className={`mt-1.5 flex justify-between text-xs tabular-nums ${i === 0 ? 'opacity-80' : 'text-ink-500'}`}>
-                <span>Fatto {euro(r.fatto, 2)}</span><span>In arrivo {euro(r.futuro, 2)}</span>
+                <span>Attualmente {euro(r.fatto, 2)}</span><span>In arrivo {euro(r.futuro, 2)}</span>
               </div>
             </div>
           );
