@@ -89,7 +89,7 @@ export const ScadenzeProssime: React.FC<{ scadenze: DashboardData['scadenze'] }>
   </Riquadro>
 );
 
-const ORDINE_GRUPPI = ['Comunali e catastali', 'Pratiche varie', 'APE'];
+const ORDINE_GRUPPI = ['Pratiche comunali e catastali', 'Pratiche varie', 'Attestati di prestazione energetica'];
 
 const RigaFerma: React.FC<{ p: DashboardData['ferme'][number] }> = ({ p }) => {
   const navigate = useNavigate();

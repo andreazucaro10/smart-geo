@@ -57,7 +57,7 @@ const mappa = (r: Riga, sezione: Sezione, statoId: number, etichette: Record<num
   created_at: r.created_at,
   acconto: !!r.acconto,
   giorniFermo: giorniDa(r.updated_at || r.created_at),
-  gruppo: sezione === 'varie' ? 'Pratiche varie' : sezione === 'ape' ? 'APE' : 'Comunali e catastali',
+  gruppo: sezione === 'varie' ? 'Pratiche varie' : sezione === 'ape' ? 'Attestati di prestazione energetica' : 'Pratiche comunali e catastali',
 });
 
 const somma = (righe: Riga[], campo: string) => righe.reduce((t, r) => t + (Number(r[campo]) || 0), 0);
