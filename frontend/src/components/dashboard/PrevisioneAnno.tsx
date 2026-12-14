@@ -6,7 +6,8 @@ import type { VoceIncasso } from './IncassiInArrivo';
 // Previsione dell'anno: fatture già emesse + quanto devono ancora pagare le pratiche non saldate
 export const PrevisioneAnno: React.FC<{ anno: number; fatturato: number; onorario: number; netto: number; incassi: VoceIncasso[] | null }> = ({ anno, fatturato, onorario, netto, incassi }) => {
   if (!incassi) return null;
-  const arrivo = (k: 'lordo' | 'onorario' | 'netto') => incassi.reduce((t, v) => t + v[k], 0);
+  // Gli importi personalizzati contano solo nel guadagno previsto, non in fatturato e onorario
+  const arrivo = (k: 'lordo' | 'onorario' | 'netto') => incassi.filter((v) => k === 'netto' || !v.personalizzato).reduce((t, v) => t + v[k], 0);
   const righe = [
     { k: 'fatturato', label: 'Fatturato', fatto: fatturato, futuro: arrivo('lordo') },
     { k: 'onorario', label: 'Onorario', fatto: onorario, futuro: arrivo('onorario') },

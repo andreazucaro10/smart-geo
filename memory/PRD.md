@@ -296,6 +296,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 - 2026-12-14 (7): Chiusura committenti modificabile nel blocco «Committenti» del modello (s = un committente, l = più committenti; CHIUSURA_SINGOLO/CHIUSURA_PIU), «relativamente…» minuscolo, {denominato} = denominato/a/i/e. La vecchia riga «relativamente…{immobile}» salvata nel modello viene ignorata e nascosta nell'editor. Lettere archiviate: avviso + «Applica il modello attuale». Errore di salvataggio modello mostrato. Causa segnalazione anteprima: le lettere già salvate usano il loro modello (per non cambiare retroattivamente).
 - 2026-12-14 (8): Menu laterale in 4 gruppi apribili/chiudibili (Lavoro: Dashboard, Agenda; Prestazioni professionali: Comune/Catasto, APE, Varie; Amministrazione; Configurazione). Stato aperto/chiuso salvato nel browser, il gruppo della pagina aperta resta visibile. Nuovo nome gruppo modificabile in Parametri (menu.gruppoPrestazioni).
 - 2026-12-14 (9): Più committenti: «di seguito denominati “Committente”» (sempre singolare, parte contrattuale). Il vecchio testo col plurale salvato nel modello viene sostituito in automatico (chiusuraPiu).
+- 2026-12-14 (10): Nuova fattura → collega pratica: mostra solo pratiche non saldate (saldo/pagamento falsi) e con residuo da fatturare (daFatturare in collegamentoPratica). Importi personalizzati: esclusi da Fatturato/Onorario (attuale: fatture collegate a pratiche a importi; previsto: incassi in arrivo con personalizzato) ma inclusi nel Guadagno netto previsto (dashboardData.praticheAImporti, VoceIncasso.personalizzato).
+
 
 
 

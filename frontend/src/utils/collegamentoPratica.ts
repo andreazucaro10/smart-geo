@@ -16,8 +16,11 @@ const verso = (tabella: TabellaPratica, r: any): PraticaCollegabile => {
   };
 };
 const CAMPI_BASE = 'id, created_at, committente, proprieta, proprieta2, indirizzo, citta, onorario, spese_anticipate, acconto_importo';
+const STATO_PAGAMENTO = (t: TabellaPratica) => (t === 'ape' ? ', pagamento' : ', acconto, saldo');
 const EXTRA = (t: TabellaPratica) => (t === 'ape' ? (colonne.apeRate ? ', rate, piano_rate' : '') : `, rate${pianoDisponibile() ? ', piano_rate' : ''}${t === 'comune_catasto' && colonne.sanzione ? ', sanzione' : ''}`);
-const CAMPI = (t: TabellaPratica) => CAMPI_BASE + EXTRA(t);
+const CAMPI = (t: TabellaPratica) => CAMPI_BASE + STATO_PAGAMENTO(t) + EXTRA(t);
+// Ancora da fatturare: non segnata come saldata e con un importo residuo (o senza importi inseriti)
+const daFatturare = (r: { saldo?: boolean; pagamento?: boolean }, p: PraticaCollegabile) => !r.saldo && !r.pagamento && (!p.totale || p.pagato < p.totale - 0.01);
 
 // Le colonne nuove esistono solo dopo l'aggiornamento del database: si controlla una volta
 let controllo: Promise<boolean> | null = null;
@@ -37,8 +40,8 @@ export const cercaPratiche = async (testo: string): Promise<PraticaCollegabile[]
   await controllaColonnaPiano();
   const filtro = ['proprieta', 'proprieta2', 'committente', 'indirizzo'].map((c) => `${c}.ilike.%${t}%`).join(',');
   const parti = await Promise.all((Object.keys(SEZIONI) as TabellaPratica[]).map(async (tab) => {
-    const { data } = await supabase.from(tab).select(CAMPI(tab)).or(filtro).eq('omaggio', false).order('created_at', { ascending: false }).limit(6);
-    return (data || []).map((r) => verso(tab, r));
+    const { data } = await supabase.from(tab).select(CAMPI(tab)).or(filtro).eq('omaggio', false).order('created_at', { ascending: false }).limit(30);
+    return (data || []).map((r) => ({ r, p: verso(tab, r) })).filter(({ r, p }) => daFatturare(r as { saldo?: boolean; pagamento?: boolean }, p)).slice(0, 6).map(({ p }) => p);
   }));
   return parti.flat();
 };

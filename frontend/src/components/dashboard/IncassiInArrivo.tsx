@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { Wallet } from 'lucide-react';
 import { COLORI_SEZIONE } from './coloriSezioni';
 import { supabase } from '../../services/supabase';
-import { residuoCompenso } from '../../utils/compensoPratica';
+import { aImporti, residuoCompenso } from '../../utils/compensoPratica';
 import { campiExtra, controllaColonnaPiano } from '../../utils/collegamentoPratica';
 import { Riquadro, euro } from './Widgets';
 
-export interface VoceIncasso { id: number; rotta: string; sezione: string; cliente: string; immobile: string; lordo: number; netto: number; onorario: number }
+export interface VoceIncasso { id: number; rotta: string; sezione: string; cliente: string; immobile: string; lordo: number; netto: number; onorario: number; personalizzato: boolean }
 type Voce = VoceIncasso;
 const TAB = [
   { t: 'comune_catasto', rotta: '/comune-catasto', sezione: 'Pratiche comunali e catastali', singolare: 'Pratiche comunali e catastali', stato: 'stato_info:stati_generali(descrizione)', pag: 'acconto, saldo' },
@@ -24,7 +24,7 @@ export const caricaIncassi = async (): Promise<Voce[] | null> => {
     if (error) mancano = true;
     return (data || []).filter((r: any) => !/saltat|annullat/i.test((r.stato_info || r.registrazione_info)?.descrizione || '')).map((r: any) => {
       const res = residuoCompenso(r);
-      return { id: r.id, rotta: x.rotta, sezione: x.sezione, cliente: r.proprieta || r.committente, immobile: [r.indirizzo, r.citta].filter(Boolean).join(', '), lordo: res.lordo, netto: res.netto, onorario: res.onorario };
+      return { id: r.id, rotta: x.rotta, sezione: x.sezione, cliente: r.proprieta || r.committente, immobile: [r.indirizzo, r.citta].filter(Boolean).join(', '), lordo: res.lordo, netto: res.netto, onorario: res.onorario, personalizzato: aImporti(r.piano_rate) };
     });
   }));
   if (mancano) return null;

@@ -2,6 +2,19 @@ import { supabase } from '../services/supabase';
 import { calcolaTotali, type Preventivo, type StatoPreventivo } from './preventivi';
 import type { Scadenza } from '../types';
 import { cfg } from '../services/impostazioni';
+import { aImporti, colonne, pianoDisponibile, type RataPiano } from './compensoPratica';
+import { controllaColonnaPiano } from './collegamentoPratica';
+
+// Pratiche con «Importi personalizzati»: le loro fatture non entrano nel fatturato
+const praticheAImporti = async () => {
+  await controllaColonnaPiano();
+  const tab = [...(pianoDisponibile() ? ['comune_catasto', 'varie'] : []), ...(colonne.apeRate ? ['ape'] : [])];
+  const parti = await Promise.all(tab.map(async (t) => {
+    const { data } = await supabase.from(t).select('id, piano_rate').not('piano_rate', 'is', null).limit(10000);
+    return ((data || []) as { id: number; piano_rate: RataPiano[] }[]).filter((r) => aImporti(r.piano_rate)).map((r) => `${t}:${r.id}`);
+  }));
+  return new Set(parti.flat());
+};
 
 export type Sezione = 'comune' | 'varie' | 'ape';
 
@@ -73,13 +86,14 @@ export const caricaDashboard = async (userId: string): Promise<DashboardData> =>
   const anno = new Date().getFullYear();
   const campi = 'id, committente, proprieta, indirizzo, citta, created_at, omaggio';
   const limiteScadenze = new Date(Date.now() + giorniScadenze() * 86400000).toISOString().split('T')[0];
-  const [cc, varie, ape, fatture, prev, scad] = await Promise.all([
+  const [cc, varie, ape, fatture, prev, scad, aImporto] = await Promise.all([
     supabase.from('comune_catasto').select(`${campi}, updated_at, stato, acconto, saldo`).eq('user_id', userId).limit(10000),
     supabase.from('varie').select(`${campi}, registrazione, acconto, saldo`).eq('user_id', userId).limit(10000),
     supabase.from('ape').select(`${campi}, updated_at, registrazione, pagamento`).eq('user_id', userId).limit(10000),
-    supabase.from('fatture').select('anno_fattura, mese_fattura, fatturato, onorario, guadagno_netto').eq('user_id', userId).gte('anno_fattura', anno - 1).limit(10000),
+    supabase.from('fatture').select('anno_fattura, mese_fattura, fatturato, onorario, guadagno_netto, pratica_tabella, pratica_id').eq('user_id', userId).gte('anno_fattura', anno - 1).limit(10000),
     supabase.from('preventivi').select('id, data, stato, voci, spese_interne, bollo, sconto').eq('user_id', userId).limit(10000),
     supabase.from('scadenze').select('*').eq('user_id', userId).eq('pagamento', false).not('data_scadenza', 'is', null).lte('data_scadenza', limiteScadenze).order('data_scadenza', { ascending: true }),
+    praticheAImporti(),
   ]);
   const preventivi = (prev.data || []) as Preventivo[];
   const conteggi = { bozza: 0, inviato: 0, accettato: 0, rifiutato: 0, non_necessario: 0 } as Record<StatoPreventivo, number>;
@@ -91,8 +105,11 @@ export const caricaDashboard = async (userId: string): Promise<DashboardData> =>
   const rApe = (ape.data || []).map((r) => ({ r, p: mappa(r, 'ape', r.registrazione, STATI_APE) }));
   const tutte = [...rCC, ...rVarie, ...rApe];
 
-  const fattAnno = (fatture.data || []).filter((f) => f.anno_fattura === anno);
-  const perMese = (a: number) => MESI.map((m) => somma((fatture.data || []).filter((f) => f.anno_fattura === a && f.mese_fattura === m), 'fatturato'));
+  const tutteFatture = fatture.data || [];
+  const fattAnno = tutteFatture.filter((f) => f.anno_fattura === anno);
+  // Fatturato e onorario senza le pratiche a importi personalizzati; il guadagno netto le comprende
+  const nelFatturato = (f: { pratica_tabella?: string | null; pratica_id?: number | null }) => !f.pratica_id || !aImporto.has(`${f.pratica_tabella}:${f.pratica_id}`);
+  const perMese = (a: number) => MESI.map((m) => somma(tutteFatture.filter((f) => f.anno_fattura === a && f.mese_fattura === m && nelFatturato(f)), 'fatturato'));
 
   // Stessa regola del filtro «Pagamento: Da pagare» di ogni sezione: qualsiasi stato tranne saltate/annullate e omaggi
   const daIncassare = [
@@ -105,8 +122,8 @@ export const caricaDashboard = async (userId: string): Promise<DashboardData> =>
     daFare: conta(tutte.filter(({ p }) => p.stato === 'Da fare').map(({ p }) => p)),
     inIstruttoria: conta(tutte.filter(({ p }) => p.stato === 'In istruttoria').map(({ p }) => p)),
     daIncassare: conta(daIncassare),
-    fatturatoAnno: somma(fattAnno, 'fatturato'),
-    onorarioAnno: somma(fattAnno, 'onorario'),
+    fatturatoAnno: somma(fattAnno.filter(nelFatturato), 'fatturato'),
+    onorarioAnno: somma(fattAnno.filter(nelFatturato), 'onorario'),
     nettoAnno: somma(fattAnno, 'guadagno_netto'),
     fatturatoMesi: { anno: perMese(anno), precedente: perMese(anno - 1) },
     ferme: tutte.map(({ p }) => p).filter((p) => (p.stato === 'Da fare' || p.stato === 'In istruttoria') && p.giorniFermo >= giorniFermo()).sort((a, b) => b.giorniFermo - a.giorniFermo),
