@@ -9,6 +9,7 @@ import { SceltaColonne } from '../components/SceltaColonne';
 import { StatoRapido } from '../components/StatoRapido';
 import { CompensoPratica } from '../components/CompensoPratica';
 import { COMPENSO_VUOTO, colonne, compensoDaForm, compensoInForm, importiPagamento, prossimoPagamento, pianoSfora } from '../utils/compensoPratica';
+import { fermaPerContattiMancanti } from '../utils/contattiMancanti';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { supabase } from '../services/supabase';
@@ -1007,6 +1008,7 @@ export const ComuneCatastoPage: React.FC = () => {
     }
 
     // La richiesta rubrica compare solo alla creazione della pratica
+    if (!saltata && !editingPratica && fermaPerContattiMancanti(formData.proprieta || formData.committente, formData.telefono, formData.mail)) return;
     const flagsRubrica = saltata || editingPratica ? rubricaFlags : await chiediConfermaRubrica(formData, rubricaFlags);
     if (!flagsRubrica) return;
     setRubricaFlags(flagsRubrica);

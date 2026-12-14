@@ -4,6 +4,7 @@ import { Plus, ChevronDown, Edit, Trash2, X, Minus, Copy, ArrowRightCircle, User
 import { SezioneForm } from '../components/SezioneForm';
 import { CompensoPratica } from '../components/CompensoPratica';
 import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento, prossimoPagamento, pianoSfora } from '../utils/compensoPratica';
+import { fermaPerContattiMancanti } from '../utils/contattiMancanti';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
@@ -26,11 +27,12 @@ import { ContattiPraticaModal } from '../components/ContattiPraticaModal';
 
 // Accesso agli atti: lo stato segue le note, ma solo se in questo salvataggio non l'hai cambiato a mano
 const STATO_ATTI = { istruttoria: 5, attesa: 2, completata: 3 };
-const MANCA = /manca\s+pagamento/i;
-const INVIATA = /inviata\s+in\s+data\s*:?\s*\d{1,2}\s*[/.-]\s*\d{1,2}/i;
+// Le diciture contano solo all'inizio delle note; dopo "Inviata in data" la data si scrive come si vuole
+const MANCA = /^\s*manca\s+pagamento/i;
+const INVIATA = /^\s*inviata\s+in\s+data\b/i;
 const statoAutomaticoAtti = (f: { tipo_incarico: string; note: string; registrazione: string }, prima: Varie | null, saltata: boolean) => {
-  if (saltata || !/accesso.*atti/i.test(f.tipo_incarico || '')) return null;
-  if (prima && String(prima.registrazione ?? '') !== f.registrazione) return null;
+  if (!prima || saltata || !/accesso.*atti/i.test(f.tipo_incarico || '')) return null;
+  if (String(prima.registrazione ?? '') !== f.registrazione) return null;
   const vecchie = prima?.note || '', nuove = f.note || '';
   const stato = MANCA.test(nuove) && !MANCA.test(vecchie) ? STATO_ATTI.attesa
     : !MANCA.test(nuove) && MANCA.test(vecchie) ? STATO_ATTI.completata
@@ -768,6 +770,7 @@ const [columnFilters, setColumnFilters] = useState<{
     }
 
     // La richiesta rubrica compare solo alla creazione della pratica
+    if (!saltata && !editingVaria && fermaPerContattiMancanti(formData.proprieta || formData.committente, formData.telefono, formData.mail)) return;
     const flagsRubrica = saltata || editingVaria ? rubricaFlags : await chiediConfermaRubrica(formData, rubricaFlags);
     if (!flagsRubrica) return;
     setRubricaFlags(flagsRubrica);

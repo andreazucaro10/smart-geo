@@ -42,7 +42,7 @@ export const pianoSfora = (f: CompensoForm) => {
 
 let pianoOk = false;
 // Colonne aggiunte dopo: rate negli APE, sanzione nelle comunali, rata nelle fatture
-export const colonne = { apeRate: false, sanzione: false, rataFattura: false };
+export const colonne = { apeRate: false, sanzione: false, rataFattura: false, fattSanzione: false };
 export const pianoDisponibile = () => pianoOk;
 export const impostaPianoDisponibile = (v: boolean) => { pianoOk = v; };
 

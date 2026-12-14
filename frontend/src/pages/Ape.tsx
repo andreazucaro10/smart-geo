@@ -4,6 +4,7 @@ import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Save, Copy, ArrowRigh
 import { SezioneForm } from '../components/SezioneForm';
 import { CompensoPratica } from '../components/CompensoPratica';
 import { COMPENSO_VUOTO, colonne, compensoDaForm, compensoInForm, importiPagamento } from '../utils/compensoPratica';
+import { fermaPerContattiMancanti } from '../utils/contattiMancanti';
 import { PagamentoToggle } from '../components/PagamentoToggle';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { FiltroSelect } from '../components/FiltroSelect';
@@ -422,6 +423,7 @@ export const ApePage: React.FC = () => {
     }
 
     // La richiesta rubrica compare solo alla creazione della pratica
+    if (!saltata && !editingPratica && fermaPerContattiMancanti(formData.proprieta || formData.committente, formData.telefono, formData.mail)) return;
     const flagsRubrica = saltata || editingPratica ? rubricaFlags : await chiediConfermaRubrica(formData, rubricaFlags);
     if (!flagsRubrica) return;
     setRubricaFlags(flagsRubrica);

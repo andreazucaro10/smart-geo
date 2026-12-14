@@ -23,9 +23,9 @@ const CAMPI = (t: TabellaPratica) => CAMPI_BASE + EXTRA(t);
 let controllo: Promise<boolean> | null = null;
 const esiste = async (t: string, c: string) => !(await supabase.from(t).select(c).limit(1)).error;
 export const controllaColonnaPiano = () => (controllo ??= (async () => {
-  const [piano, apeRate, sanzione, rataFattura] = await Promise.all([esiste('varie', 'piano_rate'), esiste('ape', 'piano_rate'), esiste('comune_catasto', 'sanzione'), esiste('fatture', 'pratica_rata')]);
+  const [piano, apeRate, sanzione, rataFattura, fattSanzione] = await Promise.all([esiste('varie', 'piano_rate'), esiste('ape', 'piano_rate'), esiste('comune_catasto', 'sanzione'), esiste('fatture', 'pratica_rata'), esiste('fatture', 'sanzione')]);
   impostaPianoDisponibile(piano);
-  Object.assign(colonne, { apeRate, sanzione, rataFattura });
+  Object.assign(colonne, { apeRate, sanzione, rataFattura, fattSanzione });
   return piano;
 })());
 
@@ -63,7 +63,7 @@ export const incassatoSenzaFattura = async (tabella: TabellaPratica, id: number)
 export const aggiornaPagamentoPratica = async (tabella: TabellaPratica, id: number, senzaFattura = 0) => {
   await controllaColonnaPiano();
   const [{ data: fatture }, { data: p }] = await Promise.all([
-    supabase.from('fatture').select('onorario, spese, fatturato, incassata').eq('pratica_tabella', tabella).eq('pratica_id', id),
+    supabase.from('fatture').select(colonne.fattSanzione ? 'onorario, spese, sanzione, fatturato, incassata' : 'onorario, spese, fatturato, incassata').eq('pratica_tabella', tabella).eq('pratica_id', id),
     supabase.from(tabella).select(`created_at, onorario, spese_anticipate${EXTRA(tabella)}`).eq('id', id).maybeSingle(),
   ]);
   if (!p) return null;

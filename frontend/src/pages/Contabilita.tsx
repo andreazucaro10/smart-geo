@@ -57,6 +57,8 @@ export const Contabilita: React.FC = () => {
  numeroFattura: '',
  onorario: '',
  spese: '',
+ sanzione: '',
+ sanzione: '',
  bolli: 2.00,
  cassaGeometri: 0,
  tasse: 0,
@@ -345,9 +347,10 @@ setTutteFatture(sortedData);
  };
 
  // Calcoli automatici
- const calculateValues = (onorario: number | string, spese: number | string) => {
+ // La sanzione amministrativa si tratta come una spesa anticipata: niente cassa, tasse, non è guadagno
+ const calculateValues = (onorario: number | string, spese: number | string, sanzione: number | string = formData.sanzione) => {
  const onorarioNum = parseFloat(onorario as string) || 0;
- const speseNum = parseFloat(spese as string) || 0;
+ const speseNum = (parseFloat(spese as string) || 0) + (parseFloat(sanzione as string) || 0);
  const cassaGeometri = onorarioNum * quotaCassa();
  
  // Bolli: importo e soglia da Parametri
@@ -368,9 +371,9 @@ setTutteFatture(sortedData);
  };
 
  // Calcoli automatici con percentuale specifica
- const calculateValuesWithPercent = (onorario: number | string, spese: number | string, percentuale: number) => {
+ const calculateValuesWithPercent = (onorario: number | string, spese: number | string, percentuale: number, sanzione: number | string = formData.sanzione) => {
  const onorarioNum = parseFloat(onorario as string) || 0;
- const speseNum = parseFloat(spese as string) || 0;
+ const speseNum = (parseFloat(spese as string) || 0) + (parseFloat(sanzione as string) || 0);
  const cassaGeometri = onorarioNum * quotaCassa();
  
  // Bolli: importo e soglia da Parametri
@@ -397,12 +400,14 @@ setTutteFatture(sortedData);
  // Rata scelta dal piano della pratica: la sanzione amministrativa va tutta sulla prima
  const scegliRata = (p: PraticaCollegabile, k: number, fatte: number[]) => {
  setRata({ p, k, fatte });
- const base = importiRata(p.onorario, p.spese, k, p.piano, p.sanzione);
+ const base = importiRata(p.onorario, p.spese, k, p.piano);
+ const sanz = k === 1 && p.sanzione ? p.sanzione : 0;
  // Importi personalizzati: la rata è già il totale, le spese ne fanno parte
- const imp = p.personalizzato ? { spese: base.spese, onorario: Math.max(0, Math.round(((p.importiRate[k - 1] || 0) - base.spese) * 100) / 100) } : base;
+ const imp = p.personalizzato ? { spese: base.spese, onorario: Math.max(0, Math.round(((p.importiRate[k - 1] || 0) - base.spese - sanz) * 100) / 100) } : base;
  const onorario = imp.onorario.toString();
  const spese = imp.spese ? imp.spese.toString() : '';
- setFormData((prev) => ({ ...prev, onorario, spese, ...calculateValues(onorario, spese) }));
+ const sanzione = sanz ? sanz.toString() : '';
+ setFormData((prev) => ({ ...prev, onorario, spese, sanzione, ...calculateValues(onorario, spese, sanzione) }));
  };
  const colonnaPratica = tutteFatture.some((f) => 'pratica_id' in f);
 
@@ -439,20 +444,18 @@ setTutteFatture(sortedData);
  }
  const resto = (tot: number | null, k: 'onorario' | 'spese') => Math.max(0, Math.round(((tot || 0) - elenco.reduce((t, f) => t + (Number(f[k]) || 0), 0)) * 100) / 100);
  const onorario = resto(p.onorario, 'onorario').toString();
- const speseNum = resto((p.spese || 0) + (p.sanzione || 0), 'spese');
+ const speseNum = resto(p.spese, 'spese');
  const spese = speseNum ? speseNum.toString() : '';
- setFormData((prev) => ({ ...prev, onorario, spese, ...calculateValues(onorario, spese) }));
+ const sanzione = !elenco.length && p.sanzione ? p.sanzione.toString() : '';
+ setFormData((prev) => ({ ...prev, onorario, spese, sanzione, ...calculateValues(onorario, spese, sanzione) }));
  };
 
  const handleFormChange = (field: string, value: any) => {
  const newFormData = { ...formData, [field]: value };
  
  // Se cambia onorario o spese, ricalcola tutti i valori
- if (field === 'onorario' || field === 'spese') {
- const calculatedValues = calculateValues(
- field === 'onorario' ? value : formData.onorario,
- field === 'spese' ? value : formData.spese
- );
+ if (field === 'onorario' || field === 'spese' || field === 'sanzione') {
+ const calculatedValues = calculateValues(newFormData.onorario, newFormData.spese, newFormData.sanzione);
  
  Object.assign(newFormData, calculatedValues);
  }
@@ -475,6 +478,7 @@ setTutteFatture(sortedData);
  numeroFattura: '',
  onorario: '',
  spese: '',
+ sanzione: '',
  bolli: 0,
  cassaGeometri: 0,
  tasse: 0,
@@ -498,6 +502,7 @@ setTutteFatture(sortedData);
  numeroFattura: fattura.numero_fattura || '',
  onorario: fattura.onorario?.toString() ?? '',
  spese: fattura.spese?.toString() ?? '',
+ sanzione: (fattura as { sanzione?: number | null }).sanzione?.toString() ?? '',
  bolli: fattura.bolli,
  cassaGeometri: fattura.cassa_geometri,
  tasse: fattura.tasse,
@@ -552,6 +557,7 @@ setTutteFatture(sortedData);
  anno_fattura: formData.anno,
  onorario: formData.onorario ? parseFloat(formData.onorario as string) : null,
  spese: formData.spese ? parseFloat(formData.spese as string) : null,
+ ...(colonne.fattSanzione ? { sanzione: parseFloat(formData.sanzione) > 0 ? parseFloat(formData.sanzione) : null } : {}),
  bolli: calculatedValues.bolli,
  cassa_geometri: calculatedValues.cassaGeometri,
  tasse: calculatedValues.tasse,
@@ -586,6 +592,7 @@ setTutteFatture(sortedData);
  anno_fattura: formData.anno,
  onorario: formData.onorario ? parseFloat(formData.onorario as string) : null,
  spese: formData.spese ? parseFloat(formData.spese as string) : null,
+ ...(colonne.fattSanzione ? { sanzione: parseFloat(formData.sanzione) > 0 ? parseFloat(formData.sanzione) : null } : {}),
  bolli: calculatedValues.bolli,
  cassa_geometri: calculatedValues.cassaGeometri,
  tasse: calculatedValues.tasse,
@@ -1145,6 +1152,23 @@ setTutteFatture(sortedData);
  className="input"
  placeholder="0,00"
  />
+ </div>
+
+ {/* Sanzione amministrativa */}
+ <div>
+ <label className="block text-sm font-medium text-ink-700 mb-2">
+ Sanzione amministrativa (€)
+ </label>
+ <input
+ type="number"
+ step="0.01"
+ value={formData.sanzione}
+ onChange={(e) => handleFormChange('sanzione', e.target.value)}
+ className="input"
+ placeholder="Facoltativa"
+ data-testid="fattura-sanzione"
+ />
+ <p className="text-xs text-ink-500 mt-1">Come una spesa anticipata: senza cassa né tasse</p>
  </div>
 
  {/* Cassa Geometri */}
