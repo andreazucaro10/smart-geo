@@ -2,66 +2,116 @@ import { jsPDF } from 'jspdf';
 import { supabase } from '../services/supabase';
 import { cfg } from '../services/impostazioni';
 import { caricaLogo, intestazioneSu, piedeSu, pulisciTesto } from './preventivoPdf';
-import { nomeFileLettera, titoloDestinatario } from './saluto';
+import { nomeFileLettera, soggetti, titoloDestinatario } from './saluto';
 import type { Preventivo } from './preventivi';
 
 export interface Polizza { numero: string; compagnia: string; dal: string; al: string; massimale: string }
-export interface DatiLettera {
-  data: string; luogoCitta: string; luogoIndirizzo: string;
+export interface Soggetto {
   titolo: string; nome: string; nascitaCitta: string; nascitaProv: string; nascitaData: string; cf: string; piva: string;
   sedeCitta: string; sedeProv: string; sedeIndirizzo: string; qualita: string;
-  immCitta: string; immProv: string; immIndirizzo: string; catasto: string;
-  prestazioni: string; polizza: Polizza;
+}
+export interface DatiLettera {
+  data: string; luogoCitta: string; luogoIndirizzo: string; committenti: Soggetto[];
+  immCitta: string; immProv: string; immIndirizzo: string; prestazioni: string; polizza: Polizza;
 }
 export interface Lettera { id?: number; created_at?: string; data: string; destinatario: string; preventivo_id: number | null; dati: DatiLettera }
 
 const oggi = () => new Date().toISOString().slice(0, 10);
+export const soggettoVuoto = (nome = '', titolo = 'Sig.'): Soggetto => ({
+  titolo, nome, nascitaCitta: '', nascitaProv: '', nascitaData: '', cf: '', piva: '', sedeCitta: '', sedeProv: '', sedeIndirizzo: '', qualita: 'proprietario',
+});
 export const letteraVuota = (): DatiLettera => ({
-  data: oggi(), luogoCitta: 'San Mauro Torinese', luogoIndirizzo: 'Via Monte Grappa n° 10',
-  titolo: 'Sig.', nome: '', nascitaCitta: '', nascitaProv: '', nascitaData: '', cf: '', piva: '',
-  sedeCitta: '', sedeProv: '', sedeIndirizzo: '', qualita: 'proprietario',
-  immCitta: '', immProv: '', immIndirizzo: '', catasto: '', prestazioni: '', polizza: { ...cfg().polizza },
+  data: oggi(), luogoCitta: 'San Mauro Torinese', luogoIndirizzo: 'Via Monte Grappa n° 10', committenti: [soggettoVuoto()],
+  immCitta: '', immProv: '', immIndirizzo: '', prestazioni: '', polizza: { ...cfg().polizza },
 });
 
-// Dal preventivo: cliente, recapito, immobile e prestazioni
+// Lettere salvate col vecchio formato (un solo committente nei campi piatti)
+export const normalizzaDati = (d: DatiLettera): DatiLettera => {
+  if (Array.isArray(d.committenti)) return d;
+  const v = d as unknown as Soggetto;
+  return { ...d, committenti: [{ ...soggettoVuoto(), ...Object.fromEntries(Object.keys(soggettoVuoto()).map((k) => [k, (v as unknown as Record<string, string>)[k] || ''])) } as Soggetto] };
+};
+
+const genere = (nome: string) => (titoloDestinatario(nome) === 'Sig.ra' ? 'Sig.ra' : 'Sig.');
 export const daPreventivo = (d: DatiLettera, p: Preventivo): DatiLettera => {
-  const nome = (p.cliente || '').split('\n').map((s) => s.trim()).filter(Boolean).join(' e ');
+  const nomi = soggetti(p.cliente || '');
+  const soc = titoloDestinatario(p.cliente || '') === 'Spett.le';
+  const base = { sedeIndirizzo: p.indirizzo_cliente || '', sedeCitta: p.citta_cliente || '', sedeProv: p.provincia_cliente || '' };
+  const committenti = (nomi.length ? nomi : ['']).map((n, i) => ({ ...soggettoVuoto(n, soc ? 'Spett.le' : genere(n)), ...base, cf: i === 0 ? p.codice_fiscale_cliente || '' : '' }));
   return {
-    ...d, nome: nome || d.nome, titolo: titoloDestinatario(p.cliente || nome), cf: p.codice_fiscale_cliente || d.cf,
-    sedeIndirizzo: p.indirizzo_cliente || d.sedeIndirizzo, sedeCitta: p.citta_cliente || d.sedeCitta, sedeProv: p.provincia_cliente || d.sedeProv,
-    immIndirizzo: p.indirizzo_immobile || d.immIndirizzo, immCitta: p.citta_immobile || d.immCitta,
+    ...d, committenti, immIndirizzo: p.indirizzo_immobile || d.immIndirizzo, immCitta: p.citta_immobile || d.immCitta,
     prestazioni: (p.voci || []).map((v) => v.descrizione.trim()).filter(Boolean).join('; ') || d.prestazioni,
   };
 };
 
-// Ultimi dati noti del cliente: lettere precedenti, poi la pratica comunale/catastale col suo immobile
-export const datiNoti = async (nome: string): Promise<Partial<DatiLettera>> => {
-  const n = nome.trim();
+// Ultimi dati noti di un committente dalle lettere precedenti
+export const datiNoti = async (nome: string): Promise<Partial<Soggetto>> => {
+  const n = nome.trim().toLowerCase();
   if (n.length < 3) return {};
-  const { data: prec } = await supabase.from('lettere_incarico').select('dati').ilike('destinatario', n).order('created_at', { ascending: false }).limit(1);
-  if (prec?.[0]) {
-    const { nascitaCitta, nascitaProv, nascitaData, cf, piva, sedeCitta, sedeProv, sedeIndirizzo, immCitta, immProv, immIndirizzo, catasto } = (prec[0] as { dati: DatiLettera }).dati;
-    return { nascitaCitta, nascitaProv, nascitaData, cf, piva, sedeCitta, sedeProv, sedeIndirizzo, immCitta, immProv, immIndirizzo, catasto };
+  const { data } = await supabase.from('lettere_incarico').select('dati').ilike('destinatario', `%${n}%`).order('created_at', { ascending: false }).limit(5);
+  for (const r of data || []) {
+    const s = normalizzaDati((r as { dati: DatiLettera }).dati).committenti.find((c) => c.nome.trim().toLowerCase() === n);
+    if (s) { const { titolo: _t, nome: _n, ...resto } = s; return resto; }
   }
-  const { data: pr } = await supabase.from('comune_catasto').select('indirizzo, citta').or(`proprieta.ilike.${n},proprieta2.ilike.${n},committente.ilike.${n}`).order('created_at', { ascending: false }).limit(1);
-  return pr?.[0] ? { immIndirizzo: pr[0].indirizzo || '', immCitta: pr[0].citta || '' } : {};
+  return {};
 };
 
-const MESI = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
-const it = (s: string) => (s ? s.split('-').reverse().join('/') : '');
-const pr = (p: string) => (p ? ` (${p})` : '');
-const vuoto = (s: string, segnaposto: string) => s.trim() || segnaposto;
+// Dal codice fiscale: comune, provincia (se italiana), data di nascita e sesso
+export const daCodiceFiscale = async (cf: string): Promise<Partial<Soggetto> | null> => {
+  if (!/^[A-Z]{6}[0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{2}[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$/.test(cf)) return null;
+  const { CodiceFiscale } = await import('codice-fiscale-js');
+  if (!CodiceFiscale.check(cf)) return null;
+  try {
+    const x = CodiceFiscale.computeInverse(cf);
+    return { nascitaCitta: capitalizza(x.birthplace), nascitaProv: x.birthplaceProvincia === 'EE' ? '' : x.birthplaceProvincia, nascitaData: x.birthday, titolo: x.gender === 'F' ? 'Sig.ra' : 'Sig.' };
+  } catch { return null; }
+};
+export const nataAllEstero = (cf: string) => cf.length === 16 && cf[11] === 'Z';
 
+// Campi obbligatori mancanti, come chiavi "0.nome" o "immCitta"
+export const campiMancanti = (d: DatiLettera) => {
+  const out: string[] = [];
+  d.committenti.forEach((s, i) => {
+    const soc = s.titolo === 'Spett.le';
+    const req: (keyof Soggetto)[] = ['titolo', 'nome', 'cf', 'sedeCitta', 'sedeProv', 'sedeIndirizzo', 'qualita'];
+    if (!soc) req.push('nascitaCitta', 'nascitaData', ...(nataAllEstero(s.cf) ? [] : ['nascitaProv' as const]));
+    req.forEach((k) => { if (!s[k].trim()) out.push(`${i}.${k}`); });
+  });
+  (['immCitta', 'immProv', 'immIndirizzo', 'prestazioni'] as const).forEach((k) => { if (!d[k].trim()) out.push(k); });
+  return out;
+};
+
+const PICCOLE = new Set(['di', 'del', 'della', 'dello', 'dei', 'degli', 'delle', 'da', 'dal', 'dalla', 'e', 'ed', 'al', 'alla', 'allo', 'ai', 'agli', 'alle', 'in', 'nel', 'nella', 'sul', 'sulla', 'n°', 'n.', 'snc', 'sul']);
+const ROMANO = /^(x{1,3}(ix|iv|v?i{0,3})|ix|iv|v?i{1,3}|v)$/i;
+// Nomi propri, città e indirizzi: iniziali maiuscole, preposizioni minuscole
+export const capitalizza = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase().split(' ').map((w, i) => {
+  if (i > 0 && PICCOLE.has(w)) return w;
+  if (ROMANO.test(w) && w.length > 1) return w.toUpperCase();
+  return w.replace(/(^|['’\-.(])(\p{L})/gu, (_, a, b) => a + b.toUpperCase());
+}).join(' ');
+
+const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+const numerica = (s: string) => s.split('-').reverse().join('/');
+const estesa = (s: string) => { if (!s) return '__/__/____'; const [a, m, g] = s.split('-'); return `${Number(g)} ${MESI[Number(m) - 1]} ${a} (${numerica(s)})`; };
+const pr = (p: string) => (p.trim() ? ` (${p.trim().toUpperCase()})` : '');
+const vuoto = (s: string, segnaposto = '______') => s.trim() || segnaposto;
+const ARTICOLO: Record<string, string> = { 'Sig.': 'Il Sig.', 'Sig.ra': 'La Sig.ra', 'Spett.le': 'La società' };
+
+const persona = (s: Soggetto) => {
+  const soc = s.titolo === 'Spett.le', f = s.titolo === 'Sig.ra';
+  const parti = [capitalizza(vuoto(s.nome, '__________'))];
+  if (!soc) parti.push(`${f ? 'nata' : 'nato'} in ${capitalizza(vuoto(s.nascitaCitta))}${pr(s.nascitaProv)} il ${estesa(s.nascitaData)}`);
+  parti.push(`C.F. ${vuoto(s.cf.toUpperCase(), '________________')}`);
+  if (s.piva.trim()) parti.push(`P.IVA ${s.piva.trim()}`);
+  parti.push(`${soc ? 'con sede legale in' : 'residente in'} ${capitalizza(vuoto(s.sedeCitta))}${pr(s.sedeProv)}, ${capitalizza(vuoto(s.sedeIndirizzo))}`);
+  return `${parti.join(', ')}, in proprio ed in qualità di ${vuoto(s.qualita.trim().toLowerCase(), 'proprietario')}`;
+};
 const committente = (d: DatiLettera) => {
-  const f = d.titolo === 'Sig.ra', piu = d.titolo === 'Sigg.', soc = d.titolo === 'Spett.le';
-  const art = soc ? 'La società' : piu ? 'I Sigg.' : f ? 'La Sig.ra' : 'Il Sig.';
-  const parti = [`${art} ${vuoto(d.nome, '__________')}`];
-  if (!soc && (d.nascitaCitta || d.nascitaData)) parti.push(`${piu ? 'nati' : f ? 'nata' : 'nato'} in ${vuoto(d.nascitaCitta, '______')}${pr(d.nascitaProv)} il ${vuoto(it(d.nascitaData), '__/__/____')}`);
-  parti.push(`C.F. ${vuoto(d.cf, '________________')}`);
-  if (d.piva.trim()) parti.push(`P.IVA ${d.piva.trim()}`);
-  parti.push(`${soc ? 'con sede legale in' : piu ? 'residenti in' : 'residente in'} ${vuoto(d.sedeCitta, '______')}${pr(d.sedeProv)}, ${vuoto(d.sedeIndirizzo, '______')}`);
-  const immobile = `${vuoto(d.immCitta, '______')}${pr(d.immProv)}, ${vuoto(d.immIndirizzo, '______')}${d.catasto.trim() ? `, censito al Catasto ${d.catasto.trim()}` : ''}`;
-  return `${parti.join(', ')}, in proprio ed in qualità di ${vuoto(d.qualita, 'proprietario')} dell’immobile sito in ${immobile}, di seguito denominato “Committente”;`;
+  const cc = d.committenti, piu = cc.length > 1;
+  const art = piu ? 'I Sigg.' : ARTICOLO[cc[0].titolo] || 'Il Sig.';
+  const elenco = cc.map(persona).join(', e ');
+  const immobile = `${capitalizza(vuoto(d.immCitta))}${pr(d.immProv)}, ${capitalizza(vuoto(d.immIndirizzo))}`;
+  return `${art} ${elenco}${piu ? ',' : ''} dell’immobile sito in ${immobile}, di seguito ${piu ? 'denominati' : 'denominato'} “Committente”;`;
 };
 
 type Blocco = { t: 'titolo' | 'centro' | 'art' | 'par' | 'voce'; s: string; l?: string };
@@ -70,11 +120,11 @@ const testo = (d: DatiLettera): Blocco[] => {
   const p = d.polizza;
   return [
     { t: 'titolo', s: 'SCRITTURA PRIVATA PER IL CONFERIMENTO DELL’INCARICO PROFESSIONALE' },
-    { t: 'par', s: `Il giorno ${Number(g)} del mese di ${MESI[Number(m) - 1]} dell’anno ${a} (${g}/${m}/${a}), presso i locali siti in ${d.luogoCitta}, ${d.luogoIndirizzo}, con la presente scrittura privata, da valere ad ogni effetto di legge,` },
+    { t: 'par', s: `Il giorno ${Number(g)} del mese di ${MESI[Number(m) - 1]} dell’anno ${a} (${numerica(d.data)}), presso i locali siti in ${capitalizza(d.luogoCitta)}, ${capitalizza(d.luogoIndirizzo)}, con la presente scrittura privata, da valere ad ogni effetto di legge,` },
     { t: 'centro', s: 'TRA' },
     { t: 'par', s: committente(d) },
     { t: 'centro', s: 'ED' },
-    { t: 'par', s: 'Il Geom. Andrea Zucaro, nato a Torino il 10/04/2000, C.F. ZCRNDR00D10L219O, P.IVA 12658470013, iscritto al Collegio dei Geometri e dei Geometri Laureati di Torino e Provincia, al n. 10347, di seguito denominato “Geometra”.' },
+    { t: 'par', s: `Il Geom. Andrea Zucaro, nato a Torino il ${estesa('2000-04-10')}, C.F. ZCRNDR00D10L219O, P.IVA 12658470013, iscritto al Collegio dei Geometri e dei Geometri Laureati di Torino e Provincia, al n. 10347, di seguito denominato “Geometra”.` },
     { t: 'art', s: 'Art. 1 - Conferimento ed oggetto dell’incarico' },
     { t: 'par', s: `Il committente conferisce incarico professionale al Geometra di svolgere le prestazioni necessarie per “${vuoto(d.prestazioni, '__________')}”.` },
     { t: 'art', s: 'Art. 2 - Accettazione dell’incarico professionale' },
@@ -85,7 +135,7 @@ const testo = (d: DatiLettera): Blocco[] => {
     { t: 'voce', l: 'b)', s: 'il Geometra non ha l’obbligo di risultato riguardo alle istanze da lui presentate alla Pubblica Amministrazione nell’interesse del committente;' },
     { t: 'voce', l: 'c)', s: 'le prestazioni di cui all’articolo precedente non sono richieste con carattere d’urgenza;' },
     { t: 'voce', l: 'd)', s: 'eventuali impedimenti derivanti da situazioni non conosciute che si dovessero verificare durante l’espletamento dell’incarico non saranno attribuibili ad una o ad entrambe le parti;' },
-    { t: 'voce', l: 'e)', s: `il Geometra informa di aver stipulato assicurazione per la responsabilità civile contro i rischi derivanti dall’esercizio dell’attività professionale, con polizza n. ${p.numero}, compagnia assicuratrice ${p.compagnia}, dalle ore 24 del ${it(p.dal)} alle ore 24 del ${it(p.al)}, massimale ${p.massimale} €.` },
+    { t: 'voce', l: 'e)', s: `il Geometra informa di aver stipulato assicurazione per la responsabilità civile contro i rischi derivanti dall’esercizio dell’attività professionale, con polizza n. ${p.numero}, compagnia assicuratrice ${p.compagnia}, dalle ore 24 del ${estesa(p.dal)} alle ore 24 del ${estesa(p.al)}, massimale ${p.massimale} €.` },
     { t: 'art', s: 'Art. 4 - Obblighi del Geometra' },
     { t: 'par', s: 'Con l\'assunzione dell\'incarico il Geometra si impegna a prestare la propria opera usando la diligenza richiesta dalla natura dell\'attività da esercitare, dalle leggi e dalle norme deontologiche della professione del geometra.' },
     { t: 'par', s: 'Il Geometra, ai sensi dell\'art. 2235 c.c., custodisce la documentazione fornita dal Committente per il tempo strettamente necessario all’espletamento dell’incarico (salvo diversi accordi con il Committente) e per quello ulteriore eventualmente previsto dalla legge.' },
@@ -108,14 +158,16 @@ const testo = (d: DatiLettera): Blocco[] => {
   ];
 };
 
-const M = 16, W = 210, LARG = W - 2 * M, FONDO = 284, FONDO_PIEDE = 252, RIGA = 4.4;
-export const creaPdfLettera = async (d: DatiLettera) => {
+const M = 16, W = 210, LARG = W - 2 * M, FONDO = 284, FONDO_PIEDE = 258, RIGA = 4.4;
+export const creaPdfLettera = async (dati: DatiLettera) => {
+  const d = normalizzaDati(dati);
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   let logo = '';
   try { logo = await caricaLogo(); } catch { /* senza logo */ }
-  const carta = () => { intestazioneSu(doc, logo); return 55; };
-  let y = carta();
-  const spazio = (h: number) => { if (y + h > FONDO) { doc.addPage(); y = carta(); } };
+  intestazioneSu(doc, logo);
+  let y = 55;
+  const nuovaPagina = () => { doc.addPage(); y = 20; };
+  const spazio = (h: number) => { if (y + h > FONDO) nuovaPagina(); };
   const scrivi = (s: string, x: number, w: number, stile: string, align: 'justify' | 'left' | 'center' = 'justify') => {
     doc.setFont('helvetica', stile).setFontSize(10).setTextColor(0, 0, 0);
     const righe = doc.splitTextToSize(pulisciTesto(s), w) as string[];
@@ -132,23 +184,29 @@ export const creaPdfLettera = async (d: DatiLettera) => {
     const w = doc.getTextWidth(r), yy = y - (righe.length - i) * RIGA + 0.9, x0 = centro ? W / 2 - w / 2 : x;
     doc.setLineWidth(0.2).line(x0, yy, x0 + w, yy);
   });
+  const tieniInsieme = (s: string, w: number) => { doc.setFont('helvetica', 'normal').setFontSize(10); const n = (doc.splitTextToSize(pulisciTesto(s), w) as string[]).length; if (n <= 5) spazio(n * RIGA); };
   testo(d).forEach((b) => {
+    if (b.t === 'voce') tieniInsieme(b.s, LARG - 9);
+    else if (b.t === 'par') tieniInsieme(b.s, LARG);
     if (b.t === 'titolo') { sottolinea(scrivi(b.s, M, LARG, 'bolditalic', 'center'), M, true); y += 3; }
     else if (b.t === 'centro') { y += 1.5; sottolinea(scrivi(b.s, M, LARG, 'bold', 'center'), M, true); y += 1.5; }
     else if (b.t === 'art') { y += 2.5; spazio(RIGA * 3); sottolinea(scrivi(b.s, M, LARG, 'bolditalic', 'left'), M); }
     else if (b.t === 'voce') { spazio(RIGA); doc.setFont('helvetica', 'normal').text(b.l!, M + 3, y); scrivi(b.s, M + 9, LARG - 9, 'normal'); }
     else { scrivi(b.s, M, LARG, 'normal'); y += 1.2; }
   });
-  const [a, m, g] = d.data.split('-');
   y += 4;
-  if (y + 56 > FONDO_PIEDE) { doc.addPage(); y = carta(); }
+  if (y + 56 + (d.committenti.length - 1) * 14 > FONDO_PIEDE) nuovaPagina();
   piedeSu(doc);
-  scrivi(`${d.luogoCitta}, lì ${Number(g)} ${MESI[Number(m) - 1]} ${a}`, M, LARG, 'normal', 'left');
-  y += 8; doc.setFont('helvetica', 'normal').setFontSize(12).text('FIRMA PER ACCETTAZIONE', W / 2, y, { align: 'center' });
-  y += 12; doc.setFontSize(10).text('Il committente', W / 4 + 8, y, { align: 'center' }).text('Il professionista', (3 * W) / 4 - 8, y, { align: 'center' });
-  y += 26; doc.setDrawColor(150, 150, 150).setLineWidth(0.2).line(W / 4 - 16, y, W / 4 + 32, y).line((3 * W) / 4 - 32, y, (3 * W) / 4 + 16, y);
+  scrivi(`${capitalizza(d.luogoCitta)}, lì ${estesa(d.data)}`, M, LARG, 'normal', 'left');
+  y += 8; doc.setFont('helvetica', 'bold').setFontSize(12).text('FIRMA PER ACCETTAZIONE', W / 2, y, { align: 'center' });
+  y += 12; doc.setFont('helvetica', 'normal').setFontSize(10).text(d.committenti.length > 1 ? 'I committenti' : 'Il committente', W / 4 + 8, y, { align: 'center' }).text('Il professionista', (3 * W) / 4 - 8, y, { align: 'center' });
+  const firme = Math.max(1, d.committenti.length);
+  doc.setDrawColor(150, 150, 150).setLineWidth(0.2);
+  for (let i = 0; i < firme; i++) doc.line(W / 4 - 16, y + 26 + i * 14, W / 4 + 32, y + 26 + i * 14);
+  doc.line((3 * W) / 4 - 32, y + 26, (3 * W) / 4 + 16, y + 26);
   return doc;
 };
 
-export const stampaLettera = async (l: Lettera) => (await creaPdfLettera(l.dati)).save(`${nomeFileLettera(l.dati.nome || l.destinatario)}.pdf`);
+export const nomiDestinatari = (d: DatiLettera) => normalizzaDati(d).committenti.map((c) => capitalizza(c.nome)).filter(Boolean).join('\n');
+export const stampaLettera = async (l: Lettera) => (await creaPdfLettera(l.dati)).save(`${nomeFileLettera(nomiDestinatari(l.dati) || l.destinatario)}.pdf`);
 export const apriLettera = async (l: Lettera) => window.open((await creaPdfLettera(l.dati)).output('bloburl'), '_blank');

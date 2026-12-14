@@ -23,6 +23,7 @@
     "@types/react-dnd": "^2.0.36",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.0",
+    "codice-fiscale-js": "^2.4.0",
     "date-fns": "^3.3.1",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",

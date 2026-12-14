@@ -288,6 +288,8 @@ Repository: https://github.com/andreazucaro10/smart-geo.git (pubblico)
 
 
 - 2026-12-14: Lettere d'incarico (pagina /lettere-incarico, tabella Supabase lettere_incarico con RLS studio_tutti). Testo fedele al PDF modello, intestazione Preventivi su ogni pagina, piè di pagina solo sull'ultima, 2 pagine come l'originale. Date automatiche dalla data lettera; dati da preventivo collegato (facoltativo), da lettere precedenti e pratiche; tutto modificabile. Polizza (Art. 3 e) in impostazioni, copiata nella lettera al salvataggio (snapshot nei dati: le lettere vecchie non cambiano). Avviso automatico dal 28 marzo in Avvisi se la polizza non è rinnovata. Nome file: "Lettera d'incarico professionale – Sig. ...". Files: utils/letteraIncarico.ts, pages/LettereIncarico.tsx, components/dashboard/Avvisi.tsx.
+- 2026-12-14 (2): Lettere d'incarico v2: più committenti (schede separate, «Aggiungi committente», «In qualità di» per ognuno; dal preventivo un soggetto per nominativo), campi obbligatori con * e controllo in rosso prima del PDF, tolti dati catastali e polizza dall'editor (polizza presa da impostazioni al salvataggio). Codice fiscale → comune, provincia (se italiana), data di nascita e Sig./Sig.ra (libreria codice-fiscale-js, caricata solo quando serve). PDF: date «14 dicembre 2026 (14/12/2026)» ovunque, nomi/città/indirizzi con iniziali maiuscole, CF maiuscolo, FIRMA PER ACCETTAZIONE in grassetto, intestazione solo prima pagina e piè solo ultima, una riga firma per committente.
+
 
 ## Prioritized backlog
 - P0: modifiche richieste dall'utente (da definire)

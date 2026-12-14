@@ -1,20 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { FileSignature, Plus, Printer, Eye, Pencil, Trash2, ShieldCheck, X } from 'lucide-react';
+import { FileSignature, Plus, Printer, Eye, Pencil, Trash2, ShieldCheck, X, UserPlus } from 'lucide-react';
 import { supabase } from '../services/supabase';
 import { cfg, salvaImpostazioni } from '../services/impostazioni';
 import { normalizzaPreventivo, type Preventivo } from '../utils/preventivi';
-import { titoloDestinatario } from '../utils/saluto';
-import { apriLettera, daPreventivo, datiNoti, letteraVuota, stampaLettera, type DatiLettera, type Lettera, type Polizza } from '../utils/letteraIncarico';
+import {
+  apriLettera, campiMancanti, capitalizza, daCodiceFiscale, daPreventivo, datiNoti, letteraVuota, nataAllEstero, nomiDestinatari, normalizzaDati,
+  soggettoVuoto, stampaLettera, type DatiLettera, type Lettera, type Polizza, type Soggetto,
+} from '../utils/letteraIncarico';
 
-const Campo: React.FC<{ l: string; v: string; on: (v: string) => void; id: string; tipo?: string; ampio?: boolean; onBlur?: () => void }> = ({ l, v, on, id, tipo, ampio, onBlur }) => (
+type CampoProps = { l: string; v: string; on: (v: string) => void; id: string; tipo?: string; ampio?: boolean; onBlur?: () => void; obbl?: boolean; errore?: boolean };
+const Campo: React.FC<CampoProps> = ({ l, v, on, id, tipo, ampio, onBlur, obbl, errore }) => (
   <label className={`block ${ampio ? 'sm:col-span-2' : ''}`}>
-    <span className="mb-1 block text-xs font-medium text-ink-600">{l}</span>
-    <input type={tipo || 'text'} value={v} onChange={(e) => on(e.target.value)} onBlur={onBlur} className="input w-full" data-testid={`lettera-${id}`} />
+    <span className="mb-1 block text-xs font-medium text-ink-600">{l}{obbl ? <span className="text-red-600"> *</span> : <span className="text-ink-400"> (facoltativo)</span>}</span>
+    <input type={tipo || 'text'} value={v} onChange={(e) => on(e.target.value)} onBlur={onBlur} className={`input w-full ${errore ? 'border-red-500 ring-1 ring-red-300' : ''}`} data-testid={`lettera-${id}`} />
   </label>
 );
-const Gruppo: React.FC<{ t: string; children: React.ReactNode }> = ({ t, children }) => (
-  <fieldset className="rounded-lg border border-ink-200 p-4"><legend className="px-1 text-xs font-semibold uppercase tracking-wide text-ink-500">{t}</legend><div className="grid gap-3 sm:grid-cols-2">{children}</div></fieldset>
+const Gruppo: React.FC<{ t: string; children: React.ReactNode; azione?: React.ReactNode }> = ({ t, children, azione }) => (
+  <fieldset className="rounded-lg border border-ink-200 p-4">
+    <legend className="flex items-center gap-2 px-1 text-xs font-semibold uppercase tracking-wide text-ink-500">{t}{azione}</legend>
+    <div className="grid gap-3 sm:grid-cols-2">{children}</div>
+  </fieldset>
 );
 
 const CardPolizza: React.FC = () => {
@@ -23,36 +29,78 @@ const CardPolizza: React.FC = () => {
   const salva = async () => { await salvaImpostazioni({ ...cfg(), polizza: p }); toast.success('Polizza salvata: verrà usata nelle nuove lettere'); };
   return (
     <div className="rounded-xl border border-ink-200 bg-white p-5 dark:bg-gray-800" data-testid="polizza-card">
-      <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink-900"><ShieldCheck className="h-4 w-4" /> Polizza assicurativa (Art. 3, lettera e) <span className="text-xs font-normal text-ink-500">· si rinnova il 31 marzo</span></div>
+      <div className="mb-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-ink-900"><ShieldCheck className="h-4 w-4" /> Polizza assicurativa (Art. 3, lettera e) <span className="text-xs font-normal text-ink-500">· usata in tutte le nuove lettere · si rinnova il 31 marzo</span></div>
       <div className="grid gap-3 sm:grid-cols-5">
-        <Campo l="Numero polizza" v={p.numero} on={set('numero')} id="polizza-numero" />
-        <Campo l="Compagnia" v={p.compagnia} on={set('compagnia')} id="polizza-compagnia" />
-        <Campo l="Dal" v={p.dal} on={set('dal')} id="polizza-dal" tipo="date" />
-        <Campo l="Al" v={p.al} on={set('al')} id="polizza-al" tipo="date" />
-        <Campo l="Massimale (€)" v={p.massimale} on={set('massimale')} id="polizza-massimale" />
+        <Campo l="Numero polizza" v={p.numero} on={set('numero')} id="polizza-numero" obbl />
+        <Campo l="Compagnia" v={p.compagnia} on={set('compagnia')} id="polizza-compagnia" obbl />
+        <Campo l="Dal" v={p.dal} on={set('dal')} id="polizza-dal" tipo="date" obbl />
+        <Campo l="Al" v={p.al} on={set('al')} id="polizza-al" tipo="date" obbl />
+        <Campo l="Massimale (€)" v={p.massimale} on={set('massimale')} id="polizza-massimale" obbl />
       </div>
       <button onClick={salva} className="btn btn-primary mt-3" data-testid="polizza-salva">Salva polizza</button>
     </div>
   );
 };
 
+type SchedaProps = { s: Soggetto; i: number; n: number; err: (k: string) => boolean; onCambia: (s: Soggetto) => void; onTogli: () => void };
+const SchedaSoggetto: React.FC<SchedaProps> = ({ s, i, n, err, onCambia, onTogli }) => {
+  const set = (k: keyof Soggetto) => (v: string) => onCambia({ ...s, [k]: v });
+  const soc = s.titolo === 'Spett.le';
+  const id = (k: string) => `c${i}-${k}`;
+  const cambiaCf = async (v: string) => {
+    const cf = v.toUpperCase().replace(/\s/g, '');
+    onCambia({ ...s, cf });
+    const da = cf.length === 16 ? await daCodiceFiscale(cf) : null;
+    if (da) { onCambia({ ...s, cf, ...da, titolo: soc ? s.titolo : da.titolo! }); toast.success('Dati di nascita ricavati dal codice fiscale'); }
+  };
+  const completa = async () => {
+    const noti = await datiNoti(s.nome);
+    const vuoti = Object.fromEntries(Object.entries(noti).filter(([k, v]) => v && !String(s[k as keyof Soggetto] || '').trim()));
+    if (Object.keys(vuoti).length) onCambia({ ...s, ...vuoti });
+  };
+  const titoli = n > 1 ? ['Sig.', 'Sig.ra'] : ['Sig.', 'Sig.ra', 'Spett.le'];
+  return (
+    <Gruppo t={n > 1 ? `Committente ${i + 1}` : 'Committente'} azione={n > 1 && <button onClick={onTogli} className="rounded p-0.5 text-red-600 hover:bg-red-50" title="Togli committente" data-testid={`lettera-${id('togli')}`}><Trash2 className="h-3.5 w-3.5" /></button>}>
+      <label className="block"><span className="mb-1 block text-xs font-medium text-ink-600">Titolo<span className="text-red-600"> *</span></span>
+        <select value={s.titolo} onChange={(e) => set('titolo')(e.target.value)} className="input w-full" data-testid={`lettera-${id('titolo')}`}>{titoli.map((t) => <option key={t}>{t}</option>)}</select></label>
+      <Campo l={soc ? 'Denominazione' : 'Nome e cognome'} v={s.nome} on={set('nome')} onBlur={completa} id={id('nome')} obbl errore={err(`${i}.nome`)} />
+      <Campo l={soc ? 'Codice fiscale' : 'Codice fiscale (compila da solo nascita e data)'} v={s.cf} on={cambiaCf} id={id('cf')} obbl errore={err(`${i}.cf`)} />
+      <Campo l="Partita IVA" v={s.piva} on={set('piva')} id={id('piva')} />
+      {!soc && <>
+        <Campo l="Nato/a a" v={s.nascitaCitta} on={set('nascitaCitta')} id={id('nascita-citta')} obbl errore={err(`${i}.nascitaCitta`)} />
+        <div className="grid grid-cols-2 gap-3">
+          <Campo l="Prov. di nascita" v={s.nascitaProv} on={(v) => set('nascitaProv')(v.toUpperCase())} id={id('nascita-prov')} obbl={!nataAllEstero(s.cf)} errore={err(`${i}.nascitaProv`)} />
+          <Campo l="Data di nascita" v={s.nascitaData} on={set('nascitaData')} id={id('nascita-data')} tipo="date" obbl errore={err(`${i}.nascitaData`)} />
+        </div>
+      </>}
+      <Campo l={soc ? 'Sede legale (città)' : 'Residenza (città)'} v={s.sedeCitta} on={set('sedeCitta')} id={id('sede-citta')} obbl errore={err(`${i}.sedeCitta`)} />
+      <Campo l={soc ? 'Prov. della sede' : 'Prov. di residenza'} v={s.sedeProv} on={(v) => set('sedeProv')(v.toUpperCase())} id={id('sede-prov')} obbl errore={err(`${i}.sedeProv`)} />
+      <Campo l={soc ? 'Indirizzo della sede' : 'Indirizzo di residenza'} v={s.sedeIndirizzo} on={set('sedeIndirizzo')} id={id('sede-indirizzo')} ampio obbl errore={err(`${i}.sedeIndirizzo`)} />
+      <Campo l="In qualità di" v={s.qualita} on={set('qualita')} id={id('qualita')} obbl errore={err(`${i}.qualita`)} />
+    </Gruppo>
+  );
+};
+
 const Editor: React.FC<{ iniziale: Lettera; preventivi: Preventivo[]; onChiudi: () => void; onSalvata: () => void }> = ({ iniziale, preventivi, onChiudi, onSalvata }) => {
-  const [l, setL] = useState<Lettera>(iniziale);
+  const [l, setL] = useState<Lettera>({ ...iniziale, dati: normalizzaDati(iniziale.dati) });
+  const [tentato, setTentato] = useState(false);
   const d = l.dati;
-  const set = (k: keyof DatiLettera) => (v: string) => setL({ ...l, dati: { ...d, [k]: v } });
-  const setPol = (k: keyof Polizza) => (v: string) => setL({ ...l, dati: { ...d, polizza: { ...d.polizza, [k]: v } } });
+  const errori = tentato ? campiMancanti(d) : [];
+  const aggiorna = (dati: DatiLettera) => setL((x) => ({ ...x, dati }));
+  const set = (k: 'data' | 'luogoCitta' | 'luogoIndirizzo' | 'immCitta' | 'immProv' | 'immIndirizzo' | 'prestazioni') => (v: string) => aggiorna({ ...d, [k]: v });
+  const setSoggetto = (i: number) => (s: Soggetto) => setL((x) => ({ ...x, dati: { ...x.dati, committenti: x.dati.committenti.map((c, j) => (j === i ? s : c)) } }));
   const collega = (id: string) => {
     const p = preventivi.find((x) => String(x.id) === id);
     setL({ ...l, preventivo_id: p?.id ?? null, dati: p ? daPreventivo(d, p) : d });
+    if (p && p.codice_fiscale_cliente) daCodiceFiscale(p.codice_fiscale_cliente.toUpperCase()).then((da) => da && setL((x) => ({ ...x, dati: { ...x.dati, committenti: x.dati.committenti.map((c, j) => (j === 0 && c.titolo !== 'Spett.le' ? { ...c, ...da } : c)) } })));
   };
-  const completaDaNome = async () => {
-    const noti = await datiNoti(d.nome);
-    const vuoti = Object.fromEntries(Object.entries(noti).filter(([k, v]) => v && !String(d[k as keyof DatiLettera] || '').trim()));
-    setL((x) => ({ ...x, dati: { ...x.dati, ...vuoti, titolo: x.dati.titolo || titoloDestinatario(x.dati.nome) } }));
-  };
+  const err = (k: string) => errori.includes(k);
   const salva = async (stampa: boolean) => {
-    if (!d.nome.trim()) return toast.error('Inserisci il committente');
-    const riga = { data: d.data, destinatario: d.nome.trim(), preventivo_id: l.preventivo_id, dati: d };
+    const mancano = campiMancanti(d);
+    setTentato(true);
+    if (mancano.length) return toast.error(`Compila i campi obbligatori (${mancano.length} mancanti, evidenziati in rosso)`);
+    const dati = { ...d, polizza: l.id ? d.polizza : { ...cfg().polizza } };
+    const riga = { data: d.data, destinatario: nomiDestinatari(dati).split('\n').join(' e '), preventivo_id: l.preventivo_id, dati };
     const { data, error } = l.id ? await supabase.from('lettere_incarico').update(riga).eq('id', l.id).select().single() : await supabase.from('lettere_incarico').insert(riga).select().single();
     if (error) return toast.error('Lettera non salvata');
     toast.success('Lettera salvata');
@@ -63,49 +111,34 @@ const Editor: React.FC<{ iniziale: Lettera; preventivi: Preventivo[]; onChiudi: 
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4" data-testid="lettera-editor">
       <div className="w-full max-w-3xl space-y-4 rounded-xl bg-white p-6 shadow-xl dark:bg-gray-900">
         <div className="flex items-center justify-between"><h2 className="text-lg font-semibold text-ink-900">{l.id ? 'Modifica lettera d’incarico' : 'Nuova lettera d’incarico'}</h2><button onClick={onChiudi} className="rounded p-1 hover:bg-ink-100" data-testid="lettera-chiudi"><X className="h-5 w-5" /></button></div>
+        <p className="text-xs text-ink-500"><span className="text-red-600">*</span> campo obbligatorio</p>
         <label className="block">
-          <span className="mb-1 block text-xs font-medium text-ink-600">Collega un preventivo (facoltativo): compila da solo cliente, immobile e prestazioni</span>
+          <span className="mb-1 block text-xs font-medium text-ink-600">Collega un preventivo (facoltativo): compila da solo committenti, immobile e prestazioni</span>
           <select value={l.preventivo_id ?? ''} onChange={(e) => collega(e.target.value)} className="input w-full" data-testid="lettera-preventivo">
             <option value="">Nessun preventivo</option>
             {preventivi.map((p) => <option key={p.id} value={p.id}>{p.numero} · {p.cliente.split('\n').join(', ')} · {p.citta_immobile} {p.indirizzo_immobile}</option>)}
           </select>
         </label>
         <Gruppo t="Data e luogo">
-          <Campo l="Data della lettera" v={d.data} on={set('data')} id="data" tipo="date" />
-          <Campo l="Città" v={d.luogoCitta} on={set('luogoCitta')} id="luogo-citta" />
-          <Campo l="Indirizzo dei locali" v={d.luogoIndirizzo} on={set('luogoIndirizzo')} id="luogo-indirizzo" ampio />
+          <Campo l="Data della lettera" v={d.data} on={set('data')} id="data" tipo="date" obbl />
+          <Campo l="Città" v={d.luogoCitta} on={set('luogoCitta')} id="luogo-citta" obbl />
+          <Campo l="Indirizzo dei locali" v={d.luogoIndirizzo} on={set('luogoIndirizzo')} id="luogo-indirizzo" ampio obbl />
         </Gruppo>
-        <Gruppo t="Committente">
-          <label className="block"><span className="mb-1 block text-xs font-medium text-ink-600">Titolo</span>
-            <select value={d.titolo} onChange={(e) => set('titolo')(e.target.value)} className="input w-full" data-testid="lettera-titolo">{['Sig.', 'Sig.ra', 'Sigg.', 'Spett.le'].map((t) => <option key={t}>{t}</option>)}</select></label>
-          <Campo l="Nome e cognome / denominazione" v={d.nome} on={(v) => setL({ ...l, dati: { ...d, nome: v, titolo: titoloDestinatario(v) } })} onBlur={completaDaNome} id="nome" />
-          <Campo l="Nato/a a (città)" v={d.nascitaCitta} on={set('nascitaCitta')} id="nascita-citta" />
-          <div className="grid grid-cols-2 gap-3"><Campo l="Prov." v={d.nascitaProv} on={set('nascitaProv')} id="nascita-prov" /><Campo l="Il" v={d.nascitaData} on={set('nascitaData')} id="nascita-data" tipo="date" /></div>
-          <Campo l="Codice fiscale" v={d.cf} on={(v) => set('cf')(v.toUpperCase())} id="cf" />
-          <Campo l="Partita IVA (se presente)" v={d.piva} on={set('piva')} id="piva" />
-          <Campo l="Residenza / sede legale (città)" v={d.sedeCitta} on={set('sedeCitta')} id="sede-citta" />
-          <Campo l="Prov." v={d.sedeProv} on={set('sedeProv')} id="sede-prov" />
-          <Campo l="Indirizzo di residenza / sede" v={d.sedeIndirizzo} on={set('sedeIndirizzo')} id="sede-indirizzo" ampio />
-          <Campo l="In qualità di" v={d.qualita} on={set('qualita')} id="qualita" />
-        </Gruppo>
+        {d.committenti.map((s, i) => (
+          <SchedaSoggetto key={i} s={s} i={i} n={d.committenti.length} err={err} onCambia={setSoggetto(i)} onTogli={() => aggiorna({ ...d, committenti: d.committenti.filter((_, j) => j !== i) })} />
+        ))}
+        <button onClick={() => aggiorna({ ...d, committenti: [...d.committenti.map((c) => (c.titolo === 'Spett.le' ? { ...c, titolo: 'Sig.' } : c)), soggettoVuoto()] })} className="btn btn-ghost inline-flex items-center gap-1" data-testid="lettera-aggiungi-committente"><UserPlus className="h-4 w-4" /> Aggiungi committente</button>
         <Gruppo t="Immobile">
-          <Campo l="Città" v={d.immCitta} on={set('immCitta')} id="imm-citta" />
-          <Campo l="Prov." v={d.immProv} on={set('immProv')} id="imm-prov" />
-          <Campo l="Indirizzo" v={d.immIndirizzo} on={set('immIndirizzo')} id="imm-indirizzo" ampio />
-          <Campo l="Dati catastali (facoltativi, es. N.C.E.U. Foglio 12, Particella 345, Sub. 6)" v={d.catasto} on={set('catasto')} id="catasto" ampio />
+          <Campo l="Città" v={d.immCitta} on={set('immCitta')} id="imm-citta" obbl errore={err('immCitta')} />
+          <Campo l="Provincia" v={d.immProv} on={(v) => set('immProv')(v.toUpperCase())} id="imm-prov" obbl errore={err('immProv')} />
+          <Campo l="Indirizzo dell’immobile" v={d.immIndirizzo} on={set('immIndirizzo')} id="imm-indirizzo" ampio obbl errore={err('immIndirizzo')} />
         </Gruppo>
-        <label className="block"><span className="mb-1 block text-xs font-medium text-ink-600">Art. 1 · Prestazioni richieste</span>
-          <textarea value={d.prestazioni} onChange={(e) => set('prestazioni')(e.target.value)} rows={3} className="input w-full" data-testid="lettera-prestazioni" /></label>
-        <Gruppo t="Polizza (Art. 3 e) · ripresa dalle impostazioni, modificabile solo per questa lettera">
-          <Campo l="Numero" v={d.polizza.numero} on={setPol('numero')} id="pol-numero" />
-          <Campo l="Compagnia" v={d.polizza.compagnia} on={setPol('compagnia')} id="pol-compagnia" />
-          <Campo l="Dal" v={d.polizza.dal} on={setPol('dal')} id="pol-dal" tipo="date" />
-          <Campo l="Al" v={d.polizza.al} on={setPol('al')} id="pol-al" tipo="date" />
-        </Gruppo>
+        <label className="block"><span className="mb-1 block text-xs font-medium text-ink-600">Incarico · Prestazioni richieste (Art. 1)<span className="text-red-600"> *</span></span>
+          <textarea value={d.prestazioni} onChange={(e) => set('prestazioni')(e.target.value)} rows={3} className={`input w-full ${err('prestazioni') ? 'border-red-500 ring-1 ring-red-300' : ''}`} data-testid="lettera-prestazioni" /></label>
         <div className="flex justify-end gap-2">
           <button onClick={onChiudi} className="btn btn-ghost" data-testid="lettera-annulla">Annulla</button>
           <button onClick={() => salva(false)} className="btn btn-ghost" data-testid="lettera-salva">Salva</button>
-          <button onClick={() => salva(true)} className="btn btn-primary inline-flex items-center gap-1" data-testid="lettera-stampa"><Printer className="h-4 w-4" /> Stampa</button>
+          <button onClick={() => salva(true)} className="btn btn-primary inline-flex items-center gap-1" data-testid="lettera-stampa"><Printer className="h-4 w-4" /> Salva e genera PDF</button>
         </div>
       </div>
     </div>
@@ -120,7 +153,7 @@ export default function LettereIncarico() {
   const carica = async () => {
     const { data, error } = await supabase.from('lettere_incarico').select('*').order('created_at', { ascending: false });
     if (error) { setManca(true); setLettere([]); return; }
-    setLettere(data as Lettera[]);
+    setLettere((data as Lettera[]).map((l) => ({ ...l, dati: normalizzaDati(l.dati) })));
   };
   useEffect(() => {
     carica();
@@ -132,6 +165,7 @@ export default function LettereIncarico() {
     carica();
   };
   const numeroPrev = (id: number | null) => preventivi.find((p) => p.id === id)?.numero || '';
+  const titolo = (l: Lettera) => (l.dati.committenti.length > 1 ? 'Sigg.' : l.dati.committenti[0]?.titolo || '');
   return (
     <div className="space-y-6" data-testid="lettere-incarico-page">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -148,8 +182,8 @@ export default function LettereIncarico() {
             {(lettere || []).map((l) => (
               <tr key={l.id} data-testid={`lettera-riga-${l.id}`}>
                 <td className="px-4 py-3 tabular-nums">{l.data.split('-').reverse().join('/')}</td>
-                <td className="px-4 py-3 font-medium text-ink-900">{l.dati.titolo} {l.destinatario}</td>
-                <td className="px-4 py-3 text-ink-600">{[l.dati.immIndirizzo, l.dati.immCitta].filter(Boolean).join(', ')}</td>
+                <td className="px-4 py-3 font-medium text-ink-900">{titolo(l)} {l.destinatario}</td>
+                <td className="px-4 py-3 text-ink-600">{[l.dati.immIndirizzo, l.dati.immCitta].filter(Boolean).map(capitalizza).join(', ')}</td>
                 <td className="px-4 py-3 text-ink-600">{numeroPrev(l.preventivo_id)}</td>
                 <td className="px-4 py-3"><div className="flex justify-end gap-1">
                   <button onClick={() => apriLettera(l)} className="rounded p-1.5 hover:bg-ink-100" title="Apri PDF" data-testid={`lettera-apri-${l.id}`}><Eye className="h-4 w-4" /></button>
