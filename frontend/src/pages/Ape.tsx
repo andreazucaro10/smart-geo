@@ -4,7 +4,7 @@ import { Plus, ChevronDown, Edit, Trash2, Check, X, Minus, Save, Copy, ArrowRigh
 import { SezioneForm } from '../components/SezioneForm';
 import { CompensoPratica } from '../components/CompensoPratica';
 import { COMPENSO_VUOTO, colonne, compensoDaForm, compensoInForm, importiPagamento } from '../utils/compensoPratica';
-import { fermaPerContattiMancanti } from '../utils/contattiMancanti';
+import { useContattiMancanti } from '../utils/contattiMancanti';
 import { PagamentoToggle } from '../components/PagamentoToggle';
 import { CommittenteSelect } from '../components/CommittenteSelect';
 import { FiltroSelect } from '../components/FiltroSelect';
@@ -393,6 +393,7 @@ export const ApePage: React.FC = () => {
 
   const [rubricaFlags, setRubricaFlags] = useState<RubricaFlags>(RUBRICA_DEFAULT);
   const { chiedi: chiediConfermaRubrica, dialog: dialogRubrica } = useConfermaRubrica();
+  const { chiedi: chiediContatti, dialog: dialogContatti } = useContattiMancanti();
 
   // Pratiche "Saltata": nessuna spunta, campi non obbligatori
   const idSaltata = stati.find(s => s.descrizione.toLowerCase().includes('saltat'))?.id;
@@ -423,7 +424,12 @@ export const ApePage: React.FC = () => {
     }
 
     // La richiesta rubrica compare solo alla creazione della pratica
-    if (!saltata && !editingPratica && fermaPerContattiMancanti(formData.proprieta || formData.committente, formData.telefono, formData.mail)) return;
+    if (!saltata && !editingPratica) {
+      const extra = await chiediContatti(formData.proprieta || formData.committente, formData.telefono, formData.mail);
+      if (!extra) return;
+      Object.assign(formData, extra);
+      setFormData({ ...formData });
+    }
     const flagsRubrica = saltata || editingPratica ? rubricaFlags : await chiediConfermaRubrica(formData, rubricaFlags);
     if (!flagsRubrica) return;
     setRubricaFlags(flagsRubrica);
@@ -1631,6 +1637,7 @@ export const ApePage: React.FC = () => {
 
       {/* Modal Gestione Pratica APE */}
       {dialogRubrica}
+      {dialogContatti}
       {showModal && (
         <div className="modal-overlay">
           <div className="bg-white rounded-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto">

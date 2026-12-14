@@ -11,6 +11,9 @@ import { aliquotaTasse, coefficienteRedditivita, quotaCassa, riallineaTasseFattu
 import { CollegaPratica, type Collegamento } from '../components/contabilita/CollegaPratica';
 import { aggiornaPagamentoPratica, incassatoSenzaFattura, type PraticaCollegabile } from '../utils/collegamentoPratica';
 import { colonne, importiRata, nomeRata } from '../utils/compensoPratica';
+
+// La sanzione amministrativa si somma alle spese anticipate in elenco e nei totali
+const speseTotali = (f: { spese?: number | null }) => (Number(f.spese) || 0) + (Number((f as { sanzione?: number | null }).sanzione) || 0);
 import { cfg } from '../services/impostazioni';
 
 export const Contabilita: React.FC = () => {
@@ -167,7 +170,7 @@ setTutteFatture(sortedData);
  
  // Calcola i totali (su tutti i dati filtrati, non solo la pagina corrente)
  const totaleOnorario = sortedData.reduce((sum, fattura) => sum + (fattura.onorario || 0), 0);
- const totaleSpese = sortedData.reduce((sum, fattura) => sum + (fattura.spese || 0), 0);
+ const totaleSpese = sortedData.reduce((sum, fattura) => sum + speseTotali(fattura), 0);
  const totaleBolli = sortedData.reduce((sum, fattura) => sum + fattura.bolli, 0);
  const totaleCassaGeometri = sortedData.reduce((sum, fattura) => sum + fattura.cassa_geometri, 0);
  const totaleTasse = sortedData.reduce((sum, fattura) => sum + fattura.tasse, 0);
@@ -879,7 +882,7 @@ setTutteFatture(sortedData);
  }
  const t = monthlyTotals[key];
  t.onorario += f.onorario || 0;
- t.spese += f.spese || 0;
+ t.spese += speseTotali(f);
  t.cassaGeometri += f.cassa_geometri;
  t.bolli += f.bolli;
  t.tasse += f.tasse;
@@ -942,7 +945,8 @@ setTutteFatture(sortedData);
  {formatCurrency(fattura.onorario)}
  </td>
  <td className="px-3 py-4 whitespace-nowrap text-sm text-ink-900">
- {formatCurrency(fattura.spese)}
+ {formatCurrency(speseTotali(fattura))}
+ {Number((fattura as { sanzione?: number | null }).sanzione) > 0 && <span className="block text-[11px] text-ink-500">di cui sanzione {formatCurrency(Number((fattura as { sanzione?: number | null }).sanzione))}</span>}
  </td>
  <td className="px-3 py-4 whitespace-nowrap text-sm text-ink-900">
  {formatCurrency(fattura.cassa_geometri)}

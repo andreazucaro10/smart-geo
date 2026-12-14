@@ -4,7 +4,7 @@ import { Plus, ChevronDown, Edit, Trash2, X, Minus, Copy, ArrowRightCircle, User
 import { SezioneForm } from '../components/SezioneForm';
 import { CompensoPratica } from '../components/CompensoPratica';
 import { COMPENSO_VUOTO, compensoDaForm, compensoInForm, importiPagamento, prossimoPagamento, pianoSfora } from '../utils/compensoPratica';
-import { fermaPerContattiMancanti } from '../utils/contattiMancanti';
+import { useContattiMancanti } from '../utils/contattiMancanti';
 import { PagamentoToggle, statoPagamento } from '../components/PagamentoToggle';
 import { FiltroSelect } from '../components/FiltroSelect';
 import { supabase } from '../services/supabase';
@@ -738,6 +738,7 @@ const [columnFilters, setColumnFilters] = useState<{
 
   const [rubricaFlags, setRubricaFlags] = useState<RubricaFlags>(RUBRICA_DEFAULT);
   const { chiedi: chiediConfermaRubrica, dialog: dialogRubrica } = useConfermaRubrica();
+  const { chiedi: chiediContatti, dialog: dialogContatti } = useContattiMancanti();
 
   // Pratiche "Saltata": nessuna spunta, campi non obbligatori
   const idSaltata = stati.find(s => s.descrizione.toLowerCase().includes('saltat'))?.id;
@@ -770,7 +771,12 @@ const [columnFilters, setColumnFilters] = useState<{
     }
 
     // La richiesta rubrica compare solo alla creazione della pratica
-    if (!saltata && !editingVaria && fermaPerContattiMancanti(formData.proprieta || formData.committente, formData.telefono, formData.mail)) return;
+    if (!saltata && !editingVaria) {
+      const extra = await chiediContatti(formData.proprieta || formData.committente, formData.telefono, formData.mail);
+      if (!extra) return;
+      Object.assign(formData, extra);
+      setFormData({ ...formData });
+    }
     const flagsRubrica = saltata || editingVaria ? rubricaFlags : await chiediConfermaRubrica(formData, rubricaFlags);
     if (!flagsRubrica) return;
     setRubricaFlags(flagsRubrica);
@@ -1401,6 +1407,7 @@ const [columnFilters, setColumnFilters] = useState<{
 
       {/* Modal */}
       {dialogRubrica}
+      {dialogContatti}
       {showModal && (
         <div className="modal-overlay">
           <div className="bg-white rounded-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto">
