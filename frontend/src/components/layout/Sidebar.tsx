@@ -15,7 +15,6 @@ import {
   ShieldCheck,
   Trash2,
   UserCog,
-  ChevronDown,
   X
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
@@ -217,10 +216,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
             return (
               <div key={id} data-testid={`sidebar-gruppo-${id}`}>
                 <button type="button" onClick={() => alterna(id)} aria-expanded={aperto}
-                  className="group flex w-full items-center justify-between rounded-md px-3 py-1 mb-1 text-left transition-colors hover:bg-white/5"
+                  className="group flex w-full items-center rounded-md px-3 py-1 mb-1 text-left transition-colors hover:bg-white/5"
                   data-testid={`sidebar-gruppo-${id}-toggle`}>
                   <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider whitespace-nowrap group-hover:text-neutral-300">{menu[chiave] || PREDEFINITE.menu[chiave]}</span>
-                  <ChevronDown className={clsx('h-3.5 w-3.5 text-neutral-500 transition-transform duration-200', !aperto && '-rotate-90')} />
                 </button>
                 {aperto && (
                   <div className="space-y-1">
