@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { 
   Home, 
@@ -15,23 +15,25 @@ import {
   ShieldCheck,
   Trash2,
   UserCog,
+  ChevronDown,
   X
 } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { SOLO_TITOLARE } from '../../services/ruolo';
 import { clsx } from 'clsx';
-import { useImpostazioni } from '../../services/impostazioni';
+import { PREDEFINITE, useImpostazioni } from '../../services/impostazioni';
 
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
+type Categoria = 'lavoro' | 'prestazioni' | 'amministrazione' | 'configurazione';
 interface MenuItem {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   path: string;
-  category: 'pratiche' | 'amministrazione' | 'configurazione';
+  category: Categoria;
 }
 
 const menuItems: MenuItem[] = [
@@ -40,31 +42,31 @@ const menuItems: MenuItem[] = [
     label: 'Dashboard',
     icon: Home,
     path: '/',
-    category: 'pratiche'
+    category: 'lavoro'
   },
   {
     label: 'Agenda settimanale',
     icon: Calendar,
     path: '/planner',
-    category: 'pratiche'
+    category: 'lavoro'
   },
   {
     label: 'Pratiche comunali e catastali',
     icon: Building2,
     path: '/comune-catasto',
-    category: 'pratiche'
+    category: 'prestazioni'
   },
   {
     label: 'APE',
     icon: FileCheck,
     path: '/ape',
-    category: 'pratiche'
+    category: 'prestazioni'
   },
   {
     label: 'Pratiche varie',
     icon: FolderOpen,
     path: '/varie',
-    category: 'pratiche'
+    category: 'prestazioni'
   },
   // Strumenti
   {
@@ -124,15 +126,26 @@ const menuItems: MenuItem[] = [
   }
 ];
 
+const GRUPPI: { id: Categoria; chiave: 'gruppoPratiche' | 'gruppoPrestazioni' | 'gruppoAmministrazione' | 'gruppoConfigurazione' }[] = [
+  { id: 'lavoro', chiave: 'gruppoPratiche' },
+  { id: 'prestazioni', chiave: 'gruppoPrestazioni' },
+  { id: 'amministrazione', chiave: 'gruppoAmministrazione' },
+  { id: 'configurazione', chiave: 'gruppoConfigurazione' },
+];
+const CHIAVE_CHIUSI = 'menu-gruppi-chiusi';
+const leggiChiusi = (): Categoria[] => { try { return JSON.parse(localStorage.getItem(CHIAVE_CHIUSI) || '[]'); } catch { return []; } };
+
 export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProps) => {
   const location = useLocation();
   const { aspetto, menu } = useImpostazioni();
   const collaboratore = useAuthStore((s) => !!s.user?.collaboratore);
   const visibili = menuItems.filter((item) => !collaboratore || !SOLO_TITOLARE.includes(item.path));
-
-  const navigazioneItems = visibili.filter(item => item.category === 'pratiche');
-  const strumentiItems = visibili.filter(item => item.category === 'amministrazione');
-  const impostazioniItems = visibili.filter(item => item.category === 'configurazione');
+  const [chiusi, setChiusi] = useState<Categoria[]>(leggiChiusi);
+  const alterna = (id: Categoria) => {
+    const n = chiusi.includes(id) ? chiusi.filter((c) => c !== id) : [...chiusi, id];
+    setChiusi(n);
+    localStorage.setItem(CHIAVE_CHIUSI, JSON.stringify(n));
+  };
 
   const isActive = (path: string) => {
     if (path === '/') {
@@ -174,7 +187,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
       {/* Sidebar */}
       <aside className={clsx(
         'fixed inset-y-0 left-0 z-40 flex flex-col bg-neutral-900 transition-all duration-200',
-        'w-max min-w-[270px] max-w-[85vw] lg:max-w-none lg:relative',
+        'w-max min-w-[300px] max-w-[85vw] lg:max-w-none lg:relative',
         isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       )} style={{ backgroundColor: aspetto.coloreBarra }}>
         {/* Logo */}
@@ -195,45 +208,28 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }: SidebarProp
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-6">
-          {/* Navigazione */}
-          <div>
-            <div className="px-3 mb-2">
-              <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider whitespace-nowrap">
-                {menu.gruppoPratiche}              </span>
-            </div>
-            <div className="space-y-1">
-              {navigazioneItems.map(item => (
-                <NavItem key={item.path} item={item} />
-              ))}
-            </div>
-          </div>
-
-          {/* Strumenti */}
-          <div>
-            <div className="px-3 mb-2">
-              <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider whitespace-nowrap">
-                {menu.gruppoAmministrazione}              </span>
-            </div>
-            <div className="space-y-1">
-              {strumentiItems.map(item => (
-                <NavItem key={item.path} item={item} />
-              ))}
-            </div>
-          </div>
-
-          {/* Impostazioni */}
-          {impostazioniItems.length > 0 && <div>
-            <div className="px-3 mb-2">
-              <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider whitespace-nowrap">
-                {menu.gruppoConfigurazione}              </span>
-            </div>
-            <div className="space-y-1">
-              {impostazioniItems.map(item => (
-                <NavItem key={item.path} item={item} />
-              ))}
-            </div>
-          </div>}
+        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-4">
+          {GRUPPI.map(({ id, chiave }) => {
+            const voci = visibili.filter((item) => item.category === id);
+            if (!voci.length) return null;
+            // Il gruppo della pagina aperta resta sempre visibile
+            const aperto = !chiusi.includes(id) || voci.some((v) => isActive(v.path));
+            return (
+              <div key={id} data-testid={`sidebar-gruppo-${id}`}>
+                <button type="button" onClick={() => alterna(id)} aria-expanded={aperto}
+                  className="group flex w-full items-center justify-between rounded-md px-3 py-1 mb-1 text-left transition-colors hover:bg-white/5"
+                  data-testid={`sidebar-gruppo-${id}-toggle`}>
+                  <span className="text-xs font-medium text-neutral-500 uppercase tracking-wider whitespace-nowrap group-hover:text-neutral-300">{menu[chiave] || PREDEFINITE.menu[chiave]}</span>
+                  <ChevronDown className={clsx('h-3.5 w-3.5 text-neutral-500 transition-transform duration-200', !aperto && '-rotate-90')} />
+                </button>
+                {aperto && (
+                  <div className="space-y-1">
+                    {voci.map((item) => <NavItem key={item.path} item={item} />)}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </nav>
 
         {/* Footer */}

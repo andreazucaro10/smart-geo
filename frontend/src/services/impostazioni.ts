@@ -46,7 +46,7 @@ export const PREDEFINITE: Impostazioni = {
     coloreBottoni: '#262626', coloreSfondo: '#FAFAFA', dimensioneTesto: 100, titoloScheda: 'Andrea Zucaro Geometra · Gestionale Studio Tecnico',
   },
   menu: {
-    gruppoPratiche: 'Pratiche', gruppoAmministrazione: 'Amministrazione', gruppoConfigurazione: 'Configurazione',
+    gruppoPratiche: 'Lavoro', gruppoPrestazioni: 'Prestazioni professionali', gruppoAmministrazione: 'Amministrazione', gruppoConfigurazione: 'Configurazione',
     '/': 'Dashboard', '/planner': 'Agenda settimanale', '/comune-catasto': 'Pratiche comunali e catastali',
     '/ape': 'APE', '/varie': 'Pratiche varie', '/preventivi': 'Preventivi',
     '/contabilita': 'Contabilità', '/spese': 'Spese', '/rubrica': 'Rubrica', '/parametri': 'Parametri di sistema', '/sicurezza': 'Sicurezza e accessi', '/cestino': 'Cestino', '/collaboratori': 'Collaboratori',

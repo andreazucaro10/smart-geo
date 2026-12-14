@@ -57,7 +57,8 @@ const GRUPPI: { id: Gruppo; titolo: string; descrizione: string; campi: Campo[] 
     { k: 'logo', label: 'Logo del gestionale', tipo: 'immagine', aiuto: 'Se vuoto si usa il logo AZ' },
   ] },
   { id: 'menu', titolo: 'Nomi del menu', descrizione: 'Testi delle voci e dei gruppi nella barra laterale', campi: [
-    { k: 'gruppoPratiche', label: 'Gruppo «Pratiche»' },
+    { k: 'gruppoPratiche', label: 'Gruppo «Lavoro»' },
+    { k: 'gruppoPrestazioni', label: 'Gruppo «Prestazioni professionali»' },
     { k: 'gruppoAmministrazione', label: 'Gruppo «Amministrazione»' },
     { k: 'gruppoConfigurazione', label: 'Gruppo «Configurazione»' },
     ...['/', '/planner', '/comune-catasto', '/ape', '/varie', '/preventivi', '/contabilita', '/spese', '/rubrica', '/parametri', '/sicurezza'].map((k) => ({ k, label: `Voce «${PREDEFINITE.menu[k]}»` })),
