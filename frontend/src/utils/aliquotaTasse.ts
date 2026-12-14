@@ -14,7 +14,7 @@ const arrotonda = (n: number) => Math.round(n * 100) / 100;
 export const riallineaTasseFatture = async (userId: string) => {
   const { data, error } = await supabase
     .from('fatture')
-    .select('id, anno_fattura, onorario, spese, bolli, cassa_geometri, fatturato, tasse, guadagno_netto')
+    .select('*')
     .eq('user_id', userId)
     .gte('anno_fattura', 2022);
   if (error || !data) return 0;
@@ -25,7 +25,7 @@ export const riallineaTasseFatture = async (userId: string) => {
       const bolli = Number(f.bolli) || 0;
       const tasse = arrotonda((onorario + bolli) * coefficienteRedditivita() * aliquotaTasse(f.anno_fattura));
       const guadagno = arrotonda(
-        (Number(f.fatturato) || 0) - tasse - (Number(f.cassa_geometri) || 0) - bolli - (Number(f.spese) || 0)
+        (Number(f.fatturato) || 0) - tasse - (Number(f.cassa_geometri) || 0) - bolli - (Number(f.spese) || 0) - (Number(f.sanzione) || 0)
       );
       const diverso =
         Math.abs((Number(f.tasse) || 0) - tasse) > 0.005 || Math.abs((Number(f.guadagno_netto) || 0) - guadagno) > 0.005;
