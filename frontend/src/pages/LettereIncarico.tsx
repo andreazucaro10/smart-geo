@@ -7,7 +7,7 @@ import { cfg, salvaImpostazioni } from '../services/impostazioni';
 import { normalizzaPreventivo, type Preventivo } from '../utils/preventivi';
 import {
   anteprimaLettera, campiMancanti, capitalizza, daCodiceFiscale, daPreventivo, datiNoti, letteraVuota, nataAllEstero, nomiDestinatari, normalizzaDati,
-  provinciaDi, qualitaPer, modelloAttuale, soggettoVuoto, stampaLettera, type DatiLettera, type Lettera, type Polizza, type Soggetto,
+  provinciaDi, qualitaPer, modelloAttuale, soggettoVuoto, validaCodiceFiscale, stampaLettera, type DatiLettera, type Lettera, type Polizza, type Soggetto,
 } from '../utils/letteraIncarico';
 
 type CampoProps = { l: string; v: string; on: (v: string) => void; id: string; tipo?: string; ampio?: boolean; onBlur?: () => void; obbl?: boolean; errore?: boolean };
@@ -48,10 +48,16 @@ const SchedaSoggetto: React.FC<SchedaProps> = ({ s, i, n, err, onCambia, onTogli
   const set = (k: keyof Soggetto) => (v: string) => onCambia({ ...s, [k]: v });
   const soc = s.titolo === 'Spett.le';
   const id = (k: string) => `c${i}-${k}`;
+  const [cfErrato, setCfErrato] = useState(false);
+  const verificaCf = async (cf: string) => setCfErrato(!!cf && !(await validaCodiceFiscale(cf, soc)));
+  useEffect(() => { if (s.cf.length >= 16 || !s.cf) { verificaCf(s.cf); } }, [s.cf, soc]); // eslint-disable-line react-hooks/exhaustive-deps
   const cambiaCf = async (v: string) => {
     const cf = v.toUpperCase().replace(/\s/g, '');
     onCambia({ ...s, cf });
+    if (cf.length < 16) setCfErrato(false);
     const da = cf.length === 16 ? await daCodiceFiscale(cf) : null;
+    const prima = !da && cf.length === 16 ? await daCodiceFiscale(s.cf) : null;
+    if (prima && s.nascitaCitta === prima.nascitaCitta && s.nascitaData === prima.nascitaData) onCambia({ ...s, cf, nascitaCitta: '', nascitaProv: '', nascitaData: '' });
     if (da) { const titolo = soc ? s.titolo : da.titolo!; onCambia({ ...s, cf, ...da, titolo, qualita: qualitaPer(titolo, s.qualita) }); toast.success('Dati di nascita ricavati dal codice fiscale'); }
   };
   const completa = async () => {
@@ -66,7 +72,10 @@ const SchedaSoggetto: React.FC<SchedaProps> = ({ s, i, n, err, onCambia, onTogli
       <label className="block"><span className="mb-1 block text-xs font-medium text-ink-600">Titolo<span className="text-red-600"> *</span></span>
         <select value={s.titolo} onChange={(e) => onCambia({ ...s, titolo: e.target.value, qualita: qualitaPer(e.target.value, s.qualita) })} className="input w-full" data-testid={`lettera-${id('titolo')}`}>{titoli.map((t) => <option key={t}>{t}</option>)}</select></label>
       <Campo l={soc ? 'Denominazione' : 'Nome e cognome'} v={s.nome} on={set('nome')} onBlur={completa} id={id('nome')} obbl errore={err(`${i}.nome`)} />
-      <Campo l={soc ? 'Codice fiscale' : 'Codice fiscale (compila da solo nascita e data)'} v={s.cf} on={cambiaCf} id={id('cf')} obbl errore={err(`${i}.cf`)} />
+      <div>
+        <Campo l={soc ? 'Codice fiscale' : 'Codice fiscale (compila da solo nascita e data)'} v={s.cf} on={cambiaCf} onBlur={() => verificaCf(s.cf)} id={id('cf')} obbl errore={err(`${i}.cf`) || cfErrato} />
+        {cfErrato && <p className="mt-1 text-xs font-semibold text-red-600" data-testid={`lettera-${id('cf-errore')}`}>Codice fiscale non valido.</p>}
+      </div>
       <Campo l="Partita IVA" v={s.piva} on={set('piva')} id={id('piva')} />
       {!soc && <>
         <Campo l="Nato/a a" v={s.nascitaCitta} on={set('nascitaCitta')} id={id('nascita-citta')} obbl errore={err(`${i}.nascitaCitta`)} />

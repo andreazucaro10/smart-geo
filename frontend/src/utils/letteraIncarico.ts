@@ -44,9 +44,12 @@ export const daPreventivo = (d: DatiLettera, p: Preventivo): DatiLettera => {
   const committenti = (nomi.length ? nomi : ['']).map((n, i) => ({ ...soggettoVuoto(n, soc ? 'Spett.le' : genere(n)), ...base, cf: cfs[i] || (i === 0 && !cfs.length ? grezzo.trim() : '') }));
   return {
     ...d, committenti, immIndirizzo: p.indirizzo_immobile || d.immIndirizzo, immCitta: p.citta_immobile || d.immCitta,
-    prestazioni: (p.voci || []).map((v) => formattaPrestazione(v.descrizione)).filter(Boolean).join('; ') || d.prestazioni,
+    prestazioni: elencoPrestazioni((p.voci || []).map((v) => formattaPrestazione(v.descrizione)).filter(Boolean)) || d.prestazioni,
   };
 };
+
+// Due prestazioni separate da virgola; da tre in su virgole e « e » prima dell'ultima
+export const elencoPrestazioni = (v: string[]) => (v.length < 3 ? v.join(', ') : `${v.slice(0, -1).join(', ')} e ${v[v.length - 1]}`);
 
 // Ultimi dati noti di un committente dalle lettere precedenti
 export const datiNoti = async (nome: string): Promise<Partial<Soggetto>> => {
@@ -71,6 +74,8 @@ export const daCodiceFiscale = async (cf: string): Promise<Partial<Soggetto> | n
   } catch { return null; }
 };
 export const nataAllEstero = (cf: string) => cf.length === 16 && cf[11] === 'Z';
+// Codice fiscale valido (per le società anche 11 cifre)
+export const validaCodiceFiscale = async (cf: string, societa = false) => (societa && /^\d{11}$/.test(cf)) || !!(await daCodiceFiscale(cf));
 
 // Nell'elenco dei comuni le lettere accentate finali sono scritte con l'apostrofo (CANTU')
 const accenta = (s: string) => s.replace(/([AEIOU])'(?=\s|$)/gi, (_, v: string) => ({ a: 'à', e: 'è', i: 'ì', o: 'ò', u: 'ù' } as Record<string, string>)[v.toLowerCase()]);
@@ -85,9 +90,9 @@ export const provinciaDi = async (citta: string) => {
 };
 
 const SIGLE: Record<string, string> = {
-  CILAS: 'comunicazione di inizio lavori asseverata per il superbonus', CILA: 'comunicazione di inizio lavori asseverata', CIL: 'comunicazione di inizio lavori',
+  CILAS: 'comunicazione inizio lavori asseverata per il superbonus', CILA: 'comunicazione inizio lavori asseverata', CIL: 'comunicazione inizio lavori',
   SCIA: 'segnalazione certificata di inizio attività', SCA: 'segnalazione certificata di agibilità', PDC: 'permesso di costruire', DIA: 'denuncia di inizio attività',
-  DOCFA: 'aggiornamento catastale dei fabbricati', PREGEO: 'aggiornamento catastale dei terreni', APE: 'attestato di prestazione energetica', AQE: 'attestato di qualificazione energetica',
+  DOCFA: 'aggiornamento catasto dei fabbricati', PREGEO: 'aggiornamento catastale dei terreni', APE: 'attestato di prestazione energetica', AQE: 'attestato di qualificazione energetica',
   CDU: 'certificato di destinazione urbanistica', SUE: 'sportello unico per l’edilizia', SUAP: 'sportello unico per le attività produttive', CSE: 'coordinamento della sicurezza in fase di esecuzione',
   CSP: 'coordinamento della sicurezza in fase di progettazione', DL: 'direzione lavori', PSC: 'piano di sicurezza e coordinamento', IMU: 'imposta municipale propria',
 };
@@ -161,14 +166,15 @@ const persona = (s: Soggetto) => {
   parti.push(`C.F. ${vuoto(s.cf.toUpperCase(), '________________')}`);
   if (s.piva.trim()) parti.push(`P.IVA ${s.piva.trim()}`);
   parti.push(`${soc ? 'con sede legale in' : 'residente in'} ${capitalizza(vuoto(s.sedeCitta))}${pr(s.sedeProv)}, ${capitalizza(vuoto(s.sedeIndirizzo))}`);
-  return `${parti.join(', ')};`;
+  return parti.join(', ');
 };
-// Ogni committente in un paragrafo suo, seguito dalla sua qualifica
-const blocchiCommittenti = (d: DatiLettera): Blocco[] => d.committenti.flatMap((s, i) => [
-  ...(i ? [{ t: 'spazio' as const, s: '' }] : []),
-  { t: 'riga' as const, s: persona(s) },
-  { t: 'par' as const, s: `In qualità di: ${qualifica(s.qualita)}` },
-]);
+// Un committente: un solo paragrafo, che prosegue con la riga dell'immobile; più committenti: un paragrafo ciascuno
+const blocchiCommittenti = (d: DatiLettera): Blocco[] => (d.committenti.length === 1
+  ? [{ t: 'par', s: `${persona(d.committenti[0])}, in qualità di ${vuoto(d.committenti[0].qualita.trim().toLowerCase(), 'proprietario')}` }]
+  : d.committenti.flatMap((s, i) => [
+    ...(i ? [{ t: 'spazio' as const, s: '' }] : []),
+    { t: 'riga' as const, s: `${persona(s)}, in qualità di: ${qualifica(s.qualita)};` },
+  ]));
 
 export type TipoBlocco = 'titolo' | 'centro' | 'art' | 'par' | 'voce' | 'committenti' | 'riga' | 'spazio';
 export interface Blocco { t: TipoBlocco; s: string; l?: string }
@@ -229,7 +235,21 @@ const testo = (d: DatiLettera): Blocco[] => {
     denominato: d.committenti.length > 1 ? 'denominati' : 'denominato', prestazioni: vuoto(d.prestazioni, '__________'),
     polizza_numero: p.numero, polizza_compagnia: p.compagnia, polizza_dal: cifre(p.dal), polizza_al: cifre(p.al), polizza_massimale: p.massimale,
   };
-  return (d.modello?.length ? d.modello : MODELLO_PREDEFINITO).flatMap((b) => (b.t === 'committenti' ? blocchiCommittenti(d) : [{ ...b, s: b.s.replace(/\{(\w+)\}/g, (x, k: string) => valori[k] ?? x) }]));
+  const riempi = (s: string) => s.replace(/\{(\w+)\}/g, (x, k: string) => valori[k] ?? x);
+  const out: Blocco[] = [];
+  const modello = d.modello?.length ? d.modello : MODELLO_PREDEFINITO;
+  let salta = -1;
+  modello.forEach((b, i) => {
+    if (i === salta) return;
+    if (b.t !== 'committenti') { out.push({ ...b, s: riempi(b.s) }); return; }
+    out.push(...blocchiCommittenti(d));
+    const dopo = modello[i + 1];
+    if (d.committenti.length === 1 && dopo?.t === 'par' && /^\p{Ll}/u.test(dopo.s.trim())) {
+      out[out.length - 1].s += `, ${riempi(dopo.s.trim())}`;
+      salta = i + 1;
+    }
+  });
+  return out;
 };
 
 const M = 16, W = 210, LARG = W - 2 * M, FONDO = 284, FONDO_PIEDE = 258, RIGA = 4.4;
