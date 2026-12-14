@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { ArrowDown, ArrowUp, Eye, Plus, RotateCcw, Trash2, X } from 'lucide-react';
 import { cfg, salvaImpostazioni } from '../../services/impostazioni';
-import { anteprimaLettera, letteraVuota, MODELLO_PREDEFINITO, modelloAttuale, SEGNAPOSTO, type Blocco, type TipoBlocco } from '../../utils/letteraIncarico';
+import { anteprimaLettera, CHIUSURA_PIU, CHIUSURA_SINGOLO, letteraVuota, MODELLO_PREDEFINITO, modelloAttuale, SEGNAPOSTO, type Blocco, type TipoBlocco } from '../../utils/letteraIncarico';
 
 const TIPI: [TipoBlocco, string][] = [['titolo', 'Titolo'], ['centro', 'Scritta centrata'], ['art', 'Titolo articolo'], ['par', 'Paragrafo'], ['voce', 'Punto elenco']];
 
@@ -19,17 +19,23 @@ const RigaBlocco: React.FC<{ b: Blocco; i: number; n: number; on: (b: Blocco) =>
         {b.t !== 'committenti' && <button onClick={togli} className="rounded p-1 text-red-600 hover:bg-red-50" title="Elimina" data-testid={`modello-togli-${i}`}><Trash2 className="h-4 w-4" /></button>}
       </div>
     </div>
+    {b.t === 'committenti' && <div className="space-y-2">
+      <label className="block text-xs text-ink-600">Con un solo committente, la frase continua dopo «in qualità di proprietario» con:
+        <textarea value={b.s || CHIUSURA_SINGOLO} onChange={(e) => on({ ...b, s: e.target.value })} rows={2} className="input mt-1 w-full text-sm" data-testid={`modello-chiusura-singolo-${i}`} /></label>
+      <label className="block text-xs text-ink-600">Con più committenti, dopo l’elenco segue il paragrafo:
+        <textarea value={b.l || CHIUSURA_PIU} onChange={(e) => on({ ...b, l: e.target.value })} rows={2} className="input mt-1 w-full text-sm" data-testid={`modello-chiusura-piu-${i}`} /></label>
+    </div>}
     {b.t !== 'committenti' && <textarea value={b.s} onChange={(e) => on({ ...b, s: e.target.value })} rows={b.t === 'par' || b.t === 'voce' ? 3 : 1} className="input w-full text-sm" data-testid={`modello-testo-${i}`} />}
   </div>
 );
 
 // Modello della lettera: articoli e paragrafi modificabili; vale per le nuove lettere
 export const ModelloLettera: React.FC<{ onChiudi: () => void }> = ({ onChiudi }) => {
-  const [blocchi, setBlocchi] = useState<Blocco[]>(structuredClone(modelloAttuale()));
+  const [blocchi, setBlocchi] = useState<Blocco[]>(() => structuredClone(modelloAttuale()).filter((b, i, a) => !(a[i - 1]?.t === 'committenti' && b.t === 'par' && b.s.includes('{immobile}') && /^relativamente/i.test(b.s.trim()))));
   const cambia = (i: number, b: Blocco) => setBlocchi(blocchi.map((x, j) => (j === i ? b : x)));
   const sposta = (i: number, d: number) => { const n = [...blocchi]; [n[i], n[i + d]] = [n[i + d], n[i]]; setBlocchi(n); };
   const salva = async () => {
-    await salvaImpostazioni({ ...cfg(), lettere: { modello: blocchi } });
+    try { await salvaImpostazioni({ ...cfg(), lettere: { modello: blocchi } }); } catch { toast.error('Modello non salvato: riprova'); return; }
     toast.success('Modello salvato: verrà usato per le nuove lettere');
     onChiudi();
   };

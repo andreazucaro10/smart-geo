@@ -170,30 +170,32 @@ const persona = (s: Soggetto) => {
 // Un committente: un solo paragrafo con qualifica e immobile; più committenti: un paragrafo ciascuno, poi l'immobile
 const denominazione = (cc: Soggetto[]) => {
   const femm = (s: Soggetto) => s.titolo !== 'Sig.';
-  if (cc.length === 1) return `${femm(cc[0]) ? 'denominata' : 'denominato'} “Committente”`;
-  return `${cc.every(femm) ? 'denominate' : 'denominati'} “Committenti”`;
+  if (cc.length === 1) return femm(cc[0]) ? 'denominata' : 'denominato';
+  return cc.every(femm) ? 'denominate' : 'denominati';
 };
+export const CHIUSURA_SINGOLO = 'dell’immobile sito in {immobile}, di seguito {denominato} “Committente”;';
+export const CHIUSURA_PIU = 'relativamente all’immobile sito in {immobile}, di seguito {denominato} “Committenti”.';
 const qual = (s: Soggetto) => vuoto(s.qualita.trim().toLowerCase(), 'proprietario');
-const blocchiCommittenti = (d: DatiLettera, immobile: string): Blocco[] => (d.committenti.length === 1
-  ? [{ t: 'par', s: `${persona(d.committenti[0])}, in qualità di ${qual(d.committenti[0])} dell’immobile sito in ${immobile}, di seguito ${denominazione(d.committenti)};` }]
+const blocchiCommittenti = (d: DatiLettera, b: Blocco, riempi: (s: string) => string): Blocco[] => (d.committenti.length === 1
+  ? [{ t: 'par', s: `${persona(d.committenti[0])}, in qualità di ${qual(d.committenti[0])} ${riempi(b.s.trim() || CHIUSURA_SINGOLO)}` }]
   : [...d.committenti.flatMap((s, i) => [
     ...(i ? [{ t: 'spazio' as const, s: '' }] : []),
     { t: 'riga' as const, s: `${persona(s)}, in qualità di ${qual(s)},` },
-  ]), { t: 'spazio', s: '' }, { t: 'par', s: `Relativamente all’immobile sito in ${immobile}. Di seguito ${denominazione(d.committenti)}.` }]);
+  ]), { t: 'spazio', s: '' }, { t: 'par', s: riempi((b.l || '').trim() || CHIUSURA_PIU) }]);
 
 export type TipoBlocco = 'titolo' | 'centro' | 'art' | 'par' | 'voce' | 'committenti' | 'riga' | 'spazio';
 export interface Blocco { t: TipoBlocco; s: string; l?: string }
 export const SEGNAPOSTO: [string, string][] = [
   ['{giorno}', 'giorno della lettera in lettere'], ['{mese}', 'mese della lettera'], ['{anno}', 'anno in lettere'], ['{data}', 'data GG/MM/AAAA'],
   ['{luogo_citta}', 'città dello studio'], ['{luogo_indirizzo}', 'indirizzo dello studio'], ['{immobile}', 'città (PR), indirizzo dell’immobile'],
-  ['{denominato}', '«denominato» o «denominati»'], ['{prestazioni}', 'prestazioni richieste'], ['{polizza_numero}', 'numero polizza'],
+  ['{denominato}', '«denominato», «denominata», «denominati» o «denominate»'], ['{prestazioni}', 'prestazioni richieste'], ['{polizza_numero}', 'numero polizza'],
   ['{polizza_compagnia}', 'compagnia'], ['{polizza_dal}', 'inizio polizza'], ['{polizza_al}', 'fine polizza'], ['{polizza_massimale}', 'massimale'],
 ];
 export const MODELLO_PREDEFINITO: Blocco[] = [
     { t: 'titolo', s: 'SCRITTURA PRIVATA PER IL CONFERIMENTO DELL’INCARICO PROFESSIONALE' },
     { t: 'par', s: 'Il giorno {giorno} del mese di {mese} dell’anno {anno} ({data}), presso i locali siti in {luogo_citta}, {luogo_indirizzo}, con la presente scrittura privata, da valere ad ogni effetto di legge,' },
     { t: 'centro', s: 'TRA' },
-    { t: 'committenti', s: '' },
+    { t: 'committenti', s: CHIUSURA_SINGOLO, l: CHIUSURA_PIU },
     { t: 'centro', s: 'ED' },
     { t: 'par', s: 'Il Geom. Andrea Zucaro, nato a Torino il 10/04/2000, C.F. ZCRNDR00D10L219O, P.IVA 12658470013, iscritto al Collegio dei Geometri e dei Geometri Laureati di Torino e Provincia, al n. 10347, di seguito denominato “Geometra”.' },
     { t: 'art', s: 'Art. 1 - Conferimento ed oggetto dell’incarico' },
@@ -236,7 +238,7 @@ const testo = (d: DatiLettera): Blocco[] => {
     giorno: giornoInLettere(Number(g)), mese: MESI[Number(m) - 1], anno: inLettere(Number(a)), data: numerica(d.data),
     luogo_citta: capitalizza(d.luogoCitta), luogo_indirizzo: capitalizza(d.luogoIndirizzo),
     immobile: `${capitalizza(vuoto(d.immCitta))}${pr(d.immProv)}, ${capitalizza(vuoto(d.immIndirizzo))}`,
-    denominato: d.committenti.length > 1 ? 'denominati' : 'denominato', prestazioni: vuoto(d.prestazioni, '__________'),
+    denominato: denominazione(d.committenti), prestazioni: vuoto(d.prestazioni, '__________'),
     polizza_numero: p.numero, polizza_compagnia: p.compagnia, polizza_dal: cifre(p.dal), polizza_al: cifre(p.al), polizza_massimale: p.massimale,
   };
   const riempi = (s: string) => s.replace(/\{(\w+)\}/g, (x, k: string) => valori[k] ?? x);
@@ -246,7 +248,7 @@ const testo = (d: DatiLettera): Blocco[] => {
   modello.forEach((b, i) => {
     if (i === salta) return;
     if (b.t !== 'committenti') { out.push({ ...b, s: riempi(b.s) }); return; }
-    out.push(...blocchiCommittenti(d, valori.immobile));
+    out.push(...blocchiCommittenti(d, b, riempi));
     // La vecchia riga dell'immobile ora è compresa nel paragrafo dei committenti
     if (modello[i + 1]?.t === 'par' && modello[i + 1].s.includes('{immobile}') && /^relativamente/i.test(modello[i + 1].s.trim())) salta = i + 1;
   });

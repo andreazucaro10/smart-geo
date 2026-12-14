@@ -130,6 +130,12 @@ const Editor: React.FC<{ iniziale: Lettera; preventivi: Preventivo[]; onChiudi: 
       <div className="w-full max-w-3xl space-y-4 rounded-xl bg-white p-6 shadow-xl dark:bg-gray-900">
         <div className="flex items-center justify-between"><h2 className="text-lg font-semibold text-ink-900">{l.id ? 'Modifica lettera d’incarico' : 'Nuova lettera d’incarico'}</h2><button onClick={onChiudi} className="rounded p-1 hover:bg-ink-100" data-testid="lettera-chiudi"><X className="h-5 w-5" /></button></div>
         <p className="text-xs text-ink-500"><span className="text-red-600">*</span> campo obbligatorio</p>
+        {l.id && (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900" data-testid="lettera-modello-archiviato">
+            Lettera archiviata: usa il testo del modello di quando è stata creata, così resta com’era.
+            <button onClick={() => aggiorna({ ...d, modello: structuredClone(modelloAttuale()) })} className="font-semibold underline" data-testid="lettera-usa-modello-attuale">Applica il modello attuale</button>
+          </div>
+        )}
         <label className="block">
           <span className="mb-1 block text-xs font-medium text-ink-600">Collega un preventivo (facoltativo): compila da solo committenti, immobile e prestazioni</span>
           <select value={l.preventivo_id ?? ''} onChange={(e) => collega(e.target.value)} className="input w-full" data-testid="lettera-preventivo">
